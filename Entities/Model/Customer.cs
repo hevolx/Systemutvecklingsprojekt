@@ -15,5 +15,8 @@ namespace Entities.Model
         }
         // 1 -> * (många Bookings per Customer)
         public ICollection<Booking> Bookings { get; set; }
+        public int RestaurantId { get; set; }
+        public Restaurant Restaurant { get; set; }
+
     }
 }

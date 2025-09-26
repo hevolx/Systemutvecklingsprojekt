@@ -25,13 +25,96 @@ namespace Datalayer
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder
-                .UseSqlServer("Server=(localdb)\\mssqllocaldb;Database=RestoNation;Trusted_Connection=True;");
+                .UseSqlServer("Server=(localdb)\\mssqllocaldb;Database=RestoNationDB;Trusted_Connection=True;");
             base.OnConfiguring(optionsBuilder);
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            // Region -> Restaurants
+            modelBuilder.Entity<Restaurant>()
+                .HasOne(r => r.Region)
+                .WithMany(reg => reg.Restaurants)
+                .HasForeignKey(r => r.RegionId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Restaurant -> Customers
+            modelBuilder.Entity<Customer>()
+                .HasOne(c => c.Restaurant)
+                .WithMany(r => r.Customers)
+                .HasForeignKey(c => c.RestaurantId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Restaurant -> Bookings
+            modelBuilder.Entity<Booking>()
+                .HasOne(b => b.Restaurant)
+                .WithMany(r => r.Bookings)
+                .HasForeignKey(b => b.RestaurantId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Customer -> Bookings (behåll historik)
+            modelBuilder.Entity<Booking>()
+                .HasOne(b => b.Customer)
+                .WithMany(c => c.Bookings)
+                .HasForeignKey(b => b.CustomerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Restaurant -> Tables
+            modelBuilder.Entity<Table>()
+                .HasOne(t => t.Restaurant)
+                .WithMany(r => r.Tables)
+                .HasForeignKey(t => t.RestaurantId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Table -> Orders
+            modelBuilder.Entity<Order>()
+                .HasOne(o => o.Table)
+                .WithMany(t => t.Orders)
+                .HasForeignKey(o => o.TableId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Employee -> Orders
+            modelBuilder.Entity<Order>()
+                .HasOne(o => o.Employee)
+                .WithMany() // (lägg ev. Orders-samling om du vill)
+                .HasForeignKey(o => o.EmployeeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Order -> OrderItems (ägarskap)
+            modelBuilder.Entity<OrderItem>()
+                .HasOne(oi => oi.Order)
+                .WithMany(o => o.OrderItems)
+                .HasForeignKey(oi => oi.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // MenuItem -> OrderItems (historik)
+            modelBuilder.Entity<OrderItem>()
+                .HasOne(oi => oi.MenuItem)
+                .WithMany(mi => mi.OrderItems)
+                .HasForeignKey(oi => oi.MenuItemId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Restaurant -> RestaurantMenuItems (join-rad)
+            modelBuilder.Entity<RestaurantMenuItem>()
+                .HasOne(rmi => rmi.Restaurant)
+                .WithMany(r => r.RestaurantMenuItems)
+                .HasForeignKey(rmi => rmi.RestaurantId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<RestaurantMenuItem>()
+                .HasOne(rmi => rmi.MenuItem)
+                .WithMany() // om du inte har en samling på MenuItem
+                .HasForeignKey(rmi => rmi.MenuItemId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Logging -> Employee (informativ koppling)
+            modelBuilder.Entity<Logging>()
+                .HasOne(l => l.Employee)
+                .WithMany(e => e.Loggings)
+                .HasForeignKey(l => l.EmployeeId)
+                .OnDelete(DeleteBehavior.SetNull);
 
             // ------------ Regions ------------
             modelBuilder.Entity<Region>().HasData(
@@ -52,20 +135,21 @@ namespace Datalayer
             );
             modelBuilder.Entity<RestaurantManager>().HasData(
                 new { EmployeeId = 2, FirstName = "Lars", LastName = "Nilsson", PhoneNumber = "0701000002", Email = "lars.nilsson@restonation.se", Password = "demo123", RestaurantId = 1 },
-                new { EmployeeId = 3, FirstName = "Eva", LastName = "Johansson", PhoneNumber = "0701000003", Email = "eva.johansson@restonation.se", Password = "demo123", RestaurantId = 2 }
+                new { EmployeeId = 3, FirstName = "Eva", LastName = "Johansson", PhoneNumber = "0701000003", Email = "eva.johansson@restonation.se", Password = "demo123", RestaurantId = 1 }
             );
             modelBuilder.Entity<Waiter>().HasData(
                 new { EmployeeId = 4, FirstName = "Oskar", LastName = "Lind", PhoneNumber = "0701000004", Email = "oskar.lind@restonation.se", Password = "demo123", RestaurantId = 1 },
-                new { EmployeeId = 5, FirstName = "Maria", LastName = "Svensson", PhoneNumber = "0701000005", Email = "maria.svensson@restonation.se", Password = "demo123", RestaurantId = 2 }
+                new { EmployeeId = 5, FirstName = "Maria", LastName = "Svensson", PhoneNumber = "0701000005", Email = "maria.svensson@restonation.se", Password = "demo123", RestaurantId = 1 }
             );
 
-            // ------------ Customers (nu med RestaurantId) ------------
+            // ------------ Customers ------------
             modelBuilder.Entity<Customer>().HasData(
-                new { CustomerId = 1, RestaurantId = 1, FirstName = "Peter", LastName = "Andersson", PhoneNumber = "0702000001", Email = "peter.andersson@example.com", LoyaltyLevel = Customer.Loyalty.Bronze },
-                new { CustomerId = 2, RestaurantId = 2, FirstName = "Karin", LastName = "Holm", PhoneNumber = "0702000002", Email = "karin.holm@example.com", LoyaltyLevel = Customer.Loyalty.Gold }
+                new { CustomerId = 1, FirstName = "Peter", LastName = "Andersson", PhoneNumber = "0702000001", Email = "peter.andersson@example.com", LoyaltyLevel = Customer.Loyalty.Bronze, RestaurantId = 1 },
+                new { CustomerId = 2, FirstName = "Karin", LastName = "Holm", PhoneNumber = "0702000002", Email = "karin.holm@example.com", LoyaltyLevel = Customer.Loyalty.Gold, RestaurantId = 2 }
             );
 
             // ------------ Tables ------------
+            // OBS: Din enum heter Table.Status – inte Table.TableStatus
             modelBuilder.Entity<Table>().HasData(
                 new { TableId = 1, RestaurantId = 1, NumberOfSeats = 4, Status = Table.TableStatus.Available },
                 new { TableId = 2, RestaurantId = 1, NumberOfSeats = 2, Status = Table.TableStatus.Reserved },
@@ -73,6 +157,7 @@ namespace Datalayer
             );
 
             // ------------ MenuItems ------------
+            // Dina egenskaper heter (Name, Price, VAT, Type) – inte Category
             modelBuilder.Entity<MenuItem>().HasData(
                 new { MenuItemId = 1, Name = "Grillad lax med citronpotatis", Price = 179.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag },
                 new { MenuItemId = 2, Name = "Renskavsgryta med kantareller", Price = 189.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag },
@@ -90,24 +175,26 @@ namespace Datalayer
                 new { MenuItemId = 14, Name = "Öl (tap)", Price = 55.00m, VAT = 25.00m, Category = MenuItem.MenuItemCategory.Dryck }
             );
 
-            // ------------ RestaurantMenuItems ------------
+            // ------------ RestaurantMenuItems (ny seed data) ------------
             modelBuilder.Entity<RestaurantMenuItem>().HasData(
+                // Restaurant 1
                 new { RestaurantMenuItemId = 1, RestaurantId = 1, MenuItemId = 1 },
                 new { RestaurantMenuItemId = 2, RestaurantId = 1, MenuItemId = 2 },
                 new { RestaurantMenuItemId = 3, RestaurantId = 1, MenuItemId = 3 },
                 new { RestaurantMenuItemId = 4, RestaurantId = 1, MenuItemId = 4 },
                 new { RestaurantMenuItemId = 5, RestaurantId = 1, MenuItemId = 5 },
+                // Restaurant 2
                 new { RestaurantMenuItemId = 6, RestaurantId = 2, MenuItemId = 6 },
                 new { RestaurantMenuItemId = 7, RestaurantId = 2, MenuItemId = 7 },
                 new { RestaurantMenuItemId = 8, RestaurantId = 2, MenuItemId = 8 },
                 new { RestaurantMenuItemId = 9, RestaurantId = 2, MenuItemId = 9 },
                 new { RestaurantMenuItemId = 10, RestaurantId = 2, MenuItemId = 10 },
+                // Restaurant 3
                 new { RestaurantMenuItemId = 11, RestaurantId = 3, MenuItemId = 1 },
                 new { RestaurantMenuItemId = 12, RestaurantId = 3, MenuItemId = 2 },
                 new { RestaurantMenuItemId = 13, RestaurantId = 3, MenuItemId = 9 },
                 new { RestaurantMenuItemId = 14, RestaurantId = 3, MenuItemId = 4 }
             );
-
             // ------------ Orders ------------
             var orderCreated1 = new DateTime(2025, 01, 01, 12, 00, 00, DateTimeKind.Utc);
             var orderCreated2 = new DateTime(2025, 01, 01, 12, 10, 00, DateTimeKind.Utc);
@@ -124,10 +211,10 @@ namespace Datalayer
                 new { OrderItemId = 3, OrderId = 2, MenuItemId = 3, Quantity = 1 }
             );
 
-            // ------------ Bookings (nu med RestaurantId) ------------
+            // ------------ Bookings ------------
             modelBuilder.Entity<Booking>().HasData(
-                new { BookingId = 1, CustomerId = 1, RestaurantId = 1, TableId = 2, Date = new DateOnly(2025, 01, 02), NumberOfGuests = 2, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null },
-                new { BookingId = 2, CustomerId = 2, RestaurantId = 2, TableId = 3, Date = new DateOnly(2025, 01, 03), NumberOfGuests = 4, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null }
+                new { BookingId = 1, CustomerId = 1, RestaurantId = 2, Date = new DateOnly(2025, 01, 02), NumberOfGuests = 2, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null },
+                new { BookingId = 2, CustomerId = 2, RestaurantId = 1, Date = new DateOnly(2025, 01, 03), NumberOfGuests = 4, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null }
             );
 
             // ------------ Logging ------------

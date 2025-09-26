@@ -1,0 +1,67 @@
+﻿using Datalayer.Repositories;
+using Datalayer.Repositories.Interfaces;
+
+namespace Datalayer
+{
+    /// <summary>
+    ///  Denna klass används för att komma åt lagringen i applikationen.
+    /// </summary>
+    public class UnitOfWork : IUnitOfWork
+    {
+        // property för att som representerar databasen.
+        protected RestoNationContext _context { get; }
+
+        public IBookingRepository Bookings { get; private set; }
+        public ICustomerRepository Customers { get; private set; }
+        public ILoggingRepository Loggings { get; private set; }
+        public IMenuItemRepository MenuItems { get; private set; }
+        public IOrderItemRepository OrderItems { get; private set; }
+        public IOrderRepository Orders { get; private set; }
+        public IRegionalManagerRepository RegionalManagers { get; private set; }
+        public IRegionRepository Regions { get; private set; }
+        public IRestaurantManagerRepository RestaurantManagers { get; private set; }
+        public IRestaurantRepository Restaurants { get; private set; }
+        public IRestaurantMenuItemRepository RestaurantMenuItems { get; private set; }
+        public ITableRepository Tables { get; private set; }
+        public IWaiterRepository Waiters { get; private set; }
+
+        // Anropar andra konstruktorn genom "this(new SportsystemContext()"
+        // och skapar en ny instans av UnitOfWork med en ny databas.
+        public UnitOfWork()
+            : this(new RestoNationContext())
+        {
+            Bookings = new BookingRepository(_context);
+            Customers = new CustomerRepository(_context);
+            Loggings = new LoggingRepository(_context);
+            MenuItems = new MenuItemRepository(_context);
+            OrderItems = new OrderItemRepository(_context);
+            Orders = new OrderRepository(_context);
+            RegionalManagers = new RegionalManagerRepository(_context);
+            Regions = new RegionRepository(_context);
+            RestaurantManagers = new RestaurantManagerRepository(_context);
+            RestaurantMenuItems = new RestaurantMenuItemRepository(_context);
+            Restaurants = new RestaurantRepository(_context);
+            Tables = new TableRepository(_context);
+            Waiters = new WaiterRepository(_context);
+        }
+
+        // Konstruktor som tar emot en databas och sätter den till _context
+        // Detta går så att databasen kan användas i UnitOfWork
+        public UnitOfWork(RestoNationContext context)
+        {
+            _context = context;
+        }
+
+        //Metod som används för att släppa databasen när den inte längre används.
+        public void Dispose()
+        {
+            _context.Dispose();
+        }
+
+        //Ser till att databasen faktiskt uppdateras när "Save()" anropas. Detta görs enbart här och inte i repositories
+        public int Save()
+        {
+            return _context.SaveChanges();
+        }
+    }
+}

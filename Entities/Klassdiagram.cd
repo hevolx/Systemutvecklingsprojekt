@@ -1,0 +1,238 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ClassDiagram MajorVersion="1" MinorVersion="1">
+  <Class Name="Entities.Model.Table">
+    <Position X="8.75" Y="8" Width="1.5" />
+    <Members>
+      <Property Name="Bookings" Hidden="true" />
+    </Members>
+    <NestedTypes>
+      <Enum Name="Entities.Model.Table.TableStatus">
+        <TypeIdentifier>
+          <NewMemberFileName>Model\Table.cs</NewMemberFileName>
+        </TypeIdentifier>
+      </Enum>
+    </NestedTypes>
+    <TypeIdentifier>
+      <HashCode>IAFAAAAEAAAgAAAAAAAAAAQAAAAAAAAAAAAEAAAAAAA=</HashCode>
+      <FileName>Model\Table.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="Bookings" />
+    </ShowAsAssociation>
+    <ShowAsCollectionAssociation>
+      <Property Name="Orders" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="Entities.Model.RestaurantMenuItem">
+    <Position X="12" Y="11.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>IAAAAAAAAAAAABAAAAAAAAAgAQAAAAAAAAAEAAAAAAA=</HashCode>
+      <FileName>Model\RestaurantMenuItem.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="Restaurant" />
+      <Property Name="MenuItem" />
+    </ShowAsAssociation>
+  </Class>
+  <Class Name="Entities.Model.Restaurant">
+    <Position X="15" Y="11.75" Width="1.5" />
+    <Members>
+      <Property Name="Employees" Hidden="true" />
+    </Members>
+    <AssociationLine Name="Tables" Type="Entities.Model.Table" FixedFromPoint="true" FixedToPoint="true">
+      <Path>
+        <Point X="15.188" Y="11.75" />
+        <Point X="15.188" Y="9.066" />
+        <Point X="10.25" Y="9.066" />
+      </Path>
+    </AssociationLine>
+    <TypeIdentifier>
+      <HashCode>AAAEAAAAgAAAAAAAAAAQQAQACAAAAAACAAAEAAAAAAA=</HashCode>
+      <FileName>Model\Restaurant.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="Employees" />
+    </ShowAsAssociation>
+    <ShowAsCollectionAssociation>
+      <Property Name="Tables" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="Entities.Model.Region">
+    <Position X="15" Y="14.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAEABAAAAAAgAAAAAAAAAQAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Model\Region.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Property Name="Restaurants" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="Entities.Model.OrderItem">
+    <Position X="6.25" Y="11.5" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>EAEAAAAAAAAAABAAAAAAAAAAAQQAAAAAAAAAgAAAEAA=</HashCode>
+      <FileName>Model\OrderItem.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Entities.Model.Order">
+    <Position X="3.25" Y="11.75" Width="1.5" />
+    <AssociationLine Name="Employee" Type="Entities.Model.Employee" ManuallyRouted="true" FixedFromPoint="true" FixedToPoint="true">
+      <Path>
+        <Point X="4" Y="13.815" />
+        <Point X="4" Y="16.858" />
+        <Point X="18.812" Y="16.858" />
+        <Point X="18.812" Y="13.367" />
+      </Path>
+    </AssociationLine>
+    <TypeIdentifier>
+      <HashCode>EAAAAAAAAAEAAAAAACAQQAQACAAAAAAAAAAAAAACAAA=</HashCode>
+      <FileName>Model\Order.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="Employee" />
+    </ShowAsAssociation>
+    <ShowAsCollectionAssociation>
+      <Property Name="OrderItems" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="Entities.Model.MenuItem">
+    <Position X="8.75" Y="11.75" Width="1.5" />
+    <NestedTypes>
+      <Enum Name="Entities.Model.MenuItem.MenuItemCategory" Collapsed="true">
+        <TypeIdentifier>
+          <NewMemberFileName>Model\MenuItem.cs</NewMemberFileName>
+        </TypeIdentifier>
+      </Enum>
+    </NestedTypes>
+    <TypeIdentifier>
+      <HashCode>AAAAAgAAAQEAAAAAAAAAAAQAAQAAAAAAAAAAAAAACAA=</HashCode>
+      <FileName>Model\MenuItem.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Property Name="OrderItems" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="Entities.Model.Logging">
+    <Position X="21" Y="11.75" Width="1.5" />
+    <NestedTypes>
+      <Enum Name="Entities.Model.Logging.LoggingModule">
+        <TypeIdentifier>
+          <NewMemberFileName>Model\Logging.cs</NewMemberFileName>
+        </TypeIdentifier>
+      </Enum>
+    </NestedTypes>
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAgAAAAAAAAAAAACgAAAAQAAAAACAACAAA=</HashCode>
+      <FileName>Model\Logging.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Entities.Model.Employee">
+    <Position X="18.25" Y="11.75" Width="1.5" />
+    <InheritanceLine Type="Entities.Model.User" ManuallyRouted="true" FixedFromPoint="true">
+      <Path>
+        <Point X="20.75" Y="8.812" />
+        <Point X="20.36" Y="8.812" />
+        <Point X="20.36" Y="10.781" />
+        <Point X="19" Y="10.781" />
+        <Point X="19" Y="11.75" />
+      </Path>
+    </InheritanceLine>
+    <TypeIdentifier>
+      <HashCode>IAAAAAAAAACAAAAAAAAAAAAAAAAAAAACAAAEAAACAAA=</HashCode>
+      <FileName>Model\Employee.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsAssociation>
+      <Property Name="Restaurant" />
+    </ShowAsAssociation>
+    <ShowAsCollectionAssociation>
+      <Property Name="Loggings" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="Entities.Model.Customer">
+    <Position X="17.75" Y="5.25" Width="1.5" />
+    <NestedTypes>
+      <Enum Name="Entities.Model.Customer.Loyalty">
+        <TypeIdentifier>
+          <NewMemberFileName>Model\Customer.cs</NewMemberFileName>
+        </TypeIdentifier>
+      </Enum>
+    </NestedTypes>
+    <TypeIdentifier>
+      <HashCode>AEAAAAAAAAAgAAAAAAAAAAAAAAAAABAAAAAAAAAAAAA=</HashCode>
+      <FileName>Model\Customer.cs</FileName>
+    </TypeIdentifier>
+    <ShowAsCollectionAssociation>
+      <Property Name="Bookings" />
+    </ShowAsCollectionAssociation>
+  </Class>
+  <Class Name="Entities.Model.Booking">
+    <Position X="13.75" Y="4.75" Width="1.5" />
+    <NestedTypes>
+      <Enum Name="Entities.Model.Booking.BookingType">
+        <TypeIdentifier>
+          <NewMemberFileName>Model\Booking.cs</NewMemberFileName>
+        </TypeIdentifier>
+      </Enum>
+      <Enum Name="Entities.Model.Booking.DeliveryService">
+        <TypeIdentifier>
+          <NewMemberFileName>Model\Booking.cs</NewMemberFileName>
+        </TypeIdentifier>
+      </Enum>
+    </NestedTypes>
+    <TypeIdentifier>
+      <HashCode>AAEAAAAAAAAIAAAAAAAAQAQAAAAAABABAQAAAAEAAAg=</HashCode>
+      <FileName>Model\Booking.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Entities.Model.Employees.Waiter" Collapsed="true">
+    <Position X="16.5" Y="17.75" Width="1.5" />
+    <InheritanceLine Type="Entities.Model.Employee" FixedFromPoint="true">
+      <Path>
+        <Point X="19.25" Y="13.367" />
+        <Point X="19.25" Y="17.375" />
+        <Point X="17.25" Y="17.375" />
+        <Point X="17.25" Y="17.75" />
+      </Path>
+    </InheritanceLine>
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Model\Employees\Waiter.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Entities.Model.Employees.RestaurantManager" Collapsed="true">
+    <Position X="18.5" Y="17.75" Width="1.5" />
+    <InheritanceLine Type="Entities.Model.Employee" FixedFromPoint="true">
+      <Path>
+        <Point X="19.25" Y="13.367" />
+        <Point X="19.25" Y="17.75" />
+      </Path>
+    </InheritanceLine>
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Model\Employees\RestaurantManager.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Entities.Model.Employees.RegionalManager" Collapsed="true">
+    <Position X="20.5" Y="17.75" Width="1.5" />
+    <InheritanceLine Type="Entities.Model.Employee" FixedFromPoint="true">
+      <Path>
+        <Point X="19.25" Y="13.367" />
+        <Point X="19.25" Y="17.375" />
+        <Point X="21.25" Y="17.375" />
+        <Point X="21.25" Y="17.75" />
+      </Path>
+    </InheritanceLine>
+    <TypeIdentifier>
+      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <FileName>Model\Employees\RegionalManager.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Class Name="Entities.Model.User">
+    <Position X="20.75" Y="7.75" Width="1.5" />
+    <TypeIdentifier>
+      <HashCode>AAAAAEAAACAAAIAAAAAAQAAAAAAAAAAAAAAAAAAAAAg=</HashCode>
+      <FileName>Model\User.cs</FileName>
+    </TypeIdentifier>
+  </Class>
+  <Font Name="Segoe UI" Size="9" />
+</ClassDiagram>

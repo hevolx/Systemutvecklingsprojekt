@@ -1,0 +1,140 @@
+﻿using Entities.Model;
+using Entities.Model.Employees;
+using Microsoft.EntityFrameworkCore;
+
+namespace Datalayer
+{
+    public class RestoNationContext : DbContext
+    {
+        // Skapar själva tabellerna i databasen
+        public DbSet<Region> Regions { get; set; }
+        public DbSet<Restaurant> Restaurants { get; set; }
+        public DbSet<MenuItem> MenuItems { get; set; }
+        public DbSet<Table> Tables { get; set; }
+        public DbSet<Order> Orders { get; set; }
+        public DbSet<OrderItem> OrderItems { get; set; }
+        public DbSet<Booking> Bookings { get; set; }
+        public DbSet<Logging> Loggings { get; set; }
+        public DbSet<Customer> Customers { get; set; }
+        public DbSet<RegionalManager> RegionalManagers { get; set; }
+        public DbSet<RestaurantManager> RestaurantManagers { get; set; }
+        public DbSet<RestaurantMenuItem> RestaurantMenuItems { get; set; }
+        public DbSet<Waiter> Waiters { get; set; }
+
+        // Skapar en connection till databasen
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            optionsBuilder
+                .UseSqlServer("Server=(localdb)\\mssqllocaldb;Database=RestoNation;Trusted_Connection=True;");
+            base.OnConfiguring(optionsBuilder);
+        }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            // ------------ Regions ------------
+            modelBuilder.Entity<Region>().HasData(
+                new { RegionId = 1, Name = "Södra Sverige" },
+                new { RegionId = 2, Name = "Norra Sverige" }
+            );
+
+            // ------------ Restaurants ------------
+            modelBuilder.Entity<Restaurant>().HasData(
+                new { RestaurantId = 1, RegionId = 1, Name = "Havsbris", Address = "Hamngatan 1, Malmö", OpeningHours = "10-22" },
+                new { RestaurantId = 2, RegionId = 1, Name = "Grillmästaren", Address = "Storgatan 5, Lund", OpeningHours = "11-23" },
+                new { RestaurantId = 3, RegionId = 2, Name = "Fjällkrogen", Address = "Fjällvägen 12, Åre", OpeningHours = "12-21" }
+            );
+
+            // ------------ Employees (TPH) ------------
+            modelBuilder.Entity<RegionalManager>().HasData(
+                new { EmployeeId = 1, FirstName = "Sten", LastName = "Hård", PhoneNumber = "0701000001", Email = "sten.hard@restonation.se", Password = "demo123", RestaurantId = 1 }
+            );
+            modelBuilder.Entity<RestaurantManager>().HasData(
+                new { EmployeeId = 2, FirstName = "Lars", LastName = "Nilsson", PhoneNumber = "0701000002", Email = "lars.nilsson@restonation.se", Password = "demo123", RestaurantId = 1 },
+                new { EmployeeId = 3, FirstName = "Eva", LastName = "Johansson", PhoneNumber = "0701000003", Email = "eva.johansson@restonation.se", Password = "demo123", RestaurantId = 2 }
+            );
+            modelBuilder.Entity<Waiter>().HasData(
+                new { EmployeeId = 4, FirstName = "Oskar", LastName = "Lind", PhoneNumber = "0701000004", Email = "oskar.lind@restonation.se", Password = "demo123", RestaurantId = 1 },
+                new { EmployeeId = 5, FirstName = "Maria", LastName = "Svensson", PhoneNumber = "0701000005", Email = "maria.svensson@restonation.se", Password = "demo123", RestaurantId = 2 }
+            );
+
+            // ------------ Customers (nu med RestaurantId) ------------
+            modelBuilder.Entity<Customer>().HasData(
+                new { CustomerId = 1, RestaurantId = 1, FirstName = "Peter", LastName = "Andersson", PhoneNumber = "0702000001", Email = "peter.andersson@example.com", LoyaltyLevel = Customer.Loyalty.Bronze },
+                new { CustomerId = 2, RestaurantId = 2, FirstName = "Karin", LastName = "Holm", PhoneNumber = "0702000002", Email = "karin.holm@example.com", LoyaltyLevel = Customer.Loyalty.Gold }
+            );
+
+            // ------------ Tables ------------
+            modelBuilder.Entity<Table>().HasData(
+                new { TableId = 1, RestaurantId = 1, NumberOfSeats = 4, Status = Table.TableStatus.Available },
+                new { TableId = 2, RestaurantId = 1, NumberOfSeats = 2, Status = Table.TableStatus.Reserved },
+                new { TableId = 3, RestaurantId = 2, NumberOfSeats = 6, Status = Table.TableStatus.Available }
+            );
+
+            // ------------ MenuItems ------------
+            modelBuilder.Entity<MenuItem>().HasData(
+                new { MenuItemId = 1, Name = "Grillad lax med citronpotatis", Price = 179.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag },
+                new { MenuItemId = 2, Name = "Renskavsgryta med kantareller", Price = 189.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag },
+                new { MenuItemId = 3, Name = "Vegetarisk lasagne", Price = 165.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag },
+                new { MenuItemId = 4, Name = "Biff Tartar med pommes", Price = 189.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag },
+                new { MenuItemId = 5, Name = "Ryggbiff med pom chatue", Price = 189.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag },
+                new { MenuItemId = 6, Name = "Köttbullar med potatismos", Price = 115.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Lunch },
+                new { MenuItemId = 7, Name = "Fiskgratäng med dillsås", Price = 115.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Lunch },
+                new { MenuItemId = 8, Name = "Ärtsoppa och pannkakor", Price = 115.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Lunch },
+                new { MenuItemId = 9, Name = "Fläsk med löksås", Price = 115.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Lunch },
+                new { MenuItemId = 10, Name = "Fläskkarré och potatis", Price = 115.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Lunch },
+                new { MenuItemId = 11, Name = "Läsk 33cl", Price = 25.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Dryck },
+                new { MenuItemId = 12, Name = "Kaffe/te", Price = 20.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Dryck },
+                new { MenuItemId = 13, Name = "Husets vin (glas)", Price = 65.00m, VAT = 25.00m, Category = MenuItem.MenuItemCategory.Dryck },
+                new { MenuItemId = 14, Name = "Öl (tap)", Price = 55.00m, VAT = 25.00m, Category = MenuItem.MenuItemCategory.Dryck }
+            );
+
+            // ------------ RestaurantMenuItems ------------
+            modelBuilder.Entity<RestaurantMenuItem>().HasData(
+                new { RestaurantMenuItemId = 1, RestaurantId = 1, MenuItemId = 1 },
+                new { RestaurantMenuItemId = 2, RestaurantId = 1, MenuItemId = 2 },
+                new { RestaurantMenuItemId = 3, RestaurantId = 1, MenuItemId = 3 },
+                new { RestaurantMenuItemId = 4, RestaurantId = 1, MenuItemId = 4 },
+                new { RestaurantMenuItemId = 5, RestaurantId = 1, MenuItemId = 5 },
+                new { RestaurantMenuItemId = 6, RestaurantId = 2, MenuItemId = 6 },
+                new { RestaurantMenuItemId = 7, RestaurantId = 2, MenuItemId = 7 },
+                new { RestaurantMenuItemId = 8, RestaurantId = 2, MenuItemId = 8 },
+                new { RestaurantMenuItemId = 9, RestaurantId = 2, MenuItemId = 9 },
+                new { RestaurantMenuItemId = 10, RestaurantId = 2, MenuItemId = 10 },
+                new { RestaurantMenuItemId = 11, RestaurantId = 3, MenuItemId = 1 },
+                new { RestaurantMenuItemId = 12, RestaurantId = 3, MenuItemId = 2 },
+                new { RestaurantMenuItemId = 13, RestaurantId = 3, MenuItemId = 9 },
+                new { RestaurantMenuItemId = 14, RestaurantId = 3, MenuItemId = 4 }
+            );
+
+            // ------------ Orders ------------
+            var orderCreated1 = new DateTime(2025, 01, 01, 12, 00, 00, DateTimeKind.Utc);
+            var orderCreated2 = new DateTime(2025, 01, 01, 12, 10, 00, DateTimeKind.Utc);
+
+            modelBuilder.Entity<Order>().HasData(
+                new { OrderId = 1, EmployeeId = 4, TableId = 1, CreatedAt = orderCreated1, ClosedAt = (DateTime?)null },
+                new { OrderId = 2, EmployeeId = 5, TableId = 2, CreatedAt = orderCreated2, ClosedAt = (DateTime?)null }
+            );
+
+            // ------------ OrderItems ------------
+            modelBuilder.Entity<OrderItem>().HasData(
+                new { OrderItemId = 1, OrderId = 1, MenuItemId = 1, Quantity = 1 },
+                new { OrderItemId = 2, OrderId = 1, MenuItemId = 2, Quantity = 2 },
+                new { OrderItemId = 3, OrderId = 2, MenuItemId = 3, Quantity = 1 }
+            );
+
+            // ------------ Bookings (nu med RestaurantId) ------------
+            modelBuilder.Entity<Booking>().HasData(
+                new { BookingId = 1, CustomerId = 1, RestaurantId = 1, TableId = 2, Date = new DateOnly(2025, 01, 02), NumberOfGuests = 2, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null },
+                new { BookingId = 2, CustomerId = 2, RestaurantId = 2, TableId = 3, Date = new DateOnly(2025, 01, 03), NumberOfGuests = 4, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null }
+            );
+
+            // ------------ Logging ------------
+            modelBuilder.Entity<Logging>().HasData(
+                new { LoggingId = 1, EmployeeId = 4, DateTime = orderCreated1.AddMinutes(5), Module = Logging.LoggingModule.Order, Event = "Skapade Order #1" },
+                new { LoggingId = 2, EmployeeId = 5, DateTime = orderCreated2.AddMinutes(3), Module = Logging.LoggingModule.Booking, Event = "Bekräftade Booking #1" }
+            );
+        }
+    }
+}

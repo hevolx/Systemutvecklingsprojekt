@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/PresentationLayer/">
+    <Project Path="EmployeePresentation/EmployeePresentation.csproj" />
+  </Folder>
+  <Project Path="Businesslayer/Businesslayer.csproj" />
+  <Project Path="Datalayer/Datalayer.csproj">
+    <BuildDependency Project="Entities/Entities.csproj" />
+  </Project>
+  <Project Path="Entities/Entities.csproj" />
+</Solution>

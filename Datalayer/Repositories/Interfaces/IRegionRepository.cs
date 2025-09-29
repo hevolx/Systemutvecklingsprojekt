@@ -9,5 +9,6 @@ namespace Datalayer.Repositories.Interfaces
 {
     public interface IRegionRepository : IRepository<Region>
     {
+        IEnumerable<Region> GetAllRegions();
     }
 }

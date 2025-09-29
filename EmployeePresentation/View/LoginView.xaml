@@ -16,18 +16,44 @@
     
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="0.5*"/>
-            <RowDefinition Height="0.5*"/>
+            <RowDefinition Height="0.6*"/>
+            <RowDefinition Height="0.4*"/>
         </Grid.RowDefinitions>
-        <StackPanel Margin="300,0" Grid.Row="0" VerticalAlignment="Bottom">
-            <!-- Username -->
-            <TextBlock Text="Anställningsnummer" Margin="0,5,0,0" FontWeight="Bold" Foreground="Black"/>
-            <TextBox Margin="0,5,0,10" Padding="5" Text="{Binding EmployeeId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="0.5*"/>
+                <ColumnDefinition Width="0.5*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Margin="125,0,25,0" Grid.Row="0" Grid.Column="0" VerticalAlignment="Bottom">
+                <!-- Employee Id -->
+                <TextBlock Text="Anställningsnummer" Margin="0,5,0,0" FontWeight="Bold" Foreground="Black"/>
+                <TextBox Margin="0,5,0,10" Padding="5" Text="{Binding EmployeeId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
-            <!-- Password -->
-            <TextBlock Text="Lösenord" Margin="0,5,0,0" FontWeight="Bold" Foreground="Black"/>
-            <PasswordBox Margin="0,5,0,20" Padding="5" PasswordChanged="PasswordBox_PasswordChanged"/>
-        </StackPanel>
+                <!-- Password -->
+                <TextBlock Text="Lösenord" Margin="0,5,0,0" FontWeight="Bold" Foreground="Black"/>
+                <PasswordBox Margin="0,5,0,10" Padding="5" PasswordChanged="PasswordBox_PasswordChanged"/>
+
+            </StackPanel>
+        
+            
+            <StackPanel Margin="25,0,125,0" Grid.Row="0" Grid.Column="1" VerticalAlignment="Bottom">
+                <!-- Region -->
+                <TextBlock Text="Region" Margin="0,5,0,0" FontWeight="Bold" Foreground="Black"/>
+                <ComboBox Margin="0,5,0,10" Padding="5"
+                          ItemsSource="{Binding Regions}"
+                          SelectedItem="{Binding SelectedRegion, Mode=TwoWay}"
+                          DisplayMemberPath="Name"
+                          IsSynchronizedWithCurrentItem="False"/>
+
+                <!-- Restaurant -->
+                <TextBlock Text="Restaurang" Margin="0,5,0,0" FontWeight="Bold" Foreground="Black"/>
+                <ComboBox Margin="0,5,0,10" Padding="5"
+                          ItemsSource="{Binding Restaurants}"
+                          SelectedItem="{Binding SelectedRestaurant, Mode=TwoWay}"
+                          DisplayMemberPath="Name"
+                          IsSynchronizedWithCurrentItem="False"/>
+            </StackPanel>
+        </Grid>
         <!-- Login mode buttons -->
         <StackPanel Grid.Row="1" Orientation="Vertical" HorizontalAlignment="Center">
             <Border Background="#D0DC2C" CornerRadius="20" Width="120" Height="50">

@@ -1,10 +1,11 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Entities.Model;
 using EmployeePresentation.Services;
-using System.Windows.Media.Imaging;
+using Entities.Model;
 using Microsoft.EntityFrameworkCore.ChangeTracking.Internal;
+using System.Collections.ObjectModel;
 using System.Security;
+using System.Windows.Media.Imaging;
 
 namespace EmployeePresentation.ViewModel
 {
@@ -23,21 +24,31 @@ namespace EmployeePresentation.ViewModel
         private readonly MessageService _messageService;
         #endregion
 
+        #region "State"
+        // Avbryter pågående asynkrona uppslag om användaren fortsätter skriva ett nytt EmployeeId.
+        private CancellationTokenSource? _employeeLookupCts;
+        #endregion
+
         #region "Properties"
-        [ObservableProperty]
+        [ObservableProperty] 
         private string employeeId = string.Empty;
 
         public SecureString SecurePassword { private get; set; }
 
-        //[ObservableProperty]
-        //private bool isWelcomeMode = true;
-
         [ObservableProperty]
         private string windowTitle = "Login";
 
+        [ObservableProperty]
+        private ObservableCollection<Region> regions = new();
 
-        //[ObservableProperty]
-        //private BitmapImage memberImageSource;
+        [ObservableProperty]
+        private ObservableCollection<Restaurant> restaurants = new();
+
+        [ObservableProperty]
+        private Region? selectedRegion;
+
+        [ObservableProperty]
+        private Restaurant? selectedRestaurant;
         #endregion
 
         #region "Constructor"
@@ -48,6 +59,8 @@ namespace EmployeePresentation.ViewModel
             _navigationService = new NavigationService();
             _messageService = new MessageService();
 
+            // Metoder
+            LoadInitialData();
             // Initialisera
             /* RegisterMember = new Employee
              {
@@ -57,6 +70,138 @@ namespace EmployeePresentation.ViewModel
                  PhoneNumber = string.Empty,
                  Email = string.Empty
              };*/
+        }
+        #endregion
+
+        #region "Initialization"
+        public void LoadInitialData()
+        {
+            try
+            {
+                var regionList = _dataLoaderService._regionController.GetAllRegions(); // Via EmployeeController -> EmployeeRepository
+                Regions = new ObservableCollection<Region>(regionList);
+
+                var restaurantList = _dataLoaderService._restaurantController.GetRestaurantsWithinRegion(null);
+                Restaurants = new ObservableCollection<Restaurant>(restaurantList);
+            }
+            catch (Exception ex)
+            {
+                _messageService.ShowErrorMessage($"Kunde inte ladda grunddata: {ex.Message}");
+            }
+        }
+        #endregion
+
+        #region "Partial property changed"
+        partial void OnEmployeeIdChanged(string value)
+        {
+            LoadEmployeeContext(value);
+        }
+
+        partial void OnSelectedRegionChanged(Region? value)
+        {
+            ReloadRestaurantsForSelectedRegion();
+        }
+        #endregion
+
+        #region "Employee context"
+        private void LoadEmployeeContext(string inputId)
+        {
+            if (!int.TryParse(inputId, out var id) || id <= 0)
+            {
+                SelectedRegion = null;
+                SelectedRestaurant = null;
+                return;
+            }
+
+            var employee = _dataLoaderService._employeeController.GetEmployeeStandardRestaurant(id);
+            if (employee == null)
+                return;
+
+            var restaurant = employee.Restaurant;
+            var region = restaurant.Region;
+
+            if (region != null)
+            {
+                // Kontrollera om region redan finns
+                Region? found = null;
+                foreach (var reg in Regions)
+                {
+                    if (reg.RegionId == region.RegionId)
+                    {
+                        found = reg;
+                        break;
+                    }
+                }
+                if (found == null)
+                {
+                    Regions.Add(region);
+                    found = region;
+                }
+                SelectedRegion = found;
+            }
+            else
+            {
+                SelectedRegion = null;
+            }
+
+            ReloadRestaurantsForSelectedRegion();
+
+            if (restaurant != null)
+            {
+                Restaurant? restFound = null;
+                foreach (var rest in Restaurants)
+                {
+                    if (rest.RestaurantId == restaurant.RestaurantId)
+                    {
+                        restFound = rest;
+                        break;
+                    }
+                }
+                if (restFound == null)
+                {
+                    Restaurants.Add(restaurant);
+                    restFound = restaurant;
+                }
+                SelectedRestaurant = restFound;
+            }
+            else
+            {
+                SelectedRestaurant = null;
+            }
+        }
+        #endregion
+
+        #region "Restaurant reload"
+        private void ReloadRestaurantsForSelectedRegion()
+        {
+            int? regionId = SelectedRegion?.RegionId;
+
+            var list = _dataLoaderService._restaurantController.GetRestaurantsWithinRegion(regionId);
+            // Behåll nuvarande vald restaurang-id för återställning
+            int? previousRestaurantId = SelectedRestaurant?.RestaurantId;
+
+            Restaurants.Clear();
+            foreach (var r in list)
+                Restaurants.Add(r);
+
+            // Om tidigare vald restaurang inte längre finns -> välj första om finns
+            if (previousRestaurantId.HasValue)
+            {
+                Restaurant? match = null;
+                foreach (var r in Restaurants)
+                {
+                    if (r.RestaurantId == previousRestaurantId.Value)
+                    {
+                        match = r;
+                        break;
+                    }
+                }
+                SelectedRestaurant = match ?? (Restaurants.Count > 0 ? Restaurants[0] : null);
+            }
+            else
+            {
+                SelectedRestaurant = Restaurants.Count > 0 ? Restaurants[0] : null;
+            }
         }
         #endregion
 

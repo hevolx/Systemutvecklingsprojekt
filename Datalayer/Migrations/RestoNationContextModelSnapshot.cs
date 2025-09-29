@@ -144,14 +144,14 @@ namespace Datalayer.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EmployeeId"));
 
-                    b.Property<string>("Discriminator")
-                        .IsRequired()
-                        .HasMaxLength(21)
-                        .HasColumnType("nvarchar(21)");
-
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EmployeeType")
+                        .IsRequired()
+                        .HasMaxLength(21)
+                        .HasColumnType("nvarchar(21)");
 
                     b.Property<string>("FirstName")
                         .IsRequired()
@@ -176,11 +176,68 @@ namespace Datalayer.Migrations
 
                     b.HasIndex("RestaurantId");
 
-                    b.ToTable("Employee");
+                    b.ToTable("Employees", (string)null);
 
-                    b.HasDiscriminator().HasValue("Employee");
+                    b.HasDiscriminator<string>("EmployeeType").HasValue("Employee");
 
                     b.UseTphMappingStrategy();
+
+                    b.HasData(
+                        new
+                        {
+                            EmployeeId = 1,
+                            Email = "sten.hard@restonation.se",
+                            EmployeeType = "RegionalManager",
+                            FirstName = "Sten",
+                            LastName = "Hård",
+                            Password = "demo123",
+                            PhoneNumber = "0701000001",
+                            RestaurantId = 1
+                        },
+                        new
+                        {
+                            EmployeeId = 2,
+                            Email = "lars.nilsson@restonation.se",
+                            EmployeeType = "RestaurantManager",
+                            FirstName = "Lars",
+                            LastName = "Nilsson",
+                            Password = "demo123",
+                            PhoneNumber = "0701000002",
+                            RestaurantId = 1
+                        },
+                        new
+                        {
+                            EmployeeId = 3,
+                            Email = "eva.johansson@restonation.se",
+                            EmployeeType = "RestaurantManager",
+                            FirstName = "Eva",
+                            LastName = "Johansson",
+                            Password = "demo123",
+                            PhoneNumber = "0701000003",
+                            RestaurantId = 1
+                        },
+                        new
+                        {
+                            EmployeeId = 4,
+                            Email = "oskar.lind@restonation.se",
+                            EmployeeType = "Waiter",
+                            FirstName = "Oskar",
+                            LastName = "Lind",
+                            Password = "demo123",
+                            PhoneNumber = "0701000004",
+                            RestaurantId = 1
+                        },
+                        new
+                        {
+                            EmployeeId = 5,
+                            Email = "maria.svensson@restonation.se",
+                            EmployeeType = "Waiter",
+                            FirstName = "Maria",
+                            LastName = "Svensson",
+                            Password = "demo123",
+                            PhoneNumber = "0701000005",
+                            RestaurantId = 1
+                        });
                 });
 
             modelBuilder.Entity("Entities.Model.Logging", b =>
@@ -709,18 +766,6 @@ namespace Datalayer.Migrations
                     b.HasBaseType("Entities.Model.Employee");
 
                     b.HasDiscriminator().HasValue("RegionalManager");
-
-                    b.HasData(
-                        new
-                        {
-                            EmployeeId = 1,
-                            Email = "sten.hard@restonation.se",
-                            FirstName = "Sten",
-                            LastName = "Hård",
-                            Password = "demo123",
-                            PhoneNumber = "0701000001",
-                            RestaurantId = 1
-                        });
                 });
 
             modelBuilder.Entity("Entities.Model.Employees.RestaurantManager", b =>
@@ -728,28 +773,6 @@ namespace Datalayer.Migrations
                     b.HasBaseType("Entities.Model.Employee");
 
                     b.HasDiscriminator().HasValue("RestaurantManager");
-
-                    b.HasData(
-                        new
-                        {
-                            EmployeeId = 2,
-                            Email = "lars.nilsson@restonation.se",
-                            FirstName = "Lars",
-                            LastName = "Nilsson",
-                            Password = "demo123",
-                            PhoneNumber = "0701000002",
-                            RestaurantId = 1
-                        },
-                        new
-                        {
-                            EmployeeId = 3,
-                            Email = "eva.johansson@restonation.se",
-                            FirstName = "Eva",
-                            LastName = "Johansson",
-                            Password = "demo123",
-                            PhoneNumber = "0701000003",
-                            RestaurantId = 1
-                        });
                 });
 
             modelBuilder.Entity("Entities.Model.Employees.Waiter", b =>
@@ -757,28 +780,6 @@ namespace Datalayer.Migrations
                     b.HasBaseType("Entities.Model.Employee");
 
                     b.HasDiscriminator().HasValue("Waiter");
-
-                    b.HasData(
-                        new
-                        {
-                            EmployeeId = 4,
-                            Email = "oskar.lind@restonation.se",
-                            FirstName = "Oskar",
-                            LastName = "Lind",
-                            Password = "demo123",
-                            PhoneNumber = "0701000004",
-                            RestaurantId = 1
-                        },
-                        new
-                        {
-                            EmployeeId = 5,
-                            Email = "maria.svensson@restonation.se",
-                            FirstName = "Maria",
-                            LastName = "Svensson",
-                            Password = "demo123",
-                            PhoneNumber = "0701000005",
-                            RestaurantId = 1
-                        });
                 });
 
             modelBuilder.Entity("Entities.Model.Booking", b =>

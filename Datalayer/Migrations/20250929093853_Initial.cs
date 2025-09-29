@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Datalayer.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreate : Migration
+    public partial class Initial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -89,14 +89,14 @@ namespace Datalayer.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Employee",
+                name: "Employees",
                 columns: table => new
                 {
                     EmployeeId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Password = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     RestaurantId = table.Column<int>(type: "int", nullable: false),
-                    Discriminator = table.Column<string>(type: "nvarchar(21)", maxLength: 21, nullable: false),
+                    EmployeeType = table.Column<string>(type: "nvarchar(21)", maxLength: 21, nullable: false),
                     FirstName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     LastName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -104,9 +104,9 @@ namespace Datalayer.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Employee", x => x.EmployeeId);
+                    table.PrimaryKey("PK_Employees", x => x.EmployeeId);
                     table.ForeignKey(
-                        name: "FK_Employee_Restaurants_RestaurantId",
+                        name: "FK_Employees_Restaurants_RestaurantId",
                         column: x => x.RestaurantId,
                         principalTable: "Restaurants",
                         principalColumn: "RestaurantId",
@@ -205,9 +205,9 @@ namespace Datalayer.Migrations
                 {
                     table.PrimaryKey("PK_Loggings", x => x.LoggingId);
                     table.ForeignKey(
-                        name: "FK_Loggings_Employee_EmployeeId",
+                        name: "FK_Loggings_Employees_EmployeeId",
                         column: x => x.EmployeeId,
-                        principalTable: "Employee",
+                        principalTable: "Employees",
                         principalColumn: "EmployeeId",
                         onDelete: ReferentialAction.SetNull);
                 });
@@ -227,9 +227,9 @@ namespace Datalayer.Migrations
                 {
                     table.PrimaryKey("PK_Orders", x => x.OrderId);
                     table.ForeignKey(
-                        name: "FK_Orders_Employee_EmployeeId",
+                        name: "FK_Orders_Employees_EmployeeId",
                         column: x => x.EmployeeId,
-                        principalTable: "Employee",
+                        principalTable: "Employees",
                         principalColumn: "EmployeeId",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
@@ -317,15 +317,15 @@ namespace Datalayer.Migrations
                 });
 
             migrationBuilder.InsertData(
-                table: "Employee",
-                columns: new[] { "EmployeeId", "Discriminator", "Email", "FirstName", "LastName", "Password", "PhoneNumber", "RestaurantId" },
+                table: "Employees",
+                columns: new[] { "EmployeeId", "Email", "EmployeeType", "FirstName", "LastName", "Password", "PhoneNumber", "RestaurantId" },
                 values: new object[,]
                 {
-                    { 1, "RegionalManager", "sten.hard@restonation.se", "Sten", "Hård", "demo123", "0701000001", 1 },
-                    { 2, "RestaurantManager", "lars.nilsson@restonation.se", "Lars", "Nilsson", "demo123", "0701000002", 1 },
-                    { 3, "RestaurantManager", "eva.johansson@restonation.se", "Eva", "Johansson", "demo123", "0701000003", 1 },
-                    { 4, "Waiter", "oskar.lind@restonation.se", "Oskar", "Lind", "demo123", "0701000004", 1 },
-                    { 5, "Waiter", "maria.svensson@restonation.se", "Maria", "Svensson", "demo123", "0701000005", 1 }
+                    { 1, "sten.hard@restonation.se", "RegionalManager", "Sten", "Hård", "demo123", "0701000001", 1 },
+                    { 2, "lars.nilsson@restonation.se", "RestaurantManager", "Lars", "Nilsson", "demo123", "0701000002", 1 },
+                    { 3, "eva.johansson@restonation.se", "RestaurantManager", "Eva", "Johansson", "demo123", "0701000003", 1 },
+                    { 4, "oskar.lind@restonation.se", "Waiter", "Oskar", "Lind", "demo123", "0701000004", 1 },
+                    { 5, "maria.svensson@restonation.se", "Waiter", "Maria", "Svensson", "demo123", "0701000005", 1 }
                 });
 
             migrationBuilder.InsertData(
@@ -412,8 +412,8 @@ namespace Datalayer.Migrations
                 column: "RestaurantId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Employee_RestaurantId",
-                table: "Employee",
+                name: "IX_Employees_RestaurantId",
+                table: "Employees",
                 column: "RestaurantId");
 
             migrationBuilder.CreateIndex(
@@ -487,7 +487,7 @@ namespace Datalayer.Migrations
                 name: "MenuItems");
 
             migrationBuilder.DropTable(
-                name: "Employee");
+                name: "Employees");
 
             migrationBuilder.DropTable(
                 name: "Tables");

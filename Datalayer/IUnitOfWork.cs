@@ -20,6 +20,7 @@ namespace Datalayer
         public IRestaurantRepository Restaurants { get; }
         public ITableRepository Tables { get; }
         public IWaiterRepository Waiters { get; }
+        public IEmployeeRepository Employees { get; }
 
         // Sparar ändringar till databasen
         int Save();

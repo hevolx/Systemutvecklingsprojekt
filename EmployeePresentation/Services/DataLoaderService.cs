@@ -6,22 +6,16 @@ namespace EmployeePresentation.Services
 {
     public partial class DataLoaderService
     {
-        //public readonly EquipmentController _equipmentController;
-        //public readonly MemberController _memberController;
-        //public readonly EquipmentLoanController _equipmentLoanController;
-        //public readonly CoachController _coachController;
-        //public readonly TrainingSessionController _trainingSessionController;
-        //public readonly ParticipationController _participationController;
         public readonly LoginController _loginController;
+        public readonly EmployeeController _employeeController;
+        public readonly RegionController _regionController;
+        public readonly RestaurantController _restaurantController;
         public DataLoaderService()
         {
-            //_equipmentController = ControllerLoaderService._equipmentController;
-            //_memberController = ControllerLoaderService._memberController;
-            //_equipmentLoanController = ControllerLoaderService._equipmentLoanController;
-            //_coachController = ControllerLoaderService._coachController;
-            //_trainingSessionController = ControllerLoaderService._trainingSessionController;
-            //_participationController = ControllerLoaderService._participationController;
             _loginController = ControllerLoaderService._loginController;
+            _employeeController = ControllerLoaderService._employeeController; 
+            _regionController = ControllerLoaderService._regionController;
+            _restaurantController = ControllerLoaderService._restaurantController;
         }
 
         /// <summary>
@@ -172,7 +166,7 @@ namespace EmployeePresentation.Services
         //        }
         //    }
         //    #endregion
-            
+
         //}
     }
 }

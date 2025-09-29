@@ -36,12 +36,12 @@ namespace Businesslayer
             string plainPassword = SecureStringToString(securePassword);
 
             // GetAll() might (defensively) be null -> use null conditional to avoid CS8600
-            Waiter? waiter = _unitOfWork.Waiters
+            Employee? employee = _unitOfWork.Employees
                 .GetAll()?
-                .FirstOrDefault(w => w.EmployeeId == employeeId && w.Password == plainPassword);
+                .FirstOrDefault(e => e.EmployeeId == employeeId && e.Password == plainPassword);
 
             // plainPassword is a managed string; cannot be reliably wiped.
-            return waiter; // Return type made nullable to avoid CS8603
+            return employee; // Return type made nullable to avoid CS8603
         }
         private static string SecureStringToString(SecureString value)
         {

@@ -16,15 +16,13 @@ namespace Datalayer
         public DbSet<Booking> Bookings { get; set; }
         public DbSet<Logging> Loggings { get; set; }
         public DbSet<Customer> Customers { get; set; }
-        public DbSet<RegionalManager> RegionalManagers { get; set; }
-        public DbSet<RestaurantManager> RestaurantManagers { get; set; }
         public DbSet<RestaurantMenuItem> RestaurantMenuItems { get; set; }
-        public DbSet<Waiter> Waiters { get; set; }
+        public DbSet<Employee> Employees { get; set; }
 
         // Skapar en connection till databasen
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder
+             optionsBuilder
                 .UseSqlServer("Server=(localdb)\\mssqllocaldb;Database=RestoNationDB;Trusted_Connection=True;");
             base.OnConfiguring(optionsBuilder);
         }
@@ -32,6 +30,13 @@ namespace Datalayer
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<Employee>()
+            .ToTable("Employees") // namnet som efterfrågas
+            .HasDiscriminator<string>("EmployeeType")
+            .HasValue<Waiter>("Waiter")
+            .HasValue<RestaurantManager>("RestaurantManager")
+            .HasValue<RegionalManager>("RegionalManager");
 
             // Region -> Restaurants
             modelBuilder.Entity<Restaurant>()
@@ -130,16 +135,12 @@ namespace Datalayer
             );
 
             // ------------ Employees (TPH) ------------
-            modelBuilder.Entity<RegionalManager>().HasData(
-                new { EmployeeId = 1, FirstName = "Sten", LastName = "Hård", PhoneNumber = "0701000001", Email = "sten.hard@restonation.se", Password = "demo123", RestaurantId = 1 }
-            );
-            modelBuilder.Entity<RestaurantManager>().HasData(
-                new { EmployeeId = 2, FirstName = "Lars", LastName = "Nilsson", PhoneNumber = "0701000002", Email = "lars.nilsson@restonation.se", Password = "demo123", RestaurantId = 1 },
-                new { EmployeeId = 3, FirstName = "Eva", LastName = "Johansson", PhoneNumber = "0701000003", Email = "eva.johansson@restonation.se", Password = "demo123", RestaurantId = 1 }
-            );
-            modelBuilder.Entity<Waiter>().HasData(
-                new { EmployeeId = 4, FirstName = "Oskar", LastName = "Lind", PhoneNumber = "0701000004", Email = "oskar.lind@restonation.se", Password = "demo123", RestaurantId = 1 },
-                new { EmployeeId = 5, FirstName = "Maria", LastName = "Svensson", PhoneNumber = "0701000005", Email = "maria.svensson@restonation.se", Password = "demo123", RestaurantId = 1 }
+            modelBuilder.Entity<Employee>().HasData(
+                new { EmployeeId = 1, FirstName = "Sten", LastName = "Hård", PhoneNumber = "0701000001", Email = "sten.hard@restonation.se", Password = "demo123", RestaurantId = 1, EmployeeType = "RegionalManager" },
+                new { EmployeeId = 2, FirstName = "Lars", LastName = "Nilsson", PhoneNumber = "0701000002", Email = "lars.nilsson@restonation.se", Password = "demo123", RestaurantId = 1, EmployeeType = "RestaurantManager" },
+                new { EmployeeId = 3, FirstName = "Eva", LastName = "Johansson", PhoneNumber = "0701000003", Email = "eva.johansson@restonation.se", Password = "demo123", RestaurantId = 1, EmployeeType = "RestaurantManager" },
+                new { EmployeeId = 4, FirstName = "Oskar", LastName = "Lind", PhoneNumber = "0701000004", Email = "oskar.lind@restonation.se", Password = "demo123", RestaurantId = 1, EmployeeType = "Waiter" },
+                new { EmployeeId = 5, FirstName = "Maria", LastName = "Svensson", PhoneNumber = "0701000005", Email = "maria.svensson@restonation.se", Password = "demo123", RestaurantId = 1, EmployeeType = "Waiter" }
             );
 
             // ------------ Customers ------------

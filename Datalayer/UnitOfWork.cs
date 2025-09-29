@@ -24,6 +24,7 @@ namespace Datalayer
         public IRestaurantMenuItemRepository RestaurantMenuItems { get; private set; }
         public ITableRepository Tables { get; private set; }
         public IWaiterRepository Waiters { get; private set; }
+        public IEmployeeRepository Employees { get; private set; }
 
         // Anropar andra konstruktorn genom "this(new SportsystemContext()"
         // och skapar en ny instans av UnitOfWork med en ny databas.
@@ -43,6 +44,7 @@ namespace Datalayer
             Restaurants = new RestaurantRepository(_context);
             Tables = new TableRepository(_context);
             Waiters = new WaiterRepository(_context);
+            Employees = new EmployeeRepository(_context);
         }
 
         // Konstruktor som tar emot en databas och sätter den till _context

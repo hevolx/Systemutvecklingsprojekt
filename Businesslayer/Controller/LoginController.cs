@@ -1,7 +1,8 @@
-﻿
-using Datalayer;
+﻿using Datalayer;
 using Entities.Model;
 using Entities.Model.Employees;
+using System.Runtime.InteropServices;
+using System.Security;
 
 namespace Businesslayer
 {
@@ -26,12 +27,33 @@ namespace Businesslayer
         /// <param name="username">The username entered by the user.</param>
         /// <param name="password">The password entered by the user.</param>
         /// <returns>Returns a <see cref="User"/> object if authentication is successful; otherwise, null.</returns>
-        public Employee AuthenticateUser(int employeeId, string password)
+        public Employee AuthenticateUser(int employeeId, SecureString securePassword)
         {
 
-            Waiter waiter = _unitOfWork.Waiters.GetAll()
-                .FirstOrDefault(w => w.EmployeeId == employeeId && w.Password == password);
-            return waiter;
+            if (securePassword == null || securePassword.Length == 0)
+                return null;
+
+            string plainPassword = SecureStringToString(securePassword);
+
+            // GetAll() might (defensively) be null -> use null conditional to avoid CS8600
+            Waiter? waiter = _unitOfWork.Waiters
+                .GetAll()?
+                .FirstOrDefault(w => w.EmployeeId == employeeId && w.Password == plainPassword);
+
+            // plainPassword is a managed string; cannot be reliably wiped.
+            return waiter; // Return type made nullable to avoid CS8603
+        }
+        private static string SecureStringToString(SecureString value)
+        {
+            IntPtr ptr = Marshal.SecureStringToBSTR(value);
+            try
+            {
+                return Marshal.PtrToStringBSTR(ptr)!;
+            }
+            finally
+            {
+                Marshal.ZeroFreeBSTR(ptr);
+            }
         }
     }
 }

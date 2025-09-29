@@ -4,6 +4,7 @@ using Entities.Model;
 using EmployeePresentation.Services;
 using System.Windows.Media.Imaging;
 using Microsoft.EntityFrameworkCore.ChangeTracking.Internal;
+using System.Security;
 
 namespace EmployeePresentation.ViewModel
 {
@@ -26,8 +27,7 @@ namespace EmployeePresentation.ViewModel
         [ObservableProperty]
         private string employeeId = string.Empty;
 
-        [ObservableProperty]
-        private string password = string.Empty;
+        public SecureString SecurePassword { private get; set; }
 
         //[ObservableProperty]
         //private bool isWelcomeMode = true;
@@ -79,7 +79,14 @@ namespace EmployeePresentation.ViewModel
                 return;
             }
 
-            Employee authenticatedEmployee = _dataLoaderService._loginController.AuthenticateUser(parsedEmployeeId, password);
+            if (SecurePassword == null || SecurePassword.Length == 0)
+            {
+                _messageService.ShowErrorMessage("Lösenord saknas.");
+                return;
+            }
+
+            Employee? authenticatedEmployee =
+                _dataLoaderService._loginController.AuthenticateUser(parsedEmployeeId, SecurePassword);
 
             if (authenticatedEmployee is Employee employee)
             {

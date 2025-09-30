@@ -9,5 +9,8 @@ namespace Datalayer.Repositories.Interfaces
 {
     public interface IRestaurantRepository : IRepository<Restaurant>
     {
+        IEnumerable<Restaurant> GetAllRestaurantsAsync();
+        IEnumerable<Restaurant> GetRestaurantsWithinRegion(int? regionId);
+
     }
 }

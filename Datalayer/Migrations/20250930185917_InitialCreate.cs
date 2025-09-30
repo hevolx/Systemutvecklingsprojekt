@@ -89,14 +89,16 @@ namespace Datalayer.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Employee",
+                name: "Employees",
                 columns: table => new
                 {
                     EmployeeId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    Password = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CanManageEmployees = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
+                    PasswordHash = table.Column<byte[]>(type: "binary(32)", nullable: false),
+                    PasswordSalt = table.Column<byte[]>(type: "binary(16)", nullable: false),
                     RestaurantId = table.Column<int>(type: "int", nullable: false),
-                    Discriminator = table.Column<string>(type: "nvarchar(21)", maxLength: 21, nullable: false),
+                    EmployeeType = table.Column<string>(type: "nvarchar(21)", maxLength: 21, nullable: false),
                     FirstName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     LastName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -104,13 +106,13 @@ namespace Datalayer.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Employee", x => x.EmployeeId);
+                    table.PrimaryKey("PK_Employees", x => x.EmployeeId);
                     table.ForeignKey(
-                        name: "FK_Employee_Restaurants_RestaurantId",
+                        name: "FK_Employees_Restaurants_RestaurantId",
                         column: x => x.RestaurantId,
                         principalTable: "Restaurants",
                         principalColumn: "RestaurantId",
-                        onDelete: ReferentialAction.Cascade);
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -205,9 +207,9 @@ namespace Datalayer.Migrations
                 {
                     table.PrimaryKey("PK_Loggings", x => x.LoggingId);
                     table.ForeignKey(
-                        name: "FK_Loggings_Employee_EmployeeId",
+                        name: "FK_Loggings_Employees_EmployeeId",
                         column: x => x.EmployeeId,
-                        principalTable: "Employee",
+                        principalTable: "Employees",
                         principalColumn: "EmployeeId",
                         onDelete: ReferentialAction.SetNull);
                 });
@@ -227,9 +229,9 @@ namespace Datalayer.Migrations
                 {
                     table.PrimaryKey("PK_Orders", x => x.OrderId);
                     table.ForeignKey(
-                        name: "FK_Orders_Employee_EmployeeId",
+                        name: "FK_Orders_Employees_EmployeeId",
                         column: x => x.EmployeeId,
-                        principalTable: "Employee",
+                        principalTable: "Employees",
                         principalColumn: "EmployeeId",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
@@ -317,16 +319,21 @@ namespace Datalayer.Migrations
                 });
 
             migrationBuilder.InsertData(
-                table: "Employee",
-                columns: new[] { "EmployeeId", "Discriminator", "Email", "FirstName", "LastName", "Password", "PhoneNumber", "RestaurantId" },
+                table: "Employees",
+                columns: new[] { "EmployeeId", "Email", "EmployeeType", "FirstName", "LastName", "PasswordHash", "PasswordSalt", "PhoneNumber", "RestaurantId" },
                 values: new object[,]
                 {
-                    { 1, "RegionalManager", "sten.hard@restonation.se", "Sten", "Hård", "demo123", "0701000001", 1 },
-                    { 2, "RestaurantManager", "lars.nilsson@restonation.se", "Lars", "Nilsson", "demo123", "0701000002", 1 },
-                    { 3, "RestaurantManager", "eva.johansson@restonation.se", "Eva", "Johansson", "demo123", "0701000003", 1 },
-                    { 4, "Waiter", "oskar.lind@restonation.se", "Oskar", "Lind", "demo123", "0701000004", 1 },
-                    { 5, "Waiter", "maria.svensson@restonation.se", "Maria", "Svensson", "demo123", "0701000005", 1 }
+                    { 1, "sten.hard@restonation.se", "VD", "Sten", "Hård", new byte[] { 61, 183, 211, 77, 213, 30, 147, 135, 208, 94, 24, 194, 126, 231, 206, 228, 5, 120, 48, 54, 165, 50, 200, 142, 189, 181, 103, 18, 125, 69, 90, 110 }, new byte[] { 183, 226, 37, 235, 55, 140, 114, 217, 80, 103, 207, 75, 197, 140, 45, 59 }, "0701000001", 1 },
+                    { 2, "lars.nilsson@restonation.se", "RestaurantManager", "Lars", "Nilsson", new byte[] { 25, 25, 4, 190, 82, 229, 162, 92, 230, 85, 28, 40, 223, 176, 161, 177, 78, 202, 135, 40, 101, 174, 53, 38, 65, 120, 114, 247, 138, 69, 153, 183 }, new byte[] { 160, 64, 169, 102, 241, 182, 26, 17, 11, 226, 146, 67, 111, 42, 183, 26 }, "0701000002", 1 },
+                    { 3, "eva.johansson@restonation.se", "RestaurantManager", "Eva", "Johansson", new byte[] { 100, 169, 102, 90, 189, 216, 160, 133, 182, 196, 140, 223, 78, 157, 125, 119, 146, 68, 156, 185, 198, 189, 51, 178, 129, 129, 39, 99, 194, 155, 159, 170 }, new byte[] { 34, 152, 166, 231, 9, 218, 128, 96, 111, 15, 154, 204, 60, 168, 191, 85 }, "0701000003", 1 },
+                    { 4, "oskar.lind@restonation.se", "Waiter", "Oskar", "Lind", new byte[] { 227, 252, 149, 129, 199, 40, 93, 174, 101, 14, 213, 254, 233, 86, 209, 248, 179, 3, 73, 161, 185, 142, 213, 85, 16, 241, 12, 116, 75, 85, 153, 16 }, new byte[] { 34, 125, 6, 169, 140, 23, 120, 11, 133, 231, 247, 69, 42, 4, 118, 46 }, "0701000004", 1 },
+                    { 5, "maria.svensson@restonation.se", "Waiter", "Maria", "Svensson", new byte[] { 218, 164, 172, 208, 130, 197, 39, 126, 227, 24, 18, 138, 181, 33, 145, 124, 246, 43, 167, 27, 245, 66, 2, 230, 177, 97, 107, 232, 114, 47, 151, 73 }, new byte[] { 157, 23, 188, 247, 216, 91, 179, 218, 30, 114, 2, 20, 196, 240, 56, 24 }, "0701000005", 1 }
                 });
+
+            migrationBuilder.InsertData(
+                table: "Employees",
+                columns: new[] { "EmployeeId", "CanManageEmployees", "Email", "EmployeeType", "FirstName", "LastName", "PasswordHash", "PasswordSalt", "PhoneNumber", "RestaurantId" },
+                values: new object[] { 6, true, "love@restonation.se", "Admin", "Love", "Holmgren", new byte[] { 86, 121, 65, 31, 159, 20, 232, 194, 183, 112, 42, 121, 111, 87, 122, 125, 19, 70, 230, 36, 10, 53, 118, 210, 5, 72, 18, 161, 226, 132, 134, 218 }, new byte[] { 6, 211, 45, 97, 150, 56, 82, 179, 162, 118, 151, 33, 221, 219, 6, 205 }, "0723010845", 2 });
 
             migrationBuilder.InsertData(
                 table: "RestaurantMenuItems",
@@ -354,9 +361,9 @@ namespace Datalayer.Migrations
                 columns: new[] { "TableId", "NumberOfSeats", "RestaurantId", "Status" },
                 values: new object[,]
                 {
-                    { 1, 4, 1, 1 },
+                    { 1, 4, 1, 0 },
                     { 2, 2, 1, 0 },
-                    { 3, 6, 2, 1 }
+                    { 3, 6, 2, 2 }
                 });
 
             migrationBuilder.InsertData(
@@ -412,8 +419,8 @@ namespace Datalayer.Migrations
                 column: "RestaurantId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Employee_RestaurantId",
-                table: "Employee",
+                name: "IX_Employees_RestaurantId",
+                table: "Employees",
                 column: "RestaurantId");
 
             migrationBuilder.CreateIndex(
@@ -487,7 +494,7 @@ namespace Datalayer.Migrations
                 name: "MenuItems");
 
             migrationBuilder.DropTable(
-                name: "Employee");
+                name: "Employees");
 
             migrationBuilder.DropTable(
                 name: "Tables");

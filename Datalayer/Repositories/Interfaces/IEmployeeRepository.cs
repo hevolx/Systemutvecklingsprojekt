@@ -9,5 +9,6 @@ namespace Datalayer.Repositories.Interfaces
 {
     public interface IEmployeeRepository : IRepository<Employee>
     {
+        Employee GetEmployeeStandardRestaurant(int employeeId);
     }
 }

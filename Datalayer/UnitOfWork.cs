@@ -17,13 +17,15 @@ namespace Datalayer
         public IMenuItemRepository MenuItems { get; private set; }
         public IOrderItemRepository OrderItems { get; private set; }
         public IOrderRepository Orders { get; private set; }
-        public IRegionalManagerRepository RegionalManagers { get; private set; }
+        public IAdminRepository Admins { get; private set; }
+        public IVDRepository VDs { get; private set; }
         public IRegionRepository Regions { get; private set; }
         public IRestaurantManagerRepository RestaurantManagers { get; private set; }
         public IRestaurantRepository Restaurants { get; private set; }
         public IRestaurantMenuItemRepository RestaurantMenuItems { get; private set; }
         public ITableRepository Tables { get; private set; }
         public IWaiterRepository Waiters { get; private set; }
+        public IEmployeeRepository Employees { get; private set; }
 
         // Anropar andra konstruktorn genom "this(new SportsystemContext()"
         // och skapar en ny instans av UnitOfWork med en ny databas.
@@ -36,13 +38,14 @@ namespace Datalayer
             MenuItems = new MenuItemRepository(_context);
             OrderItems = new OrderItemRepository(_context);
             Orders = new OrderRepository(_context);
-            RegionalManagers = new RegionalManagerRepository(_context);
+            Admins = new AdminRepository(_context);
             Regions = new RegionRepository(_context);
             RestaurantManagers = new RestaurantManagerRepository(_context);
             RestaurantMenuItems = new RestaurantMenuItemRepository(_context);
             Restaurants = new RestaurantRepository(_context);
             Tables = new TableRepository(_context);
             Waiters = new WaiterRepository(_context);
+            Employees = new EmployeeRepository(_context);
         }
 
         // Konstruktor som tar emot en databas och sätter den till _context

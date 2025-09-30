@@ -1,8 +1,16 @@
 <Solution>
   <Folder Name="/PresentationLayer/">
-    <Project Path="EmployeePresentation/EmployeePresentation.csproj" />
+    <File Path="checklista.md" />
+    <File Path="grafisk-profil.md" />
+    <Project Path="EmployeePresentation/EmployeePresentation.csproj">
+      <BuildDependency Project="Businesslayer/Businesslayer.csproj" />
+      <BuildDependency Project="Entities/Entities.csproj" />
+    </Project>
   </Folder>
-  <Project Path="Businesslayer/Businesslayer.csproj" />
+  <Project Path="Businesslayer/Businesslayer.csproj">
+    <BuildDependency Project="Datalayer/Datalayer.csproj" />
+    <BuildDependency Project="Entities/Entities.csproj" />
+  </Project>
   <Project Path="Datalayer/Datalayer.csproj">
     <BuildDependency Project="Entities/Entities.csproj" />
   </Project>

@@ -1,5 +1,6 @@
 ﻿using Datalayer.Repositories.Interfaces;
 using Entities.Model;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,6 +18,13 @@ namespace Datalayer.Repositories
         public RestoNationContext RestoNationContext
         {
             get { return Context as RestoNationContext; }
+        }
+        public IEnumerable<Region> GetAllRegions()
+        {
+            return RestoNationContext.Regions
+                .AsNoTracking()
+                .OrderBy(r => r.Name)
+                .ToList();
         }
     }
 }

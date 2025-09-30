@@ -16,15 +16,13 @@ namespace Datalayer
         public DbSet<Booking> Bookings { get; set; }
         public DbSet<Logging> Loggings { get; set; }
         public DbSet<Customer> Customers { get; set; }
-        public DbSet<RegionalManager> RegionalManagers { get; set; }
-        public DbSet<RestaurantManager> RestaurantManagers { get; set; }
         public DbSet<RestaurantMenuItem> RestaurantMenuItems { get; set; }
-        public DbSet<Waiter> Waiters { get; set; }
+        public DbSet<Employee> Employees { get; set; }
 
         // Skapar en connection till databasen
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder
+             optionsBuilder
                 .UseSqlServer("Server=(localdb)\\mssqllocaldb;Database=RestoNationDB;Trusted_Connection=True;");
             base.OnConfiguring(optionsBuilder);
         }
@@ -32,6 +30,34 @@ namespace Datalayer
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<Employee>()
+            .ToTable("Employees") // namnet som efterfrågas
+            .HasDiscriminator<string>("EmployeeType")
+            .HasValue<Waiter>("Waiter")
+            .HasValue<RestaurantManager>("RestaurantManager")
+            .HasValue<VD>("VD")
+            .HasValue<Admin>("Admin");
+
+            modelBuilder.Entity<Employee>()
+                .Property(e => e.CanManageEmployees)
+                .HasDefaultValue(false);
+
+            modelBuilder.Entity<Employee>()
+            .HasOne(e => e.Restaurant)
+            .WithMany(r => r.Employees)
+            .HasForeignKey(e => e.RestaurantId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Employee>()
+                .Property(e => e.PasswordSalt)
+                .HasColumnType("binary(16)")
+                .IsRequired();
+
+            modelBuilder.Entity<Employee>()
+                .Property(e => e.PasswordHash)
+                .HasColumnType("binary(32)")
+                .IsRequired();
 
             // Region -> Restaurants
             modelBuilder.Entity<Restaurant>()
@@ -130,16 +156,37 @@ namespace Datalayer
             );
 
             // ------------ Employees (TPH) ------------
-            modelBuilder.Entity<RegionalManager>().HasData(
-                new { EmployeeId = 1, FirstName = "Sten", LastName = "Hård", PhoneNumber = "0701000001", Email = "sten.hard@restonation.se", Password = "demo123", RestaurantId = 1 }
-            );
-            modelBuilder.Entity<RestaurantManager>().HasData(
-                new { EmployeeId = 2, FirstName = "Lars", LastName = "Nilsson", PhoneNumber = "0701000002", Email = "lars.nilsson@restonation.se", Password = "demo123", RestaurantId = 1 },
-                new { EmployeeId = 3, FirstName = "Eva", LastName = "Johansson", PhoneNumber = "0701000003", Email = "eva.johansson@restonation.se", Password = "demo123", RestaurantId = 1 }
-            );
-            modelBuilder.Entity<Waiter>().HasData(
-                new { EmployeeId = 4, FirstName = "Oskar", LastName = "Lind", PhoneNumber = "0701000004", Email = "oskar.lind@restonation.se", Password = "demo123", RestaurantId = 1 },
-                new { EmployeeId = 5, FirstName = "Maria", LastName = "Svensson", PhoneNumber = "0701000005", Email = "maria.svensson@restonation.se", Password = "demo123", RestaurantId = 1 }
+            modelBuilder.Entity<Employee>().HasData(
+                new { 
+                    EmployeeId = 1, FirstName = "Sten", LastName = "Hård", PhoneNumber = "0701000001", Email = "sten.hard@restonation.se", RestaurantId = 1, EmployeeType = "VD", CanManageEmployees = false,
+                    PasswordSalt = Convert.FromBase64String("t+Il6zeMctlQZ89LxYwtOw=="),
+                    PasswordHash = Convert.FromBase64String("PbfTTdUek4fQXhjCfufO5AV4MDalMsiOvbVnEn1FWm4=")
+                },
+                new { 
+                    EmployeeId = 2, FirstName = "Lars", LastName = "Nilsson", PhoneNumber = "0701000002", Email = "lars.nilsson@restonation.se", RestaurantId = 1, EmployeeType = "RestaurantManager", CanManageEmployees = false,
+                    PasswordSalt = Convert.FromBase64String("oECpZvG2GhEL4pJDbyq3Gg=="),
+                    PasswordHash = Convert.FromBase64String("GRkEvlLlolzmVRwo37ChsU7KhyhlrjUmQXhy94pFmbc=")
+                },
+                new { 
+                    EmployeeId = 3, FirstName = "Eva", LastName = "Johansson", PhoneNumber = "0701000003", Email = "eva.johansson@restonation.se", RestaurantId = 1, EmployeeType = "RestaurantManager", CanManageEmployees = false,
+                    PasswordSalt = Convert.FromBase64String("Ipim5wnagGBvD5rMPKi/VQ=="),
+                    PasswordHash = Convert.FromBase64String("ZKlmWr3YoIW2xIzfTp19d5JEnLnGvTOygYEnY8Kbn6o=")
+                },
+                new { 
+                    EmployeeId = 4, FirstName = "Oskar", LastName = "Lind", PhoneNumber = "0701000004", Email = "oskar.lind@restonation.se", RestaurantId = 1, EmployeeType = "Waiter", CanManageEmployees = false,
+                    PasswordSalt = Convert.FromBase64String("In0GqYwXeAuF5/dFKgR2Lg=="),
+                    PasswordHash = Convert.FromBase64String("4/yVgccoXa5lDtX+6VbR+LMDSaG5jtVVEPEMdEtVmRA=")
+                },
+                new { 
+                    EmployeeId = 5, FirstName = "Maria", LastName = "Svensson", PhoneNumber = "0701000005", Email = "maria.svensson@restonation.se", RestaurantId = 1, EmployeeType = "Waiter", CanManageEmployees = false,
+                    PasswordSalt = Convert.FromBase64String("nRe899hbs9oecgIUxPA4GA=="),
+                    PasswordHash = Convert.FromBase64String("2qSs0ILFJ37jGBKKtSGRfPYrpxv1QgLmsWFr6HIvl0k=")
+                },
+                new { 
+                    EmployeeId = 6, FirstName = "Love", LastName = "Holmgren", PhoneNumber = "0723010845", Email = "love@restonation.se", RestaurantId = 2, EmployeeType = "Admin", CanManageEmployees = true,
+                    PasswordSalt = Convert.FromBase64String("BtMtYZY4UrOidpch3dsGzQ=="),
+                    PasswordHash = Convert.FromBase64String("VnlBH58U6MK3cCp5b1d6fRNG5iQKNXbSBUgSoeKEhto="),
+                }
             );
 
             // ------------ Customers ------------
@@ -151,9 +198,9 @@ namespace Datalayer
             // ------------ Tables ------------
             // OBS: Din enum heter Table.Status – inte Table.TableStatus
             modelBuilder.Entity<Table>().HasData(
-                new { TableId = 1, RestaurantId = 1, NumberOfSeats = 4, Status = Table.TableStatus.Available },
-                new { TableId = 2, RestaurantId = 1, NumberOfSeats = 2, Status = Table.TableStatus.Reserved },
-                new { TableId = 3, RestaurantId = 2, NumberOfSeats = 6, Status = Table.TableStatus.Available }
+                new { TableId = 1, RestaurantId = 1, NumberOfSeats = 4, Status = Table.TableStatus.Ledigt },
+                new { TableId = 2, RestaurantId = 1, NumberOfSeats = 2, Status = Table.TableStatus.Ledigt },
+                new { TableId = 3, RestaurantId = 2, NumberOfSeats = 6, Status = Table.TableStatus.Aktivt }
             );
 
             // ------------ MenuItems ------------

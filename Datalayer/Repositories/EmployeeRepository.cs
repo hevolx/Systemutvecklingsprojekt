@@ -1,5 +1,6 @@
 ﻿using Datalayer.Repositories.Interfaces;
 using Entities.Model;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,5 +19,14 @@ namespace Datalayer.Repositories
         {
             get { return Context as RestoNationContext; }
         }
+        public Employee GetEmployeeStandardRestaurant(int employeeId)
+        {
+            return RestoNationContext.Employees
+                .Include(e => e.Restaurant)
+                    .ThenInclude(r => r.Region)
+                .AsNoTracking()
+                .FirstOrDefault(e => e.EmployeeId == employeeId);
+        }
+
     }
 }

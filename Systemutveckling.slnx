@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/PresentationLayer/">
+    <File Path="checklista.md" />
     <File Path="grafisk-profil.md" />
     <Project Path="EmployeePresentation/EmployeePresentation.csproj">
       <BuildDependency Project="Businesslayer/Businesslayer.csproj" />

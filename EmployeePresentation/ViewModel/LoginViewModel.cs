@@ -24,11 +24,6 @@ namespace EmployeePresentation.ViewModel
         private readonly MessageService _messageService;
         #endregion
 
-        #region "State"
-        // Avbryter pågående asynkrona uppslag om användaren fortsätter skriva ett nytt EmployeeId.
-        private CancellationTokenSource? _employeeLookupCts;
-        #endregion
-
         #region "Properties"
         [ObservableProperty] 
         private string employeeId = string.Empty;

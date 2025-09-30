@@ -12,9 +12,9 @@ namespace Datalayer
         public ICustomerRepository Customers { get; }
         public ILoggingRepository Loggings { get; }
         public IMenuItemRepository MenuItems { get; }
-        public IOrderItemRepository OrderItems { get;    }
+        public IOrderItemRepository OrderItems { get; }
         public IOrderRepository Orders { get; }
-        public IRegionalManagerRepository RegionalManagers { get; }
+        public IAdminRepository Admins { get; }
         public IRegionRepository Regions { get; }
         public IRestaurantManagerRepository RestaurantManagers { get; }
         public IRestaurantRepository Restaurants { get; }

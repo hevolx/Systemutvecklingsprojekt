@@ -17,7 +17,8 @@ namespace Datalayer
         public IMenuItemRepository MenuItems { get; private set; }
         public IOrderItemRepository OrderItems { get; private set; }
         public IOrderRepository Orders { get; private set; }
-        public IRegionalManagerRepository RegionalManagers { get; private set; }
+        public IAdminRepository Admins { get; private set; }
+        public IVDRepository VDs { get; private set; }
         public IRegionRepository Regions { get; private set; }
         public IRestaurantManagerRepository RestaurantManagers { get; private set; }
         public IRestaurantRepository Restaurants { get; private set; }
@@ -37,7 +38,7 @@ namespace Datalayer
             MenuItems = new MenuItemRepository(_context);
             OrderItems = new OrderItemRepository(_context);
             Orders = new OrderRepository(_context);
-            RegionalManagers = new RegionalManagerRepository(_context);
+            Admins = new AdminRepository(_context);
             Regions = new RegionRepository(_context);
             RestaurantManagers = new RestaurantManagerRepository(_context);
             RestaurantMenuItems = new RestaurantMenuItemRepository(_context);

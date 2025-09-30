@@ -8,9 +8,9 @@ using System.Threading.Tasks;
 
 namespace Datalayer.Repositories
 {
-    public class RegionalManagerRepository : Repository<RegionalManager>, IRegionalManagerRepository
+    public class AdminRepository : Repository<Admin>, IAdminRepository
     {
-        public RegionalManagerRepository(RestoNationContext context)
+        public AdminRepository(RestoNationContext context)
             : base(context)
         {
         }

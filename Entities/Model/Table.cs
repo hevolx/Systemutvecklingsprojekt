@@ -19,10 +19,10 @@ namespace Entities.Model
 
         public enum TableStatus
         {
-            Reserved, // reserverat eller bokat
-            Available, // Ledigt
-            Active, // Aktivt
-            Paid // Betalt
+            Ledigt, // Ingen bokning vid tillfället på bordet
+            Bokat, // Bokning ligger på bordet
+            Aktivt, // Kund sitter vid bordet
+            Betalt // Kund har betalat, men har inte lämnat bordet än. Därmed inte ledigt.
         }
 
     }

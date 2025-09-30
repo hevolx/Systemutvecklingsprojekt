@@ -9,6 +9,6 @@ namespace Entities.Model.Employees
 {
     public class Waiter : Employee
     {
-        
+        // Grundläggande behörigheter
     }
 }

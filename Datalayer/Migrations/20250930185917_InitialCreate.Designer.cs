@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Datalayer.Migrations
 {
     [DbContext(typeof(RestoNationContext))]
-    [Migration("20250929093853_Initial")]
-    partial class Initial
+    [Migration("20250930185917_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -147,6 +147,11 @@ namespace Datalayer.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EmployeeId"));
 
+                    b.Property<bool>("CanManageEmployees")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -164,9 +169,13 @@ namespace Datalayer.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Password")
+                    b.Property<byte[]>("PasswordHash")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("binary(32)");
+
+                    b.Property<byte[]>("PasswordSalt")
+                        .IsRequired()
+                        .HasColumnType("binary(16)");
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
@@ -189,57 +198,80 @@ namespace Datalayer.Migrations
                         new
                         {
                             EmployeeId = 1,
+                            CanManageEmployees = false,
                             Email = "sten.hard@restonation.se",
-                            EmployeeType = "RegionalManager",
+                            EmployeeType = "VD",
                             FirstName = "Sten",
                             LastName = "Hård",
-                            Password = "demo123",
+                            PasswordHash = new byte[] { 61, 183, 211, 77, 213, 30, 147, 135, 208, 94, 24, 194, 126, 231, 206, 228, 5, 120, 48, 54, 165, 50, 200, 142, 189, 181, 103, 18, 125, 69, 90, 110 },
+                            PasswordSalt = new byte[] { 183, 226, 37, 235, 55, 140, 114, 217, 80, 103, 207, 75, 197, 140, 45, 59 },
                             PhoneNumber = "0701000001",
                             RestaurantId = 1
                         },
                         new
                         {
                             EmployeeId = 2,
+                            CanManageEmployees = false,
                             Email = "lars.nilsson@restonation.se",
                             EmployeeType = "RestaurantManager",
                             FirstName = "Lars",
                             LastName = "Nilsson",
-                            Password = "demo123",
+                            PasswordHash = new byte[] { 25, 25, 4, 190, 82, 229, 162, 92, 230, 85, 28, 40, 223, 176, 161, 177, 78, 202, 135, 40, 101, 174, 53, 38, 65, 120, 114, 247, 138, 69, 153, 183 },
+                            PasswordSalt = new byte[] { 160, 64, 169, 102, 241, 182, 26, 17, 11, 226, 146, 67, 111, 42, 183, 26 },
                             PhoneNumber = "0701000002",
                             RestaurantId = 1
                         },
                         new
                         {
                             EmployeeId = 3,
+                            CanManageEmployees = false,
                             Email = "eva.johansson@restonation.se",
                             EmployeeType = "RestaurantManager",
                             FirstName = "Eva",
                             LastName = "Johansson",
-                            Password = "demo123",
+                            PasswordHash = new byte[] { 100, 169, 102, 90, 189, 216, 160, 133, 182, 196, 140, 223, 78, 157, 125, 119, 146, 68, 156, 185, 198, 189, 51, 178, 129, 129, 39, 99, 194, 155, 159, 170 },
+                            PasswordSalt = new byte[] { 34, 152, 166, 231, 9, 218, 128, 96, 111, 15, 154, 204, 60, 168, 191, 85 },
                             PhoneNumber = "0701000003",
                             RestaurantId = 1
                         },
                         new
                         {
                             EmployeeId = 4,
+                            CanManageEmployees = false,
                             Email = "oskar.lind@restonation.se",
                             EmployeeType = "Waiter",
                             FirstName = "Oskar",
                             LastName = "Lind",
-                            Password = "demo123",
+                            PasswordHash = new byte[] { 227, 252, 149, 129, 199, 40, 93, 174, 101, 14, 213, 254, 233, 86, 209, 248, 179, 3, 73, 161, 185, 142, 213, 85, 16, 241, 12, 116, 75, 85, 153, 16 },
+                            PasswordSalt = new byte[] { 34, 125, 6, 169, 140, 23, 120, 11, 133, 231, 247, 69, 42, 4, 118, 46 },
                             PhoneNumber = "0701000004",
                             RestaurantId = 1
                         },
                         new
                         {
                             EmployeeId = 5,
+                            CanManageEmployees = false,
                             Email = "maria.svensson@restonation.se",
                             EmployeeType = "Waiter",
                             FirstName = "Maria",
                             LastName = "Svensson",
-                            Password = "demo123",
+                            PasswordHash = new byte[] { 218, 164, 172, 208, 130, 197, 39, 126, 227, 24, 18, 138, 181, 33, 145, 124, 246, 43, 167, 27, 245, 66, 2, 230, 177, 97, 107, 232, 114, 47, 151, 73 },
+                            PasswordSalt = new byte[] { 157, 23, 188, 247, 216, 91, 179, 218, 30, 114, 2, 20, 196, 240, 56, 24 },
                             PhoneNumber = "0701000005",
                             RestaurantId = 1
+                        },
+                        new
+                        {
+                            EmployeeId = 6,
+                            CanManageEmployees = true,
+                            Email = "love@restonation.se",
+                            EmployeeType = "Admin",
+                            FirstName = "Love",
+                            LastName = "Holmgren",
+                            PasswordHash = new byte[] { 86, 121, 65, 31, 159, 20, 232, 194, 183, 112, 42, 121, 111, 87, 122, 125, 19, 70, 230, 36, 10, 53, 118, 210, 5, 72, 18, 161, 226, 132, 134, 218 },
+                            PasswordSalt = new byte[] { 6, 211, 45, 97, 150, 56, 82, 179, 162, 118, 151, 33, 221, 219, 6, 205 },
+                            PhoneNumber = "0723010845",
+                            RestaurantId = 2
                         });
                 });
 
@@ -746,7 +778,7 @@ namespace Datalayer.Migrations
                             TableId = 1,
                             NumberOfSeats = 4,
                             RestaurantId = 1,
-                            Status = 1
+                            Status = 0
                         },
                         new
                         {
@@ -760,15 +792,15 @@ namespace Datalayer.Migrations
                             TableId = 3,
                             NumberOfSeats = 6,
                             RestaurantId = 2,
-                            Status = 1
+                            Status = 2
                         });
                 });
 
-            modelBuilder.Entity("Entities.Model.Employees.RegionalManager", b =>
+            modelBuilder.Entity("Entities.Model.Employees.Admin", b =>
                 {
                     b.HasBaseType("Entities.Model.Employee");
 
-                    b.HasDiscriminator().HasValue("RegionalManager");
+                    b.HasDiscriminator().HasValue("Admin");
                 });
 
             modelBuilder.Entity("Entities.Model.Employees.RestaurantManager", b =>
@@ -776,6 +808,13 @@ namespace Datalayer.Migrations
                     b.HasBaseType("Entities.Model.Employee");
 
                     b.HasDiscriminator().HasValue("RestaurantManager");
+                });
+
+            modelBuilder.Entity("Entities.Model.Employees.VD", b =>
+                {
+                    b.HasBaseType("Entities.Model.Employee");
+
+                    b.HasDiscriminator().HasValue("VD");
                 });
 
             modelBuilder.Entity("Entities.Model.Employees.Waiter", b =>
@@ -820,7 +859,7 @@ namespace Datalayer.Migrations
                     b.HasOne("Entities.Model.Restaurant", "Restaurant")
                         .WithMany("Employees")
                         .HasForeignKey("RestaurantId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Restaurant");

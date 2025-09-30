@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace Datalayer.Repositories.Interfaces
 {
-    public interface IRegionalManagerRepository : IRepository<RegionalManager>
+    public interface IVDRepository : IRepository<VD>
     {
     }
 }

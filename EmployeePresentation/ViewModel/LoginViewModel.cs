@@ -10,7 +10,7 @@ using System.Windows.Media.Imaging;
 namespace EmployeePresentation.ViewModel
 {
     /// <summary>
-    /// Hanterar logiken för inloggning och binder till vyn
+    /// Hanterar logiken för inloggning och binder till vyn.
     /// </summary>
     /// 
 

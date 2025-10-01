@@ -9,7 +9,7 @@ namespace Entities.Model
 
         // * -> 1 (många Tables per Restaurant)
         public int RestaurantId { get; set; }
-        public Restaurant Restaurant { get; set; }
+        public Restaurant Restaurant { get; set; } = null!;
 
         // 1 -> * (en Table kan ha flera Orders över tid)
         public ICollection<Order> Orders { get; set; } = new List<Order>();

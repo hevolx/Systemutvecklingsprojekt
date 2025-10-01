@@ -9,19 +9,15 @@ using System.Threading.Tasks;
 
 namespace Datalayer.Repositories
 {
-    public class RegionRepository : Repository<Region>, IRegionRepository
+    public class RegionRepository : Repository<Region, RestoNationContext>, IRegionRepository
     {
         public RegionRepository(RestoNationContext context)
             : base(context)
         {
         }
-        public RestoNationContext RestoNationContext
-        {
-            get { return Context as RestoNationContext; }
-        }
         public IEnumerable<Region> GetAllRegions()
         {
-            return RestoNationContext.Regions
+            return Context.Regions
                 .AsNoTracking()
                 .OrderBy(r => r.Name)
                 .ToList();

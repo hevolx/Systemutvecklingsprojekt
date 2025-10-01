@@ -8,15 +8,11 @@ using System.Threading.Tasks;
 
 namespace Datalayer.Repositories
 {
-    public class MenuItemRepository : Repository<MenuItem>, IMenuItemRepository
+    public class MenuItemRepository : Repository<MenuItem, RestoNationContext>, IMenuItemRepository
     {
         public MenuItemRepository(RestoNationContext context)
             : base(context)
         {
-        }
-        public RestoNationContext RestoNationContext
-        {
-            get { return Context as RestoNationContext; }
         }
     }
 }

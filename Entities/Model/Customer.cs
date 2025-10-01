@@ -13,10 +13,10 @@ namespace Entities.Model
             Silver = 40,
             Gold = 75
         }
-        // 1 -> * (många Bookings per Customer)
-        public ICollection<Booking> Bookings { get; set; }
+        // 1 -> 0..* (många Bookings per Customer), ska kunna vara nullable då en kund kan ha inga bokningar.
+        public ICollection<Booking>? Bookings { get; set; }
         public int RestaurantId { get; set; }
-        public Restaurant Restaurant { get; set; }
+        public Restaurant Restaurant { get; set; } = null!;
 
     }
 }

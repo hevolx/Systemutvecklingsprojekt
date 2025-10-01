@@ -10,11 +10,11 @@ namespace Entities.Model
         
         // * -> 1 (många OrderItem per Order)
         public int OrderId { get; set; }
-        public Order Order { get; set; }
+        public Order Order { get; set; } = null!;
 
         // * -> 1 (många OrderItem per MenuItem)
         public int MenuItemId { get; set; }
-        public MenuItem MenuItem { get; set; }
+        public MenuItem MenuItem { get; set; } = null!;
 
         public int Quantity { get; set; }
 

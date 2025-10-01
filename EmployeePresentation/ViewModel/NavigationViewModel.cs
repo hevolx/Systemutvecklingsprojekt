@@ -19,9 +19,24 @@ namespace EmployeePresentation.ViewModel
         ///  Alla commands här använder sig av navigation service för att följa dependency inversion
         /// </summary>
         [RelayCommand]
-        private void NavigateToMemberMenu()
+        private void NavigateToAdminView()
         {
-            _navigationService.NavigateToEmployeeMenu();
+            _navigationService.NavigateToAdminView();
+        }
+        [RelayCommand]
+        private void NavigateToWaiterView()
+        {
+            _navigationService.NavigateToWaiterView();
+        }
+        [RelayCommand]
+        private void NavigateToRestaurantManagerView()
+        {
+            _navigationService.NavigateToRestaurantManagerView();
+        }
+        [RelayCommand]
+        private void NavigateToVDView()
+        {
+            _navigationService.NavigateToVDView();
         }
 
         /// <summary>

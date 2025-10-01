@@ -8,15 +8,11 @@ using System.Threading.Tasks;
 
 namespace Datalayer.Repositories
 {
-    public class OrderItemRepository : Repository<OrderItem>, IOrderItemRepository
+    public class OrderItemRepository : Repository<OrderItem, RestoNationContext>, IOrderItemRepository
     {
         public OrderItemRepository(RestoNationContext context)
             : base(context)
         {
-        }
-        public RestoNationContext RestoNationContext
-        {
-            get { return Context as RestoNationContext; }
         }
     }
 }

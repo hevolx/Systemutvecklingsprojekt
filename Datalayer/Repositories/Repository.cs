@@ -1,4 +1,5 @@
 ﻿using Datalayer.Repositories.Interfaces;
+using Entities.Model.Employees;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -7,54 +8,77 @@ using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
+
 namespace Datalayer.Repositories
 {
-    /// <summary>
-    /// Detta är en generisk repository klass och som bygger på CRUD operationer.
-    /// Repository-klasser ärver från denna generiska repository och därmed ärver dess funktionalitet.
-    /// </summary>
-    public class Repository<T> : IRepository<T> where T : class
+    public class Repository<TEntity, TContext> : IRepository<TEntity>
+        where TEntity : class
+        where TContext : DbContext
     {
-        protected readonly DbContext Context;
+        protected readonly TContext Context;
 
-        public Repository(DbContext context)
+        public Repository(TContext context)
         {
             Context = context;
         }
 
-        public void Add(T entity)
+        public IEnumerable<TEntity> GetAll()
         {
-            Context.Set<T>().Add(entity);
+            return Context.Set<TEntity>().ToList();
         }
 
-        public void AddRange(IEnumerable<T> entities)
+        public TEntity? Get(int id)
         {
-            Context.Set<T>().AddRange(entities);
+            return Context.Set<TEntity>().Find(id);
         }
 
-        public IEnumerable<T> Find(Expression<Func<T, bool>> predicate)
+        public IEnumerable<TEntity> Find(Expression<Func<TEntity, bool>> predicate)
         {
-            return Context.Set<T>().Where(predicate);
+            return Context.Set<TEntity>().Where(predicate);
         }
 
-        public T Get(int id)
+        public void Add(TEntity entity)
         {
-            return Context.Set<T>().Find(id);
+            if (entity is null) 
+            {
+                throw new ArgumentNullException(nameof(entity));
+            } else
+            {
+                Context.Set<TEntity>().Add(entity);
+            }
         }
 
-        public IEnumerable<T> GetAll()
+        public void AddRange(IEnumerable<TEntity> entities)
         {
-            return Context.Set<T>().ToList();
+            if (entities is null)
+            {
+                throw new ArgumentNullException(nameof(entities));
+            } else
+            {
+                Context.Set<TEntity>().AddRange(entities);
+            }
         }
 
-        public void Remove(T entity)
+        public void Remove(TEntity entity)
         {
-            Context.Set<T>().Remove(entity);
+            if (entity is null)
+            {
+                throw new ArgumentNullException(nameof(entity));
+            } else
+            {
+                Context.Set<TEntity>().Remove(entity);
+            }
         }
 
-        public void RemoveRange(IEnumerable<T> entities)
+        public void RemoveRange(IEnumerable<TEntity> entities)
         {
-            Context.Set<T>().RemoveRange(entities);
+            if (entities is null)
+            {
+                throw new ArgumentNullException(nameof(entities));
+            } else
+            {
+                Context.Set<TEntity>().RemoveRange(entities);
+            }
         }
     }
 }

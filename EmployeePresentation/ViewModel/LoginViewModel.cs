@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.Services;
 using Entities.Model;
+using Entities.Model.Employees;
 using Microsoft.EntityFrameworkCore.ChangeTracking.Internal;
 using System.Collections.ObjectModel;
 using System.Security;
@@ -20,7 +21,6 @@ namespace EmployeePresentation.ViewModel
         #region "Controller"
         //private readonly IFileDialogService _fileDialogService;
         private readonly DataLoaderService _dataLoaderService;
-        private readonly NavigationService _navigationService;
         private readonly MessageService _messageService;
         #endregion
 
@@ -28,7 +28,7 @@ namespace EmployeePresentation.ViewModel
         [ObservableProperty] 
         private string employeeId = string.Empty;
 
-        public SecureString SecurePassword { private get; set; }
+        public SecureString? SecurePassword { private get; set; }
 
         [ObservableProperty]
         private string windowTitle = "Login";
@@ -51,20 +51,10 @@ namespace EmployeePresentation.ViewModel
         {
             // Services
             _dataLoaderService = new DataLoaderService();
-            _navigationService = new NavigationService();
             _messageService = new MessageService();
 
             // Metoder
             LoadInitialData();
-            // Initialisera
-            /* RegisterMember = new Employee
-             {
-                 FirstName = string.Empty,
-                 LastName = string.Empty,
-                 Password = string.Empty,
-                 PhoneNumber = string.Empty,
-                 Email = string.Empty
-             };*/
         }
         #endregion
 
@@ -207,13 +197,13 @@ namespace EmployeePresentation.ViewModel
         [RelayCommand]
         private void Login()
         {
-            if (string.IsNullOrWhiteSpace(employeeId))
+            if (string.IsNullOrWhiteSpace(EmployeeId))
             {
                 _messageService.ShowErrorMessage("Anställningsnummer saknas.");
                 return;
             }
 
-            if (!int.TryParse(employeeId, out var parsedEmployeeId))
+            if (!int.TryParse(EmployeeId, out var parsedEmployeeId))
             {
                 _messageService.ShowErrorMessage("Anställningsnummer måste vara ett tal.");
                 return;
@@ -225,37 +215,41 @@ namespace EmployeePresentation.ViewModel
                 return;
             }
 
-            Employee? authenticatedEmployee =
-                _dataLoaderService._loginController.AuthenticateUser(parsedEmployeeId, SecurePassword);
+            Employee? authenticatedEmployee = _dataLoaderService._loginController.AuthenticateUser(parsedEmployeeId, SecurePassword);
 
-            if (authenticatedEmployee is Employee employee)
-            {
-                SessionManagerService.Instance.CurrentUser = employee;
-                _messageService.ShowSuccessMessage($"Logged in successfully as {employee.FullName}");
-                _navigationService.NavigateToEmployeeMenu();
-            }
-            else
+            if (authenticatedEmployee is null)
             {
                 _messageService.ShowErrorMessage("Fel anställningsnummer eller lösenord.");
+                return;
             }
+
+            SessionManagerService.Instance.CurrentUser = authenticatedEmployee;
+            _messageService.ShowSuccessMessage($"Inloggad som {authenticatedEmployee.FirstName} {authenticatedEmployee.LastName}");
+
+            NavigateByRole(authenticatedEmployee);
         }
 
-
-        //[RelayCommand]
-        //private void BackToWelcome()
-        //{
-        //    IsWelcomeMode = true;
-        //    IsLoginMode = false;
-        //    IsRegisterMode = false;
-        //    WindowTitle = "VOLUME UP YOUR BODY GOALS";
-        //    ClearFields();
-        //}
-
-        //[RelayCommand]
-        //private void CancelRegister()
-        //{
-        //    BackToWelcome();
-        //}
+        private void NavigateByRole(Employee employee)
+        {
+            switch (employee)
+            {
+                case Waiter:
+                    _navigationService.NavigateToWaiterView();
+                    break;
+                case RestaurantManager:
+                    _navigationService.NavigateToRestaurantManagerView();
+                    break;
+                case VD:
+                    _navigationService.NavigateToVDView();
+                    break;
+                case Admin:
+                    _navigationService.NavigateToAdminView();
+                    break;
+                default:
+                    _messageService.ShowErrorMessage($"{employee.FullName} saknar behörighet");
+                    break;
+            }
+        }
 
         #endregion
     }

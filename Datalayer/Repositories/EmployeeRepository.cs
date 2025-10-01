@@ -9,24 +9,31 @@ using System.Threading.Tasks;
 
 namespace Datalayer.Repositories
 {
-    public class EmployeeRepository : Repository<Employee>, IEmployeeRepository
+    public class EmployeeRepository : Repository<Employee, RestoNationContext>, IEmployeeRepository
     {
         public EmployeeRepository(RestoNationContext context)
             : base(context)
         {
         }
-        public RestoNationContext RestoNationContext
-        {
-            get { return Context as RestoNationContext; }
-        }
+        // Plan (pseudokod):
+        // 1. Hämta anställda (Employees) inklusive relaterad Restaurant och Region med Include/ThenInclude och AsNoTracking.
+        // 2. Hitta första anställd vars EmployeeId matchar inparametern employeeId.
+        // 3. Om ingen hittas: kasta InvalidOperationException för att garantera att metoden inte returnerar null (eliminerar CS8603/CS8602-varningar senare).
+        // 4. Returnera den hittade anställda.
         public Employee GetEmployeeStandardRestaurant(int employeeId)
         {
-            return RestoNationContext.Employees
+            var employee = Context.Employees
                 .Include(e => e.Restaurant)
                     .ThenInclude(r => r.Region)
                 .AsNoTracking()
                 .FirstOrDefault(e => e.EmployeeId == employeeId);
-        }
 
+            if (employee is null)
+            {
+                throw new InvalidOperationException($"Employee with id {employeeId} was not found.");
+            }
+
+            return employee;
+        }
     }
 }

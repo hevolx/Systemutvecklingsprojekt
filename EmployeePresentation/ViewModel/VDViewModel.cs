@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using Entities.Model;
 using EmployeePresentation.Services;
 using System.Windows.Media.Imaging;
+using Entities.Model.Employees;
 
 namespace EmployeePresentation.ViewModel
 {
@@ -12,7 +13,7 @@ namespace EmployeePresentation.ViewModel
     /// 
 
     // ViewModelBase är en klass som ärver från ObservableObject och implementerar INotifyPropertyChanged
-    public partial class WaiterMenuViewModel : NavigationViewModel
+    public partial class VDViewModel : NavigationViewModel
 
     {
         #region "Controller"
@@ -22,15 +23,28 @@ namespace EmployeePresentation.ViewModel
 
         #region "Properties"
         [ObservableProperty]
-        private string windowTitle = "VOLUME UP YOUR BODY GOALS";
+        private string windowTitle;
+
+        [ObservableProperty]
+        private VD? vD;
         #endregion
 
         #region "Constructor"
-        public WaiterMenuViewModel()
+        public VDViewModel()
         {
             // Services
             _messageService = new MessageService();
             _dataLoaderService = new DataLoaderService();
+        }
+
+        public VDViewModel(VD? vD)
+           : this()
+        {
+            VD = vD;
+            if (VD != null)
+            {
+                WindowTitle = $"Välkommen till VD-vyn, {VD?.FullName}";
+            }
         }
         #endregion
 

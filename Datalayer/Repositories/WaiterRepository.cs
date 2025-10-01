@@ -9,15 +9,11 @@ using System.Threading.Tasks;
 
 namespace Datalayer.Repositories
 {
-    public class WaiterRepository : Repository<Waiter>, IWaiterRepository
+    public class WaiterRepository : Repository<Waiter, RestoNationContext>, IWaiterRepository
     {
         public WaiterRepository(RestoNationContext context)
             : base(context)
         {
-        }
-        public RestoNationContext RestoNationContext
-        {
-            get { return Context as RestoNationContext; }
         }
     }
 }

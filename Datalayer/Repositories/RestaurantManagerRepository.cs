@@ -8,15 +8,11 @@ using System.Threading.Tasks;
 
 namespace Datalayer.Repositories
 {
-    public class RestaurantManagerRepository : Repository<RestaurantManager>, IRestaurantManagerRepository
+    public class RestaurantManagerRepository : Repository<RestaurantManager, RestoNationContext>, IRestaurantManagerRepository
     {
         public RestaurantManagerRepository(RestoNationContext context)
             : base(context)
         {
-        }
-        public RestoNationContext RestoNationContext
-        {
-            get { return Context as RestoNationContext; }
         }
     }
 }

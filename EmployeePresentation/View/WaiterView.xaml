@@ -14,6 +14,13 @@
 
 
     <Grid>
-        
+        <Border Grid.Column="1" Background="#1c2227" Padding="5" Width="120" Height="60" Margin="5" CornerRadius="10" HorizontalAlignment="Left">
+            <Button Cursor="Hand" Name="LogoutButton" Command="{Binding LogoutCommand}">
+                <StackPanel>
+                    <Image Source="/Images/logout-white.png" Width="24" Height="24" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Logout" Foreground="White" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                </StackPanel>
+            </Button>
+        </Border>
     </Grid>
 </Window>

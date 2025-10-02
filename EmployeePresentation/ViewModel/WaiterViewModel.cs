@@ -48,6 +48,11 @@ namespace EmployeePresentation.ViewModel
         #endregion
 
         #region "Commands"
+        [RelayCommand]
+        private void LogoutCommand()
+        {
+            _navigationService.LogOut();
+        }
         #endregion
     }
 }

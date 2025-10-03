@@ -17,9 +17,9 @@ namespace EmployeePresentation.View
     /// <summary>
     /// Interaction logic for WaiterMenuView.xaml
     /// </summary>
-    public partial class WaiterMenuView : Window
+    public partial class WaiterView : Window
     {
-        public WaiterMenuView()
+        public WaiterView()
         {
             InitializeComponent();
         }

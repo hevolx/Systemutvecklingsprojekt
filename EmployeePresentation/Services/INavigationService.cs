@@ -2,7 +2,10 @@
 {
     public interface INavigationService
     {
-        void NavigateToEmployeeMenu();
+        void NavigateToAdminView();
+        void NavigateToWaiterView();
+        void NavigateToRestaurantManagerView();
+        void NavigateToVDView();
         void LogOut();
     }
 }

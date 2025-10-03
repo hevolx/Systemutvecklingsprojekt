@@ -9,7 +9,7 @@ namespace Entities.Model
 
         // * -> 1 (många restauranger per region)
         public required int RegionId { get; set; }
-        public Region Region { get; set; }
+        public Region Region { get; set; } = null!;
         public required string Name { get; set; }
         public required string Address { get; set; }
         public required string OpeningHours { get; set; }
@@ -17,7 +17,7 @@ namespace Entities.Model
         public ICollection<Table> Tables { get; set; } = new List<Table>();
         public ICollection<Booking> Bookings { get; set; } = new List<Booking>();
         public ICollection<Customer> Customers { get; set; } = new List<Customer>();
-        public ICollection<RestaurantMenuItem> RestaurantMenuItems { get; set; }
+        public required ICollection<RestaurantMenuItem> RestaurantMenuItems { get; set; }
 
     }
 }

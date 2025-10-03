@@ -46,10 +46,10 @@ namespace Entities.Model
         #endregion
 
         public required int RestaurantId { get; set; }
-        public Restaurant Restaurant { get; set; }
+        public Restaurant Restaurant { get; set; } = null!;
 
-        // Employee has many Loggings 1..* <-> Logging has one Employee 1..1
-        public ICollection<Logging> Loggings { get; set; }
+        // Employee has many Loggings 1..* <-> Logging has one Employee 1..1, ska kunna vara nullable då en anställd kan ha inga loggar.
+        public ICollection<Logging>? Loggings { get; set; }
 
     }
 }

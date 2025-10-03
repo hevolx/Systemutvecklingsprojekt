@@ -1,4 +1,5 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
+using EmployeePresentation.Services;
 using System.ComponentModel;
 
 namespace EmployeePresentation.ViewModel
@@ -9,8 +10,11 @@ namespace EmployeePresentation.ViewModel
     /// </summary>
     public abstract class ViewModelBase : ObservableObject
     {
+        private readonly NavigationService? _navigationService;
         public event PropertyChangedEventHandler? PropertyChanged;
-        public void OnPropertyChanged(string property) =>
+        public void OnPropertyChanged(string property)
+        {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(property));
+        }
     }
 }

@@ -8,15 +8,15 @@ using System.Threading.Tasks;
 
 namespace Datalayer.Repositories
 {
-    public class AdminRepository : Repository<Admin>, IAdminRepository
+    public class AdminRepository : Repository<Admin, RestoNationContext>, IAdminRepository
     {
         public AdminRepository(RestoNationContext context)
             : base(context)
         {
         }
-        public RestoNationContext RestoNationContext
-        {
-            get { return Context as RestoNationContext; }
-        }
+        // Add Admin specific query methods here if needed, using strongly typed Context.
+        // Example:
+        // public IEnumerable<Admin> GetActiveAdmins() => Context.Set<Admin>().Where(a => a.IsActive);
     }
+   
 }

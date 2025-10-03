@@ -32,6 +32,14 @@ namespace Datalayer
         public UnitOfWork()
             : this(new RestoNationContext())
         {
+        }
+
+        // Konstruktor som tar emot en databas och sätter den till _context
+        // Initialiserar samtliga repositories
+        public UnitOfWork(RestoNationContext context)
+        {
+            _context = context;
+
             Bookings = new BookingRepository(_context);
             Customers = new CustomerRepository(_context);
             Loggings = new LoggingRepository(_context);
@@ -39,6 +47,7 @@ namespace Datalayer
             OrderItems = new OrderItemRepository(_context);
             Orders = new OrderRepository(_context);
             Admins = new AdminRepository(_context);
+            VDs = new VDRepository(_context);
             Regions = new RegionRepository(_context);
             RestaurantManagers = new RestaurantManagerRepository(_context);
             RestaurantMenuItems = new RestaurantMenuItemRepository(_context);
@@ -46,13 +55,6 @@ namespace Datalayer
             Tables = new TableRepository(_context);
             Waiters = new WaiterRepository(_context);
             Employees = new EmployeeRepository(_context);
-        }
-
-        // Konstruktor som tar emot en databas och sätter den till _context
-        // Detta går så att databasen kan användas i UnitOfWork
-        public UnitOfWork(RestoNationContext context)
-        {
-            _context = context;
         }
 
         //Metod som används för att släppa databasen när den inte längre används.

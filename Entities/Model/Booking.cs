@@ -9,10 +9,10 @@ namespace Entities.Model
 
         // * -> 1 (många Bookings per Customer)
         public int CustomerId { get; set; }
-        public Customer Customer { get; set; }
+        public Customer Customer { get; set; } = null!;
 
         public int RestaurantId { get; set; }
-        public Restaurant Restaurant { get; set; }
+        public Restaurant Restaurant { get; set; } = null!;
 
         public required DateOnly Date { get; set; }
         public int NumberOfGuests { get; set; }

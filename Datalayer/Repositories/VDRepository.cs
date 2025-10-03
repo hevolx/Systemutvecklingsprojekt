@@ -8,15 +8,11 @@ using System.Threading.Tasks;
 
 namespace Datalayer.Repositories
 {
-    public class VDRepository : Repository<VD>, IVDRepository
+    public class VDRepository : Repository<VD, RestoNationContext>, IVDRepository
     {
         public VDRepository(RestoNationContext context)
             : base(context)
         {
-        }
-        public RestoNationContext RestoNationContext
-        {
-            get { return Context as RestoNationContext; }
         }
     }
 }

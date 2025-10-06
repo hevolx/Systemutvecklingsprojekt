@@ -9,5 +9,7 @@ namespace Datalayer.Repositories.Interfaces
 {
     public interface ITableRepository : IRepository<Table>
     {
+        void UpdateTablePositions(IEnumerable<Table> tables);
+        bool TablesNeedPositioning(IEnumerable<Table> tables);
     }
 }

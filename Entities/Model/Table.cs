@@ -17,6 +17,11 @@ namespace Entities.Model
         public required int NumberOfSeats { get; set; }
         public TableStatus Status { get; set; }
 
+        // Position på bordskarta
+        public int TableNumber { get; set; }
+        public int GridRow { get; set; }
+        public int GridColumn { get; set; }
+
         public enum TableStatus
         {
             Ledigt, // Ingen bokning vid tillfället på bordet

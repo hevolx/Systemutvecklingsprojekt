@@ -1,4 +1,5 @@
 using Businesslayer;
+using Businesslayer.Controller;
 using Entities.Model;
 using System.Windows;
 
@@ -10,12 +11,47 @@ namespace EmployeePresentation.Services
         public readonly EmployeeController _employeeController;
         public readonly RegionController _regionController;
         public readonly RestaurantController _restaurantController;
+        public readonly TableController _tableController;
+
         public DataLoaderService()
         {
             _loginController = ControllerLoaderService._loginController;
             _employeeController = ControllerLoaderService._employeeController; 
             _regionController = ControllerLoaderService._regionController;
             _restaurantController = ControllerLoaderService._restaurantController;
+            _tableController = ControllerLoaderService._tableController;
+        }
+
+        /// <summary>
+        /// Hämtar en restaurang med alla dess bord
+        /// </summary>
+        public Restaurant? GetRestaurantWithTables(int restaurantId)
+        {
+            return _restaurantController.GetRestaurantWithTables(restaurantId);
+        }
+
+        /// <summary>
+        /// Hämtar sorterade bord för en restaurang
+        /// </summary>
+        public IEnumerable<Table> GetSortedTablesForRestaurant(int restaurantId)
+        {
+            return _restaurantController.GetSortedTablesForRestaurant(restaurantId);
+        }
+
+        /// <summary>
+        /// Kontrollerar om borden behöver få positioner tilldelade
+        /// </summary>
+        public bool TablesNeedPositioning(IEnumerable<Table> tables)
+        {
+            return _tableController.TablesNeedPositioning(tables);
+        }
+
+        /// <summary>
+        /// Sparar bordpositioner till databasen
+        /// </summary>
+        public void SaveTablePositions(IEnumerable<Table> tables)
+        {
+            _tableController.UpdateTablePositions(tables);
         }
 
         /// <summary>

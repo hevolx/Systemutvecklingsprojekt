@@ -34,5 +34,25 @@ namespace Datalayer.Repositories
                 .OrderBy(r => r.Name)
                 .ToList();
         }
+
+        public Restaurant? GetRestaurantWithTables(int restaurantId)
+        {
+            return Context.Restaurants
+                .Include(r => r.Tables)
+                .AsNoTracking()
+                .FirstOrDefault(r => r.RestaurantId == restaurantId);
+        }
+
+        /// <summary>
+        /// Hämtar sorterade bord för en restaurang, sorterade efter bordsnummer
+        /// </summary>
+        public IEnumerable<Table> GetSortedTablesForRestaurant(int restaurantId)
+        {
+            return Context.Tables
+                .AsNoTracking()
+                .Where(t => t.RestaurantId == restaurantId)
+                .OrderBy(t => t.TableNumber)
+                .ToList();
+        }
     }
 }

@@ -27,6 +27,9 @@ namespace EmployeePresentation.ViewModel
 
         [ObservableProperty]
         private RestaurantManager? restaurantManager;
+
+        [ObservableProperty]
+        private StatisticsViewModel statisticsViewModel = new StatisticsViewModel();
         #endregion
 
         #region "Constructor"
@@ -44,6 +47,7 @@ namespace EmployeePresentation.ViewModel
             if (RestaurantManager != null)
             {
                 WindowTitle = $"Välkommen restaurangchef, {RestaurantManager?.FullName} till din restaurangd {RestaurantManager?.Restaurant.Name}";
+                LoadStatistics();
             }
         }
         #endregion
@@ -53,6 +57,15 @@ namespace EmployeePresentation.ViewModel
         private void LogoutCommand()
         {
             _navigationService.LogOut();
+        }
+
+        [RelayCommand]
+        private void LoadStatistics()
+        {
+            if (RestaurantManager != null)
+            {
+                this.statisticsViewModel.LoadStatistics(RestaurantManager);
+            }
         }
         #endregion
     }

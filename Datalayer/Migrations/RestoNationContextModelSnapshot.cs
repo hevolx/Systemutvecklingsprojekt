@@ -39,6 +39,9 @@ namespace Datalayer.Migrations
                     b.Property<int?>("Delivery")
                         .HasColumnType("int");
 
+                    b.Property<int?>("EmployeeId")
+                        .HasColumnType("int");
+
                     b.Property<int>("NumberOfGuests")
                         .HasColumnType("int");
 
@@ -51,6 +54,8 @@ namespace Datalayer.Migrations
                     b.HasKey("BookingId");
 
                     b.HasIndex("CustomerId");
+
+                    b.HasIndex("EmployeeId");
 
                     b.HasIndex("RestaurantId");
 
@@ -71,7 +76,39 @@ namespace Datalayer.Migrations
                             BookingId = 2,
                             CustomerId = 2,
                             Date = new DateOnly(2025, 1, 3),
+                            EmployeeId = 5,
                             NumberOfGuests = 4,
+                            RestaurantId = 1,
+                            Type = 0
+                        },
+                        new
+                        {
+                            BookingId = 3,
+                            CustomerId = 1,
+                            Date = new DateOnly(2025, 1, 5),
+                            EmployeeId = 4,
+                            NumberOfGuests = 3,
+                            RestaurantId = 1,
+                            Type = 0
+                        },
+                        new
+                        {
+                            BookingId = 4,
+                            CustomerId = 2,
+                            Date = new DateOnly(2025, 1, 7),
+                            Delivery = 0,
+                            EmployeeId = 5,
+                            NumberOfGuests = 2,
+                            RestaurantId = 1,
+                            Type = 1
+                        },
+                        new
+                        {
+                            BookingId = 5,
+                            CustomerId = 1,
+                            Date = new DateOnly(2025, 1, 10),
+                            EmployeeId = 4,
+                            NumberOfGuests = 6,
                             RestaurantId = 1,
                             Type = 0
                         });
@@ -86,7 +123,6 @@ namespace Datalayer.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CustomerId"));
 
                     b.Property<string>("Email")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("FirstName")
@@ -101,7 +137,6 @@ namespace Datalayer.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("PhoneNumber")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("RestaurantId")
@@ -150,7 +185,6 @@ namespace Datalayer.Migrations
                         .HasDefaultValue(false);
 
                     b.Property<string>("Email")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("EmployeeType")
@@ -175,7 +209,6 @@ namespace Datalayer.Migrations
                         .HasColumnType("binary(16)");
 
                     b.Property<string>("PhoneNumber")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("RestaurantId")
@@ -283,7 +316,7 @@ namespace Datalayer.Migrations
                     b.Property<DateTime>("DateTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("EmployeeId")
+                    b.Property<int>("EmployeeId")
                         .HasColumnType("int");
 
                     b.Property<string>("Event")
@@ -829,6 +862,11 @@ namespace Datalayer.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Entities.Model.Employee", "Employee")
+                        .WithMany("Bookings")
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Entities.Model.Restaurant", "Restaurant")
                         .WithMany("Bookings")
                         .HasForeignKey("RestaurantId")
@@ -836,6 +874,8 @@ namespace Datalayer.Migrations
                         .IsRequired();
 
                     b.Navigation("Customer");
+
+                    b.Navigation("Employee");
 
                     b.Navigation("Restaurant");
                 });
@@ -867,7 +907,8 @@ namespace Datalayer.Migrations
                     b.HasOne("Entities.Model.Employee", "Employee")
                         .WithMany("Loggings")
                         .HasForeignKey("EmployeeId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .IsRequired();
 
                     b.Navigation("Employee");
                 });
@@ -958,6 +999,8 @@ namespace Datalayer.Migrations
 
             modelBuilder.Entity("Entities.Model.Employee", b =>
                 {
+                    b.Navigation("Bookings");
+
                     b.Navigation("Loggings");
                 });
 

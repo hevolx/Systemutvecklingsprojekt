@@ -59,6 +59,7 @@ namespace EmployeePresentation.ViewModel
             _navigationService.LogOut();
         }
 
+        //Lägga till i navigationService?
         [RelayCommand]
         private void LoadStatistics()
         {

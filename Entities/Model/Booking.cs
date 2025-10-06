@@ -14,6 +14,10 @@ namespace Entities.Model
         public int RestaurantId { get; set; }
         public Restaurant Restaurant { get; set; } = null!;
 
+        // * -> 1 (många Bookings per Employee) - Anställd som skapade bokningen
+        public int? EmployeeId { get; set; }
+        public Employee? Employee { get; set; }
+
         public required DateOnly Date { get; set; }
         public int NumberOfGuests { get; set; }
         public BookingType Type { get; set; }

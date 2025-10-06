@@ -1,4 +1,5 @@
 using Datalayer;
+using Entities.Model.Employees;
 
 namespace EmployeePresentation.Services
 {
@@ -16,17 +17,14 @@ namespace EmployeePresentation.Services
 
         /// <summary>
         /// Hämtar antal bokningar per personal för en specifik restaurang
+        /// Visar endast Waiter och RestaurantManager då de är de som genomför bokningar
         /// </summary>
         public Dictionary<string, int> GetBookingsPerStaff(int restaurantId)
         {
-            // Hämta alla bokningar för restaurangen
-            var allBookings = _unitOfWork.Bookings.GetAll()
-                .Where(b => b.RestaurantId == restaurantId)
-                .ToList();
-
-            // Hämta alla anställda för restaurangen
+            // Hämta endast Waiters och RestaurantManagers för restaurangen
             var employees = _unitOfWork.Employees.GetAll()
-                .Where(e => e.RestaurantId == restaurantId)
+                .Where(e => e.RestaurantId == restaurantId && 
+                           (e is Waiter || e is RestaurantManager))
                 .ToList();
 
             // Skapa dictionary med anställda och deras bokningar
@@ -34,14 +32,12 @@ namespace EmployeePresentation.Services
 
             foreach (var employee in employees)
             {
-                // Hämta alla loggningar för bokningar av denna anställd
-                var employeeBookingLogs = _unitOfWork.Loggings.GetAll()
-                    .Where(l => l.EmployeeId == employee.EmployeeId && 
-                                l.Module == Entities.Model.Logging.LoggingModule.Booking)
-                    .ToList();
-
-                // Räkna antal bokningsrelaterade händelser för denna anställd
-                bookingsPerStaff[employee.FullName] = employeeBookingLogs.Count;
+                // Räkna bokningar direkt från Booking-tabellen med EmployeeId
+                int bookingCount = _unitOfWork.Bookings.GetAll()
+                    .Count(b => b.RestaurantId == restaurantId && 
+                                b.EmployeeId == employee.EmployeeId);
+                
+                bookingsPerStaff[employee.FullName] = bookingCount;
             }
 
             return bookingsPerStaff;

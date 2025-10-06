@@ -142,6 +142,13 @@ namespace Datalayer
                 .HasForeignKey(l => l.EmployeeId)
                 .OnDelete(DeleteBehavior.SetNull);
 
+            // Employee -> Bookings (bokningar skapade av anställd)
+            modelBuilder.Entity<Booking>()
+                .HasOne(b => b.Employee)
+                .WithMany(e => e.Bookings)
+                .HasForeignKey(b => b.EmployeeId)
+                .OnDelete(DeleteBehavior.SetNull);
+
             // ------------ Regions ------------
             modelBuilder.Entity<Region>().HasData(
                 new { RegionId = 1, Name = "Södra Sverige" },
@@ -260,8 +267,11 @@ namespace Datalayer
 
             // ------------ Bookings ------------
             modelBuilder.Entity<Booking>().HasData(
-                new { BookingId = 1, CustomerId = 1, RestaurantId = 2, Date = new DateOnly(2025, 01, 02), NumberOfGuests = 2, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null },
-                new { BookingId = 2, CustomerId = 2, RestaurantId = 1, Date = new DateOnly(2025, 01, 03), NumberOfGuests = 4, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null }
+                new { BookingId = 1, CustomerId = 1, RestaurantId = 2, EmployeeId = (int?)null, Date = new DateOnly(2025, 01, 02), NumberOfGuests = 2, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null },
+                new { BookingId = 2, CustomerId = 2, RestaurantId = 1, EmployeeId = 5, Date = new DateOnly(2025, 01, 03), NumberOfGuests = 4, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null },
+                new { BookingId = 3, CustomerId = 1, RestaurantId = 1, EmployeeId = 4, Date = new DateOnly(2025, 01, 05), NumberOfGuests = 3, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null },
+                new { BookingId = 4, CustomerId = 2, RestaurantId = 1, EmployeeId = 5, Date = new DateOnly(2025, 01, 07), NumberOfGuests = 2, Type = Booking.BookingType.Takeaway, Delivery = Booking.DeliveryService.Foodora },
+                new { BookingId = 5, CustomerId = 1, RestaurantId = 1, EmployeeId = 4, Date = new DateOnly(2025, 01, 10), NumberOfGuests = 6, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null }
             );
 
             // ------------ Logging ------------

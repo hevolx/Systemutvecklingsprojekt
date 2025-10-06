@@ -7,10 +7,14 @@
         xmlns:converters="clr-namespace:EmployeePresentation.Converter"
         xmlns:local="clr-namespace:EmployeePresentation.View"
         mc:Ignorable="d"
-        Title="{Binding WindowTitle}" Height="600" Width="1000">
+        Title="{Binding WindowTitle}" Height="650" Width="1000">
     <Window.DataContext>
         <viewmodels:RestaurantManagerViewModel/>
     </Window.DataContext>
+    
+    <Window.Resources>
+        <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+    </Window.Resources>
 
     <Grid>
         <Grid.RowDefinitions>
@@ -33,14 +37,142 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
             <!-- Titel -->
             <TextBlock Grid.Row="0" Text="Bokningsstatistik" FontSize="28" FontWeight="Bold" Margin="0,0,0,20" Foreground="#2c3e50"/>
 
+            <!-- Filter Sektion -->
+            <Border Grid.Row="1" Background="#ecf0f1" Padding="20" CornerRadius="10" Margin="0,0,0,20">
+                <StackPanel>
+                    <TextBlock Text="Filtrera statistik:" FontSize="16" FontWeight="SemiBold" Foreground="#2c3e50" Margin="0,0,0,10"/>
+                    
+                    <!-- Snabbfilter knappar -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,0,0,15">
+                        <!-- Alla Bokningar -->
+                        <Button Command="{Binding StatisticsViewModel.SetFilterAllCommand}" 
+                                Width="120" Height="40" Margin="0,0,10,0"
+                                Background="#3498db" Foreground="White" FontWeight="SemiBold" Cursor="Hand" BorderThickness="0">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}" CornerRadius="5" BorderThickness="0">
+                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#2980b9"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="📅" FontSize="16" Margin="0,0,5,0"/>
+                                <TextBlock Text="Alla" FontSize="14"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Senaste Veckan -->
+                        <Button Command="{Binding StatisticsViewModel.SetFilterWeekCommand}" 
+                                Width="140" Height="40" Margin="0,0,10,0"
+                                Background="#27ae60" Foreground="White" FontWeight="SemiBold" Cursor="Hand" BorderThickness="0">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}" CornerRadius="5" BorderThickness="0">
+                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#229954"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="📆" FontSize="16" Margin="0,0,5,0"/>
+                                <TextBlock Text="Senaste veckan" FontSize="14"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Senaste 30 Dagarna -->
+                        <Button Command="{Binding StatisticsViewModel.SetFilterMonthCommand}" 
+                                Width="150" Height="40"
+                                Background="#e67e22" Foreground="White" FontWeight="SemiBold" Cursor="Hand" BorderThickness="0">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}" CornerRadius="5" BorderThickness="0">
+                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#d35400"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="🗓️" FontSize="16" Margin="0,0,5,0"/>
+                                <TextBlock Text="Senaste 30 dagar" FontSize="14"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- Månadsväljare -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="📊 Specifik månad:" FontSize="14" FontWeight="SemiBold" Foreground="#2c3e50" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <ComboBox ItemsSource="{Binding StatisticsViewModel.AvailableMonths}"
+                                  SelectedItem="{Binding StatisticsViewModel.SelectedMonth, Mode=TwoWay}"
+                                  DisplayMemberPath="DisplayName"
+                                  Width="200"
+                                  Height="40"
+                                  FontSize="14"
+                                  Background="White"
+                                  BorderBrush="#9b59b6"
+                                  BorderThickness="2"
+                                  Padding="10,0,0,0"
+                                  VerticalContentAlignment="Center">
+                            <ComboBox.Style>
+                                <Style TargetType="ComboBox">
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="BorderBrush" Value="#8e44ad"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ComboBox.Style>
+                        </ComboBox>
+                    </StackPanel>
+                    
+                    <!-- Visa valt filter -->
+                    <TextBlock Text="{Binding StatisticsViewModel.FilterDescription, StringFormat='Visar: {0}'}" 
+                               FontSize="14" 
+                               Foreground="#7f8c8d" 
+                               Margin="0,10,0,0"
+                               FontStyle="Italic"/>
+                </StackPanel>
+            </Border>
+
             <!-- Total bokningar -->
-            <Border Grid.Row="1" Background="#2c3e50" Padding="20" CornerRadius="10" Margin="0,0,0,20">
+            <Border Grid.Row="2" Background="#2c3e50" Padding="20" CornerRadius="10" Margin="0,0,0,20">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -63,7 +195,7 @@
             </Border>
 
             <!-- Bokningar per personal -->
-            <Border Grid.Row="2" Background="#ecf0f1" Padding="20" CornerRadius="10">
+            <Border Grid.Row="3" Background="#ecf0f1" Padding="20" CornerRadius="10">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>

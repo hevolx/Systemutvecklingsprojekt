@@ -74,8 +74,8 @@ namespace Datalayer.Migrations
                     RestaurantId = table.Column<int>(type: "int", nullable: false),
                     FirstName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     LastName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Email = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Email = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -101,8 +101,8 @@ namespace Datalayer.Migrations
                     EmployeeType = table.Column<string>(type: "nvarchar(21)", maxLength: 21, nullable: false),
                     FirstName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     LastName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Email = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Email = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -170,6 +170,7 @@ namespace Datalayer.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     CustomerId = table.Column<int>(type: "int", nullable: false),
                     RestaurantId = table.Column<int>(type: "int", nullable: false),
+                    EmployeeId = table.Column<int>(type: "int", nullable: true),
                     Date = table.Column<DateOnly>(type: "date", nullable: false),
                     NumberOfGuests = table.Column<int>(type: "int", nullable: false),
                     Type = table.Column<int>(type: "int", nullable: false),
@@ -184,6 +185,12 @@ namespace Datalayer.Migrations
                         principalTable: "Customers",
                         principalColumn: "CustomerId",
                         onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Bookings_Employees_EmployeeId",
+                        column: x => x.EmployeeId,
+                        principalTable: "Employees",
+                        principalColumn: "EmployeeId",
+                        onDelete: ReferentialAction.SetNull);
                     table.ForeignKey(
                         name: "FK_Bookings_Restaurants_RestaurantId",
                         column: x => x.RestaurantId,
@@ -336,6 +343,11 @@ namespace Datalayer.Migrations
                 values: new object[] { 6, true, "love@restonation.se", "Admin", "Love", "Holmgren", new byte[] { 86, 121, 65, 31, 159, 20, 232, 194, 183, 112, 42, 121, 111, 87, 122, 125, 19, 70, 230, 36, 10, 53, 118, 210, 5, 72, 18, 161, 226, 132, 134, 218 }, new byte[] { 6, 211, 45, 97, 150, 56, 82, 179, 162, 118, 151, 33, 221, 219, 6, 205 }, "0723010845", 2 });
 
             migrationBuilder.InsertData(
+                table: "Employees",
+                columns: new[] { "EmployeeId", "Email", "EmployeeType", "FirstName", "LastName", "PasswordHash", "PasswordSalt", "PhoneNumber", "RestaurantId" },
+                values: new object[] { 7, "sam@restonation.se", "Waiter", "Sam", "Airey", new byte[] { 86, 121, 65, 31, 159, 20, 232, 194, 183, 112, 42, 121, 111, 87, 122, 125, 19, 70, 230, 36, 10, 53, 118, 210, 5, 72, 18, 161, 226, 132, 134, 218 }, new byte[] { 6, 211, 45, 97, 150, 56, 82, 179, 162, 118, 151, 33, 221, 219, 6, 205 }, "0723290787", 2 });
+
+            migrationBuilder.InsertData(
                 table: "RestaurantMenuItems",
                 columns: new[] { "RestaurantMenuItemId", "MenuItemId", "RestaurantId" },
                 values: new object[,]
@@ -368,11 +380,15 @@ namespace Datalayer.Migrations
 
             migrationBuilder.InsertData(
                 table: "Bookings",
-                columns: new[] { "BookingId", "CustomerId", "Date", "Delivery", "NumberOfGuests", "RestaurantId", "Type" },
+                columns: new[] { "BookingId", "CustomerId", "Date", "Delivery", "EmployeeId", "NumberOfGuests", "RestaurantId", "Type" },
                 values: new object[,]
                 {
-                    { 1, 1, new DateOnly(2025, 1, 2), null, 2, 2, 0 },
-                    { 2, 2, new DateOnly(2025, 1, 3), null, 4, 1, 0 }
+                    { 1, 1, new DateOnly(2025, 10, 2), null, 7, 2, 2, 0 },
+                    { 2, 2, new DateOnly(2025, 1, 3), null, 5, 4, 1, 0 },
+                    { 3, 1, new DateOnly(2025, 1, 5), null, 4, 3, 1, 0 },
+                    { 4, 2, new DateOnly(2025, 1, 7), 0, 5, 2, 1, 1 },
+                    { 5, 1, new DateOnly(2025, 1, 10), null, 4, 6, 1, 0 },
+                    { 6, 2, new DateOnly(2025, 10, 6), null, 7, 4, 2, 0 }
                 });
 
             migrationBuilder.InsertData(
@@ -390,7 +406,8 @@ namespace Datalayer.Migrations
                 values: new object[,]
                 {
                     { 1, null, new DateTime(2025, 1, 1, 12, 0, 0, 0, DateTimeKind.Utc), 4, 1 },
-                    { 2, null, new DateTime(2025, 1, 1, 12, 10, 0, 0, DateTimeKind.Utc), 5, 2 }
+                    { 2, null, new DateTime(2025, 1, 1, 12, 10, 0, 0, DateTimeKind.Utc), 5, 2 },
+                    { 3, null, new DateTime(2025, 10, 5, 13, 30, 0, 0, DateTimeKind.Utc), 7, 3 }
                 });
 
             migrationBuilder.InsertData(
@@ -400,13 +417,21 @@ namespace Datalayer.Migrations
                 {
                     { 1, 1, 1, 1 },
                     { 2, 2, 1, 2 },
-                    { 3, 3, 2, 1 }
+                    { 3, 3, 2, 1 },
+                    { 4, 6, 3, 2 },
+                    { 5, 7, 3, 1 },
+                    { 6, 11, 3, 3 }
                 });
 
             migrationBuilder.CreateIndex(
                 name: "IX_Bookings_CustomerId",
                 table: "Bookings",
                 column: "CustomerId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Bookings_EmployeeId",
+                table: "Bookings",
+                column: "EmployeeId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Bookings_RestaurantId",

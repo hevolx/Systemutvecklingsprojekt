@@ -193,6 +193,11 @@ namespace Datalayer
                     EmployeeId = 6, FirstName = "Love", LastName = "Holmgren", PhoneNumber = "0723010845", Email = "love@restonation.se", RestaurantId = 2, EmployeeType = "Admin", CanManageEmployees = true,
                     PasswordSalt = Convert.FromBase64String("BtMtYZY4UrOidpch3dsGzQ=="),
                     PasswordHash = Convert.FromBase64String("VnlBH58U6MK3cCp5b1d6fRNG5iQKNXbSBUgSoeKEhto="),
+                },               
+                new { 
+                    EmployeeId = 7, FirstName = "Sam", LastName = "Airey", PhoneNumber = "0723290787", Email = "sam@restonation.se", RestaurantId = 2, EmployeeType = "Waiter", CanManageEmployees = false,
+                    PasswordSalt = Convert.FromBase64String("BtMtYZY4UrOidpch3dsGzQ=="),
+                    PasswordHash = Convert.FromBase64String("VnlBH58U6MK3cCp5b1d6fRNG5iQKNXbSBUgSoeKEhto="),
                 }
             );
 
@@ -252,26 +257,32 @@ namespace Datalayer
             // ------------ Orders ------------
             var orderCreated1 = new DateTime(2025, 01, 01, 12, 00, 00, DateTimeKind.Utc);
             var orderCreated2 = new DateTime(2025, 01, 01, 12, 10, 00, DateTimeKind.Utc);
+            var orderCreated3 = new DateTime(2025, 10, 05, 13, 30, 00, DateTimeKind.Utc);
 
             modelBuilder.Entity<Order>().HasData(
                 new { OrderId = 1, EmployeeId = 4, TableId = 1, CreatedAt = orderCreated1, ClosedAt = (DateTime?)null },
-                new { OrderId = 2, EmployeeId = 5, TableId = 2, CreatedAt = orderCreated2, ClosedAt = (DateTime?)null }
+                new { OrderId = 2, EmployeeId = 5, TableId = 2, CreatedAt = orderCreated2, ClosedAt = (DateTime?)null },
+                new { OrderId = 3, EmployeeId = 7, TableId = 3, CreatedAt = orderCreated3, ClosedAt = (DateTime?)null }
             );
 
             // ------------ OrderItems ------------
             modelBuilder.Entity<OrderItem>().HasData(
                 new { OrderItemId = 1, OrderId = 1, MenuItemId = 1, Quantity = 1 },
                 new { OrderItemId = 2, OrderId = 1, MenuItemId = 2, Quantity = 2 },
-                new { OrderItemId = 3, OrderId = 2, MenuItemId = 3, Quantity = 1 }
+                new { OrderItemId = 3, OrderId = 2, MenuItemId = 3, Quantity = 1 },
+                new { OrderItemId = 4, OrderId = 3, MenuItemId = 6, Quantity = 2 },
+                new { OrderItemId = 5, OrderId = 3, MenuItemId = 7, Quantity = 1 },
+                new { OrderItemId = 6, OrderId = 3, MenuItemId = 11, Quantity = 3 }
             );
 
             // ------------ Bookings ------------
             modelBuilder.Entity<Booking>().HasData(
-                new { BookingId = 1, CustomerId = 1, RestaurantId = 2, EmployeeId = (int?)null, Date = new DateOnly(2025, 01, 02), NumberOfGuests = 2, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null },
+                new { BookingId = 1, CustomerId = 1, RestaurantId = 2, EmployeeId = 7, Date = new DateOnly(2025, 10, 02), NumberOfGuests = 2, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null },
                 new { BookingId = 2, CustomerId = 2, RestaurantId = 1, EmployeeId = 5, Date = new DateOnly(2025, 01, 03), NumberOfGuests = 4, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null },
                 new { BookingId = 3, CustomerId = 1, RestaurantId = 1, EmployeeId = 4, Date = new DateOnly(2025, 01, 05), NumberOfGuests = 3, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null },
                 new { BookingId = 4, CustomerId = 2, RestaurantId = 1, EmployeeId = 5, Date = new DateOnly(2025, 01, 07), NumberOfGuests = 2, Type = Booking.BookingType.Takeaway, Delivery = Booking.DeliveryService.Foodora },
-                new { BookingId = 5, CustomerId = 1, RestaurantId = 1, EmployeeId = 4, Date = new DateOnly(2025, 01, 10), NumberOfGuests = 6, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null }
+                new { BookingId = 5, CustomerId = 1, RestaurantId = 1, EmployeeId = 4, Date = new DateOnly(2025, 01, 10), NumberOfGuests = 6, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null },
+                new { BookingId = 6, CustomerId = 2, RestaurantId = 2, EmployeeId = 7, Date = new DateOnly(2025, 10, 06), NumberOfGuests = 4, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null }
             );
 
             // ------------ Logging ------------

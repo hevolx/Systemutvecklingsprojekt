@@ -66,7 +66,8 @@ namespace Datalayer.Migrations
                         {
                             BookingId = 1,
                             CustomerId = 1,
-                            Date = new DateOnly(2025, 1, 2),
+                            Date = new DateOnly(2025, 10, 2),
+                            EmployeeId = 7,
                             NumberOfGuests = 2,
                             RestaurantId = 2,
                             Type = 0
@@ -110,6 +111,16 @@ namespace Datalayer.Migrations
                             EmployeeId = 4,
                             NumberOfGuests = 6,
                             RestaurantId = 1,
+                            Type = 0
+                        },
+                        new
+                        {
+                            BookingId = 6,
+                            CustomerId = 2,
+                            Date = new DateOnly(2025, 10, 6),
+                            EmployeeId = 7,
+                            NumberOfGuests = 4,
+                            RestaurantId = 2,
                             Type = 0
                         });
                 });
@@ -302,6 +313,19 @@ namespace Datalayer.Migrations
                             PasswordSalt = new byte[] { 6, 211, 45, 97, 150, 56, 82, 179, 162, 118, 151, 33, 221, 219, 6, 205 },
                             PhoneNumber = "0723010845",
                             RestaurantId = 2
+                        },
+                        new
+                        {
+                            EmployeeId = 7,
+                            CanManageEmployees = false,
+                            Email = "sam@restonation.se",
+                            EmployeeType = "Waiter",
+                            FirstName = "Sam",
+                            LastName = "Airey",
+                            PasswordHash = new byte[] { 86, 121, 65, 31, 159, 20, 232, 194, 183, 112, 42, 121, 111, 87, 122, 125, 19, 70, 230, 36, 10, 53, 118, 210, 5, 72, 18, 161, 226, 132, 134, 218 },
+                            PasswordSalt = new byte[] { 6, 211, 45, 97, 150, 56, 82, 179, 162, 118, 151, 33, 221, 219, 6, 205 },
+                            PhoneNumber = "0723290787",
+                            RestaurantId = 2
                         });
                 });
 
@@ -316,7 +340,7 @@ namespace Datalayer.Migrations
                     b.Property<DateTime>("DateTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("EmployeeId")
+                    b.Property<int?>("EmployeeId")
                         .HasColumnType("int");
 
                     b.Property<string>("Event")
@@ -533,6 +557,13 @@ namespace Datalayer.Migrations
                             CreatedAt = new DateTime(2025, 1, 1, 12, 10, 0, 0, DateTimeKind.Utc),
                             EmployeeId = 5,
                             TableId = 2
+                        },
+                        new
+                        {
+                            OrderId = 3,
+                            CreatedAt = new DateTime(2025, 10, 5, 13, 30, 0, 0, DateTimeKind.Utc),
+                            EmployeeId = 7,
+                            TableId = 3
                         });
                 });
 
@@ -582,6 +613,27 @@ namespace Datalayer.Migrations
                             MenuItemId = 3,
                             OrderId = 2,
                             Quantity = 1
+                        },
+                        new
+                        {
+                            OrderItemId = 4,
+                            MenuItemId = 6,
+                            OrderId = 3,
+                            Quantity = 2
+                        },
+                        new
+                        {
+                            OrderItemId = 5,
+                            MenuItemId = 7,
+                            OrderId = 3,
+                            Quantity = 1
+                        },
+                        new
+                        {
+                            OrderItemId = 6,
+                            MenuItemId = 11,
+                            OrderId = 3,
+                            Quantity = 3
                         });
                 });
 
@@ -907,8 +959,7 @@ namespace Datalayer.Migrations
                     b.HasOne("Entities.Model.Employee", "Employee")
                         .WithMany("Loggings")
                         .HasForeignKey("EmployeeId")
-                        .OnDelete(DeleteBehavior.SetNull)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Employee");
                 });

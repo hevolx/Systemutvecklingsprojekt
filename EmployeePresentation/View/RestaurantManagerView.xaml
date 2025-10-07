@@ -45,7 +45,7 @@
             <TextBlock Grid.Row="0" Text="Bokningsstatistik" FontSize="28" FontWeight="Bold" Margin="0,0,0,20" Foreground="#2c3e50"/>
 
             <!-- Filter Sektion -->
-            <Border Grid.Row="1" Background="#ecf0f1" Padding="20" CornerRadius="10" Margin="0,0,0,20">
+            <Border Grid.Row="1" Background="#ecf0f1" Padding="10" CornerRadius="10" Margin="0,0,0,20">
                 <StackPanel>
                     <TextBlock Text="Filtrera statistik:" FontSize="16" FontWeight="SemiBold" Foreground="#2c3e50" Margin="0,0,0,10"/>
                     

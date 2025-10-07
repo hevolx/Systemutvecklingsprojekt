@@ -24,6 +24,50 @@ namespace EmployeePresentation.Services
         /// <param name="month">Månad för specifik månad (om SpecificMonth valts)</param>
         /// <returns>Antal bokningar</returns>
         int GetTotalBookingsForRestaurant(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null);
+
+        /// <summary>
+        /// Hämtar mest sålda maträtter för en restaurang med tidsfilter
+        /// </summary>
+        /// <param name="restaurantId">Restaurang ID</param>
+        /// <param name="filter">Tidsfilter</param>
+        /// <param name="year">År för specifik månad</param>
+        /// <param name="month">Månad för specifik månad</param>
+        /// <param name="topCount">Antal maträtter att visa</param>
+        /// <returns>Dictionary med maträtt som nyckel och antal sålda som värde</returns>
+        Dictionary<string, int> GetTopFoodItems(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null, int topCount = 5);
+
+        /// <summary>
+        /// Hämtar minst sålda maträtter för en restaurang med tidsfilter
+        /// </summary>
+        /// <param name="restaurantId">Restaurang ID</param>
+        /// <param name="filter">Tidsfilter</param>
+        /// <param name="year">År för specifik månad</param>
+        /// <param name="month">Månad för specifik månad</param>
+        /// <param name="bottomCount">Antal maträtter att visa</param>
+        /// <returns>Dictionary med maträtt som nyckel och antal sålda som värde</returns>
+        Dictionary<string, int> GetBottomFoodItems(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null, int bottomCount = 5);
+
+        /// <summary>
+        /// Hämtar mest sålda drycker för en restaurang med tidsfilter
+        /// </summary>
+        /// <param name="restaurantId">Restaurang ID</param>
+        /// <param name="filter">Tidsfilter</param>
+        /// <param name="year">År för specifik månad</param>
+        /// <param name="month">Månad för specifik månad</param>
+        /// <param name="topCount">Antal drycker att visa</param>
+        /// <returns>Dictionary med dryck som nyckel och antal sålda som värde</returns>
+        Dictionary<string, int> GetTopDrinkItems(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null, int topCount = 5);
+
+        /// <summary>
+        /// Hämtar minst sålda drycker för en restaurang med tidsfilter
+        /// </summary>
+        /// <param name="restaurantId">Restaurang ID</param>
+        /// <param name="filter">Tidsfilter</param>
+        /// <param name="year">År för specifik månad</param>
+        /// <param name="month">Månad för specifik månad</param>
+        /// <param name="bottomCount">Antal drycker att visa</param>
+        /// <returns>Dictionary med dryck som nyckel och antal sålda som värde</returns>
+        Dictionary<string, int> GetBottomDrinkItems(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null, int bottomCount = 5);
     }
 
     /// <summary>

@@ -1,5 +1,6 @@
 using Datalayer;
 using Entities.Model.Employees;
+using Entities.Model;
 
 namespace EmployeePresentation.Services
 {
@@ -42,7 +43,7 @@ namespace EmployeePresentation.Services
                     .AsQueryable();
 
                 // Tillämpa datumfilter
-                query = ApplyDateFilter(query, dateRange);
+                query = ApplyDateFilterBookings(query, dateRange);
 
                 int bookingCount = query.Count();
                 bookingsPerStaff[employee.FullName] = bookingCount;
@@ -62,9 +63,83 @@ namespace EmployeePresentation.Services
 
             // Tillämpa datumfilter
             var dateRange = GetDateRangeFromFilter(filter, year, month);
-            query = ApplyDateFilter(query, dateRange);
+            query = ApplyDateFilterBookings(query, dateRange);
 
             return query.Count();
+        }
+
+        /// <summary>
+        /// Hämtar mest sålda maträtter för en restaurang med tidsfilter
+        /// </summary>
+        public Dictionary<string, int> GetTopFoodItems(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null, int topCount = 5)
+        {
+            return GetMenuItemsByCategory(restaurantId, MenuItem.MenuItemCategory.Middag, filter, year, month, topCount, true)
+                .Concat(GetMenuItemsByCategory(restaurantId, MenuItem.MenuItemCategory.Lunch, filter, year, month, topCount, true))
+                .GroupBy(x => x.Key)
+                .ToDictionary(g => g.Key, g => g.Sum(x => x.Value))
+                .OrderByDescending(x => x.Value)
+                .Take(topCount)
+                .ToDictionary(x => x.Key, x => x.Value);
+        }
+
+        /// <summary>
+        /// Hämtar minst sålda maträtter för en restaurang med tidsfilter
+        /// </summary>
+        public Dictionary<string, int> GetBottomFoodItems(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null, int bottomCount = 5)
+        {
+            return GetMenuItemsByCategory(restaurantId, MenuItem.MenuItemCategory.Middag, filter, year, month, int.MaxValue, false)
+                .Concat(GetMenuItemsByCategory(restaurantId, MenuItem.MenuItemCategory.Lunch, filter, year, month, int.MaxValue, false))
+                .GroupBy(x => x.Key)
+                .ToDictionary(g => g.Key, g => g.Sum(x => x.Value))
+                .OrderBy(x => x.Value)
+                .Take(bottomCount)
+                .ToDictionary(x => x.Key, x => x.Value);
+        }
+
+        /// <summary>
+        /// Hämtar mest sålda drycker för en restaurang med tidsfilter
+        /// </summary>
+        public Dictionary<string, int> GetTopDrinkItems(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null, int topCount = 5)
+        {
+            return GetMenuItemsByCategory(restaurantId, MenuItem.MenuItemCategory.Dryck, filter, year, month, topCount, true);
+        }
+
+        /// <summary>
+        /// Hämtar minst sålda drycker för en restaurang med tidsfilter
+        /// </summary>
+        public Dictionary<string, int> GetBottomDrinkItems(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null, int bottomCount = 5)
+        {
+            return GetMenuItemsByCategory(restaurantId, MenuItem.MenuItemCategory.Dryck, filter, year, month, bottomCount, false);
+        }
+
+        /// <summary>
+        /// Hjälpmetod för att hämta menyer baserat på kategori
+        /// </summary>
+        private Dictionary<string, int> GetMenuItemsByCategory(int restaurantId, MenuItem.MenuItemCategory category, TimeFilter filter, int? year, int? month, int count, bool top)
+        {
+            var dateRange = GetDateRangeFromFilter(filter, year, month);
+
+            // Hämta alla orders för restaurangen via Table med eager loading
+            var ordersQuery = _unitOfWork.Orders.GetAllWithRelations()
+                .Where(o => o.Table != null && o.Table.RestaurantId == restaurantId);
+
+            // Tillämpa datumfilter på orders
+            ordersQuery = ApplyDateFilterOrders(ordersQuery, dateRange);
+
+            // Hämta OrderItems för dessa orders med rätt kategori
+            var menuItemStats = ordersQuery
+                .SelectMany(o => o.OrderItems)
+                .Where(oi => oi.MenuItem.Category == category)
+                .GroupBy(oi => oi.MenuItem.Name)
+                .Select(g => new { Name = g.Key, Count = g.Sum(oi => oi.Quantity) })
+                .ToList();
+
+            // Sortera och ta top/bottom
+            var result = top 
+                ? menuItemStats.OrderByDescending(x => x.Count).Take(count)
+                : menuItemStats.OrderBy(x => x.Count).Take(count);
+
+            return result.ToDictionary(x => x.Name, x => x.Count);
         }
 
         /// <summary>
@@ -106,10 +181,10 @@ namespace EmployeePresentation.Services
         }
 
         /// <summary>
-        /// Tillämpar datumfilter på query
+        /// Tillämpar datumfilter på Booking query
         /// </summary>
-        private IQueryable<Entities.Model.Booking> ApplyDateFilter(
-            IQueryable<Entities.Model.Booking> query, 
+        private IQueryable<Booking> ApplyDateFilterBookings(
+            IQueryable<Booking> query, 
             (DateOnly? StartDate, DateOnly? EndDate) dateRange)
         {
             if (dateRange.StartDate.HasValue)
@@ -120,6 +195,28 @@ namespace EmployeePresentation.Services
             if (dateRange.EndDate.HasValue)
             {
                 query = query.Where(b => b.Date <= dateRange.EndDate.Value);
+            }
+
+            return query;
+        }
+
+        /// <summary>
+        /// Tillämpar datumfilter på Order query (baserat på CreatedAt)
+        /// </summary>
+        private IQueryable<Order> ApplyDateFilterOrders(
+            IQueryable<Order> query, 
+            (DateOnly? StartDate, DateOnly? EndDate) dateRange)
+        {
+            if (dateRange.StartDate.HasValue)
+            {
+                var startDateTime = dateRange.StartDate.Value.ToDateTime(TimeOnly.MinValue);
+                query = query.Where(o => o.CreatedAt >= startDateTime);
+            }
+
+            if (dateRange.EndDate.HasValue)
+            {
+                var endDateTime = dateRange.EndDate.Value.ToDateTime(TimeOnly.MaxValue);
+                query = query.Where(o => o.CreatedAt <= endDateTime);
             }
 
             return query;

@@ -9,5 +9,9 @@ namespace Datalayer.Repositories.Interfaces
 {
     public interface IOrderRepository : IRepository<Order>
     {
+        /// <summary>
+        /// Hämtar alla orders med inkluderade relationer för statistik
+        /// </summary>
+        IQueryable<Order> GetAllWithRelations();
     }
 }

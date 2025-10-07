@@ -37,6 +37,18 @@ namespace EmployeePresentation.ViewModel
         [ObservableProperty]
         private bool isMonthSelectorVisible = false;
 
+        [ObservableProperty]
+        private ObservableCollection<MenuItemStatistic> topFoodItems = new ObservableCollection<MenuItemStatistic>();
+
+        [ObservableProperty]
+        private ObservableCollection<MenuItemStatistic> bottomFoodItems = new ObservableCollection<MenuItemStatistic>();
+
+        [ObservableProperty]
+        private ObservableCollection<MenuItemStatistic> topDrinkItems = new ObservableCollection<MenuItemStatistic>();
+
+        [ObservableProperty]
+        private ObservableCollection<MenuItemStatistic> bottomDrinkItems = new ObservableCollection<MenuItemStatistic>();
+
         private RestaurantManager? _currentRestaurantManager;
 
         public StatisticsViewModel()
@@ -126,15 +138,13 @@ namespace EmployeePresentation.ViewModel
 
             System.Diagnostics.Debug.WriteLine($"RefreshStatistics anropad - Filter: {this.selectedFilter}, År: {year}, Månad: {month}");
 
-            // Uppdatera total bokningar
+            // Uppdatera bokningsstatistik
             var newTotalBookings = _statisticsService.GetTotalBookingsForRestaurant(restaurantId, this.selectedFilter, year, month);
             System.Diagnostics.Debug.WriteLine($"Totalt bokningar hämtat från service: {newTotalBookings}");
             
-            // Använd ObservableProperty's genererade setter för att säkerställa notifiering
             TotalBookings = newTotalBookings;
             System.Diagnostics.Debug.WriteLine($"TotalBookings property uppdaterad till: {TotalBookings}");
 
-            // Uppdatera bokningar per personal
             var bookingsPerStaff = _statisticsService.GetBookingsPerStaff(restaurantId, this.selectedFilter, year, month);
 
             this.staffBookings.Clear();
@@ -144,6 +154,52 @@ namespace EmployeePresentation.ViewModel
                 {
                     StaffName = booking.Key,
                     BookingCount = booking.Value
+                });
+            }
+
+            // Uppdatera maträttsstatistik
+            var topFood = _statisticsService.GetTopFoodItems(restaurantId, this.selectedFilter, year, month);
+            this.topFoodItems.Clear();
+            foreach (var item in topFood)
+            {
+                this.topFoodItems.Add(new MenuItemStatistic
+                {
+                    ItemName = item.Key,
+                    SoldCount = item.Value
+                });
+            }
+
+            var bottomFood = _statisticsService.GetBottomFoodItems(restaurantId, this.selectedFilter, year, month);
+            this.bottomFoodItems.Clear();
+            foreach (var item in bottomFood)
+            {
+                this.bottomFoodItems.Add(new MenuItemStatistic
+                {
+                    ItemName = item.Key,
+                    SoldCount = item.Value
+                });
+            }
+
+            // Uppdatera drycksstatistik
+            var topDrinks = _statisticsService.GetTopDrinkItems(restaurantId, this.selectedFilter, year, month);
+            this.topDrinkItems.Clear();
+            foreach (var item in topDrinks)
+            {
+                this.topDrinkItems.Add(new MenuItemStatistic
+                {
+                    ItemName = item.Key,
+                    SoldCount = item.Value
+                });
+            }
+
+            var bottomDrinks = _statisticsService.GetBottomDrinkItems(restaurantId, this.selectedFilter, year, month);
+            this.bottomDrinkItems.Clear();
+            foreach (var item in bottomDrinks)
+            {
+                this.bottomDrinkItems.Add(new MenuItemStatistic
+                {
+                    ItemName = item.Key,
+                    SoldCount = item.Value
                 });
             }
 
@@ -244,6 +300,15 @@ namespace EmployeePresentation.ViewModel
     {
         public string StaffName { get; set; } = string.Empty;
         public int BookingCount { get; set; }
+    }
+
+    /// <summary>
+    /// Klass för att representera statistik för menyer (mat/dryck)
+    /// </summary>
+    public class MenuItemStatistic
+    {
+        public string ItemName { get; set; } = string.Empty;
+        public int SoldCount { get; set; }
     }
 
     /// <summary>

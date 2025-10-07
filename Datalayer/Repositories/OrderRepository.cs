@@ -1,5 +1,6 @@
 ﻿using Datalayer.Repositories.Interfaces;
 using Entities.Model;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,6 +14,18 @@ namespace Datalayer.Repositories
         public OrderRepository(RestoNationContext context)
             : base(context)
         {
+        }
+
+        /// <summary>
+        /// Hämtar alla orders med inkluderade relationer för statistik
+        /// </summary>
+        public IQueryable<Order> GetAllWithRelations()
+        {
+            return Context.Orders
+                .Include(o => o.Table)
+                .Include(o => o.OrderItems)
+                    .ThenInclude(oi => oi.MenuItem)
+                .AsQueryable();
         }
     }
 }

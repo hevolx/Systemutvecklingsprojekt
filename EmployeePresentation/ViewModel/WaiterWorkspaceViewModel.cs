@@ -34,13 +34,34 @@ namespace EmployeePresentation.ViewModel
         [ObservableProperty]
         private ObservableCollection<OrderItemViewModel> orderItems = new();
 
+        [ObservableProperty]
+        private string currentTime = DateTime.Now.ToString("HH:mm:ss");
+
         // Ändrad till TableViewModel collection
         public ObservableCollection<TableViewModel> AllTables { get; } = new();
 
-        public WaiterWorkspaceViewModel(DataLoaderService dataLoaderService)
+        public WaiterWorkspaceViewModel(DataLoaderService dataLoaderService, int restaurantId, int employeeId)
         {
             _dataLoaderService = dataLoaderService;
             _tableMapViewModel = new TableMapViewModel(dataLoaderService);
+            _currentRestaurantId = restaurantId;
+            
+            // Starta en timer för att uppdatera tiden varje sekund
+            StartTimeUpdater();
+        }
+
+        /// <summary>
+        /// Startar en timer som uppdaterar CurrentTime varje sekund
+        /// </summary>
+        private void StartTimeUpdater()
+        {
+            var timer = new System.Windows.Threading.DispatcherTimer();
+            timer.Interval = TimeSpan.FromSeconds(1);
+            timer.Tick += (sender, args) =>
+            {
+                CurrentTime = DateTime.Now.ToString("HH:mm:ss");
+            };
+            timer.Start();
         }
 
         /// <summary>
@@ -54,11 +75,28 @@ namespace EmployeePresentation.ViewModel
             _tableMapViewModel.LoadTablesForRestaurant(restaurantId);
             
             // Wrappa Tables i TableViewModel
+            RefreshAllTables();
+        }
+
+        /// <summary>
+        /// Uppdaterar alla bord (kallas efter bokning skapats)
+        /// </summary>
+        public void RefreshAllTables()
+        {
             AllTables.Clear();
             foreach (var table in _tableMapViewModel.Tables)
             {
                 AllTables.Add(new TableViewModel(table));
             }
+        }
+
+        /// <summary>
+        /// Uppdaterar bordslistan (används från CreateBookingView)
+        /// </summary>
+        public void RefreshTablesAfterBooking()
+        {
+            _tableMapViewModel.RefreshTables();
+            RefreshAllTables();
         }
 
         /// <summary>
@@ -174,14 +212,21 @@ namespace EmployeePresentation.ViewModel
             // Skapa och visa bokningsfönstret
             CreateBookingView bookingView = new CreateBookingView(_currentRestaurantId);
             
-            // Visa som dialog (blockerar tills fönstret stängs)
-            bool? result = bookingView.ShowDialog();
-            
-            // Om bokningen skapades, uppdatera bordlistan
-            if (result == true)
+            // Prenumerera på BookingCreated event
+            if (bookingView.DataContext is CreateBookingViewModel viewModel)
             {
-                LoadRestaurant(_currentRestaurantId);
+                viewModel.OnBookingCreated += (sender, e) =>
+                {
+                    // Uppdatera bordslistan när bokning skapas
+                    RefreshTablesAfterBooking();
+                };
             }
+            
+            // Visa som dialog (blockerar tills fönstret stängs)
+            bookingView.ShowDialog();
+            
+            // Uppdatera bordlistan även efter att fönstret stängts (för säkerhets skull)
+            RefreshTablesAfterBooking();
         }
     }
 }

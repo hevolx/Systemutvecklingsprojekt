@@ -342,8 +342,12 @@ namespace EmployeePresentation.ViewModel
                     $"Bokning skapad för {CustomerFirstName} {CustomerLastName}\n" +
                     $"Datum: {bookingDate:yyyy-MM-dd}\n" +
                     $"Tid: {bookingTime:HH:mm}\n" +
-                    $"Antal gäster: {NumberOfGuests}"
+                    $"Antal gäster: {NumberOfGuests}\n" +
+                    $"Bord: {booking.Table?.TableNumber ?? 0}"
                 );
+
+                // Trigga en event för att uppdatera bordsvyn
+                OnBookingCreated?.Invoke(this, EventArgs.Empty);
 
                 // Stäng fönstret
                 CloseWindow();
@@ -353,6 +357,11 @@ namespace EmployeePresentation.ViewModel
                 _messageService.ShowErrorMessage($"Ett fel uppstod: {ex.Message}");
             }
         }
+
+        /// <summary>
+        /// Event som triggas när en bokning har skapats
+        /// </summary>
+        public event EventHandler? OnBookingCreated;
 
         /// <summary>
         /// Command för att avbryta och stänga fönstret

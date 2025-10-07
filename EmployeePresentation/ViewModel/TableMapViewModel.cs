@@ -24,26 +24,46 @@ namespace EmployeePresentation.ViewModel
         {
             Tables.Clear();
 
-            // Hämta sorterade bord via DataLoaderService (Repository hanterar sortering)
-            var sortedTables = _dataLoaderService.GetSortedTablesForRestaurant(restaurantId).ToList();
+            // Hämta bord via DataLoaderService
+            var allTables = _dataLoaderService.GetTablesForRestaurant(restaurantId).ToList();
 
-            if (!sortedTables.Any())
+            if (!allTables.Any())
                 return;
 
-            // Kolla om borden behöver få positioner tilldelade (Repository hanterar logiken)
-            bool needsPositioning = _dataLoaderService.TablesNeedPositioning(sortedTables);
+            // Kolla om borden behöver få positioner tilldelade
+            bool needsPositioning = _dataLoaderService.TablesNeedPositioning(allTables);
 
             if (needsPositioning)
             {
-                AssignTablePositions(sortedTables);
+                AssignTablePositions(allTables);
                 // Spara positionerna till databasen
-                _dataLoaderService.SaveTablePositions(sortedTables);
+                _dataLoaderService.SaveTablePositions(allTables);
+            }
+            else
+            {
+                // Om positionerna redan finns, tilldela bara TableNumber baserat på GridPosition
+                AssignTableNumbers(allTables);
             }
 
             // Lägg till borden i ObservableCollection
-            foreach (var table in sortedTables)
+            foreach (var table in allTables)
             {
                 Tables.Add(table);
+            }
+        }
+
+        /// <summary>
+        /// Tilldelar bordsnummer baserat på befintliga grid-positioner
+        /// </summary>
+        private void AssignTableNumbers(List<Table> tables)
+        {
+            // Sortera borden baserat på deras grid-position (rad först, sedan kolumn)
+            var sortedTables = tables.OrderBy(t => t.GridRow).ThenBy(t => t.GridColumn).ToList();
+            
+            int tableNumber = 1;
+            foreach (var table in sortedTables)
+            {
+                table.TableNumber = tableNumber++;
             }
         }
 
@@ -53,14 +73,14 @@ namespace EmployeePresentation.ViewModel
         private void AssignTablePositions(List<Table> tables)
         {
             const int maxColumns = 5; // Max antal kolumner i gridet
-            int tableNumber = 1;
+            int tableNumber = 0;
 
             for (int i = 0; i < tables.Count; i++)
             {
                 var table = tables[i];
 
-                // Tilldela bordsnummer
-                table.TableNumber = tableNumber++;
+                // Tilldela bordsnummer (endast för UI)
+                table.TableNumber = ++tableNumber;
 
                 // Beräkna position i gridet
                 // Lämna lite luft mellan borden för bättre layout

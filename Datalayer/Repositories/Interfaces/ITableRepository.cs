@@ -11,5 +11,6 @@ namespace Datalayer.Repositories.Interfaces
     {
         void UpdateTablePositions(IEnumerable<Table> tables);
         bool TablesNeedPositioning(IEnumerable<Table> tables);
+        IEnumerable<Table> GetTablesByRestaurant(int restaurantId);
     }
 }

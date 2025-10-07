@@ -23,6 +23,12 @@
     <Compile Update="View\RestaurantManagerView.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
+	<Resource Include="Images\logout-white.png">
+		<CopyToOutputDirectory>Never</CopyToOutputDirectory>
+	</Resource>
+	<Resource Include="Images\restonation-logo.png">
+		<CopyToOutputDirectory>Never</CopyToOutputDirectory>
+	</Resource>
   </ItemGroup>
 
 </Project>

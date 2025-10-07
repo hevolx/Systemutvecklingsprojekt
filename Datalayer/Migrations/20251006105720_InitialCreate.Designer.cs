@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Datalayer.Migrations
 {
     [DbContext(typeof(RestoNationContext))]
-    [Migration("20250930185917_InitialCreate")]
+    [Migration("20251006105720_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -89,7 +89,6 @@ namespace Datalayer.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CustomerId"));
 
                     b.Property<string>("Email")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("FirstName")
@@ -104,7 +103,6 @@ namespace Datalayer.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("PhoneNumber")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("RestaurantId")
@@ -153,7 +151,6 @@ namespace Datalayer.Migrations
                         .HasDefaultValue(false);
 
                     b.Property<string>("Email")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("EmployeeType")
@@ -178,7 +175,6 @@ namespace Datalayer.Migrations
                         .HasColumnType("binary(16)");
 
                     b.Property<string>("PhoneNumber")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("RestaurantId")
@@ -286,7 +282,10 @@ namespace Datalayer.Migrations
                     b.Property<DateTime>("DateTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("EmployeeId")
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("EmployeeId1")
                         .HasColumnType("int");
 
                     b.Property<string>("Event")
@@ -299,6 +298,8 @@ namespace Datalayer.Migrations
                     b.HasKey("LoggingId");
 
                     b.HasIndex("EmployeeId");
+
+                    b.HasIndex("EmployeeId1");
 
                     b.ToTable("Loggings");
 
@@ -478,6 +479,9 @@ namespace Datalayer.Migrations
                     b.Property<int>("EmployeeId")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsPaid")
+                        .HasColumnType("bit");
+
                     b.Property<int>("TableId")
                         .HasColumnType("int");
 
@@ -495,6 +499,7 @@ namespace Datalayer.Migrations
                             OrderId = 1,
                             CreatedAt = new DateTime(2025, 1, 1, 12, 0, 0, 0, DateTimeKind.Utc),
                             EmployeeId = 4,
+                            IsPaid = false,
                             TableId = 1
                         },
                         new
@@ -502,6 +507,7 @@ namespace Datalayer.Migrations
                             OrderId = 2,
                             CreatedAt = new DateTime(2025, 1, 1, 12, 10, 0, 0, DateTimeKind.Utc),
                             EmployeeId = 5,
+                            IsPaid = false,
                             TableId = 2
                         });
                 });
@@ -757,6 +763,12 @@ namespace Datalayer.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TableId"));
 
+                    b.Property<int>("GridColumn")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GridRow")
+                        .HasColumnType("int");
+
                     b.Property<int>("NumberOfSeats")
                         .HasColumnType("int");
 
@@ -776,6 +788,8 @@ namespace Datalayer.Migrations
                         new
                         {
                             TableId = 1,
+                            GridColumn = 0,
+                            GridRow = 0,
                             NumberOfSeats = 4,
                             RestaurantId = 1,
                             Status = 0
@@ -783,6 +797,8 @@ namespace Datalayer.Migrations
                         new
                         {
                             TableId = 2,
+                            GridColumn = 1,
+                            GridRow = 0,
                             NumberOfSeats = 2,
                             RestaurantId = 1,
                             Status = 0
@@ -790,6 +806,8 @@ namespace Datalayer.Migrations
                         new
                         {
                             TableId = 3,
+                            GridColumn = 0,
+                            GridRow = 1,
                             NumberOfSeats = 6,
                             RestaurantId = 2,
                             Status = 2
@@ -868,9 +886,14 @@ namespace Datalayer.Migrations
             modelBuilder.Entity("Entities.Model.Logging", b =>
                 {
                     b.HasOne("Entities.Model.Employee", "Employee")
-                        .WithMany("Loggings")
+                        .WithMany()
                         .HasForeignKey("EmployeeId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Entities.Model.Employee", null)
+                        .WithMany("Loggings")
+                        .HasForeignKey("EmployeeId1");
 
                     b.Navigation("Employee");
                 });

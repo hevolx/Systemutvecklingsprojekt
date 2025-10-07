@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Entities.Model
 {
@@ -17,8 +18,9 @@ namespace Entities.Model
         public required int NumberOfSeats { get; set; }
         public TableStatus Status { get; set; }
 
-        // Position på bordskarta
-        public int TableNumber { get; set; }
+        // Position på bordskarta och bordsnummer (endast för UI)
+        [NotMapped]
+        public int TableNumber { get; set; } // UI-räknare för varje restaurang
         public int GridRow { get; set; }
         public int GridColumn { get; set; }
 

@@ -32,9 +32,16 @@ namespace EmployeePresentation.View.UserControls
         public static readonly DependencyProperty StatusProperty =
             DependencyProperty.Register(
                 nameof(Status),
-                typeof(TableStatus),
+                typeof(Table.TableStatus),
                 typeof(RoundTable),
                 new PropertyMetadata(Table.TableStatus.Ledigt));
+
+        public static readonly DependencyProperty NumberOfSeatsProperty =
+            DependencyProperty.Register(
+                nameof(NumberOfSeats),
+                typeof(int),
+                typeof(RoundTable),
+                new PropertyMetadata(0));
 
         public int TableNumber
         {
@@ -46,6 +53,12 @@ namespace EmployeePresentation.View.UserControls
         {
             get => (Table.TableStatus)GetValue(StatusProperty);
             set => SetValue(StatusProperty, value);
+        }
+
+        public int NumberOfSeats
+        {
+            get => (int)GetValue(NumberOfSeatsProperty);
+            set => SetValue(NumberOfSeatsProperty, value);
         }
 
         public RoundTable()

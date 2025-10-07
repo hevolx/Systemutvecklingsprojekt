@@ -138,9 +138,9 @@ namespace Datalayer
             // Logging -> Employee (informativ koppling)
             modelBuilder.Entity<Logging>()
                 .HasOne(l => l.Employee)
-                .WithMany(e => e.Loggings)
+                .WithMany()
                 .HasForeignKey(l => l.EmployeeId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.Restrict);
 
             // ------------ Regions ------------
             modelBuilder.Entity<Region>().HasData(
@@ -198,9 +198,9 @@ namespace Datalayer
             // ------------ Tables ------------
             // OBS: Din enum heter Table.Status – inte Table.TableStatus
             modelBuilder.Entity<Table>().HasData(
-                new { TableId = 1, RestaurantId = 1, NumberOfSeats = 4, Status = Table.TableStatus.Ledigt },
-                new { TableId = 2, RestaurantId = 1, NumberOfSeats = 2, Status = Table.TableStatus.Ledigt },
-                new { TableId = 3, RestaurantId = 2, NumberOfSeats = 6, Status = Table.TableStatus.Aktivt }
+                new { TableId = 1, RestaurantId = 1, NumberOfSeats = 4, Status = Table.TableStatus.Ledigt, GridRow = 0, GridColumn = 0 },
+                new { TableId = 2, RestaurantId = 1, NumberOfSeats = 2, Status = Table.TableStatus.Ledigt, GridRow = 0, GridColumn = 1 },
+                new { TableId = 3, RestaurantId = 2, NumberOfSeats = 6, Status = Table.TableStatus.Aktivt, GridRow = 1, GridColumn = 0 }
             );
 
             // ------------ MenuItems ------------
@@ -247,8 +247,8 @@ namespace Datalayer
             var orderCreated2 = new DateTime(2025, 01, 01, 12, 10, 00, DateTimeKind.Utc);
 
             modelBuilder.Entity<Order>().HasData(
-                new { OrderId = 1, EmployeeId = 4, TableId = 1, CreatedAt = orderCreated1, ClosedAt = (DateTime?)null },
-                new { OrderId = 2, EmployeeId = 5, TableId = 2, CreatedAt = orderCreated2, ClosedAt = (DateTime?)null }
+                new { OrderId = 1, EmployeeId = 4, TableId = 1, CreatedAt = orderCreated1, ClosedAt = (DateTime?)null, IsPaid = false },
+                new { OrderId = 2, EmployeeId = 5, TableId = 2, CreatedAt = orderCreated2, ClosedAt = (DateTime?)null, IsPaid = false }
             );
 
             // ------------ OrderItems ------------

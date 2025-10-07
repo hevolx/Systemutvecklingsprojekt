@@ -1,0 +1,34 @@
+﻿<UserControl x:Class="EmployeePresentation.View.UserControls.WaiterWorkspaceTemplate"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:EmployeePresentation.View.UserControls"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="1200">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <!-- Vänster panel: Bordsstatusar -->
+            <ColumnDefinition Width="300"/>
+            <!-- Mitten: Bordskarta -->
+            <ColumnDefinition Width="*"/>
+            <!-- Höger panel: Bordsnota -->
+            <ColumnDefinition Width="300"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- VÄNSTER: TableStatus - Lista över alla bord -->
+        <local:TableStatus Grid.Column="0" 
+                           DataContext="{Binding}"/>
+
+        <!-- MITTEN: TableMap - Visuell bordskarta -->
+        <local:TableMap Grid.Column="1" 
+                        DataContext="{Binding}"/>
+
+        <!-- HÖGER: TableBill - Vald bords nota -->
+        <local:TableBill Grid.Column="2" 
+                         DataContext="{Binding}"/>
+    </Grid>
+</UserControl>

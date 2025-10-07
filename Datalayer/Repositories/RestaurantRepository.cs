@@ -42,17 +42,5 @@ namespace Datalayer.Repositories
                 .AsNoTracking()
                 .FirstOrDefault(r => r.RestaurantId == restaurantId);
         }
-
-        /// <summary>
-        /// Hämtar sorterade bord för en restaurang, sorterade efter bordsnummer
-        /// </summary>
-        public IEnumerable<Table> GetSortedTablesForRestaurant(int restaurantId)
-        {
-            return Context.Tables
-                .AsNoTracking()
-                .Where(t => t.RestaurantId == restaurantId)
-                .OrderBy(t => t.TableNumber)
-                .ToList();
-        }
     }
 }

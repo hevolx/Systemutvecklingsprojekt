@@ -6,7 +6,10 @@
              xmlns:local="clr-namespace:EmployeePresentation.View.UserControls"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="300">
-    <Grid Background="#F5F5DC">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+    </UserControl.Resources>
+    <Grid Background="#F5ECD9">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -24,61 +27,81 @@
         <ScrollViewer Grid.Row="1" 
                   VerticalScrollBarVisibility="Auto"
                   Margin="10,0,10,10">
-            <ItemsControl ItemsSource="{Binding Tables}">
+            <ItemsControl ItemsSource="{Binding AllTables}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="White" 
-                            CornerRadius="10" 
-                            Margin="10,5" 
-                            Padding="15"
-                            BorderBrush="#E0E0E0"
-                            BorderThickness="1">
-                            <StackPanel>
-                                <!-- Table name -->
-                                <TextBlock Text="{Binding Name}" 
-                                      FontSize="16" 
-                                      FontWeight="Bold"
-                                      Foreground="#2C3E50"
-                                      Margin="0,0,0,8"/>
+                        <Button Command="{Binding DataContext.SelectTableCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Cursor="Hand"
+                                Padding="0"
+                                HorizontalContentAlignment="Stretch"
+                                Margin="0">
+                            <Border Background="White" 
+                                Width="260"
+                                CornerRadius="10" 
+                                Margin="10" 
+                                Padding="15"
+                                BorderBrush="#E0E0E0"
+                                BorderThickness="1">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Style.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="BorderBrush" Value="#3498DB"/>
+                                                <Setter Property="BorderThickness" Value="2"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel>
+                                    <!-- Table name -->
+                                    <TextBlock Text="{Binding Name}" 
+                                          FontSize="16" 
+                                          FontWeight="Bold"
+                                          Foreground="#2C3E50"
+                                          Margin="0,0,0,8"/>
 
-                                <!-- Status badge -->
-                                <Border Background="{Binding StatusColor}" 
-                                   CornerRadius="5" 
-                                   Padding="8,4"
-                                   HorizontalAlignment="Left"
-                                   Margin="0,0,0,8">
-                                    <TextBlock Text="{Binding Status}" 
-                                          Foreground="White"
+                                    <!-- Status badge -->
+                                    <Border Background="{Binding StatusColor}" 
+                                       CornerRadius="5" 
+                                       Padding="8,4"
+                                       HorizontalAlignment="Left"
+                                       Margin="0,0,0,8">
+                                        <TextBlock Text="{Binding StatusText}" 
+                                              Foreground="White"
+                                              FontWeight="SemiBold"
+                                              FontSize="12"/>
+                                    </Border>
+
+                                    <!-- Details -->
+                                    <TextBlock Text="{Binding SeatsInfo}" 
+                                          FontSize="12" 
+                                          Foreground="#666"
+                                          Margin="0,2"/>
+                                    <TextBlock Text="{Binding GuestInfo}" 
+                                          FontSize="12" 
+                                          Foreground="#666"
+                                          Margin="0,2"
+                                          Visibility="{Binding HasGuest, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                    <TextBlock Text="{Binding TimeInfo}" 
+                                          FontSize="12" 
+                                          Foreground="#666"
+                                          Margin="0,2"/>
+                                    <TextBlock Text="{Binding StatusDetails}" 
+                                          FontSize="12" 
+                                          Foreground="#666"
+                                          Margin="0,2"/>
+                                    <TextBlock Text="{Binding AllergyInfo}" 
+                                          FontSize="12" 
+                                          Foreground="#D32F2F"
                                           FontWeight="SemiBold"
-                                          FontSize="12"/>
-                                </Border>
-
-                                <!-- Details -->
-                                <TextBlock Text="{Binding SeatsInfo}" 
-                                      FontSize="12" 
-                                      Foreground="#666"
-                                      Margin="0,2"/>
-                                <TextBlock Text="{Binding GuestInfo}" 
-                                      FontSize="12" 
-                                      Foreground="#666"
-                                      Margin="0,2"
-                                      Visibility="{Binding HasGuest, Converter={StaticResource BoolToVisibilityConverter}}"/>
-                                <TextBlock Text="{Binding TimeInfo}" 
-                                      FontSize="12" 
-                                      Foreground="#666"
-                                      Margin="0,2"/>
-                                <TextBlock Text="{Binding StatusDetails}" 
-                                      FontSize="12" 
-                                      Foreground="#666"
-                                      Margin="0,2"/>
-                                <TextBlock Text="{Binding AllergyInfo}" 
-                                      FontSize="12" 
-                                      Foreground="#D32F2F"
-                                      FontWeight="SemiBold"
-                                      Margin="0,2"
-                                      Visibility="{Binding HasAllergy, Converter={StaticResource BoolToVisibilityConverter}}"/>
-                            </StackPanel>
-                        </Border>
+                                          Margin="0,2"
+                                          Visibility="{Binding HasAllergy, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                </StackPanel>
+                            </Border>
+                        </Button>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

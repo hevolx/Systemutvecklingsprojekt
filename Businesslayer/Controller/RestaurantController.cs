@@ -33,13 +33,5 @@ namespace Businesslayer.Controller
         {
             return _unitOfWork.Restaurants.GetRestaurantWithTables(restaurantId);
         }
-
-        /// <summary>
-        /// Hämtar sorterade bord för en restaurang
-        /// </summary>
-        public IEnumerable<Table> GetSortedTablesForRestaurant(int restaurantId)
-        {
-            return _unitOfWork.Restaurants.GetSortedTablesForRestaurant(restaurantId);
-        }
     }
 }

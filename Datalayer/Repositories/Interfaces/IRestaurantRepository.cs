@@ -12,6 +12,5 @@ namespace Datalayer.Repositories.Interfaces
         IEnumerable<Restaurant> GetAllRestaurantsAsync();
         IEnumerable<Restaurant> GetRestaurantsWithinRegion(int? regionId);
         Restaurant? GetRestaurantWithTables(int restaurantId);
-        IEnumerable<Table> GetSortedTablesForRestaurant(int restaurantId);
     }
 }

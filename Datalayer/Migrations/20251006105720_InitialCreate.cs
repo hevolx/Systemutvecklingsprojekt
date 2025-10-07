@@ -74,8 +74,8 @@ namespace Datalayer.Migrations
                     RestaurantId = table.Column<int>(type: "int", nullable: false),
                     FirstName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     LastName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Email = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Email = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -101,8 +101,8 @@ namespace Datalayer.Migrations
                     EmployeeType = table.Column<string>(type: "nvarchar(21)", maxLength: 21, nullable: false),
                     FirstName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     LastName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Email = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Email = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -149,7 +149,9 @@ namespace Datalayer.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     RestaurantId = table.Column<int>(type: "int", nullable: false),
                     NumberOfSeats = table.Column<int>(type: "int", nullable: false),
-                    Status = table.Column<int>(type: "int", nullable: false)
+                    Status = table.Column<int>(type: "int", nullable: false),
+                    GridRow = table.Column<int>(type: "int", nullable: false),
+                    GridColumn = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -198,10 +200,11 @@ namespace Datalayer.Migrations
                 {
                     LoggingId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    EmployeeId = table.Column<int>(type: "int", nullable: true),
+                    EmployeeId = table.Column<int>(type: "int", nullable: false),
                     DateTime = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Module = table.Column<int>(type: "int", nullable: false),
-                    Event = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    Event = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    EmployeeId1 = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -211,7 +214,12 @@ namespace Datalayer.Migrations
                         column: x => x.EmployeeId,
                         principalTable: "Employees",
                         principalColumn: "EmployeeId",
-                        onDelete: ReferentialAction.SetNull);
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Loggings_Employees_EmployeeId1",
+                        column: x => x.EmployeeId1,
+                        principalTable: "Employees",
+                        principalColumn: "EmployeeId");
                 });
 
             migrationBuilder.CreateTable(
@@ -223,7 +231,8 @@ namespace Datalayer.Migrations
                     EmployeeId = table.Column<int>(type: "int", nullable: false),
                     TableId = table.Column<int>(type: "int", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    ClosedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
+                    ClosedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    IsPaid = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -358,12 +367,12 @@ namespace Datalayer.Migrations
 
             migrationBuilder.InsertData(
                 table: "Tables",
-                columns: new[] { "TableId", "NumberOfSeats", "RestaurantId", "Status" },
+                columns: new[] { "TableId", "GridColumn", "GridRow", "NumberOfSeats", "RestaurantId", "Status" },
                 values: new object[,]
                 {
-                    { 1, 4, 1, 0 },
-                    { 2, 2, 1, 0 },
-                    { 3, 6, 2, 2 }
+                    { 1, 0, 0, 4, 1, 0 },
+                    { 2, 1, 0, 2, 1, 0 },
+                    { 3, 0, 1, 6, 2, 2 }
                 });
 
             migrationBuilder.InsertData(
@@ -377,20 +386,20 @@ namespace Datalayer.Migrations
 
             migrationBuilder.InsertData(
                 table: "Loggings",
-                columns: new[] { "LoggingId", "DateTime", "EmployeeId", "Event", "Module" },
+                columns: new[] { "LoggingId", "DateTime", "EmployeeId", "EmployeeId1", "Event", "Module" },
                 values: new object[,]
                 {
-                    { 1, new DateTime(2025, 1, 1, 12, 5, 0, 0, DateTimeKind.Utc), 4, "Skapade Order #1", 2 },
-                    { 2, new DateTime(2025, 1, 1, 12, 13, 0, 0, DateTimeKind.Utc), 5, "Bekräftade Booking #1", 3 }
+                    { 1, new DateTime(2025, 1, 1, 12, 5, 0, 0, DateTimeKind.Utc), 4, null, "Skapade Order #1", 2 },
+                    { 2, new DateTime(2025, 1, 1, 12, 13, 0, 0, DateTimeKind.Utc), 5, null, "Bekräftade Booking #1", 3 }
                 });
 
             migrationBuilder.InsertData(
                 table: "Orders",
-                columns: new[] { "OrderId", "ClosedAt", "CreatedAt", "EmployeeId", "TableId" },
+                columns: new[] { "OrderId", "ClosedAt", "CreatedAt", "EmployeeId", "IsPaid", "TableId" },
                 values: new object[,]
                 {
-                    { 1, null, new DateTime(2025, 1, 1, 12, 0, 0, 0, DateTimeKind.Utc), 4, 1 },
-                    { 2, null, new DateTime(2025, 1, 1, 12, 10, 0, 0, DateTimeKind.Utc), 5, 2 }
+                    { 1, null, new DateTime(2025, 1, 1, 12, 0, 0, 0, DateTimeKind.Utc), 4, false, 1 },
+                    { 2, null, new DateTime(2025, 1, 1, 12, 10, 0, 0, DateTimeKind.Utc), 5, false, 2 }
                 });
 
             migrationBuilder.InsertData(
@@ -427,6 +436,11 @@ namespace Datalayer.Migrations
                 name: "IX_Loggings_EmployeeId",
                 table: "Loggings",
                 column: "EmployeeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Loggings_EmployeeId1",
+                table: "Loggings",
+                column: "EmployeeId1");
 
             migrationBuilder.CreateIndex(
                 name: "IX_OrderItems_MenuItemId",

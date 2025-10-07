@@ -5,8 +5,50 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:EmployeePresentation.View.UserControls"
              xmlns:entities="clr-namespace:Entities.Model;assembly=Entities"
+             xmlns:viewmodels="clr-namespace:EmployeePresentation.ViewModel"
+             xmlns:converter="clr-namespace:EmployeePresentation.Converter"
+             xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.Resources>
+        <!-- Converter -->
+        <converter:GreaterThanConverter x:Key="GreaterThanConverter"/>
+        
+        <!-- DataTemplate för RoundTable (över 4 platser) -->
+        <DataTemplate x:Key="RoundTableTemplate" DataType="{x:Type viewmodels:TableViewModel}">
+            <Button Command="{Binding DataContext.SelectTableCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    CommandParameter="{Binding}"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    Padding="0">
+                <local:RoundTable DataContext="{Binding}"/>
+            </Button>
+        </DataTemplate>
+        
+        <!-- DataTemplate för RectangleTable (4 eller färre platser) -->
+        <DataTemplate x:Key="RectangleTableTemplate" DataType="{x:Type viewmodels:TableViewModel}">
+            <Button Command="{Binding DataContext.SelectTableCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                    CommandParameter="{Binding}"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    Padding="0">
+                <local:RectangleTable DataContext="{Binding}"/>
+            </Button>
+        </DataTemplate>
+        
+        <!-- Style för att välja rätt template baserat på NumberOfSeats -->
+        <Style x:Key="TableItemStyle" TargetType="ContentControl">
+            <Setter Property="ContentTemplate" Value="{StaticResource RectangleTableTemplate}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding NumberOfSeats, Converter={StaticResource GreaterThanConverter}, ConverterParameter=4}" Value="True">
+                    <Setter Property="ContentTemplate" Value="{StaticResource RoundTableTemplate}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+    
     <Grid Background="White">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -21,25 +63,43 @@
                Margin="0,20,0,20"
                Foreground="#2C3E50"/>
 
-        <!-- Table Grid -->
-        <Grid x:Name="TableGrid" Grid.Row="1" Margin="40">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-
-            <!-- Bord läggs till dynamiskt från kod -->
-        </Grid>
+        <!-- Dynamisk rendering av bord -->
+        <ItemsControl Grid.Row="1" 
+                  Margin="40"
+                  ItemsSource="{Binding AllTables}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                    </Grid>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemContainerStyle>
+                <Style TargetType="ContentPresenter">
+                    <Setter Property="Grid.Row" Value="{Binding GridRow}"/>
+                    <Setter Property="Grid.Column" Value="{Binding GridColumn}"/>
+                    <Setter Property="Margin" Value="5"/>
+                </Style>
+            </ItemsControl.ItemContainerStyle>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <ContentControl Content="{Binding}" Style="{StaticResource TableItemStyle}"/>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
     </Grid>
 </UserControl>

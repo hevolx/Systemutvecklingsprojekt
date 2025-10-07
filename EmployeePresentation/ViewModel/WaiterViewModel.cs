@@ -27,22 +27,30 @@ namespace EmployeePresentation.ViewModel
 
         [ObservableProperty]
         private Waiter? waiter;
+
+        [ObservableProperty]
+        private WaiterWorkspaceViewModel? workspaceViewModel;
         #endregion
 
         #region "Constructor"
-        public WaiterViewModel()
+        public WaiterViewModel(Waiter? waiter)
         {
             // Services
             _messageService = new MessageService();
             _dataLoaderService = new DataLoaderService();
-        }
-        public WaiterViewModel(Waiter? waiter)
-           : this()
-        {
+            
             Waiter = waiter;
             if (Waiter != null)
             {
                 WindowTitle = $"Välkommen {Waiter.FullName} till din servitörvy";
+                
+                // Skapa workspace ViewModel och ladda restaurangens data
+                WorkspaceViewModel = new WaiterWorkspaceViewModel(_dataLoaderService);
+                WorkspaceViewModel.LoadRestaurant(Waiter.RestaurantId);
+            }
+            else
+            {
+                WindowTitle = "Servitörvy";
             }
         }
         #endregion

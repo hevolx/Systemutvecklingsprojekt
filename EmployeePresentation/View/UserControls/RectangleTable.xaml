@@ -7,9 +7,26 @@
              mc:Ignorable="d" 
              d:DesignHeight="60" d:DesignWidth="85">
     <Grid>
-        <StackPanel Grid.Column="3" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
-            <Border Background="#D0DC2C" CornerRadius="20" Width="85" Height="60">
-                <Button Content="Table x" FontSize="12" FontWeight="Black" Command="{Binding LoginCommand}" Background="Transparent" Cursor="Hand"/>
+        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+            <Border Background="{Binding StatusColor}" 
+                    CornerRadius="20" 
+                    Width="85" 
+                    Height="60">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding TableNumber, StringFormat='Bord {0}'}" 
+                               FontSize="12" 
+                               FontWeight="Black" 
+                               Foreground="White"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding NumberOfSeats, StringFormat='Platser: {0}'}"
+                               FontSize="10"
+                               FontWeight="SemiBold"
+                               Foreground="White"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Bottom"
+                               Margin="0,0,0,5"/>
+                </StackPanel>
             </Border>
         </StackPanel>
     </Grid>

@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Linq;
 
 namespace Entities.Model
 {
@@ -20,5 +21,11 @@ namespace Entities.Model
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? ClosedAt { get; set; }
+        public bool IsPaid { get; set; } = false;
+
+        /// <summary>
+        /// Beräknad property för totalsumma
+        /// </summary>
+        public decimal TotalAmount => OrderItems?.Sum(oi => oi.TotalIncVat) ?? 0;
     }
 }

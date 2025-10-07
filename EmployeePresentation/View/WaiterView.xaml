@@ -8,6 +8,9 @@
         xmlns:local="clr-namespace:EmployeePresentation.View"
         xmlns:usctrl="clr-namespace:EmployeePresentation.View.UserControls"
         mc:Ignorable="d"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        ResizeMode="NoResize"
         Title="{Binding WindowTitle}" Height="600" Width="1200">
 
     

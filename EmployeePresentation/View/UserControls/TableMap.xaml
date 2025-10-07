@@ -54,14 +54,16 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-
-        <!-- Header -->
-        <TextBlock Text="BORDSVY" 
-               FontSize="28" 
-               FontWeight="Bold" 
-               HorizontalAlignment="Center"
-               Margin="0,20,0,20"
-               Foreground="#2C3E50"/>
+        <StackPanel>
+            <!-- Header -->
+            <TextBlock Text="BORDSVY" 
+                       FontSize="28" 
+                       FontWeight="Bold" 
+                       HorizontalAlignment="Center"
+                       Margin="0,20,0,20"
+                       Foreground="#2C3E50"/>
+        </StackPanel>
+        
 
         <!-- Dynamisk rendering av bord -->
         <ItemsControl Grid.Row="1" 

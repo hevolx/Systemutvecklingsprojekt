@@ -21,6 +21,11 @@ namespace Businesslayer.Controller
             _unitOfWork = new UnitOfWork();
         }
 
+        /// <summary>
+        /// Hämta restauranger inom en region
+        /// </summary>
+        /// <param name="regionId">ID för regionen</param>
+        /// <returns>En lista av restauranger inom den angivna regionen</returns>
         public IEnumerable<Restaurant> GetRestaurantsWithinRegion(int? regionId)
         {
             return _unitOfWork.Restaurants.GetRestaurantsWithinRegion(regionId);
@@ -29,6 +34,8 @@ namespace Businesslayer.Controller
         /// <summary>
         /// Hämtar en restaurang med alla dess bord
         /// </summary>
+        /// <param name="restaurantId">ID för restaurangen</param>
+        /// <returns>En restaurang med dess bord</returns>
         public Restaurant? GetRestaurantWithTables(int restaurantId)
         {
             return _unitOfWork.Restaurants.GetRestaurantWithTables(restaurantId);

@@ -3,181 +3,123 @@ using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.Services;
 using Entities.Model;
 using System.Collections.ObjectModel;
-using System.Windows;
 
 namespace EmployeePresentation.ViewModel
 {
     /// <summary>
     /// ViewModel för att skapa en ny bokning
-    /// Följer MVVM-mönstret och Single Responsibility Principle
-    /// Ansvarar endast för logiken kring att skapa bokningar
+    /// Foljer MVVM-monstret och Single Responsibility Principle
+    /// Ansvarar endast for logiken kring att skapa bokningar
     /// </summary>
     public partial class CreateBookingViewModel : ViewModelBase
     {
         private readonly DataLoaderService _dataLoaderService;
         private readonly MessageService _messageService;
-        private readonly int _restaurantId;
+        private readonly int _defaultRestaurantId;
 
-        #region "Private Fields"
-
-        private string _customerFirstName = string.Empty;
-        private string _customerLastName = string.Empty;
-        private string _customerPhoneNumber = string.Empty;
-        private string _customerEmail = string.Empty;
-        private DateTime _selectedDate = DateTime.Today;
-        private int _numberOfGuests = 2;
-        private TimeSlotViewModel? _selectedTimeSlot;
-        private bool _isLoadingTimeSlots = false;
-        private bool _hasExistingCustomer = false;
-        private Customer? _existingCustomer;
-
-        #endregion
-
-        #region "Properties"
-
+        #region "Observable Properties"
         /// <summary>
         /// Kundens förnamn
         /// </summary>
-        public string CustomerFirstName
-        {
-            get => _customerFirstName;
-            set => SetProperty(ref _customerFirstName, value);
-        }
+        [ObservableProperty]
+        private string customerFirstName = string.Empty;
 
         /// <summary>
         /// Kundens efternamn
         /// </summary>
-        public string CustomerLastName
-        {
-            get => _customerLastName;
-            set => SetProperty(ref _customerLastName, value);
-        }
+        [ObservableProperty]
+        private string customerLastName = string.Empty;
 
         /// <summary>
         /// Kundens telefonnummer
         /// </summary>
-        public string CustomerPhoneNumber
-        {
-            get => _customerPhoneNumber;
-            set
-            {
-                if (SetProperty(ref _customerPhoneNumber, value))
-                {
-                    // När telefonnumret ändras, försök hitta befintlig kund
-                    HandlePhoneNumberChanged(value);
-                }
-            }
-        }
+        [ObservableProperty]
+        private string customerPhoneNumber = string.Empty;
 
         /// <summary>
         /// Kundens email
         /// </summary>
-        public string CustomerEmail
-        {
-            get => _customerEmail;
-            set => SetProperty(ref _customerEmail, value);
-        }
+        [ObservableProperty]
+        private string customerEmail = string.Empty;
 
         /// <summary>
-        /// Valt datum för bokningen
+        /// Valt datum for bokningen
         /// </summary>
-        public DateTime SelectedDate
-        {
-            get => _selectedDate;
-            set
-            {
-                if (SetProperty(ref _selectedDate, value))
-                {
-                    // När datumet ändras, ladda om tillgängliga tidsslots
-                    LoadAvailableTimeSlots();
-                }
-            }
-        }
+        [ObservableProperty]
+        private DateTime selectedDate = DateTime.Today;
 
         /// <summary>
         /// Antal gäster
         /// </summary>
-        public int NumberOfGuests
-        {
-            get => _numberOfGuests;
-            set
-            {
-                if (SetProperty(ref _numberOfGuests, value))
-                {
-                    // När antal gäster ändras, ladda om tillgängliga tidsslots
-                    LoadAvailableTimeSlots();
-                }
-            }
-        }
-
-        /// <summary>
-        /// Lista med tillgängliga tidsslots
-        /// </summary>
-        public ObservableCollection<TimeSlotViewModel> AvailableTimeSlots { get; } = new();
+        [ObservableProperty]
+        private int numberOfGuests = 2;
 
         /// <summary>
         /// Vald tidsslot
         /// </summary>
-        public TimeSlotViewModel? SelectedTimeSlot
-        {
-            get => _selectedTimeSlot;
-            set => SetProperty(ref _selectedTimeSlot, value);
-        }
+        [ObservableProperty]
+        private TimeSlotViewModel? selectedTimeSlot;
 
         /// <summary>
         /// Om tidsslots laddas
         /// </summary>
-        public bool IsLoadingTimeSlots
-        {
-            get => _isLoadingTimeSlots;
-            set => SetProperty(ref _isLoadingTimeSlots, value);
-        }
+        [ObservableProperty]
+        private bool isLoadingTimeSlots = false;
 
         /// <summary>
         /// Om det finns befintlig kund
         /// </summary>
-        public bool HasExistingCustomer
-        {
-            get => _hasExistingCustomer;
-            set => SetProperty(ref _hasExistingCustomer, value);
-        }
+        [ObservableProperty]
+        private bool hasExistingCustomer = false;
+
+        /// <summary>
+        /// Befintlig kund (om den hittades)
+        /// </summary>
+        [ObservableProperty]
+        private Customer? existingCustomer;
+
+        [ObservableProperty]
+        private Restaurant selectedRestaurant;
+        #endregion
+
+        #region "Collections"
+        /// <summary>
+        /// Lista med tillgangliga tidsslots
+        /// </summary>
+        public ObservableCollection<TimeSlotViewModel> AvailableTimeSlots { get; } = new();
 
         #endregion
 
         /// <summary>
         /// Konstruktor
         /// </summary>
-        public CreateBookingViewModel(int restaurantId)
+        public CreateBookingViewModel(int defaultRestaurantId)
         {
             _dataLoaderService = new DataLoaderService();
             _messageService = new MessageService();
-            _restaurantId = restaurantId;
-
-            // Ladda tillgängliga tidsslots för dagens datum
-            LoadAvailableTimeSlots();
+            _defaultRestaurantId = defaultRestaurantId;
         }
 
-        #region "Private Methods"
+        #region "Partial Methods - Property Changed"
 
         /// <summary>
-        /// Hanterar ändring av telefonnummer
-        /// Försöker hitta befintlig kund
+        /// När telefonnumret ändras, försök hitta befintlig kund
         /// </summary>
-        private void HandlePhoneNumberChanged(string phoneNumber)
+        partial void OnCustomerPhoneNumberChanged(string value)
         {
-            if (string.IsNullOrWhiteSpace(phoneNumber) || phoneNumber.Length < 10)
+            if (string.IsNullOrWhiteSpace(value) || value.Length < 10)
             {
                 HasExistingCustomer = false;
-                _existingCustomer = null;
+                ExistingCustomer = null;
                 return;
             }
 
             // Försök hitta kunden
-            Customer? customer = _dataLoaderService._customerController.FindCustomerByPhoneNumber(phoneNumber);
+            Customer? customer = _dataLoaderService._customerController.FindCustomerByPhoneNumber(value);
             
             if (customer != null)
             {
-                _existingCustomer = customer;
+                ExistingCustomer = customer;
                 HasExistingCustomer = true;
                 
                 // Fyll i kundens information automatiskt
@@ -188,12 +130,30 @@ namespace EmployeePresentation.ViewModel
             else
             {
                 HasExistingCustomer = false;
-                _existingCustomer = null;
+                ExistingCustomer = null;
             }
         }
 
         /// <summary>
-        /// Laddar tillgängliga tidsslots för valt datum och antal gäster
+        /// När datum ändras, ladda om tillgängliga tidsslots
+        /// </summary>
+        partial void OnSelectedDateChanged(DateTime value)
+        {
+            LoadAvailableTimeSlots();
+        }
+
+        /// <summary>
+        /// När antal gäster ändras, ladda om tillgängliga tidsslots
+        /// </summary>
+        partial void OnNumberOfGuestsChanged(int value)
+        {
+            LoadAvailableTimeSlots();
+        }
+        #endregion
+
+        #region "Private Methods"
+        /// <summary>
+        /// Laddar tillgängliga tidsslots for valt datum och antal gäster
         /// Följer Information Expert (GRASP) - frågar BookingController om lediga tider
         /// </summary>
         private void LoadAvailableTimeSlots()
@@ -202,27 +162,34 @@ namespace EmployeePresentation.ViewModel
             AvailableTimeSlots.Clear();
             SelectedTimeSlot = null;
 
+            // Kontrollera att en restaurang är vald
+            if (SelectedRestaurant == null)
+            {
+                IsLoadingTimeSlots = false;
+                return;
+            }
+
             try
             {
                 // Konvertera DateTime till DateOnly
                 DateOnly bookingDate = DateOnly.FromDateTime(SelectedDate);
 
-                // Hämta tillgängliga tidsslots från controller
+                // Hamta tillgangliga tidsslots fran controller
                 IEnumerable<TimeOnly> availableSlots = _dataLoaderService._bookingController
-                    .GetAvailableTimeSlots(_restaurantId, bookingDate, NumberOfGuests);
+                    .GetAvailableTimeSlots(SelectedRestaurant.RestaurantId, bookingDate, NumberOfGuests);
 
-                // Skapa ViewModels för varje tidsslot
+                // Skapa ViewModels for varje tidsslot
                 foreach (TimeOnly slot in availableSlots)
                 {
                     TimeSlotViewModel slotViewModel = new TimeSlotViewModel(slot);
                     AvailableTimeSlots.Add(slotViewModel);
                 }
 
-                // Om inga tidsslots är tillgängliga
+                // Om inga tidsslots ar tillgangliga
                 if (AvailableTimeSlots.Count == 0)
                 {
                     _messageService.ShowErrorMessage(
-                        $"Inga lediga tider för {NumberOfGuests} gäster den {bookingDate:yyyy-MM-dd}"
+                        $"Inga lediga tider for {NumberOfGuests} gaster den {bookingDate:yyyy-MM-dd} pa {SelectedRestaurant.Name}"
                     );
                 }
             }
@@ -241,7 +208,7 @@ namespace EmployeePresentation.ViewModel
         #region "Commands"
 
         /// <summary>
-        /// Command för att välja en tidsslot
+        /// Command for att välja en tidsslot
         /// </summary>
         [RelayCommand]
         private void SelectTimeSlot(TimeSlotViewModel? timeSlot)
@@ -261,8 +228,8 @@ namespace EmployeePresentation.ViewModel
         }
 
         /// <summary>
-        /// Command för att skapa bokningen
-        /// Följer Command pattern - inkapslar en åtgärd
+        /// Command for att skapa bokningen
+        /// Fäljer Command pattern - inkapslar en åtgard
         /// </summary>
         [RelayCommand]
         private void CreateBooking()
@@ -270,31 +237,37 @@ namespace EmployeePresentation.ViewModel
             // Validering
             if (string.IsNullOrWhiteSpace(CustomerPhoneNumber))
             {
-                _messageService.ShowErrorMessage("Telefonnummer måste anges.");
+                _messageService.ShowErrorMessage("Telefonnummer maste anges.");
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(CustomerFirstName))
             {
-                _messageService.ShowErrorMessage("Förnamn måste anges.");
+                _messageService.ShowErrorMessage("Fornamn maste anges.");
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(CustomerLastName))
             {
-                _messageService.ShowErrorMessage("Efternamn måste anges.");
+                _messageService.ShowErrorMessage("Efternamn maste anges.");
                 return;
             }
 
             if (NumberOfGuests <= 0)
             {
-                _messageService.ShowErrorMessage("Antal gäster måste vara minst 1.");
+                _messageService.ShowErrorMessage("Antal gaster maste vara minst 1.");
+                return;
+            }
+
+            if (SelectedRestaurant == null)
+            {
+                _messageService.ShowErrorMessage("Valj en restaurang.");
                 return;
             }
 
             if (SelectedTimeSlot == null)
             {
-                _messageService.ShowErrorMessage("Välj en tidsslot.");
+                _messageService.ShowErrorMessage("Valj en tidsslot.");
                 return;
             }
 
@@ -303,20 +276,20 @@ namespace EmployeePresentation.ViewModel
                 int customerId;
 
                 // Om kunden inte finns, skapa en ny
-                if (_existingCustomer == null)
+                if (ExistingCustomer == null)
                 {
                     Customer newCustomer = _dataLoaderService._customerController.CreateCustomer(
                         CustomerFirstName,
                         CustomerLastName,
                         CustomerPhoneNumber,
                         CustomerEmail,
-                        _restaurantId
+                        SelectedRestaurant.RestaurantId
                     );
                     customerId = newCustomer.CustomerId;
                 }
                 else
                 {
-                    customerId = _existingCustomer.CustomerId;
+                    customerId = ExistingCustomer.CustomerId;
                 }
 
                 // Skapa bokningen
@@ -325,7 +298,7 @@ namespace EmployeePresentation.ViewModel
 
                 Booking? booking = _dataLoaderService._bookingController.CreateBooking(
                     customerId,
-                    _restaurantId,
+                    SelectedRestaurant.RestaurantId,
                     bookingDate,
                     bookingTime,
                     NumberOfGuests
@@ -339,14 +312,15 @@ namespace EmployeePresentation.ViewModel
 
                 // Framgång!
                 _messageService.ShowSuccessMessage(
-                    $"Bokning skapad för {CustomerFirstName} {CustomerLastName}\n" +
+                    $"Bokning skapad for {CustomerFirstName} {CustomerLastName}\n" +
+                    $"Restaurang: {SelectedRestaurant.Name}\n" +
                     $"Datum: {bookingDate:yyyy-MM-dd}\n" +
                     $"Tid: {bookingTime:HH:mm}\n" +
-                    $"Antal gäster: {NumberOfGuests}"
+                    $"Antal gaster: {NumberOfGuests}"
                 );
 
-                // Stäng fönstret
-                CloseWindow();
+                // Stäng fönstret via NavigationService
+                NavigationService.CloseWindow(this);
             }
             catch (Exception ex)
             {
@@ -355,30 +329,14 @@ namespace EmployeePresentation.ViewModel
         }
 
         /// <summary>
-        /// Command för att avbryta och stänga fönstret
+        /// Command for att avbryta och stänga fönstret
         /// </summary>
         [RelayCommand]
         private void Cancel()
         {
-            CloseWindow();
+            // Stäng fönstret via NavigationService
+            NavigationService.CloseWindow(this);
         }
-
-        /// <summary>
-        /// Stänger fönstret
-        /// </summary>
-        private void CloseWindow()
-        {
-            // Hitta och stäng fönstret
-            Window? window = Application.Current.Windows
-                .OfType<Window>()
-                .FirstOrDefault(w => w.DataContext == this);
-
-            if (window != null)
-            {
-                window.Close();
-            }
-        }
-
         #endregion
     }
 }

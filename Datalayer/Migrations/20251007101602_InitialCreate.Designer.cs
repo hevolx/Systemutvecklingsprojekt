@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Datalayer.Migrations
 {
     [DbContext(typeof(RestoNationContext))]
-    [Migration("20251006105720_InitialCreate")]
+    [Migration("20251007101602_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -48,6 +48,15 @@ namespace Datalayer.Migrations
                     b.Property<int>("RestaurantId")
                         .HasColumnType("int");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TableId")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("TimeSlot")
+                        .HasColumnType("time");
+
                     b.Property<int>("Type")
                         .HasColumnType("int");
 
@@ -56,6 +65,8 @@ namespace Datalayer.Migrations
                     b.HasIndex("CustomerId");
 
                     b.HasIndex("RestaurantId");
+
+                    b.HasIndex("TableId");
 
                     b.ToTable("Bookings");
 
@@ -67,6 +78,8 @@ namespace Datalayer.Migrations
                             Date = new DateOnly(2025, 1, 2),
                             NumberOfGuests = 2,
                             RestaurantId = 2,
+                            Status = 0,
+                            TimeSlot = new TimeOnly(18, 0, 0),
                             Type = 0
                         },
                         new
@@ -76,6 +89,8 @@ namespace Datalayer.Migrations
                             Date = new DateOnly(2025, 1, 3),
                             NumberOfGuests = 4,
                             RestaurantId = 1,
+                            Status = 0,
+                            TimeSlot = new TimeOnly(19, 0, 0),
                             Type = 0
                         });
                 });
@@ -856,9 +871,16 @@ namespace Datalayer.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Entities.Model.Table", "Table")
+                        .WithMany("Bookings")
+                        .HasForeignKey("TableId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Customer");
 
                     b.Navigation("Restaurant");
+
+                    b.Navigation("Table");
                 });
 
             modelBuilder.Entity("Entities.Model.Customer", b =>
@@ -1017,6 +1039,8 @@ namespace Datalayer.Migrations
 
             modelBuilder.Entity("Entities.Model.Table", b =>
                 {
+                    b.Navigation("Bookings");
+
                     b.Navigation("Orders");
                 });
 #pragma warning restore 612, 618

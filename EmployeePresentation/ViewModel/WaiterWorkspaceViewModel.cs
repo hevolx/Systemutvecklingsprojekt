@@ -3,16 +3,18 @@ using Entities.Model;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.Services;
+using EmployeePresentation.View;
 
 namespace EmployeePresentation.ViewModel
 {
     /// <summary>
-    /// ViewModel för servitrörens arbetsyta - koordinerar bordskarta, bordslista och betalning
+    /// ViewModel för servitörens arbetsyta - koordinerar bordskarta, bordslista och betalning
     /// </summary>
     public partial class WaiterWorkspaceViewModel : ViewModelBase
     {
         private readonly DataLoaderService _dataLoaderService;
         private readonly TableMapViewModel _tableMapViewModel;
+        private int _currentRestaurantId;
 
         [ObservableProperty]
         private TableViewModel? selectedTable;
@@ -46,6 +48,8 @@ namespace EmployeePresentation.ViewModel
         /// </summary>
         public void LoadRestaurant(int restaurantId)
         {
+            _currentRestaurantId = restaurantId;
+            
             // Delegera till TableMapViewModel
             _tableMapViewModel.LoadTablesForRestaurant(restaurantId);
             
@@ -157,6 +161,26 @@ namespace EmployeePresentation.ViewModel
             foreach (var tableVm in AllTables)
             {
                 tableVm.Refresh();
+            }
+        }
+
+        /// <summary>
+        /// Command för att öppna bokningsvyn
+        /// Följer Low Coupling (GRASP) - öppnar en ny vy utan stark koppling
+        /// </summary>
+        [RelayCommand]
+        private void CreateBooking()
+        {
+            // Skapa och visa bokningsfönstret
+            CreateBookingView bookingView = new CreateBookingView(_currentRestaurantId);
+            
+            // Visa som dialog (blockerar tills fönstret stängs)
+            bool? result = bookingView.ShowDialog();
+            
+            // Om bokningen skapades, uppdatera bordlistan
+            if (result == true)
+            {
+                LoadRestaurant(_currentRestaurantId);
             }
         }
     }

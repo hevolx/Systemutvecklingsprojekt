@@ -12,6 +12,7 @@
     <Grid Background="#F5ECD9">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
@@ -23,8 +24,25 @@
                Foreground="#2C3E50"
                HorizontalAlignment="Center"/>
 
+        <!-- Skapa bokning-knapp -->
+        <Border Grid.Row="1" 
+                Background="#27AE60" 
+                CornerRadius="10" 
+                Margin="20,0,20,10"
+                Cursor="Hand">
+            <Button Content="+ SKAPA BOKNING" 
+                    FontSize="16" 
+                    FontWeight="Bold" 
+                    Foreground="White"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Padding="15,10"
+                    Command="{Binding CreateBookingCommand}"
+                    Cursor="Hand"/>
+        </Border>
+
         <!-- Scrollable list of table cards -->
-        <ScrollViewer Grid.Row="1" 
+        <ScrollViewer Grid.Row="2" 
                   VerticalScrollBarVisibility="Auto"
                   Margin="10,0,10,10">
             <ItemsControl ItemsSource="{Binding AllTables}">

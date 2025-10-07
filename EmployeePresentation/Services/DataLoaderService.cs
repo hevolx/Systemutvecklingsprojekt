@@ -5,6 +5,10 @@ using System.Windows;
 
 namespace EmployeePresentation.Services
 {
+    /// <summary>
+    /// Service för att ladda data från controllers
+    /// Följer Facade pattern - förenklar åtkomst till olika controllers
+    /// </summary>
     public partial class DataLoaderService
     {
         public readonly LoginController _loginController;
@@ -12,6 +16,8 @@ namespace EmployeePresentation.Services
         public readonly RegionController _regionController;
         public readonly RestaurantController _restaurantController;
         public readonly TableController _tableController;
+        public readonly BookingController _bookingController;
+        public readonly CustomerController _customerController;
 
         public DataLoaderService()
         {
@@ -20,6 +26,8 @@ namespace EmployeePresentation.Services
             _regionController = ControllerLoaderService._regionController;
             _restaurantController = ControllerLoaderService._restaurantController;
             _tableController = ControllerLoaderService._tableController;
+            _bookingController = ControllerLoaderService._bookingController;
+            _customerController = ControllerLoaderService._customerController;
         }
 
         /// <summary>

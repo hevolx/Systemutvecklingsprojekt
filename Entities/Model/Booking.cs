@@ -2,6 +2,10 @@
 
 namespace Entities.Model
 {
+    /// <summary>
+    /// Representerar en bokning i systemet
+    /// Innehåller information om kund, restaurang, datum, tid och antal gäster
+    /// </summary>
     public class Booking
     {
         [Key]
@@ -14,21 +18,45 @@ namespace Entities.Model
         public int RestaurantId { get; set; }
         public Restaurant Restaurant { get; set; } = null!;
 
+        // * -> 1 (många Bookings per Table) - Nytt fält
+        public int? TableId { get; set; }
+        public Table? Table { get; set; }
+
         public required DateOnly Date { get; set; }
+
+        /// <summary>
+        /// Tidpunkt för bokningen (17:00, 17:30, 18:00, 18:30, 19:00, 19:30, 20:00)
+        /// </summary>
+        public required TimeOnly TimeSlot { get; set; }
+
         public int NumberOfGuests { get; set; }
         public BookingType Type { get; set; }
         public DeliveryService? Delivery { get; set; }
+
+        /// <summary>
+        /// Status för bokningen
+        /// </summary>
+        public BookingStatus Status { get; set; } = BookingStatus.Bekräftad;
 
         public enum BookingType
         {
             Dinner,
             Takeaway
         }
+
         public enum DeliveryService
         {
             Foodora,
             UberEats,
             Wolt
+        }
+
+        public enum BookingStatus
+        {
+            Bekräftad,    // Bokningen är bekräftad
+            Anlände,      // Kunden har anlänt
+            Avslutad,     // Sittningen är klar
+            Avbokad       // Bokningen är avbokad
         }
     }
 }

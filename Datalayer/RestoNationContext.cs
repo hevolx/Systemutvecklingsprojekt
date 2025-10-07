@@ -87,6 +87,13 @@ namespace Datalayer
                 .HasForeignKey(b => b.CustomerId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // Table -> Bookings (nya relationen)
+            modelBuilder.Entity<Booking>()
+                .HasOne(b => b.Table)
+                .WithMany(t => t.Bookings)
+                .HasForeignKey(b => b.TableId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             // Restaurant -> Tables
             modelBuilder.Entity<Table>()
                 .HasOne(t => t.Restaurant)
@@ -259,9 +266,32 @@ namespace Datalayer
             );
 
             // ------------ Bookings ------------
+            // Uppdaterade bokningar med TimeSlot och Status
             modelBuilder.Entity<Booking>().HasData(
-                new { BookingId = 1, CustomerId = 1, RestaurantId = 2, Date = new DateOnly(2025, 01, 02), NumberOfGuests = 2, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null },
-                new { BookingId = 2, CustomerId = 2, RestaurantId = 1, Date = new DateOnly(2025, 01, 03), NumberOfGuests = 4, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null }
+                new { 
+                    BookingId = 1, 
+                    CustomerId = 1, 
+                    RestaurantId = 2, 
+                    TableId = (int?)null,
+                    Date = new DateOnly(2025, 01, 02), 
+                    TimeSlot = new TimeOnly(18, 0),
+                    NumberOfGuests = 2, 
+                    Type = Booking.BookingType.Dinner, 
+                    Delivery = (Booking.DeliveryService?)null,
+                    Status = Booking.BookingStatus.Bekräftad
+                },
+                new { 
+                    BookingId = 2, 
+                    CustomerId = 2, 
+                    RestaurantId = 1, 
+                    TableId = (int?)null,
+                    Date = new DateOnly(2025, 01, 03), 
+                    TimeSlot = new TimeOnly(19, 0),
+                    NumberOfGuests = 4, 
+                    Type = Booking.BookingType.Dinner, 
+                    Delivery = (Booking.DeliveryService?)null,
+                    Status = Booking.BookingStatus.Bekräftad
+                }
             );
 
             // ------------ Logging ------------

@@ -3,6 +3,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Entities.Model
 {
+    /// <summary>
+    /// Representerar ett bord på en restaurang
+    /// </summary>
     public class Table
     {
         [Key]
@@ -14,6 +17,9 @@ namespace Entities.Model
 
         // 1 -> * (en Table kan ha flera Orders över tid)
         public ICollection<Order> Orders { get; set; } = new List<Order>();
+
+        // 1 -> * (en Table kan ha flera Bookings över tid)
+        public ICollection<Booking> Bookings { get; set; } = new List<Booking>();
 
         public required int NumberOfSeats { get; set; }
         public TableStatus Status { get; set; }

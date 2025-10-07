@@ -45,7 +45,7 @@ namespace EmployeePresentation.ViewModel
                 WindowTitle = $"Välkommen {Waiter.FullName} till din servitörvy";
                 
                 // Skapa workspace ViewModel och ladda restaurangens data
-                WorkspaceViewModel = new WaiterWorkspaceViewModel(_dataLoaderService);
+                WorkspaceViewModel = new WaiterWorkspaceViewModel(_dataLoaderService, Waiter.RestaurantId, Waiter.EmployeeId);
                 WorkspaceViewModel.LoadRestaurant(Waiter.RestaurantId);
             }
             else

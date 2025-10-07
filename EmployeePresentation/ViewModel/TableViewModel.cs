@@ -84,12 +84,39 @@ namespace EmployeePresentation.ViewModel
                 return _table.Status switch
                 {
                     Entities.Model.Table.TableStatus.Ledigt => "Redo för gäster",
-                    Entities.Model.Table.TableStatus.Bokat => "Reservation aktiv",
+                    Entities.Model.Table.TableStatus.Bokat => GetBookingDetails(),
                     Entities.Model.Table.TableStatus.Aktivt => $"Order total: {(_table.Orders?.Where(o => !o.IsPaid).Sum(o => o.TotalAmount) ?? 0):C}",
                     Entities.Model.Table.TableStatus.Betalt => "Väntar på att lämna",
                     _ => string.Empty
                 };
             }
+        }
+
+        /// <summary>
+        /// Hämtar bokningsdetaljer för bordet
+        /// </summary>
+        private string GetBookingDetails()
+        {
+            DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+            
+            var todaysBookings = _table.Bookings?
+                .Where(b => b.Date == today && b.Status == Booking.BookingStatus.Bekräftad)
+                .OrderBy(b => b.TimeSlot)
+                .ToList();
+
+            if (todaysBookings == null || !todaysBookings.Any())
+                return "Reservation aktiv";
+
+            // Hitta nästa bokning
+            TimeOnly now = TimeOnly.FromDateTime(DateTime.Now);
+            var nextBooking = todaysBookings.FirstOrDefault(b => b.TimeSlot > now);
+
+            if (nextBooking != null)
+            {
+                return $"Bokad kl {nextBooking.TimeSlot:HH:mm} ({nextBooking.NumberOfGuests} gäster)";
+            }
+
+            return "Reservation aktiv";
         }
 
         public string AllergyInfo

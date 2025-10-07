@@ -7,7 +7,7 @@ using System.Collections.ObjectModel;
 namespace EmployeePresentation.ViewModel
 {
     /// <summary>
-    /// ViewModel fˆr att skapa en ny bokning
+    /// ViewModel f√∂r att skapa en ny bokning
     /// Foljer MVVM-monstret och Single Responsibility Principle
     /// Ansvarar endast for logiken kring att skapa bokningar
     /// </summary>
@@ -19,7 +19,7 @@ namespace EmployeePresentation.ViewModel
 
         #region "Observable Properties"
         /// <summary>
-        /// Kundens fˆrnamn
+        /// Kundens f√∂rnamn
         /// </summary>
         [ObservableProperty]
         private string customerFirstName = string.Empty;
@@ -49,7 +49,7 @@ namespace EmployeePresentation.ViewModel
         private DateTime selectedDate = DateTime.Today;
 
         /// <summary>
-        /// Antal g‰ster
+        /// Antal g√§ster
         /// </summary>
         [ObservableProperty]
         private int numberOfGuests = 2;
@@ -103,7 +103,7 @@ namespace EmployeePresentation.ViewModel
         #region "Partial Methods - Property Changed"
 
         /// <summary>
-        /// N‰r telefonnumret ‰ndras, fˆrsˆk hitta befintlig kund
+        /// N√§r telefonnumret √§ndras, f√∂rs√∂k hitta befintlig kund
         /// </summary>
         partial void OnCustomerPhoneNumberChanged(string value)
         {
@@ -114,7 +114,7 @@ namespace EmployeePresentation.ViewModel
                 return;
             }
 
-            // Fˆrsˆk hitta kunden
+            // F√∂rs√∂k hitta kunden
             Customer? customer = _dataLoaderService._customerController.FindCustomerByPhoneNumber(value);
             
             if (customer != null)
@@ -135,7 +135,7 @@ namespace EmployeePresentation.ViewModel
         }
 
         /// <summary>
-        /// N‰r datum ‰ndras, ladda om tillg‰ngliga tidsslots
+        /// N√§r datum √§ndras, ladda om tillg√§ngliga tidsslots
         /// </summary>
         partial void OnSelectedDateChanged(DateTime value)
         {
@@ -143,7 +143,7 @@ namespace EmployeePresentation.ViewModel
         }
 
         /// <summary>
-        /// N‰r antal g‰ster ‰ndras, ladda om tillg‰ngliga tidsslots
+        /// N√§r antal g√§ster √§ndras, ladda om tillg√§ngliga tidsslots
         /// </summary>
         partial void OnNumberOfGuestsChanged(int value)
         {
@@ -153,8 +153,8 @@ namespace EmployeePresentation.ViewModel
 
         #region "Private Methods"
         /// <summary>
-        /// Laddar tillg‰ngliga tidsslots for valt datum och antal g‰ster
-        /// Fˆljer Information Expert (GRASP) - frÂgar BookingController om lediga tider
+        /// Laddar tillg√§ngliga tidsslots for valt datum och antal g√§ster
+        /// F√∂ljer Information Expert (GRASP) - fr√•gar BookingController om lediga tider
         /// </summary>
         private void LoadAvailableTimeSlots()
         {
@@ -162,7 +162,7 @@ namespace EmployeePresentation.ViewModel
             AvailableTimeSlots.Clear();
             SelectedTimeSlot = null;
 
-            // Kontrollera att en restaurang ‰r vald
+            // Kontrollera att en restaurang √§r vald
             if (SelectedRestaurant == null)
             {
                 IsLoadingTimeSlots = false;
@@ -208,7 +208,7 @@ namespace EmployeePresentation.ViewModel
         #region "Commands"
 
         /// <summary>
-        /// Command for att v‰lja en tidsslot
+        /// Command for att v√§lja en tidsslot
         /// </summary>
         [RelayCommand]
         private void SelectTimeSlot(TimeSlotViewModel? timeSlot)
@@ -229,7 +229,7 @@ namespace EmployeePresentation.ViewModel
 
         /// <summary>
         /// Command for att skapa bokningen
-        /// F‰ljer Command pattern - inkapslar en Âtgard
+        /// F√§ljer Command pattern - inkapslar en √•tgard
         /// </summary>
         [RelayCommand]
         private void CreateBooking()
@@ -310,16 +310,21 @@ namespace EmployeePresentation.ViewModel
                     return;
                 }
 
-                // FramgÂng!
+                // Framg√•ng!
                 _messageService.ShowSuccessMessage(
                     $"Bokning skapad for {CustomerFirstName} {CustomerLastName}\n" +
                     $"Restaurang: {SelectedRestaurant.Name}\n" +
                     $"Datum: {bookingDate:yyyy-MM-dd}\n" +
                     $"Tid: {bookingTime:HH:mm}\n" +
-                    $"Antal gaster: {NumberOfGuests}"
+
+                    $"Antal g√§ster: {NumberOfGuests}\n" +
+                    $"Bord: {booking.Table?.TableNumber ?? 0}"
                 );
 
-                // St‰ng fˆnstret via NavigationService
+                // Trigga en event f√∂r att uppdatera bordsvyn
+                OnBookingCreated?.Invoke(this, EventArgs.Empty);
+
+                // St√§ng f√∂nstret via NavigationService
                 NavigationService.CloseWindow(this);
             }
             catch (Exception ex)
@@ -329,12 +334,17 @@ namespace EmployeePresentation.ViewModel
         }
 
         /// <summary>
-        /// Command for att avbryta och st‰nga fˆnstret
+        /// Event som triggas n√§r en bokning har skapats
+        /// </summary>
+        public event EventHandler? OnBookingCreated;
+
+        /// <summary>
+        /// Command for att avbryta och st√§nga f√∂nstret
         /// </summary>
         [RelayCommand]
         private void Cancel()
         {
-            // St‰ng fˆnstret via NavigationService
+            // St√§ng f√∂nstret via NavigationService
             NavigationService.CloseWindow(this);
         }
         #endregion

@@ -66,6 +66,11 @@ namespace Datalayer.Repositories
             return Context.Tables
                 .Where(t => t.RestaurantId == restaurantId)
                 .Include(t => t.Restaurant) // Laddar Restaurant navigation property
+                .Include(t => t.Bookings) // Laddar bokningar för bordet
+                    .ThenInclude(b => b.Customer) // Laddar kund för varje bokning
+                .Include(t => t.Orders) // Laddar orders för bordet
+                    .ThenInclude(o => o.OrderItems) // Laddar orderitems
+                        .ThenInclude(oi => oi.MenuItem) // Laddar menuitems
                 .ToList();
         }
     }

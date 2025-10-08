@@ -221,5 +221,107 @@ namespace EmployeePresentation.Services
 
             return query;
         }
+
+        /// <summary>
+        /// Hämtar antal bokningar per dag för en restaurang med tidsfilter
+        /// </summary>
+        public Dictionary<DateOnly, int> GetBookingsPerDay(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null)
+        {
+            var query = _unitOfWork.Bookings.GetAll()
+                .Where(b => b.RestaurantId == restaurantId)
+                .AsQueryable();
+
+            // Tillämpa datumfilter
+            var dateRange = GetDateRangeFromFilter(filter, year, month);
+            query = ApplyDateFilterBookings(query, dateRange);
+
+            // Gruppera efter datum och räkna
+            var bookingsPerDay = query
+                .GroupBy(b => b.Date)
+                .Select(g => new { Date = g.Key, Count = g.Count() })
+                .OrderBy(x => x.Date)
+                .ToDictionary(x => x.Date, x => x.Count);
+
+            // Om vi har ett datumintervall, fyll i saknade dagar med 0
+            if (dateRange.StartDate.HasValue && dateRange.EndDate.HasValue)
+            {
+                var result = new Dictionary<DateOnly, int>();
+                var currentDate = dateRange.StartDate.Value;
+                
+                while (currentDate <= dateRange.EndDate.Value)
+                {
+                    result[currentDate] = bookingsPerDay.GetValueOrDefault(currentDate, 0);
+                    currentDate = currentDate.AddDays(1);
+                }
+                
+                return result;
+            }
+
+            return bookingsPerDay;
+        }
+
+        /// <summary>
+        /// Hämtar antal sålda maträtter per dag för en restaurang med tidsfilter
+        /// </summary>
+        public Dictionary<DateOnly, int> GetFoodSalesPerDay(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null)
+        {
+            return GetMenuItemSalesPerDay(restaurantId, filter, year, month, 
+                MenuItem.MenuItemCategory.Middag, MenuItem.MenuItemCategory.Lunch);
+        }
+
+        /// <summary>
+        /// Hämtar antal sålda drycker per dag för en restaurang med tidsfilter
+        /// </summary>
+        public Dictionary<DateOnly, int> GetDrinkSalesPerDay(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null)
+        {
+            return GetMenuItemSalesPerDay(restaurantId, filter, year, month, 
+                MenuItem.MenuItemCategory.Dryck);
+        }
+
+        /// <summary>
+        /// Hjälpmetod för att hämta försäljning per dag baserat på kategori
+        /// </summary>
+        private Dictionary<DateOnly, int> GetMenuItemSalesPerDay(
+            int restaurantId, 
+            TimeFilter filter, 
+            int? year, 
+            int? month, 
+            params MenuItem.MenuItemCategory[] categories)
+        {
+            var dateRange = GetDateRangeFromFilter(filter, year, month);
+
+            // Hämta alla orders för restaurangen via Table med eager loading
+            var ordersQuery = _unitOfWork.Orders.GetAllWithRelations()
+                .Where(o => o.Table != null && o.Table.RestaurantId == restaurantId);
+
+            // Tillämpa datumfilter på orders
+            ordersQuery = ApplyDateFilterOrders(ordersQuery, dateRange);
+
+            // Gruppera efter datum och räkna antal sålda items per kategori
+            var salesPerDay = ordersQuery
+                .SelectMany(o => o.OrderItems)
+                .Where(oi => categories.Contains(oi.MenuItem.Category))
+                .GroupBy(oi => DateOnly.FromDateTime(oi.Order.CreatedAt))
+                .Select(g => new { Date = g.Key, Count = g.Sum(oi => oi.Quantity) })
+                .OrderBy(x => x.Date)
+                .ToDictionary(x => x.Date, x => x.Count);
+
+            // Om vi har ett datumintervall, fyll i saknade dagar med 0
+            if (dateRange.StartDate.HasValue && dateRange.EndDate.HasValue)
+            {
+                var result = new Dictionary<DateOnly, int>();
+                var currentDate = dateRange.StartDate.Value;
+                
+                while (currentDate <= dateRange.EndDate.Value)
+                {
+                    result[currentDate] = salesPerDay.GetValueOrDefault(currentDate, 0);
+                    currentDate = currentDate.AddDays(1);
+                }
+                
+                return result;
+            }
+
+            return salesPerDay;
+        }
     }
 }

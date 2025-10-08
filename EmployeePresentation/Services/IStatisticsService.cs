@@ -68,6 +68,36 @@ namespace EmployeePresentation.Services
         /// <param name="bottomCount">Antal drycker att visa</param>
         /// <returns>Dictionary med dryck som nyckel och antal sålda som värde</returns>
         Dictionary<string, int> GetBottomDrinkItems(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null, int bottomCount = 5);
+
+        /// <summary>
+        /// Hämtar antal bokningar per dag för en restaurang med tidsfilter
+        /// </summary>
+        /// <param name="restaurantId">Restaurang ID</param>
+        /// <param name="filter">Tidsfilter</param>
+        /// <param name="year">År för specifik månad</param>
+        /// <param name="month">Månad för specifik månad</param>
+        /// <returns>Dictionary med datum som nyckel och antal bokningar som värde</returns>
+        Dictionary<DateOnly, int> GetBookingsPerDay(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null);
+
+        /// <summary>
+        /// Hämtar antal sålda maträtter per dag för en restaurang med tidsfilter
+        /// </summary>
+        /// <param name="restaurantId">Restaurang ID</param>
+        /// <param name="filter">Tidsfilter</param>
+        /// <param name="year">År för specifik månad</param>
+        /// <param name="month">Månad för specifik månad</param>
+        /// <returns>Dictionary med datum som nyckel och antal sålda maträtter som värde</returns>
+        Dictionary<DateOnly, int> GetFoodSalesPerDay(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null);
+
+        /// <summary>
+        /// Hämtar antal sålda drycker per dag för en restaurang med tidsfilter
+        /// </summary>
+        /// <param name="restaurantId">Restaurang ID</param>
+        /// <param name="filter">Tidsfilter</param>
+        /// <param name="year">År för specifik månad</param>
+        /// <param name="month">Månad för specifik månad</param>
+        /// <returns>Dictionary med datum som nyckel och antal sålda drycker som värde</returns>
+        Dictionary<DateOnly, int> GetDrinkSalesPerDay(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null);
     }
 
     /// <summary>
@@ -79,5 +109,15 @@ namespace EmployeePresentation.Services
         Week,           // Senaste veckan
         Month,          // Senaste 30 dagarna
         SpecificMonth   // Specifik månad (kräver year och month)
+    }
+
+    /// <summary>
+    /// Typ av data att visa i diagram
+    /// </summary>
+    public enum ChartDataType
+    {
+        Bookings,      // Bokningar per dag
+        FoodSales,     // Mat sålda per dag
+        DrinkSales     // Dryck sålda per dag
     }
 }

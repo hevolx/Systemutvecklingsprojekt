@@ -6,6 +6,7 @@
         xmlns:viewmodels="clr-namespace:EmployeePresentation.ViewModel"
         xmlns:converters="clr-namespace:EmployeePresentation.Converter"
         xmlns:local="clr-namespace:EmployeePresentation.View"
+        xmlns:oxy="http://oxyplot.org/wpf"
         mc:Ignorable="d"
         Title="{Binding WindowTitle}" Height="800" Width="1200" WindowState="Maximized">
     <Window.DataContext>
@@ -198,8 +199,97 @@
                 </Grid>
             </Border>
 
+            <!-- Bokningar per dag (Linjediagram) -->
+            <!--
+            <Border Background="#ecf0f1" Padding="20" CornerRadius="10" Margin="0,0,0,20">
+                <StackPanel>
+                    <TextBlock Text="📈 Bokningar per dag" 
+                               FontSize="20" 
+                               FontWeight="SemiBold" 
+                               Margin="0,0,0,15"
+                               Foreground="#2c3e50"/>
+                    
+                    <Border Background="White" 
+                            BorderBrush="#bdc3c7" 
+                            BorderThickness="1" 
+                            CornerRadius="5"
+                            Padding="10"
+                            Height="350">
+                        <lvc:CartesianChart Series="{Binding StatisticsViewModel.ChartSeries}"
+                                            XAxes="{Binding StatisticsViewModel.ChartXAxes}"
+                                            YAxes="{Binding StatisticsViewModel.ChartYAxes}"
+                                            xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"/>
+                    </Border>
+                </StackPanel>
+            </Border>
+            -->
+
             <!-- Alla statistikavsnitt -->
             <StackPanel Grid.Row="3">
+                <!-- Bokningar per dag (Linjediagram med OxyPlot) -->
+                <Border Background="#ecf0f1" Padding="20" CornerRadius="10" Margin="0,0,0,20">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            
+                            <TextBlock Grid.Column="0"
+                                       Text="📈 Trendanalys" 
+                                       FontSize="20" 
+                                       FontWeight="SemiBold" 
+                                       Foreground="#2c3e50"
+                                       VerticalAlignment="Center"/>
+                            
+                            <!-- Checkboxar för att välja vad som ska visas -->
+                            <StackPanel Grid.Column="1" 
+                                        Orientation="Horizontal" 
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center">
+                                <TextBlock Text="Visa: " 
+                                           FontSize="14" 
+                                           FontWeight="SemiBold"
+                                           Foreground="#2c3e50"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,10,0"/>
+                                
+                                <CheckBox IsChecked="{Binding StatisticsViewModel.ShowBookings, Mode=TwoWay}"
+                                          Content="📅 Bokningar"
+                                          FontSize="13"
+                                          Foreground="#3498db"
+                                          FontWeight="SemiBold"
+                                          Margin="0,0,15,0"
+                                          VerticalAlignment="Center"/>
+                                
+                                <CheckBox IsChecked="{Binding StatisticsViewModel.ShowFoodSales, Mode=TwoWay}"
+                                          Content="🍽️ Mat sålda"
+                                          FontSize="13"
+                                          Foreground="#27ae60"
+                                          FontWeight="SemiBold"
+                                          Margin="0,0,15,0"
+                                          VerticalAlignment="Center"/>
+                                
+                                <CheckBox IsChecked="{Binding StatisticsViewModel.ShowDrinkSales, Mode=TwoWay}"
+                                          Content="🥤 Dryck sålda"
+                                          FontSize="13"
+                                          Foreground="#e67e22"
+                                          FontWeight="SemiBold"
+                                          VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Grid>
+                        
+                        <Border Background="White" 
+                                BorderBrush="#bdc3c7" 
+                                BorderThickness="1" 
+                                CornerRadius="5"
+                                Padding="10"
+                                Height="350">
+                            <oxy:PlotView Model="{Binding StatisticsViewModel.ChartModel}"/>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
                 <!-- Margin kompenserar för scrollbar -->
 
                 <!-- Bokningar per personal -->

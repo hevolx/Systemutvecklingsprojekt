@@ -25,5 +25,13 @@ namespace Businesslayer.Controller
         {
             return _unitOfWork.Regions.GetAllRegions();
         }
+
+        /// <summary>
+        /// Hittar en region baserat på ID från en given collection
+        /// </summary>
+        public Region? FindRegionById(IEnumerable<Region> regions, int regionId)
+        {
+            return _unitOfWork.Regions.FindRegionById(regions, regionId);
+        }
     }
 }

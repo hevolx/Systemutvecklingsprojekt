@@ -17,6 +17,11 @@ namespace Businesslayer.Controller
         private readonly ICustomerRepository _customerRepository;
 
         /// <summary>
+        /// Max antal månader framåt i tiden som bokning kan göras
+        /// </summary>
+        private const int MAX_BOOKING_MONTHS = 3;
+
+        /// <summary>
         /// Konstruktor som skapar en ny UnitOfWork-instans
         /// Följer Dependency Inversion Principle - beror på abstraktioner (interfaces)
         /// </summary>
@@ -37,14 +42,29 @@ namespace Businesslayer.Controller
         /// <param name="date">Datum för bokningen</param>
         /// <param name="timeSlot">Tidslot för bokningen</param>
         /// <param name="numberOfGuests">Antal gäster</param>
+        /// <param name="specialRequests">Specialkost eller annan information (valfritt)</param>
         /// <returns>Den skapade bokningen eller null om ingen lämplig plats finns</returns>
-        public Booking? CreateBooking(int customerId, int restaurantId, DateOnly date, TimeOnly timeSlot, int numberOfGuests)
+        public Booking? CreateBooking(int customerId, int restaurantId, DateOnly date, TimeOnly timeSlot, int numberOfGuests, string? specialRequests = null)
         {
             // Validera att kunden finns
             Customer? customer = _customerRepository.Get(customerId);
             if (customer == null)
             {
                 throw new ArgumentException($"Kund med ID {customerId} finns inte.");
+            }
+
+            // Validera att bokningen inte är mer än 3 månader framåt
+            DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+            DateOnly maxDate = today.AddMonths(MAX_BOOKING_MONTHS);
+            
+            if (date > maxDate)
+            {
+                throw new ArgumentException($"Bokningar kan endast göras max {MAX_BOOKING_MONTHS} månader framåt i tiden.");
+            }
+
+            if (date < today)
+            {
+                throw new ArgumentException("Bokningar kan inte göras för datum i det förflutna.");
             }
 
             // Hitta ett lämpligt bord
@@ -64,6 +84,7 @@ namespace Businesslayer.Controller
                 Date = date,
                 TimeSlot = timeSlot,
                 NumberOfGuests = numberOfGuests,
+                SpecialRequests = specialRequests,
                 Type = Booking.BookingType.Dinner,
                 Status = Booking.BookingStatus.Bekräftad
             };
@@ -117,8 +138,9 @@ namespace Businesslayer.Controller
 
         /// <summary>
         /// Uppdaterar en befintlig bokning (UPDATE)
+        /// Stödjer av- och ombokningar som sker via telefon eller på plats i restauranger
         /// </summary>
-        public bool UpdateBooking(int bookingId, DateOnly? newDate, TimeOnly? newTimeSlot, int? newNumberOfGuests, Booking.BookingStatus? newStatus)
+        public bool UpdateBooking(int bookingId, DateOnly? newDate, TimeOnly? newTimeSlot, int? newNumberOfGuests, Booking.BookingStatus? newStatus, string? specialRequests = null)
         {
             Booking? booking = _bookingRepository.Get(bookingId);
             
@@ -127,9 +149,17 @@ namespace Businesslayer.Controller
                 return false;
             }
 
-            // Uppdatera bara de fält som skickas in (om de inte är null)
+            // Validera datum om det ändras
             if (newDate.HasValue)
             {
+                DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+                DateOnly maxDate = today.AddMonths(MAX_BOOKING_MONTHS);
+                
+                if (newDate.Value > maxDate)
+                {
+                    throw new ArgumentException($"Bokningar kan endast göras max {MAX_BOOKING_MONTHS} månader framåt i tiden.");
+                }
+                
                 booking.Date = newDate.Value;
             }
 
@@ -153,6 +183,11 @@ namespace Businesslayer.Controller
             if (newStatus.HasValue)
             {
                 booking.Status = newStatus.Value;
+            }
+
+            if (specialRequests != null)
+            {
+                booking.SpecialRequests = specialRequests;
             }
 
             // Spara ändringar
@@ -181,6 +216,7 @@ namespace Businesslayer.Controller
 
         /// <summary>
         /// Avbokar en bokning (ändrar status till Avbokad)
+        /// Av- och ombokningar sker via telefon eller på plats i restauranger
         /// </summary>
         public bool CancelBooking(int bookingId)
         {
@@ -264,6 +300,8 @@ namespace Businesslayer.Controller
             // Definiera alla möjliga tidslots (17:00 - 20:00, var 30:e minut)
             List<TimeOnly> allTimeSlots = new List<TimeOnly>
             {
+                new TimeOnly(16, 0),  // 16:00
+                new TimeOnly(16, 30), // 16:30
                 new TimeOnly(17, 0),  // 17:00
                 new TimeOnly(17, 30), // 17:30
                 new TimeOnly(18, 0),  // 18:00

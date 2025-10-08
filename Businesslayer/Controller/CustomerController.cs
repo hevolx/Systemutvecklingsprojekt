@@ -24,9 +24,14 @@ namespace Businesslayer.Controller
 
         /// <summary>
         /// Skapar en ny kund (CREATE)
+        /// Automatiskt medlemskap vid registrerad e-postadress. 
+        /// Anges ingen e-postadress skall poäng inte räknas för kunden
         /// </summary>
-        public Customer CreateCustomer(string firstName, string lastName, string phoneNumber, string email, int restaurantId)
+        public Customer CreateCustomer(string firstName, string lastName, string phoneNumber, string? email, int restaurantId, int? homeRestaurantId = null)
         {
+            // Automatiskt medlemskap endast om e-postadress finns
+            bool isLoyaltyMember = !string.IsNullOrWhiteSpace(email);
+            
             Customer newCustomer = new Customer
             {
                 FirstName = firstName,
@@ -34,7 +39,8 @@ namespace Businesslayer.Controller
                 PhoneNumber = phoneNumber,
                 Email = email,
                 RestaurantId = restaurantId,
-                LoyaltyLevel = Customer.Loyalty.Bronze
+                LoyaltyLevel = Customer.Loyalty.Bronze,
+                IsLoyaltyMember = isLoyaltyMember
             };
 
             _customerRepository.Add(newCustomer);
@@ -81,61 +87,6 @@ namespace Businesslayer.Controller
             }
             
             return null;
-        }
-
-        /// <summary>
-        /// Uppdaterar kundinformation (UPDATE)
-        /// </summary>
-        public bool UpdateCustomer(int customerId, string? firstName, string? lastName, string? phoneNumber, string? email)
-        {
-            Customer? customer = _customerRepository.Get(customerId);
-            
-            if (customer == null)
-            {
-                return false;
-            }
-
-            if (!string.IsNullOrWhiteSpace(firstName))
-            {
-                customer.FirstName = firstName;
-            }
-
-            if (!string.IsNullOrWhiteSpace(lastName))
-            {
-                customer.LastName = lastName;
-            }
-
-            if (!string.IsNullOrWhiteSpace(phoneNumber))
-            {
-                customer.PhoneNumber = phoneNumber;
-            }
-
-            if (!string.IsNullOrWhiteSpace(email))
-            {
-                customer.Email = email;
-            }
-
-            _unitOfWork.Save();
-            return true;
-        }
-
-        /// <summary>
-        /// Tar bort en kund (DELETE)
-        /// OBS: Detta bör användas med försiktighet då det kan påverka historiska bokningar
-        /// </summary>
-        public bool DeleteCustomer(int customerId)
-        {
-            Customer? customer = _customerRepository.Get(customerId);
-            
-            if (customer == null)
-            {
-                return false;
-            }
-
-            _customerRepository.Remove(customer);
-            _unitOfWork.Save();
-
-            return true;
         }
     }
 }

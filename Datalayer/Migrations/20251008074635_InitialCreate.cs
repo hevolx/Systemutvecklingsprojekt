@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Datalayer.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreate6 : Migration
+    public partial class InitialCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -71,6 +71,8 @@ namespace Datalayer.Migrations
                     CustomerId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     LoyaltyLevel = table.Column<int>(type: "int", nullable: false),
+                    IsLoyaltyMember = table.Column<bool>(type: "bit", nullable: false),
+                    HomeRestaurantId = table.Column<int>(type: "int", nullable: true),
                     RestaurantId = table.Column<int>(type: "int", nullable: false),
                     FirstName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     LastName = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -206,6 +208,7 @@ namespace Datalayer.Migrations
                     NumberOfGuests = table.Column<int>(type: "int", nullable: false),
                     Type = table.Column<int>(type: "int", nullable: false),
                     Delivery = table.Column<int>(type: "int", nullable: true),
+                    SpecialRequests = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Status = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
@@ -329,11 +332,11 @@ namespace Datalayer.Migrations
 
             migrationBuilder.InsertData(
                 table: "Customers",
-                columns: new[] { "CustomerId", "Email", "FirstName", "LastName", "LoyaltyLevel", "PhoneNumber", "RestaurantId" },
+                columns: new[] { "CustomerId", "Email", "FirstName", "HomeRestaurantId", "IsLoyaltyMember", "LastName", "LoyaltyLevel", "PhoneNumber", "RestaurantId" },
                 values: new object[,]
                 {
-                    { 1, "peter.andersson@example.com", "Peter", "Andersson", 0, "0702000001", 1 },
-                    { 2, "karin.holm@example.com", "Karin", "Holm", 75, "0702000002", 2 }
+                    { 1, "peter.andersson@example.com", "Peter", 1, true, "Andersson", 0, "0702000001", 1 },
+                    { 2, "karin.holm@example.com", "Karin", 2, true, "Holm", 75, "0702000002", 2 }
                 });
 
             migrationBuilder.InsertData(
@@ -386,11 +389,11 @@ namespace Datalayer.Migrations
 
             migrationBuilder.InsertData(
                 table: "Bookings",
-                columns: new[] { "BookingId", "CustomerId", "Date", "Delivery", "NumberOfGuests", "RestaurantId", "Status", "TableId", "TimeSlot", "Type" },
+                columns: new[] { "BookingId", "CustomerId", "Date", "Delivery", "NumberOfGuests", "RestaurantId", "SpecialRequests", "Status", "TableId", "TimeSlot", "Type" },
                 values: new object[,]
                 {
-                    { 1, 1, new DateOnly(2025, 1, 2), null, 2, 2, 0, null, new TimeOnly(18, 0, 0), 0 },
-                    { 2, 2, new DateOnly(2025, 1, 3), null, 4, 1, 0, null, new TimeOnly(19, 0, 0), 0 }
+                    { 1, 1, new DateOnly(2025, 1, 2), null, 2, 2, null, 0, null, new TimeOnly(18, 0, 0), 0 },
+                    { 2, 2, new DateOnly(2025, 1, 3), null, 4, 1, "Glutenfri kost", 0, null, new TimeOnly(19, 0, 0), 0 }
                 });
 
             migrationBuilder.InsertData(

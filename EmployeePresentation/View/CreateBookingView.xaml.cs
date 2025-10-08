@@ -1,4 +1,6 @@
 using EmployeePresentation.ViewModel;
+using EmployeePresentation.Services;
+using Microsoft.Extensions.DependencyInjection;
 using System.Windows;
 
 namespace EmployeePresentation.View
@@ -9,15 +11,9 @@ namespace EmployeePresentation.View
     /// </summary>
     public partial class CreateBookingView : Window
     {
-        /// <summary>
-        /// Konstruktor som tar emot restaurang-ID
-        /// </summary>
-        public CreateBookingView(int restaurantId)
+        public CreateBookingView()
         {
             InitializeComponent();
-            
-            // Sätt DataContext till ViewModel
-            DataContext = new CreateBookingViewModel(restaurantId);
         }
     }
 }

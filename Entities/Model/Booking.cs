@@ -34,6 +34,11 @@ namespace Entities.Model
         public DeliveryService? Delivery { get; set; }
 
         /// <summary>
+        /// Textfält för specialkost eller annan information om bokningen
+        /// </summary>
+        public string? SpecialRequests { get; set; }
+
+        /// <summary>
         /// Status för bokningen
         /// </summary>
         public BookingStatus Status { get; set; } = BookingStatus.Bekräftad;

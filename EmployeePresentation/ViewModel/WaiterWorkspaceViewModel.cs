@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.Services;
 using EmployeePresentation.View;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace EmployeePresentation.ViewModel
 {
@@ -35,7 +36,7 @@ namespace EmployeePresentation.ViewModel
         private ObservableCollection<OrderItemViewModel> orderItems = new();
 
         [ObservableProperty]
-        private string currentTime = DateTime.Now.ToString("HH:mm:ss");
+        private string currentTime = DateTime.Now.ToString("HH:mm");
 
         // Ändrad till TableViewModel collection
         public ObservableCollection<TableViewModel> AllTables { get; } = new();
@@ -59,7 +60,7 @@ namespace EmployeePresentation.ViewModel
             timer.Interval = TimeSpan.FromSeconds(1);
             timer.Tick += (sender, args) =>
             {
-                CurrentTime = DateTime.Now.ToString("HH:mm:ss");
+                CurrentTime = DateTime.Now.ToString("HH:mm");
             };
             timer.Start();
         }
@@ -200,33 +201,6 @@ namespace EmployeePresentation.ViewModel
             {
                 tableVm.Refresh();
             }
-        }
-
-        /// <summary>
-        /// Command för att öppna bokningsvyn
-        /// Följer Low Coupling (GRASP) - öppnar en ny vy utan stark koppling
-        /// </summary>
-        [RelayCommand]
-        private void CreateBooking()
-        {
-            // Skapa och visa bokningsfönstret
-            CreateBookingView bookingView = new CreateBookingView(_currentRestaurantId);
-            
-            // Prenumerera på BookingCreated event
-            if (bookingView.DataContext is CreateBookingViewModel viewModel)
-            {
-                viewModel.OnBookingCreated += (sender, e) =>
-                {
-                    // Uppdatera bordslistan när bokning skapas
-                    RefreshTablesAfterBooking();
-                };
-            }
-            
-            // Visa som dialog (blockerar tills fönstret stängs)
-            bookingView.ShowDialog();
-            
-            // Uppdatera bordlistan även efter att fönstret stängts (för säkerhets skull)
-            RefreshTablesAfterBooking();
         }
     }
 }

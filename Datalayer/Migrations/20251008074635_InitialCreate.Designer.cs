@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Datalayer.Migrations
 {
     [DbContext(typeof(RestoNationContext))]
-    [Migration("20251007101602_InitialCreate")]
+    [Migration("20251008074635_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -47,6 +47,9 @@ namespace Datalayer.Migrations
 
                     b.Property<int>("RestaurantId")
                         .HasColumnType("int");
+
+                    b.Property<string>("SpecialRequests")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -89,6 +92,7 @@ namespace Datalayer.Migrations
                             Date = new DateOnly(2025, 1, 3),
                             NumberOfGuests = 4,
                             RestaurantId = 1,
+                            SpecialRequests = "Glutenfri kost",
                             Status = 0,
                             TimeSlot = new TimeOnly(19, 0, 0),
                             Type = 0
@@ -109,6 +113,12 @@ namespace Datalayer.Migrations
                     b.Property<string>("FirstName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("HomeRestaurantId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsLoyaltyMember")
+                        .HasColumnType("bit");
 
                     b.Property<string>("LastName")
                         .IsRequired()
@@ -135,6 +145,8 @@ namespace Datalayer.Migrations
                             CustomerId = 1,
                             Email = "peter.andersson@example.com",
                             FirstName = "Peter",
+                            HomeRestaurantId = 1,
+                            IsLoyaltyMember = true,
                             LastName = "Andersson",
                             LoyaltyLevel = 0,
                             PhoneNumber = "0702000001",
@@ -145,6 +157,8 @@ namespace Datalayer.Migrations
                             CustomerId = 2,
                             Email = "karin.holm@example.com",
                             FirstName = "Karin",
+                            HomeRestaurantId = 2,
+                            IsLoyaltyMember = true,
                             LastName = "Holm",
                             LoyaltyLevel = 75,
                             PhoneNumber = "0702000002",

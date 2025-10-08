@@ -23,7 +23,7 @@ namespace Datalayer
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
              optionsBuilder
-                .UseSqlServer("Server=(localdb)\\mssqllocaldb;Database=RestoNationDB1;Trusted_Connection=True;");
+                .UseSqlServer("Server=(localdb)\\mssqllocaldb;Database=RestoNationDB;Trusted_Connection=True;");
             base.OnConfiguring(optionsBuilder);
         }
 
@@ -198,9 +198,29 @@ namespace Datalayer
 
             // ------------ Customers ------------
             modelBuilder.Entity<Customer>().HasData(
-                new { CustomerId = 1, FirstName = "Peter", LastName = "Andersson", PhoneNumber = "0702000001", Email = "peter.andersson@example.com", LoyaltyLevel = Customer.Loyalty.Bronze, RestaurantId = 1 },
-                new { CustomerId = 2, FirstName = "Karin", LastName = "Holm", PhoneNumber = "0702000002", Email = "karin.holm@example.com", LoyaltyLevel = Customer.Loyalty.Gold, RestaurantId = 2 }
-            );
+            new
+            {
+                CustomerId = 1,
+                FirstName = "Peter",
+                LastName = "Andersson",
+                PhoneNumber = "0702000001",
+                Email = "peter.andersson@example.com",
+                LoyaltyLevel = Customer.Loyalty.Bronze,
+                RestaurantId = 1,  // Hemmarestaurang
+                IsLoyaltyMember = true        // Nytt fält
+            },
+            new
+            {
+                CustomerId = 2,
+                FirstName = "Karin",
+                LastName = "Holm",
+                PhoneNumber = "0702000002",
+                Email = "karin.holm@example.com",
+                LoyaltyLevel = Customer.Loyalty.Gold,
+                RestaurantId = 2,  // Hemmarestaurang
+                IsLoyaltyMember = true        // Nytt fält
+            }
+        );
 
             // ------------ Tables ------------
             // OBS: Din enum heter Table.Status – inte Table.TableStatus
@@ -266,31 +286,35 @@ namespace Datalayer
             );
 
             // ------------ Bookings ------------
-            // Uppdaterade bokningar med TimeSlot och Status
+            // Uppdatera Bookings:
             modelBuilder.Entity<Booking>().HasData(
-                new { 
-                    BookingId = 1, 
-                    CustomerId = 1, 
-                    RestaurantId = 2, 
+                new
+                {
+                    BookingId = 1,
+                    CustomerId = 1,
+                    RestaurantId = 2,
                     TableId = (int?)null,
-                    Date = new DateOnly(2025, 01, 02), 
+                    Date = new DateOnly(2025, 01, 02),
                     TimeSlot = new TimeOnly(18, 0),
-                    NumberOfGuests = 2, 
-                    Type = Booking.BookingType.Dinner, 
+                    NumberOfGuests = 2,
+                    Type = Booking.BookingType.Dinner,
                     Delivery = (Booking.DeliveryService?)null,
-                    Status = Booking.BookingStatus.Bekräftad
+                    Status = Booking.BookingStatus.Bekräftad,
+                    SpecialRequests = (string?)null  // Nytt fält
                 },
-                new { 
-                    BookingId = 2, 
-                    CustomerId = 2, 
-                    RestaurantId = 1, 
+                new
+                {
+                    BookingId = 2,
+                    CustomerId = 2,
+                    RestaurantId = 1,
                     TableId = (int?)null,
-                    Date = new DateOnly(2025, 01, 03), 
+                    Date = new DateOnly(2025, 01, 03),
                     TimeSlot = new TimeOnly(19, 0),
-                    NumberOfGuests = 4, 
-                    Type = Booking.BookingType.Dinner, 
+                    NumberOfGuests = 4,
+                    Type = Booking.BookingType.Dinner,
                     Delivery = (Booking.DeliveryService?)null,
-                    Status = Booking.BookingStatus.Bekräftad
+                    Status = Booking.BookingStatus.Bekräftad,
+                    SpecialRequests = "Glutenfri kost"  // Nytt fält med exempel
                 }
             );
 

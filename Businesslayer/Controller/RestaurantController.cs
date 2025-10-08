@@ -40,5 +40,21 @@ namespace Businesslayer.Controller
         {
             return _unitOfWork.Restaurants.GetRestaurantWithTables(restaurantId);
         }
+
+        /// <summary>
+        /// Hittar en restaurang baserat på ID från en given collection
+        /// </summary>
+        public Restaurant? FindRestaurantById(IEnumerable<Restaurant> restaurants, int restaurantId)
+        {
+            return _unitOfWork.Restaurants.FindRestaurantById(restaurants, restaurantId);
+        }
+
+        /// <summary>
+        /// Kontrollerar om en restaurang med givet ID finns i en collection
+        /// </summary>
+        public bool RestaurantExistsInCollection(IEnumerable<Restaurant> restaurants, int restaurantId)
+        {
+            return _unitOfWork.Restaurants.RestaurantExistsInCollection(restaurants, restaurantId);
+        }
     }
 }

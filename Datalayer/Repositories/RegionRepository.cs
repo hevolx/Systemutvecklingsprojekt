@@ -22,5 +22,21 @@ namespace Datalayer.Repositories
                 .OrderBy(r => r.Name)
                 .ToList();
         }
+
+        /// <summary>
+        /// Hittar en region baserat på ID från en given collection
+        /// Använder explicit loop istället för LINQ lambda
+        /// </summary>
+        public Region? FindRegionById(IEnumerable<Region> regions, int regionId)
+        {
+            foreach (Region region in regions)
+            {
+                if (region.RegionId == regionId)
+                {
+                    return region;
+                }
+            }
+            return null;
+        }
     }
 }

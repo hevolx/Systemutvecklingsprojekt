@@ -12,5 +12,15 @@ namespace Datalayer.Repositories.Interfaces
         IEnumerable<Restaurant> GetAllRestaurantsAsync();
         IEnumerable<Restaurant> GetRestaurantsWithinRegion(int? regionId);
         Restaurant? GetRestaurantWithTables(int restaurantId);
+        
+        /// <summary>
+        /// Hittar en restaurang baserat på ID från en given collection
+        /// </summary>
+        Restaurant? FindRestaurantById(IEnumerable<Restaurant> restaurants, int restaurantId);
+        
+        /// <summary>
+        /// Kontrollerar om en restaurang med givet ID finns i en collection
+        /// </summary>
+        bool RestaurantExistsInCollection(IEnumerable<Restaurant> restaurants, int restaurantId);
     }
 }

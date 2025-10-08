@@ -4,7 +4,7 @@ using Entities.Model.Employees;
 using System.Runtime.InteropServices;
 using System.Security;
 
-namespace Businesslayer
+namespace Businesslayer.Controller
 {
     /// <summary>
     /// Controller for handling login operations.

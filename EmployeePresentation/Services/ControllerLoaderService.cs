@@ -1,4 +1,4 @@
-using Businesslayer;
+using Businesslayer.Controller;
 
 namespace EmployeePresentation.Services
 {
@@ -8,6 +8,7 @@ namespace EmployeePresentation.Services
         internal static readonly EmployeeController _employeeController;
         internal static readonly RegionController _regionController;
         internal static readonly RestaurantController _restaurantController;
+        internal static readonly CustomerController _customerController; 
 
         static ControllerLoaderService()
         {
@@ -15,6 +16,7 @@ namespace EmployeePresentation.Services
             _employeeController = new EmployeeController();
             _regionController = new RegionController();
             _restaurantController = new RestaurantController();
+            _customerController = new CustomerController(); 
         }
     }
 }

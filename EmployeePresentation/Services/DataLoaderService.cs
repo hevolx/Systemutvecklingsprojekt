@@ -1,4 +1,4 @@
-using Businesslayer;
+using Businesslayer.Controller;
 using Entities.Model;
 using System.Windows;
 
@@ -10,12 +10,14 @@ namespace EmployeePresentation.Services
         public readonly EmployeeController _employeeController;
         public readonly RegionController _regionController;
         public readonly RestaurantController _restaurantController;
+        public readonly CustomerController _customerController; 
         public DataLoaderService()
         {
             _loginController = ControllerLoaderService._loginController;
             _employeeController = ControllerLoaderService._employeeController; 
             _regionController = ControllerLoaderService._regionController;
             _restaurantController = ControllerLoaderService._restaurantController;
+            _customerController = ControllerLoaderService._customerController; 
         }
 
         /// <summary>

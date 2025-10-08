@@ -386,6 +386,9 @@ namespace Datalayer.Migrations
                     b.Property<int>("Category")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsAlcoholic")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -405,6 +408,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 1,
                             Category = 0,
+                            IsAlcoholic = false,
                             Name = "Grillad lax med citronpotatis",
                             Price = 179.00m,
                             VAT = 12.00m
@@ -413,6 +417,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 2,
                             Category = 0,
+                            IsAlcoholic = false,
                             Name = "Renskavsgryta med kantareller",
                             Price = 189.00m,
                             VAT = 12.00m
@@ -421,6 +426,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 3,
                             Category = 0,
+                            IsAlcoholic = false,
                             Name = "Vegetarisk lasagne",
                             Price = 165.00m,
                             VAT = 12.00m
@@ -429,6 +435,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 4,
                             Category = 0,
+                            IsAlcoholic = false,
                             Name = "Biff Tartar med pommes",
                             Price = 189.00m,
                             VAT = 12.00m
@@ -437,6 +444,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 5,
                             Category = 0,
+                            IsAlcoholic = false,
                             Name = "Ryggbiff med pom chatue",
                             Price = 189.00m,
                             VAT = 12.00m
@@ -445,6 +453,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 6,
                             Category = 1,
+                            IsAlcoholic = false,
                             Name = "Köttbullar med potatismos",
                             Price = 115.00m,
                             VAT = 12.00m
@@ -453,6 +462,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 7,
                             Category = 1,
+                            IsAlcoholic = false,
                             Name = "Fiskgratäng med dillsås",
                             Price = 115.00m,
                             VAT = 12.00m
@@ -461,6 +471,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 8,
                             Category = 1,
+                            IsAlcoholic = false,
                             Name = "Ärtsoppa och pannkakor",
                             Price = 115.00m,
                             VAT = 12.00m
@@ -469,6 +480,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 9,
                             Category = 1,
+                            IsAlcoholic = false,
                             Name = "Fläsk med löksås",
                             Price = 115.00m,
                             VAT = 12.00m
@@ -477,6 +489,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 10,
                             Category = 1,
+                            IsAlcoholic = false,
                             Name = "Fläskkarré och potatis",
                             Price = 115.00m,
                             VAT = 12.00m
@@ -485,6 +498,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 11,
                             Category = 2,
+                            IsAlcoholic = false,
                             Name = "Läsk 33cl",
                             Price = 25.00m,
                             VAT = 12.00m
@@ -493,6 +507,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 12,
                             Category = 2,
+                            IsAlcoholic = false,
                             Name = "Kaffe/te",
                             Price = 20.00m,
                             VAT = 12.00m
@@ -501,6 +516,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 13,
                             Category = 2,
+                            IsAlcoholic = true,
                             Name = "Husets vin (glas)",
                             Price = 65.00m,
                             VAT = 25.00m
@@ -509,6 +525,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 14,
                             Category = 2,
+                            IsAlcoholic = true,
                             Name = "Öl (tap)",
                             Price = 55.00m,
                             VAT = 25.00m

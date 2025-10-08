@@ -98,6 +98,36 @@ namespace EmployeePresentation.Services
         /// <param name="month">Månad för specifik månad</param>
         /// <returns>Dictionary med datum som nyckel och antal sålda drycker som värde</returns>
         Dictionary<DateOnly, int> GetDrinkSalesPerDay(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null);
+
+        /// <summary>
+        /// Hämtar total försäljning i kronor per dag för en restaurang
+        /// </summary>
+        Dictionary<DateOnly, decimal> GetTotalSalesAmountPerDay(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null);
+
+        /// <summary>
+        /// Hämtar total försäljning i kronor per timme för en specifik dag
+        /// </summary>
+        Dictionary<int, decimal> GetTotalSalesAmountPerHour(int restaurantId, DateOnly date);
+
+        /// <summary>
+        /// Hämtar försäljning av mat i kronor per dag
+        /// </summary>
+        Dictionary<DateOnly, decimal> GetFoodSalesAmountPerDay(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null);
+
+        /// <summary>
+        /// Hämtar försäljning av alkoholdrycker i kronor per dag
+        /// </summary>
+        Dictionary<DateOnly, decimal> GetAlcoholicDrinkSalesAmountPerDay(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null);
+
+        /// <summary>
+        /// Hämtar försäljning av alkoholfria drycker i kronor per dag
+        /// </summary>
+        Dictionary<DateOnly, decimal> GetNonAlcoholicDrinkSalesAmountPerDay(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null);
+
+        /// <summary>
+        /// Hämtar antal gäster per dag baserat på bokningar
+        /// </summary>
+        Dictionary<DateOnly, int> GetGuestsPerDay(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null);
     }
 
     /// <summary>

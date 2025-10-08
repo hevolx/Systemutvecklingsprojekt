@@ -56,6 +56,15 @@ namespace EmployeePresentation.ViewModel
         private PlotModel? chartModel;
 
         [ObservableProperty]
+        private PlotModel? salesOverviewChartModel;
+
+        [ObservableProperty]
+        private PlotModel? productSalesChartModel;
+
+        [ObservableProperty]
+        private PlotModel? bookingStatsChartModel;
+
+        [ObservableProperty]
         private bool showBookings = true;
 
         [ObservableProperty]
@@ -64,42 +73,73 @@ namespace EmployeePresentation.ViewModel
         [ObservableProperty]
         private bool showDrinkSales = false;
 
+        [ObservableProperty]
+        private bool showFood = true;
+
+        [ObservableProperty]
+        private bool showAlcoholic = false;
+
+        [ObservableProperty]
+        private bool showNonAlcoholic = false;
+
+        [ObservableProperty]
+        private bool showGuests = false;
+
+        [ObservableProperty]
+        private string salesPeriodType = "Dag"; // "Dag", "Vecka", eller "Månad"
+
         private RestaurantManager? _currentRestaurantManager;
 
         public StatisticsViewModel()
         {
             _statisticsService = new StatisticsService();
             PopulateAvailableMonths();
-            InitializeChart();
+            InitializeCharts();
         }
 
         /// <summary>
-        /// Initierar diagram
+        /// Initierar alla diagram
         /// </summary>
-        private void InitializeChart()
+        private void InitializeCharts()
         {
-            ChartModel = new PlotModel
+            // Försäljningsöversikt diagram
+            SalesOverviewChartModel = CreateBasicPlotModel("Försäljningsöversikt", "SEK");
+
+            // Produktförsäljning diagram
+            ProductSalesChartModel = CreateBasicPlotModel("Produktförsäljning", "SEK");
+
+            // Bokningsstatistik diagram
+            BookingStatsChartModel = CreateBasicPlotModel("Bokningar & Gäster", "Antal");
+        }
+
+        /// <summary>
+        /// Skapar en grundläggande PlotModel
+        /// </summary>
+        private PlotModel CreateBasicPlotModel(string title, string yAxisTitle)
+        {
+            var model = new PlotModel
             {
-                Title = "Bokningar per dag",
+                Title = title,
                 TitleFontSize = 18,
                 Background = OxyColors.White,
                 PlotAreaBorderColor = OxyColors.LightGray
             };
 
-            ChartModel.Axes.Add(new CategoryAxis
+            model.Axes.Add(new CategoryAxis
             {
                 Position = AxisPosition.Bottom,
-                Title = "Datum",
+                Title = "Tid",
                 TitleFontSize = 14,
                 FontSize = 12,
                 MajorGridlineStyle = LineStyle.Solid,
-                MajorGridlineColor = OxyColor.FromRgb(240, 240, 240)
+                MajorGridlineColor = OxyColor.FromRgb(240, 240, 240),
+                Angle = -45
             });
 
-            ChartModel.Axes.Add(new LinearAxis
+            model.Axes.Add(new LinearAxis
             {
                 Position = AxisPosition.Left,
-                Title = "Antal bokningar",
+                Title = yAxisTitle,
                 TitleFontSize = 14,
                 FontSize = 12,
                 MajorGridlineStyle = LineStyle.Solid,
@@ -108,6 +148,8 @@ namespace EmployeePresentation.ViewModel
                 MinorGridlineColor = OxyColor.FromRgb(250, 250, 250),
                 Minimum = 0
             });
+
+            return model;
         }
 
         /// <summary>
@@ -212,6 +254,9 @@ namespace EmployeePresentation.ViewModel
 
             // Uppdatera diagram
             UpdateChart(restaurantId, year, month);
+            UpdateSalesOverviewChart(restaurantId, year, month);
+            UpdateProductSalesChart(restaurantId, year, month);
+            UpdateBookingStatsChart(restaurantId, year, month);
 
             // Uppdatera maträttsstatistik
             var topFood = _statisticsService.GetTopFoodItems(restaurantId, this.selectedFilter, year, month);
@@ -425,6 +470,357 @@ namespace EmployeePresentation.ViewModel
         }
 
         /// <summary>
+        /// Uppdaterar försäljningsöversiktsdiagrammet
+        /// </summary>
+        private void UpdateSalesOverviewChart(int restaurantId, int? year, int? month)
+        {
+            var plotModel = CreateBasicPlotModel("Försäljningsöversikt", "Försäljning (SEK)");
+
+            Dictionary<string, decimal> salesData;
+            string[] labels;
+
+            // Bestäm tidsperiod baserat på filter
+            if (this.selectedFilter == TimeFilter.Week || this.selectedFilter == TimeFilter.SpecificMonth)
+            {
+                // Visa per dag
+                var salesPerDay = _statisticsService.GetTotalSalesAmountPerDay(restaurantId, this.selectedFilter, year, month);
+                
+                if (!salesPerDay.Any())
+                {
+                    SalesOverviewChartModel = new PlotModel { Title = "Inga försäljningsdata", Background = OxyColors.White };
+                    return;
+                }
+
+                var dates = salesPerDay.Keys.OrderBy(d => d).ToList();
+                labels = dates.Select(d => d.ToString("dd MMM")).ToArray();
+                salesData = dates.ToDictionary(d => d.ToString("dd MMM"), d => salesPerDay[d]);
+            }
+            else
+            {
+                // För "Alla" eller "Month" - visa per dag också
+                var salesPerDay = _statisticsService.GetTotalSalesAmountPerDay(restaurantId, this.selectedFilter, year, month);
+                
+                if (!salesPerDay.Any())
+                {
+                    SalesOverviewChartModel = new PlotModel { Title = "Inga försäljningsdata", Background = OxyColors.White };
+                    return;
+                }
+
+                var dates = salesPerDay.Keys.OrderBy(d => d).ToList();
+                labels = dates.Select(d => d.ToString("dd MMM")).ToArray();
+                salesData = dates.ToDictionary(d => d.ToString("dd MMM"), d => salesPerDay[d]);
+            }
+
+            // Skapa kategoriaxel
+            var categoryAxis = new CategoryAxis
+            {
+                Position = AxisPosition.Bottom,
+                Title = "Datum",
+                TitleFontSize = 14,
+                FontSize = 12,
+                MajorGridlineStyle = LineStyle.Solid,
+                MajorGridlineColor = OxyColor.FromRgb(240, 240, 240),
+                Angle = -45
+            };
+
+            foreach (var label in labels)
+            {
+                categoryAxis.Labels.Add(label);
+            }
+
+            plotModel.Axes.Clear();
+            plotModel.Axes.Add(categoryAxis);
+            plotModel.Axes.Add(new LinearAxis
+            {
+                Position = AxisPosition.Left,
+                Title = "Försäljning (SEK)",
+                TitleFontSize = 14,
+                FontSize = 12,
+                MajorGridlineStyle = LineStyle.Solid,
+                MajorGridlineColor = OxyColor.FromRgb(240, 240, 240),
+                Minimum = 0,
+                StringFormat = "C0" // Valutaformat
+            });
+
+            // Skapa linjesen
+            var series = new LineSeries
+            {
+                Title = "Total försäljning",
+                Color = OxyColor.FromRgb(52, 152, 219),
+                StrokeThickness = 3,
+                MarkerType = MarkerType.Circle,
+                MarkerSize = 6,
+                MarkerFill = OxyColor.FromRgb(52, 152, 219),
+                MarkerStroke = OxyColors.White,
+                MarkerStrokeThickness = 2
+            };
+
+            for (int i = 0; i < labels.Length; i++)
+            {
+                var amount = salesData[labels[i]];
+                series.Points.Add(new DataPoint(i, (double)amount));
+            }
+
+            plotModel.Series.Add(series);
+            SalesOverviewChartModel = plotModel;
+        }
+
+        /// <summary>
+        /// Uppdaterar produktförsäljningsdiagrammet
+        /// </summary>
+        private void UpdateProductSalesChart(int restaurantId, int? year, int? month)
+        {
+            var plotModel = CreateBasicPlotModel("Produktförsäljning", "Försäljning (SEK)");
+
+            var allDates = new HashSet<DateOnly>();
+            Dictionary<DateOnly, decimal>? foodData = null;
+            Dictionary<DateOnly, decimal>? alcoholicData = null;
+            Dictionary<DateOnly, decimal>? nonAlcoholicData = null;
+
+            if (ShowFood)
+            {
+                foodData = _statisticsService.GetFoodSalesAmountPerDay(restaurantId, this.selectedFilter, year, month);
+                foreach (var date in foodData.Keys) allDates.Add(date);
+            }
+
+            if (ShowAlcoholic)
+            {
+                alcoholicData = _statisticsService.GetAlcoholicDrinkSalesAmountPerDay(restaurantId, this.selectedFilter, year, month);
+                foreach (var date in alcoholicData.Keys) allDates.Add(date);
+            }
+
+            if (ShowNonAlcoholic)
+            {
+                nonAlcoholicData = _statisticsService.GetNonAlcoholicDrinkSalesAmountPerDay(restaurantId, this.selectedFilter, year, month);
+                foreach (var date in nonAlcoholicData.Keys) allDates.Add(date);
+            }
+
+            if (!allDates.Any())
+            {
+                ProductSalesChartModel = new PlotModel { Title = "Inga produktdata", Background = OxyColors.White };
+                return;
+            }
+
+            var sortedDates = allDates.OrderBy(d => d).ToList();
+            var labels = sortedDates.Select(d => d.ToString("dd MMM")).ToArray();
+
+            // Skapa kategoriaxel
+            var categoryAxis = new CategoryAxis
+            {
+                Position = AxisPosition.Bottom,
+                Title = "Datum",
+                TitleFontSize = 14,
+                FontSize = 12,
+                MajorGridlineStyle = LineStyle.Solid,
+                MajorGridlineColor = OxyColor.FromRgb(240, 240, 240),
+                Angle = -45
+            };
+
+            foreach (var label in labels)
+            {
+                categoryAxis.Labels.Add(label);
+            }
+
+            plotModel.Axes.Clear();
+            plotModel.Axes.Add(categoryAxis);
+            plotModel.Axes.Add(new LinearAxis
+            {
+                Position = AxisPosition.Left,
+                Title = "Försäljning (SEK)",
+                TitleFontSize = 14,
+                FontSize = 12,
+                MajorGridlineStyle = LineStyle.Solid,
+                MajorGridlineColor = OxyColor.FromRgb(240, 240, 240),
+                Minimum = 0,
+                StringFormat = "C0"
+            });
+
+            // Lägg till serier
+            if (ShowFood && foodData != null)
+            {
+                var foodSeries = new LineSeries
+                {
+                    Title = "??? Mat",
+                    Color = OxyColor.FromRgb(39, 174, 96),
+                    StrokeThickness = 3,
+                    MarkerType = MarkerType.Circle,
+                    MarkerSize = 6,
+                    MarkerFill = OxyColor.FromRgb(39, 174, 96),
+                    MarkerStroke = OxyColors.White,
+                    MarkerStrokeThickness = 2
+                };
+
+                for (int i = 0; i < sortedDates.Count; i++)
+                {
+                    var amount = foodData.GetValueOrDefault(sortedDates[i], 0);
+                    foodSeries.Points.Add(new DataPoint(i, (double)amount));
+                }
+
+                plotModel.Series.Add(foodSeries);
+            }
+
+            if (ShowAlcoholic && alcoholicData != null)
+            {
+                var alcoholSeries = new LineSeries
+                {
+                    Title = "?? Alkoholdryck",
+                    Color = OxyColor.FromRgb(231, 76, 60),
+                    StrokeThickness = 3,
+                    MarkerType = MarkerType.Square,
+                    MarkerSize = 6,
+                    MarkerFill = OxyColor.FromRgb(231, 76, 60),
+                    MarkerStroke = OxyColors.White,
+                    MarkerStrokeThickness = 2
+                };
+
+                for (int i = 0; i < sortedDates.Count; i++)
+                {
+                    var amount = alcoholicData.GetValueOrDefault(sortedDates[i], 0);
+                    alcoholSeries.Points.Add(new DataPoint(i, (double)amount));
+                }
+
+                plotModel.Series.Add(alcoholSeries);
+            }
+
+            if (ShowNonAlcoholic && nonAlcoholicData != null)
+            {
+                var nonAlcoholSeries = new LineSeries
+                {
+                    Title = "?? Alkoholfri dryck",
+                    Color = OxyColor.FromRgb(52, 152, 219),
+                    StrokeThickness = 3,
+                    MarkerType = MarkerType.Diamond,
+                    MarkerSize = 7,
+                    MarkerFill = OxyColor.FromRgb(52, 152, 219),
+                    MarkerStroke = OxyColors.White,
+                    MarkerStrokeThickness = 2
+                };
+
+                for (int i = 0; i < sortedDates.Count; i++)
+                {
+                    var amount = nonAlcoholicData.GetValueOrDefault(sortedDates[i], 0);
+                    nonAlcoholSeries.Points.Add(new DataPoint(i, (double)amount));
+                }
+
+                plotModel.Series.Add(nonAlcoholSeries);
+            }
+
+            ProductSalesChartModel = plotModel;
+        }
+
+        /// <summary>
+        /// Uppdaterar bokningsstatistikdiagrammet
+        /// </summary>
+        private void UpdateBookingStatsChart(int restaurantId, int? year, int? month)
+        {
+            var plotModel = CreateBasicPlotModel("Bokningar & Gäster", "Antal");
+
+            var allDates = new HashSet<DateOnly>();
+            Dictionary<DateOnly, int>? bookingsData = null;
+            Dictionary<DateOnly, int>? guestsData = null;
+
+            if (ShowBookings)
+            {
+                bookingsData = _statisticsService.GetBookingsPerDay(restaurantId, this.selectedFilter, year, month);
+                foreach (var date in bookingsData.Keys) allDates.Add(date);
+            }
+
+            if (ShowGuests)
+            {
+                guestsData = _statisticsService.GetGuestsPerDay(restaurantId, this.selectedFilter, year, month);
+                foreach (var date in guestsData.Keys) allDates.Add(date);
+            }
+
+            if (!allDates.Any())
+            {
+                BookingStatsChartModel = new PlotModel { Title = "Inga bokningsdata", Background = OxyColors.White };
+                return;
+            }
+
+            var sortedDates = allDates.OrderBy(d => d).ToList();
+            var labels = sortedDates.Select(d => d.ToString("dd MMM")).ToArray();
+
+            // Skapa kategoriaxel
+            var categoryAxis = new CategoryAxis
+            {
+                Position = AxisPosition.Bottom,
+                Title = "Datum",
+                TitleFontSize = 14,
+                FontSize = 12,
+                MajorGridlineStyle = LineStyle.Solid,
+                MajorGridlineColor = OxyColor.FromRgb(240, 240, 240),
+                Angle = -45
+            };
+
+            foreach (var label in labels)
+            {
+                categoryAxis.Labels.Add(label);
+            }
+
+            plotModel.Axes.Clear();
+            plotModel.Axes.Add(categoryAxis);
+            plotModel.Axes.Add(new LinearAxis
+            {
+                Position = AxisPosition.Left,
+                Title = "Antal",
+                TitleFontSize = 14,
+                FontSize = 12,
+                MajorGridlineStyle = LineStyle.Solid,
+                MajorGridlineColor = OxyColor.FromRgb(240, 240, 240),
+                Minimum = 0
+            });
+
+            // Lägg till serier
+            if (ShowBookings && bookingsData != null)
+            {
+                var bookingSeries = new LineSeries
+                {
+                    Title = "?? Bokningar",
+                    Color = OxyColor.FromRgb(52, 152, 219),
+                    StrokeThickness = 3,
+                    MarkerType = MarkerType.Circle,
+                    MarkerSize = 6,
+                    MarkerFill = OxyColor.FromRgb(52, 152, 219),
+                    MarkerStroke = OxyColors.White,
+                    MarkerStrokeThickness = 2
+                };
+
+                for (int i = 0; i < sortedDates.Count; i++)
+                {
+                    var count = bookingsData.GetValueOrDefault(sortedDates[i], 0);
+                    bookingSeries.Points.Add(new DataPoint(i, count));
+                }
+
+                plotModel.Series.Add(bookingSeries);
+            }
+
+            if (ShowGuests && guestsData != null)
+            {
+                var guestsSeries = new LineSeries
+                {
+                    Title = "?? Gaster",
+                    Color = OxyColor.FromRgb(39, 174, 96),
+                    StrokeThickness = 3,
+                    MarkerType = MarkerType.Square,
+                    MarkerSize = 6,
+                    MarkerFill = OxyColor.FromRgb(39, 174, 96),
+                    MarkerStroke = OxyColors.White,
+                    MarkerStrokeThickness = 2
+                };
+
+                for (int i = 0; i < sortedDates.Count; i++)
+                {
+                    var count = guestsData.GetValueOrDefault(sortedDates[i], 0);
+                    guestsSeries.Points.Add(new DataPoint(i, count));
+                }
+
+                plotModel.Series.Add(guestsSeries);
+            }
+
+            BookingStatsChartModel = plotModel;
+        }
+
+        /// <summary>
         /// Uppdaterar filterbeskrivningen
         /// </summary>
         private void UpdateFilterDescription()
@@ -447,7 +843,7 @@ namespace EmployeePresentation.ViewModel
         private void SetFilterAll()
         {
             this.selectedFilter = TimeFilter.All;
-            this.selectedMonth = null;  // Rensa månadsval
+            this.selectedMonth = null;
             RefreshStatistics();
         }
 
@@ -458,7 +854,7 @@ namespace EmployeePresentation.ViewModel
         private void SetFilterWeek()
         {
             this.selectedFilter = TimeFilter.Week;
-            this.selectedMonth = null;  // Rensa månadsval
+            this.selectedMonth = null;
             RefreshStatistics();
         }
 
@@ -469,7 +865,7 @@ namespace EmployeePresentation.ViewModel
         private void SetFilterMonth()
         {
             this.selectedFilter = TimeFilter.Month;
-            this.selectedMonth = null;  // Rensa månadsval
+            this.selectedMonth = null;
             RefreshStatistics();
         }
 
@@ -479,18 +875,12 @@ namespace EmployeePresentation.ViewModel
         [RelayCommand]
         private void OpenMonthSelector()
         {
-            System.Diagnostics.Debug.WriteLine("OpenMonthSelector anropad!");
-            
             this.selectedFilter = TimeFilter.SpecificMonth;
             this.isMonthSelectorVisible = true;
             
-            System.Diagnostics.Debug.WriteLine($"IsMonthSelectorVisible satt till: {this.isMonthSelectorVisible}");
-            
-            // Välj nuvarande månad som standard om ingen är vald
             if (this.selectedMonth == null && this.availableMonths.Count > 0)
             {
                 this.selectedMonth = this.availableMonths[0];
-                System.Diagnostics.Debug.WriteLine($"SelectedMonth satt till: {this.selectedMonth.DisplayName}");
             }
             
             RefreshStatistics();
@@ -526,6 +916,45 @@ namespace EmployeePresentation.ViewModel
                     }
 
                     UpdateChart(restaurantId, year, month);
+                    UpdateBookingStatsChart(restaurantId, year, month);
+                }
+            }
+            // Uppdatera produktförsäljningsdiagram
+            else if (e.PropertyName == nameof(ShowFood) ||
+                     e.PropertyName == nameof(ShowAlcoholic) ||
+                     e.PropertyName == nameof(ShowNonAlcoholic))
+            {
+                if (_currentRestaurantManager?.Restaurant != null)
+                {
+                    var restaurantId = _currentRestaurantManager.Restaurant.RestaurantId;
+                    int? year = null;
+                    int? month = null;
+
+                    if (this.selectedFilter == TimeFilter.SpecificMonth && this.selectedMonth != null)
+                    {
+                        year = this.selectedMonth.Year;
+                        month = this.selectedMonth.Month;
+                    }
+
+                    UpdateProductSalesChart(restaurantId, year, month);
+                }
+            }
+            // Uppdatera gäster checkbox
+            else if (e.PropertyName == nameof(ShowGuests))
+            {
+                if (_currentRestaurantManager?.Restaurant != null)
+                {
+                    var restaurantId = _currentRestaurantManager.Restaurant.RestaurantId;
+                    int? year = null;
+                    int? month = null;
+
+                    if (this.selectedFilter == TimeFilter.SpecificMonth && this.selectedMonth != null)
+                    {
+                        year = this.selectedMonth.Year;
+                        month = this.selectedMonth.Month;
+                    }
+
+                    UpdateBookingStatsChart(restaurantId, year, month);
                 }
             }
         }

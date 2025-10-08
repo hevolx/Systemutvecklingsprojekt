@@ -323,5 +323,245 @@ namespace EmployeePresentation.Services
 
             return salesPerDay;
         }
+
+        /// <summary>
+        /// Hämtar total försäljning i kronor per dag för en restaurang
+        /// </summary>
+        public Dictionary<DateOnly, decimal> GetTotalSalesAmountPerDay(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null)
+        {
+            var dateRange = GetDateRangeFromFilter(filter, year, month);
+
+            var ordersQuery = _unitOfWork.Orders.GetAllWithRelations()
+                .Where(o => o.Table != null && o.Table.RestaurantId == restaurantId);
+
+            ordersQuery = ApplyDateFilterOrders(ordersQuery, dateRange);
+
+            var salesPerDay = ordersQuery
+                .SelectMany(o => o.OrderItems)
+                .GroupBy(oi => DateOnly.FromDateTime(oi.Order.CreatedAt))
+                .Select(g => new { 
+                    Date = g.Key, 
+                    Amount = g.Sum(oi => oi.Quantity * oi.MenuItem.Price) 
+                })
+                .OrderBy(x => x.Date)
+                .ToDictionary(x => x.Date, x => x.Amount);
+
+            if (dateRange.StartDate.HasValue && dateRange.EndDate.HasValue)
+            {
+                var result = new Dictionary<DateOnly, decimal>();
+                var currentDate = dateRange.StartDate.Value;
+                
+                while (currentDate <= dateRange.EndDate.Value)
+                {
+                    result[currentDate] = salesPerDay.GetValueOrDefault(currentDate, 0);
+                    currentDate = currentDate.AddDays(1);
+                }
+                
+                return result;
+            }
+
+            return salesPerDay;
+        }
+
+        /// <summary>
+        /// Hämtar total försäljning i kronor per timme för en specifik dag
+        /// </summary>
+        public Dictionary<int, decimal> GetTotalSalesAmountPerHour(int restaurantId, DateOnly date)
+        {
+            var startDateTime = date.ToDateTime(TimeOnly.MinValue);
+            var endDateTime = date.ToDateTime(TimeOnly.MaxValue);
+
+            var salesPerHour = _unitOfWork.Orders.GetAllWithRelations()
+                .Where(o => o.Table != null && 
+                           o.Table.RestaurantId == restaurantId &&
+                           o.CreatedAt >= startDateTime &&
+                           o.CreatedAt <= endDateTime)
+                .SelectMany(o => o.OrderItems)
+                .GroupBy(oi => oi.Order.CreatedAt.Hour)
+                .Select(g => new {
+                    Hour = g.Key,
+                    Amount = g.Sum(oi => oi.Quantity * oi.MenuItem.Price)
+                })
+                .OrderBy(x => x.Hour)
+                .ToDictionary(x => x.Hour, x => x.Amount);
+
+            // Fyll i saknade timmar med 0
+            var result = new Dictionary<int, decimal>();
+            for (int hour = 0; hour < 24; hour++)
+            {
+                result[hour] = salesPerHour.GetValueOrDefault(hour, 0);
+            }
+
+            return result;
+        }
+
+        /// <summary>
+        /// Hämtar försäljning av mat i kronor per dag
+        /// </summary>
+        public Dictionary<DateOnly, decimal> GetFoodSalesAmountPerDay(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null)
+        {
+            return GetSalesAmountPerDayByCategory(restaurantId, filter, year, month, 
+                MenuItem.MenuItemCategory.Middag, MenuItem.MenuItemCategory.Lunch);
+        }
+
+        /// <summary>
+        /// Hämtar försäljning av alkoholdrycker i kronor per dag
+        /// </summary>
+        public Dictionary<DateOnly, decimal> GetAlcoholicDrinkSalesAmountPerDay(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null)
+        {
+            var dateRange = GetDateRangeFromFilter(filter, year, month);
+
+            var ordersQuery = _unitOfWork.Orders.GetAllWithRelations()
+                .Where(o => o.Table != null && o.Table.RestaurantId == restaurantId);
+
+            ordersQuery = ApplyDateFilterOrders(ordersQuery, dateRange);
+
+            var salesPerDay = ordersQuery
+                .SelectMany(o => o.OrderItems)
+                .Where(oi => oi.MenuItem.Category == MenuItem.MenuItemCategory.Dryck && oi.MenuItem.IsAlcoholic)
+                .GroupBy(oi => DateOnly.FromDateTime(oi.Order.CreatedAt))
+                .Select(g => new {
+                    Date = g.Key,
+                    Amount = g.Sum(oi => oi.Quantity * oi.MenuItem.Price)
+                })
+                .OrderBy(x => x.Date)
+                .ToDictionary(x => x.Date, x => x.Amount);
+
+            if (dateRange.StartDate.HasValue && dateRange.EndDate.HasValue)
+            {
+                var result = new Dictionary<DateOnly, decimal>();
+                var currentDate = dateRange.StartDate.Value;
+                
+                while (currentDate <= dateRange.EndDate.Value)
+                {
+                    result[currentDate] = salesPerDay.GetValueOrDefault(currentDate, 0);
+                    currentDate = currentDate.AddDays(1);
+                }
+                
+                return result;
+            }
+
+            return salesPerDay;
+        }
+
+        /// <summary>
+        /// Hämtar försäljning av alkoholfria drycker i kronor per dag
+        /// </summary>
+        public Dictionary<DateOnly, decimal> GetNonAlcoholicDrinkSalesAmountPerDay(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null)
+        {
+            var dateRange = GetDateRangeFromFilter(filter, year, month);
+
+            var ordersQuery = _unitOfWork.Orders.GetAllWithRelations()
+                .Where(o => o.Table != null && o.Table.RestaurantId == restaurantId);
+
+            ordersQuery = ApplyDateFilterOrders(ordersQuery, dateRange);
+
+            var salesPerDay = ordersQuery
+                .SelectMany(o => o.OrderItems)
+                .Where(oi => oi.MenuItem.Category == MenuItem.MenuItemCategory.Dryck && !oi.MenuItem.IsAlcoholic)
+                .GroupBy(oi => DateOnly.FromDateTime(oi.Order.CreatedAt))
+                .Select(g => new {
+                    Date = g.Key,
+                    Amount = g.Sum(oi => oi.Quantity * oi.MenuItem.Price)
+                })
+                .OrderBy(x => x.Date)
+                .ToDictionary(x => x.Date, x => x.Amount);
+
+            if (dateRange.StartDate.HasValue && dateRange.EndDate.HasValue)
+            {
+                var result = new Dictionary<DateOnly, decimal>();
+                var currentDate = dateRange.StartDate.Value;
+                
+                while (currentDate <= dateRange.EndDate.Value)
+                {
+                    result[currentDate] = salesPerDay.GetValueOrDefault(currentDate, 0);
+                    currentDate = currentDate.AddDays(1);
+                }
+                
+                return result;
+            }
+
+            return salesPerDay;
+        }
+
+        /// <summary>
+        /// Hjälpmetod för att hämta försäljning i kronor per dag baserat på kategori
+        /// </summary>
+        private Dictionary<DateOnly, decimal> GetSalesAmountPerDayByCategory(
+            int restaurantId,
+            TimeFilter filter,
+            int? year,
+            int? month,
+            params MenuItem.MenuItemCategory[] categories)
+        {
+            var dateRange = GetDateRangeFromFilter(filter, year, month);
+
+            var ordersQuery = _unitOfWork.Orders.GetAllWithRelations()
+                .Where(o => o.Table != null && o.Table.RestaurantId == restaurantId);
+
+            ordersQuery = ApplyDateFilterOrders(ordersQuery, dateRange);
+
+            var salesPerDay = ordersQuery
+                .SelectMany(o => o.OrderItems)
+                .Where(oi => categories.Contains(oi.MenuItem.Category))
+                .GroupBy(oi => DateOnly.FromDateTime(oi.Order.CreatedAt))
+                .Select(g => new {
+                    Date = g.Key,
+                    Amount = g.Sum(oi => oi.Quantity * oi.MenuItem.Price)
+                })
+                .OrderBy(x => x.Date)
+                .ToDictionary(x => x.Date, x => x.Amount);
+
+            if (dateRange.StartDate.HasValue && dateRange.EndDate.HasValue)
+            {
+                var result = new Dictionary<DateOnly, decimal>();
+                var currentDate = dateRange.StartDate.Value;
+                
+                while (currentDate <= dateRange.EndDate.Value)
+                {
+                    result[currentDate] = salesPerDay.GetValueOrDefault(currentDate, 0);
+                    currentDate = currentDate.AddDays(1);
+                }
+                
+                return result;
+            }
+
+            return salesPerDay;
+        }
+
+        /// <summary>
+        /// Hämtar antal gäster per dag baserat på bokningar
+        /// </summary>
+        public Dictionary<DateOnly, int> GetGuestsPerDay(int restaurantId, TimeFilter filter = TimeFilter.All, int? year = null, int? month = null)
+        {
+            var query = _unitOfWork.Bookings.GetAll()
+                .Where(b => b.RestaurantId == restaurantId)
+                .AsQueryable();
+
+            var dateRange = GetDateRangeFromFilter(filter, year, month);
+            query = ApplyDateFilterBookings(query, dateRange);
+
+            var guestsPerDay = query
+                .GroupBy(b => b.Date)
+                .Select(g => new { Date = g.Key, Count = g.Sum(b => b.NumberOfGuests) })
+                .OrderBy(x => x.Date)
+                .ToDictionary(x => x.Date, x => x.Count);
+
+            if (dateRange.StartDate.HasValue && dateRange.EndDate.HasValue)
+            {
+                var result = new Dictionary<DateOnly, int>();
+                var currentDate = dateRange.StartDate.Value;
+                
+                while (currentDate <= dateRange.EndDate.Value)
+                {
+                    result[currentDate] = guestsPerDay.GetValueOrDefault(currentDate, 0);
+                    currentDate = currentDate.AddDays(1);
+                }
+                
+                return result;
+            }
+
+            return guestsPerDay;
+        }
     }
 }

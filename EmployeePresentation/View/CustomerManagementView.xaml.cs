@@ -1,5 +1,5 @@
 ﻿using System.Windows.Controls;
-using EmployeePresentation.ViewModels;
+using EmployeePresentation.ViewModel;
 
 namespace EmployeePresentation.Views
 {

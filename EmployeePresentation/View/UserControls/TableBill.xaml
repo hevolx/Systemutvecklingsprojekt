@@ -6,131 +6,118 @@
              xmlns:local="clr-namespace:EmployeePresentation.View.UserControls"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="300">
-	<UserControl.Resources>
+    <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
     </UserControl.Resources>
     <Grid Background="#F5ECD9">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <!-- Header -->
         <StackPanel Grid.Row="0" Margin="20">
-            <TextBlock Text="BORDSNOTA" 
+            <TextBlock Text="AKTIVA BORD" 
                        FontSize="18" 
                        FontWeight="Bold" 
                        Foreground="#2C3E50"
                        HorizontalAlignment="Center"
                        Margin="0,0,0,10"/>
-            
-            <TextBlock Text="{Binding SelectedTableInfo}" 
-                       FontSize="14" 
+
+            <TextBlock Text="Bord med aktiva bokningar eller g&#228;ster" 
+                       FontSize="12" 
                        Foreground="#666"
                        HorizontalAlignment="Center"
                        Margin="0,0,0,5"/>
         </StackPanel>
 
-        <!-- Order Items -->
+        <!-- Active Tables List -->
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="10,0">
             <StackPanel>
-                <TextBlock Text="Ingen best&#228;llning vald" 
+                <TextBlock Text="Inga aktiva bord just nu" 
                            FontSize="14" 
                            Foreground="#999"
                            HorizontalAlignment="Center"
                            Margin="20"
-                           Visibility="{Binding HasNoOrders, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                           Visibility="{Binding ActiveTables.Count, Converter={StaticResource BoolToVisibilityConverter}}"/>
                 
-                <ItemsControl ItemsSource="{Binding OrderItems}">
+                <ItemsControl ItemsSource="{Binding ActiveTables}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Background="White" 
-                                    CornerRadius="8" 
-                                    Margin="10,5" 
-                                    Padding="12"
-                                    BorderBrush="#E0E0E0"
-                                    BorderThickness="1">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="{Binding ItemName}" 
-                                                   FontSize="14" 
+                            <Button Command="{Binding DataContext.SelectTableCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Cursor="Hand"
+                                    Padding="0"
+                                    HorizontalContentAlignment="Stretch"
+                                    Margin="0">
+                                <Border Background="White" 
+                                        CornerRadius="8" 
+                                        Margin="10,5" 
+                                        Padding="12"
+                                        BorderBrush="#E0E0E0"
+                                        BorderThickness="1">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Style.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter Property="BorderBrush" Value="#3498DB"/>
+                                                    <Setter Property="BorderThickness" Value="2"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        
+                                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,5">
+                                            <TextBlock Text="{Binding Name}" 
+                                                       FontSize="14" 
+                                                       FontWeight="Bold"
+                                                       Foreground="#2C3E50"
+                                                       VerticalAlignment="Center"/>
+                                            
+                                            <Border Background="{Binding StatusColor}" 
+                                                    CornerRadius="3" 
+                                                    Padding="6,2"
+                                                    Margin="8,0,0,0">
+                                                <TextBlock Text="{Binding StatusText}" 
+                                                           Foreground="White"
+                                                           FontWeight="SemiBold"
+                                                           FontSize="10"/>
+                                            </Border>
+                                        </StackPanel>
+                                        
+                                        <StackPanel Grid.Row="1">
+                                            <TextBlock Text="{Binding SeatsInfo}" 
+                                                       FontSize="11" 
+                                                       Foreground="#666"
+                                                       Margin="0,1"/>
+                                            <TextBlock Text="{Binding StatusDetails}" 
+                                                       FontSize="11" 
+                                                       Foreground="#666"
+                                                       Margin="0,1"/>
+                                        </StackPanel>
+                                                
+                                        <TextBlock Grid.Row="2"
+                                                   Text="{Binding AllergyInfo}" 
+                                                   FontSize="11" 
+                                                   Foreground="#D32F2F"
                                                    FontWeight="SemiBold"
-                                                   Foreground="#2C3E50"/>
-                                        <TextBlock Text="{Binding Quantity, StringFormat='Antal: {0}'}" 
-                                                   FontSize="12" 
-                                                   Foreground="#666"
-                                                   Margin="0,2,0,0"/>
-                                    </StackPanel>
-                                    
-                                    <TextBlock Grid.Column="1" 
-                                               Text="{Binding Price, StringFormat='{}{0:C}'}" 
-                                               FontSize="14" 
-                                               FontWeight="Bold"
-                                               Foreground="#2C3E50"
-                                               VerticalAlignment="Center"/>
-                                </Grid>
-                            </Border>
+                                                   Margin="0,4,0,0"
+                                                   Visibility="{Binding HasAllergy, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                    </Grid>
+                                </Border>
+                            </Button>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </StackPanel>
         </ScrollViewer>
-
-        <!-- Total and Actions -->
-        <Border Grid.Row="2" 
-                Background="#2C3E50" 
-                Padding="20">
-            <StackPanel>
-                <TextBlock Text="{Binding TotalAmount, StringFormat='Total: {0:C}'}" 
-                           FontSize="20" 
-                           FontWeight="Bold"
-                           Foreground="White"
-                           HorizontalAlignment="Center"
-                           Margin="0,0,0,15"/>
-                
-                <Button Content="BETALA" 
-                        Background="#27AE60" 
-                        Foreground="White"
-                        FontSize="16"
-                        FontWeight="Bold"
-                        Padding="0,12"
-                        BorderThickness="0"
-                        Cursor="Hand"
-                        Command="{Binding PayCommand}"
-                        IsEnabled="{Binding CanPay}">
-                    <Button.Style>
-                        <Style TargetType="Button">
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border Background="{TemplateBinding Background}" 
-                                                CornerRadius="8"
-                                                Padding="{TemplateBinding Padding}">
-                                            <ContentPresenter HorizontalAlignment="Center" 
-                                                              VerticalAlignment="Center"/>
-                                        </Border>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                            <Style.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter Property="Background" Value="#229954"/>
-                                </Trigger>
-                                <Trigger Property="IsEnabled" Value="False">
-                                    <Setter Property="Background" Value="#95A5A6"/>
-                                    <Setter Property="Cursor" Value="Arrow"/>
-                                </Trigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Button.Style>
-                </Button>
-            </StackPanel>
-        </Border>
     </Grid>
 </UserControl>

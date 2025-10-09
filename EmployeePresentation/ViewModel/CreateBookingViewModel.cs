@@ -15,9 +15,15 @@ namespace EmployeePresentation.ViewModel
     {
         private readonly DataLoaderService _dataLoaderService;
         private readonly MessageService _messageService;
-        private readonly int _currentRestaurantId;
+        private readonly IBookingService _bookingService;
 
         #region "Observable Properties"
+        /// <summary>
+        /// Restaurangens ID (förvald vid öppning)
+        /// </summary>
+        [ObservableProperty]
+        private int currentRestaurantId;
+
         /// <summary>
         /// Kundens förnamn
         /// </summary>
@@ -134,25 +140,29 @@ namespace EmployeePresentation.ViewModel
         #endregion
 
         /// <summary>
-        /// Konstruktor
+        /// Konstruktor med Dependency Injection
         /// </summary>
-        public CreateBookingViewModel(int restaurantId)
+        public CreateBookingViewModel(int restaurantId, IBookingService bookingService)
         {
             _dataLoaderService = new DataLoaderService();
             _messageService = new MessageService();
-            _currentRestaurantId = restaurantId;
+            _bookingService = bookingService;
+            CurrentRestaurantId = restaurantId;
 
             // Ladda alla regioner
             LoadAllRegions();
 
-            // Ladda den nuvarande restaurangen och sätt som förvald
-            SelectedRestaurant = _dataLoaderService._restaurantController.GetRestaurantWithTables(_currentRestaurantId);
+            // Ladda den nuvarande restaurangen
+            Restaurant? currentRestaurant = _dataLoaderService._restaurantController.GetRestaurantWithTables(CurrentRestaurantId);
 
-            // Sätt vald region baserat på nuvarande restaurang
-            if (SelectedRestaurant != null)
+            // Sätt vald region baserat på nuvarande restaurang (detta fyller FilteredRestaurants)
+            if (currentRestaurant != null)
             {
-                // Använd RegionController istället för LINQ
-                SelectedRegion = _dataLoaderService._regionController.FindRegionById(AllRegions, SelectedRestaurant.RegionId);
+                SelectedRegion = _dataLoaderService._regionController.FindRegionById(AllRegions, currentRestaurant.RegionId);
+                
+                // Nu när FilteredRestaurants är fylld, sätt SelectedRestaurant
+                // Detta måste göras EFTER att SelectedRegion satts för att restaurangen ska finnas i FilteredRestaurants
+                SelectedRestaurant = _dataLoaderService._restaurantController.FindRestaurantById(FilteredRestaurants, CurrentRestaurantId);
             }
 
             // Ladda tillgängliga tidsslots för dagens datum vid start
@@ -193,34 +203,6 @@ namespace EmployeePresentation.ViewModel
                 {
                     CustomerEmail = string.Empty;
                 }
-                //// Om kunden har en hemmarestaurang, föreslå den
-                //if (customer.HomeRestaurantId is int homeRestaurantId)
-                //{
-                //    // Försök hitta hemmarestaurangen i den aktuella filtreringen
-                //    Restaurant? homeRestaurant = _dataLoaderService._restaurantController.FindRestaurantById(FilteredRestaurants, homeRestaurantId);
-                    
-                //    if (homeRestaurant != null)
-                //    {
-                //        SelectedRestaurant = homeRestaurant;
-                //    }
-                //    else
-                //    {
-                //        // Hemmarestaurangen kanske finns i en annan region, ladda den regionen
-                //        IEnumerable<Restaurant> allRestaurants = _dataLoaderService._restaurantController.GetRestaurantsWithinRegion(null);
-                //        Restaurant? homeRestaurantFull = _dataLoaderService._restaurantController.FindRestaurantById(allRestaurants, homeRestaurantId);
-                        
-                //        if (homeRestaurantFull != null)
-                //        {
-                //            Region? homeRegion = _dataLoaderService._regionController.FindRegionById(AllRegions, homeRestaurantFull.RegionId);
-                            
-                //            if (homeRegion != null)
-                //            {
-                //                SelectedRegion = homeRegion; // Detta kommer att trigga LoadRestaurantsForRegion
-                //                SelectedRestaurant = _dataLoaderService._restaurantController.FindRestaurantById(FilteredRestaurants, homeRestaurantId);
-                //            }
-                //        }
-                //    }
-                //}
             }
             else
             {
@@ -498,8 +480,8 @@ namespace EmployeePresentation.ViewModel
                     return;
                 }
 
-                // Trigga en event för att uppdatera bordsvyn
-                OnBookingCreated?.Invoke(this, EventArgs.Empty);
+                // Notifiera genom IBookingService istället för direkt event
+                _bookingService.NotifyBookingCreated(booking);
 
                 // Stäng fönstret via NavigationService
                 NavigationService.CloseWindow(this);
@@ -513,11 +495,6 @@ namespace EmployeePresentation.ViewModel
                 _messageService.ShowErrorMessage($"Ett fel uppstod: {ex.Message}");
             }
         }
-
-        /// <summary>
-        /// Event som triggas när en bokning har skapats
-        /// </summary>
-        public event EventHandler? OnBookingCreated;
 
         /// <summary>
         /// Command for att avbryta och stänga fönstret

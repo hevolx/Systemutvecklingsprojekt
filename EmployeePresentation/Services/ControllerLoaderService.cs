@@ -15,6 +15,7 @@ namespace EmployeePresentation.Services
         internal static readonly TableController _tableController;
         internal static readonly BookingController _bookingController;
         internal static readonly CustomerController _customerController;
+        internal static readonly OrderController _orderController;
 
         static ControllerLoaderService()
         {
@@ -25,6 +26,7 @@ namespace EmployeePresentation.Services
             _tableController = new TableController();
             _bookingController = new BookingController();
             _customerController = new CustomerController();
+            _orderController = new OrderController();
         }
     }
 }

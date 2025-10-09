@@ -10,8 +10,6 @@ namespace EmployeePresentation.View.UserControls
         public TableMap()
         {
             InitializeComponent();
-            // DataContext sätts från WaiterWorkspaceTemplate
-            // Ingen egen ViewModel behövs här
         }
     }
 }

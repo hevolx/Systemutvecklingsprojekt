@@ -72,7 +72,6 @@ namespace Datalayer.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     LoyaltyLevel = table.Column<int>(type: "int", nullable: false),
                     IsLoyaltyMember = table.Column<bool>(type: "bit", nullable: false),
-                    HomeRestaurantId = table.Column<int>(type: "int", nullable: true),
                     RestaurantId = table.Column<int>(type: "int", nullable: false),
                     FirstName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     LastName = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -332,11 +331,11 @@ namespace Datalayer.Migrations
 
             migrationBuilder.InsertData(
                 table: "Customers",
-                columns: new[] { "CustomerId", "Email", "FirstName", "HomeRestaurantId", "IsLoyaltyMember", "LastName", "LoyaltyLevel", "PhoneNumber", "RestaurantId" },
+                columns: new[] { "CustomerId", "Email", "FirstName", "IsLoyaltyMember", "LastName", "LoyaltyLevel", "PhoneNumber", "RestaurantId" },
                 values: new object[,]
                 {
-                    { 1, "peter.andersson@example.com", "Peter", 1, true, "Andersson", 0, "0702000001", 1 },
-                    { 2, "karin.holm@example.com", "Karin", 2, true, "Holm", 75, "0702000002", 2 }
+                    { 1, "peter.andersson@example.com", "Peter", true, "Andersson", 0, "0702000001", 1 },
+                    { 2, "karin.holm@example.com", "Karin", true, "Holm", 75, "0702000002", 2 }
                 });
 
             migrationBuilder.InsertData(

@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         Title="Skapa Bokning" 
-        Height="800" 
+        Height="700" 
         Width="900"
         WindowStartupLocation="CenterScreen"
         Background="#F5F5F5">
@@ -104,7 +104,7 @@
 
                             <!-- First name -->
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="F&#246;rnamn" Style="{StaticResource LabelStyle}"/>
+                                <TextBlock Text="F&#246;rnamn *" Style="{StaticResource LabelStyle}"/>
                                 <TextBox Text="{Binding CustomerFirstName, Mode=TwoWay}" 
                                          Style="{StaticResource TextBoxStyle}"/>
                             </StackPanel>
@@ -121,15 +121,6 @@
                         <TextBlock Text="Email (kr&#228;vs f&#246;r lojalitetspo&#228;ng)" Style="{StaticResource LabelStyle}"/>
                         <TextBox Text="{Binding CustomerEmail, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
                                  Style="{StaticResource TextBoxStyle}"/>
-                        
-                        <!-- Email warning -->
-                        <TextBlock Text="&#x26A0; Utan e-postadress kommer kunden inte f&#229; lojalitetspo&#228;ng" 
-                                   Foreground="#E67E22"
-                                   FontWeight="SemiBold"
-                                   FontSize="12"
-                                   Margin="0,5,0,0"
-                                   TextWrapping="Wrap"
-                                   Visibility="{Binding ShowEmailWarning, Converter={StaticResource BoolToVisibilityConverter}}"/>
                     </StackPanel>
                 </Border>
 

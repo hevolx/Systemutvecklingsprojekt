@@ -4,6 +4,7 @@ using Entities.Model;
 using EmployeePresentation.Services;
 using System.Windows.Media.Imaging;
 using Entities.Model.Employees;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace EmployeePresentation.ViewModel
 {
@@ -19,6 +20,7 @@ namespace EmployeePresentation.ViewModel
         #region "Controller"
         private readonly IMessageService _messageService;
         private readonly DataLoaderService _dataLoaderService;
+        private readonly IBookingService _bookingService;
         #endregion
 
         #region "Properties"
@@ -38,14 +40,15 @@ namespace EmployeePresentation.ViewModel
             // Services
             _messageService = new MessageService();
             _dataLoaderService = new DataLoaderService();
+            _bookingService = App.ServiceProvider.GetRequiredService<IBookingService>();
             
             Waiter = waiter;
             if (Waiter != null)
             {
                 WindowTitle = $"Välkommen {Waiter.FullName} till din servitörvy";
                 
-                // Skapa workspace ViewModel och ladda restaurangens data
-                WorkspaceViewModel = new WaiterWorkspaceViewModel(_dataLoaderService, Waiter.RestaurantId, Waiter.EmployeeId);
+                // Skapa workspace ViewModel och ladda restaurangens data med injected IBookingService
+                WorkspaceViewModel = new WaiterWorkspaceViewModel(_dataLoaderService, Waiter.RestaurantId, Waiter.EmployeeId, _bookingService);
                 WorkspaceViewModel.LoadRestaurant(Waiter.RestaurantId);
             }
             else

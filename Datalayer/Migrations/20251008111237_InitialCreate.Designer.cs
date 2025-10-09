@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Datalayer.Migrations
 {
     [DbContext(typeof(RestoNationContext))]
-    [Migration("20251008074635_InitialCreate")]
+    [Migration("20251008111237_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -114,9 +114,6 @@ namespace Datalayer.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("HomeRestaurantId")
-                        .HasColumnType("int");
-
                     b.Property<bool>("IsLoyaltyMember")
                         .HasColumnType("bit");
 
@@ -145,7 +142,6 @@ namespace Datalayer.Migrations
                             CustomerId = 1,
                             Email = "peter.andersson@example.com",
                             FirstName = "Peter",
-                            HomeRestaurantId = 1,
                             IsLoyaltyMember = true,
                             LastName = "Andersson",
                             LoyaltyLevel = 0,
@@ -157,7 +153,6 @@ namespace Datalayer.Migrations
                             CustomerId = 2,
                             Email = "karin.holm@example.com",
                             FirstName = "Karin",
-                            HomeRestaurantId = 2,
                             IsLoyaltyMember = true,
                             LastName = "Holm",
                             LoyaltyLevel = 75,

@@ -18,6 +18,7 @@ namespace EmployeePresentation.Services
         public readonly TableController _tableController;
         public readonly BookingController _bookingController;
         public readonly CustomerController _customerController;
+        public readonly OrderController _orderController;
 
         public DataLoaderService()
         {
@@ -28,6 +29,7 @@ namespace EmployeePresentation.Services
             _tableController = ControllerLoaderService._tableController;
             _bookingController = ControllerLoaderService._bookingController;
             _customerController = ControllerLoaderService._customerController;
+            _orderController = ControllerLoaderService._orderController;
         }
 
         /// <summary>

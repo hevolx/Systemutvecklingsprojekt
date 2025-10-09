@@ -25,5 +25,21 @@ namespace Businesslayer
         {
             return _unitOfWork.Employees.GetEmployeeStandardRestaurant(employeeId);
         }
+
+        public void AddWaiter(Waiter waiter, string plainPassword)
+        {
+            if (waiter is null) throw new ArgumentNullException(nameof(waiter));
+            if (string.IsNullOrWhiteSpace(plainPassword))
+                throw new ArgumentException("Lösenord måste anges.", nameof(plainPassword));
+
+            // Let the entity handle hashing & salt (from your Employee base class)
+            waiter.SetPassword(plainPassword);
+
+            // Persist
+            _unitOfWork.Employees.Add(waiter);
+            _unitOfWork.Save();
+        }
+
+
     }
 }

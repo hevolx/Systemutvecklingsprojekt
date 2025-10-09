@@ -4,18 +4,67 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:viewmodels="clr-namespace:EmployeePresentation.ViewModel"
-        xmlns:converters="clr-namespace:EmployeePresentation.Converter"
-        xmlns:local="clr-namespace:EmployeePresentation.View"
         mc:Ignorable="d"
         Title="{Binding WindowTitle}" Height="450" Width="800">
+
     <Window.DataContext>
         <viewmodels:AdminViewModel/>
     </Window.DataContext>
 
-
+    <!-- OUTER LAYOUT: form on the left, logout on the right -->
     <Grid>
-        <Border Grid.Column="1" Background="#1c2227" Padding="5" Width="120" Height="60" Margin="5" CornerRadius="10" HorizontalAlignment="Left">
-            <Button Cursor="Hand" Name="LogoutButton" Command="{Binding LogoutCommand}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="200" />
+        </Grid.ColumnDefinitions>
+
+        <!-- LEFT: Add waiter form -->
+        <Grid Grid.Column="0" Margin="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Förnamn:"  Margin="0,0,10,8" VerticalAlignment="Center"/>
+            <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding NewWaiterFirstName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Efternamn:" Margin="0,0,10,8" VerticalAlignment="Center"/>
+            <TextBox   Grid.Row="1" Grid.Column="1" Text="{Binding NewWaiterLastName,  UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="E-post:"   Margin="0,0,10,8" VerticalAlignment="Center"/>
+            <TextBox   Grid.Row="2" Grid.Column="1" Text="{Binding NewWaiterEmail,     UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="Telefon:"  Margin="0,0,10,8" VerticalAlignment="Center"/>
+            <TextBox   Grid.Row="3" Grid.Column="1" Text="{Binding NewWaiterPhone,     UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="Restaurang-Id:" Margin="0,0,10,8" VerticalAlignment="Center"/>
+            <TextBox   Grid.Row="4" Grid.Column="1" Text="{Binding NewWaiterRestaurantId, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+            <TextBlock   Grid.Row="5" Grid.Column="0" Text="Lösenord:" Margin="0,0,10,8" VerticalAlignment="Center"/>
+            <PasswordBox Grid.Row="5" Grid.Column="1" x:Name="PwdBox" Margin="0,0,0,8"/>
+
+            <!-- Pass the PasswordBox, not its Password -->
+            <Button Grid.Row="6" Grid.ColumnSpan="2"
+                    Content="Lägg till servitör"
+                    Height="36" Width="180" HorizontalAlignment="Left"
+                    Command="{Binding AddWaiterCommand}"
+                    CommandParameter="{Binding ElementName=PwdBox}" />
+        </Grid>
+
+        <!-- RIGHT: Logout -->
+        <Border Grid.Column="1" Background="#1c2227" Padding="5" Width="180" Height="80"
+                Margin="10" CornerRadius="10" HorizontalAlignment="Left" VerticalAlignment="Top">
+            <Button Cursor="Hand" Name="LogoutButton" Command="{Binding LogoutCommand}"
+                    Background="Transparent" BorderThickness="0">
                 <StackPanel>
                     <Image Source="/Images/logout-white.png" Width="24" Height="24" HorizontalAlignment="Center"/>
                     <TextBlock Text="Logout" Foreground="White" HorizontalAlignment="Center" Margin="0,5,0,0"/>

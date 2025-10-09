@@ -1,9 +1,10 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Entities.Model;
 using EmployeePresentation.Services;
-using System.Windows.Media.Imaging;
+using Entities.Model;
 using Entities.Model.Employees;
+using System.Windows.Controls;
+using System.Windows.Media.Imaging;
 
 namespace EmployeePresentation.ViewModel
 {
@@ -29,6 +30,16 @@ namespace EmployeePresentation.ViewModel
         private Admin? admin;
         #endregion
 
+        // Fields for the new waiter (no DTO – straight from VM)
+        [ObservableProperty] private string? newWaiterFirstName;
+        [ObservableProperty] private string? newWaiterLastName;
+        [ObservableProperty] private string? newWaiterEmail;
+        [ObservableProperty] private string? newWaiterPhone;
+        [ObservableProperty] private int newWaiterRestaurantId;
+
+        
+
+
         #region "Constructor"
         public AdminViewModel()
         {
@@ -53,7 +64,50 @@ namespace EmployeePresentation.ViewModel
         private void LogoutCommand()
         {
             _navigationService.LogOut();
-        }   
+        }
         #endregion
+
+        
+        [RelayCommand]
+        private void AddWaiter(PasswordBox? pwdBox)
+        {
+            try
+            {
+                var password = pwdBox?.Password ?? string.Empty;
+
+                // Validate required fields
+                if (string.IsNullOrWhiteSpace(NewWaiterFirstName) ||
+                    string.IsNullOrWhiteSpace(NewWaiterLastName) ||
+                    string.IsNullOrWhiteSpace(NewWaiterEmail) ||
+                    string.IsNullOrWhiteSpace(password))
+                {
+                    _messageService.ShowErrorMessage("Fyll i alla obligatoriska fält. (Validering)");
+                    return;
+                }
+
+                var waiter = new Waiter
+                {
+                    FirstName = NewWaiterFirstName!,
+                    LastName = NewWaiterLastName!,
+                    Email = NewWaiterEmail!,
+                    PhoneNumber = NewWaiterPhone ?? "",
+                    RestaurantId = NewWaiterRestaurantId
+                };
+
+                _dataLoaderService.AddWaiter(waiter, password);
+
+                _messageService.ShowSuccessMessage("Servitör skapades. Klart!");
+
+                // Clear fields and password box
+                NewWaiterFirstName = NewWaiterLastName = NewWaiterEmail = NewWaiterPhone = string.Empty;
+                NewWaiterRestaurantId = 0;
+                pwdBox?.Clear();
+            }
+            catch (Exception ex)
+            {
+                _messageService.ShowErrorMessage(ex.Message);
+            }
+        }
+
     }
 }

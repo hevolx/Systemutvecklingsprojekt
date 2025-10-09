@@ -1,5 +1,6 @@
 using Businesslayer;
 using Entities.Model;
+using Entities.Model.Employees;
 using System.Windows;
 
 namespace EmployeePresentation.Services
@@ -13,9 +14,14 @@ namespace EmployeePresentation.Services
         public DataLoaderService()
         {
             _loginController = ControllerLoaderService._loginController;
-            _employeeController = ControllerLoaderService._employeeController; 
+            _employeeController = ControllerLoaderService._employeeController;
             _regionController = ControllerLoaderService._regionController;
             _restaurantController = ControllerLoaderService._restaurantController;
+        }
+
+        public void AddWaiter(Waiter waiter, string plainPassword)
+        {
+            _employeeController.AddWaiter(waiter, plainPassword);
         }
 
         /// <summary>

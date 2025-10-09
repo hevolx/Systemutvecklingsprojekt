@@ -87,6 +87,33 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- Colored CheckBox Styles -->
+        <Style x:Key="ColoredCheckBoxStyle" TargetType="CheckBox">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style x:Key="BlueCheckBox" TargetType="CheckBox" BasedOn="{StaticResource ColoredCheckBoxStyle}">
+            <Setter Property="Foreground" Value="#3498db"/>
+        </Style>
+
+        <Style x:Key="GreenCheckBox" TargetType="CheckBox" BasedOn="{StaticResource ColoredCheckBoxStyle}">
+            <Setter Property="Foreground" Value="#27ae60"/>
+        </Style>
+
+        <Style x:Key="OrangeCheckBox" TargetType="CheckBox" BasedOn="{StaticResource ColoredCheckBoxStyle}">
+            <Setter Property="Foreground" Value="#e67e22"/>
+        </Style>
+
+        <Style x:Key="PurpleCheckBox" TargetType="CheckBox" BasedOn="{StaticResource ColoredCheckBoxStyle}">
+            <Setter Property="Foreground" Value="#9b59b6"/>
+        </Style>
+
+        <Style x:Key="RedCheckBox" TargetType="CheckBox" BasedOn="{StaticResource ColoredCheckBoxStyle}">
+            <Setter Property="Foreground" Value="#e74c3c"/>
+        </Style>
     </Window.Resources>
 
     <Grid Background="#f5f6fa">
@@ -118,30 +145,28 @@
             <StackPanel>
                 <TextBlock Text="Tidsfilter" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
                 <WrapPanel HorizontalAlignment="Left">
-                    <Button Content="Alla bokningar" 
-                           Command="{Binding StatisticsViewModel.SetFilterAllCommand}"
+                    <Button Content="Idag" 
+                           Command="{Binding StatisticsViewModel.SetFilterTodayCommand}"
                            Style="{StaticResource FilterButtonStyle}"/>
-                    <Button Content="Senaste veckan" 
-                           Command="{Binding StatisticsViewModel.SetFilterWeekCommand}"
+                    <Button Content="Denna veckan" 
+                           Command="{Binding StatisticsViewModel.SetFilterThisWeekCommand}"
                            Style="{StaticResource FilterButtonStyle}"/>
-                    <Button Content="Senaste 30 dagarna" 
-                           Command="{Binding StatisticsViewModel.SetFilterMonthCommand}"
+                    <Button Content="Denna manaden" 
+                           Command="{Binding StatisticsViewModel.SetFilterThisMonthCommand}"
                            Style="{StaticResource FilterButtonStyle}"/>
-                    <Button Content="Valj manad" 
-                           Command="{Binding StatisticsViewModel.OpenMonthSelectorCommand}"
-                           Style="{StaticResource FilterButtonStyle}"
-                           Background="#9b59b6"/>
+                    
+                    <StackPanel Orientation="Horizontal" Margin="10,0,0,0">
+                        <TextBlock Text="Valj manad:" 
+                                  VerticalAlignment="Center" 
+                                  FontWeight="SemiBold" 
+                                  Margin="0,0,10,0"/>
+                        <ComboBox ItemsSource="{Binding StatisticsViewModel.AvailableMonths}"
+                                 SelectedItem="{Binding StatisticsViewModel.SelectedMonth, Mode=TwoWay}"
+                                 DisplayMemberPath="DisplayName"
+                                 Width="200"
+                                 VerticalAlignment="Center"/>
+                    </StackPanel>
                 </WrapPanel>
-
-                <StackPanel Margin="0,15,0,0" 
-                           Visibility="{Binding StatisticsViewModel.IsMonthSelectorVisible, Converter={StaticResource BooleanToVisibilityConverter}}">
-                    <TextBlock Text="Valj specifik manad:" FontWeight="SemiBold" Margin="0,0,0,5"/>
-                    <ComboBox ItemsSource="{Binding StatisticsViewModel.AvailableMonths}"
-                             SelectedItem="{Binding StatisticsViewModel.SelectedMonth, Mode=TwoWay}"
-                             DisplayMemberPath="DisplayName"
-                             Width="200"
-                             HorizontalAlignment="Left"/>
-                </StackPanel>
 
                 <TextBlock Text="{Binding StatisticsViewModel.FilterDescription}" 
                           FontStyle="Italic" 
@@ -158,33 +183,6 @@
             <TabItem Header="Forsaljningsoversikt">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,20,0,0">
-                        
-                        <Border Style="{StaticResource StatCardStyle}">
-                            <StackPanel>
-                                <TextBlock Text="Sammanfattning" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-
-                                    <StackPanel Grid.Column="0" Margin="0,0,20,0">
-                                        <TextBlock Text="Totalt antal bokningar:" FontSize="14" Foreground="Gray"/>
-                                        <TextBlock Text="{Binding StatisticsViewModel.TotalBookings}" 
-                                                  FontSize="36" 
-                                                  FontWeight="Bold" 
-                                                  Foreground="#3498db"/>
-                                    </StackPanel>
-
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Text="Restaurang:" FontSize="14" Foreground="Gray"/>
-                                        <TextBlock Text="{Binding StatisticsViewModel.RestaurantName}" 
-                                                  FontSize="24" 
-                                                  FontWeight="SemiBold"/>
-                                    </StackPanel>
-                                </Grid>
-                            </StackPanel>
-                        </Border>
 
                         <Border Style="{StaticResource StatCardStyle}">
                             <StackPanel>
@@ -205,43 +203,23 @@
 
                         <Border Style="{StaticResource StatCardStyle}">
                             <StackPanel>
-                                <TextBlock Text="Trendanalys" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
+                                <TextBlock Text="Belaggning" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
                                 
                                 <WrapPanel Margin="0,0,0,15">
                                     <CheckBox Content="Bokningar" 
                                              IsChecked="{Binding StatisticsViewModel.ShowBookings}"
                                              Margin="0,0,20,0"
-                                             FontWeight="SemiBold"/>
-                                    <CheckBox Content="Mat salda" 
-                                             IsChecked="{Binding StatisticsViewModel.ShowFoodSales}"
+                                             Style="{StaticResource BlueCheckBox}"/>
+                                    <CheckBox Content="Bord" 
+                                             IsChecked="{Binding StatisticsViewModel.ShowTables}"
                                              Margin="0,0,20,0"
-                                             FontWeight="SemiBold"/>
-                                    <CheckBox Content="Dryck salda" 
-                                             IsChecked="{Binding StatisticsViewModel.ShowDrinkSales}"
-                                             FontWeight="SemiBold"/>
-                                </WrapPanel>
-
-                                <oxy:PlotView Model="{Binding StatisticsViewModel.ChartModel}" 
-                                             Height="400" 
-                                             Background="White"/>
-                            </StackPanel>
-                        </Border>
-
-                        <Border Style="{StaticResource StatCardStyle}">
-                            <StackPanel>
-                                <TextBlock Text="Bokningar och Gaster" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
-                                
-                                <WrapPanel Margin="0,0,0,15">
-                                    <CheckBox Content="Bokningar" 
-                                             IsChecked="{Binding StatisticsViewModel.ShowBookings}"
-                                             Margin="0,0,20,0"
-                                             FontWeight="SemiBold"/>
+                                             Style="{StaticResource PurpleCheckBox}"/>
                                     <CheckBox Content="Gaster" 
                                              IsChecked="{Binding StatisticsViewModel.ShowGuests}"
-                                             FontWeight="SemiBold"/>
+                                             Style="{StaticResource GreenCheckBox}"/>
                                 </WrapPanel>
 
-                                <oxy:PlotView Model="{Binding StatisticsViewModel.BookingStatsChartModel}" 
+                                <oxy:PlotView Model="{Binding StatisticsViewModel.OccupancyChartModel}" 
                                              Height="400" 
                                              Background="White"/>
                             </StackPanel>
@@ -281,14 +259,14 @@
                                     <CheckBox Content="Mat" 
                                              IsChecked="{Binding StatisticsViewModel.ShowFood}"
                                              Margin="0,0,20,0"
-                                             FontWeight="SemiBold"/>
+                                             Style="{StaticResource GreenCheckBox}"/>
                                     <CheckBox Content="Alkoholdryck" 
                                              IsChecked="{Binding StatisticsViewModel.ShowAlcoholic}"
                                              Margin="0,0,20,0"
-                                             FontWeight="SemiBold"/>
+                                             Style="{StaticResource RedCheckBox}"/>
                                     <CheckBox Content="Alkoholfri dryck" 
                                              IsChecked="{Binding StatisticsViewModel.ShowNonAlcoholic}"
-                                             FontWeight="SemiBold"/>
+                                             Style="{StaticResource BlueCheckBox}"/>
                                 </WrapPanel>
 
                                 <oxy:PlotView Model="{Binding StatisticsViewModel.ProductSalesChartModel}" 
@@ -305,7 +283,7 @@
 
                             <Border Grid.Column="0" Style="{StaticResource StatCardStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="Top 5 Matratter" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                                    <TextBlock Text="Mest sålda maträtter" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
                                     <DataGrid ItemsSource="{Binding StatisticsViewModel.TopFoodItems}"
                                              AutoGenerateColumns="False"
                                              IsReadOnly="True"
@@ -323,7 +301,7 @@
 
                             <Border Grid.Column="1" Style="{StaticResource StatCardStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="Bottom 5 Matratter" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                                    <TextBlock Text="Minst sålda maträtter" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
                                     <DataGrid ItemsSource="{Binding StatisticsViewModel.BottomFoodItems}"
                                              AutoGenerateColumns="False"
                                              IsReadOnly="True"
@@ -348,8 +326,8 @@
 
                             <Border Grid.Column="0" Style="{StaticResource StatCardStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="Top 5 Drycker" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
-                                    <DataGrid ItemsSource="{Binding StatisticsViewModel.TopDrinkItems}"
+                                    <TextBlock Text="Mest sålda alkoholfria drycker" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                                    <DataGrid ItemsSource="{Binding StatisticsViewModel.TopNonAlcoholicDrinkItems}"
                                              AutoGenerateColumns="False"
                                              IsReadOnly="True"
                                              HeadersVisibility="Column"
@@ -357,7 +335,7 @@
                                              Background="White"
                                              AlternatingRowBackground="#f9f9f9">
                                         <DataGrid.Columns>
-                                            <DataGridTextColumn Header="Dryck" Binding="{Binding ItemName}" Width="*"/>
+                                            <DataGridTextColumn Header="Alkoholfri dryck" Binding="{Binding ItemName}" Width="*"/>
                                             <DataGridTextColumn Header="Antal" Binding="{Binding SoldCount}" Width="80"/>
                                         </DataGrid.Columns>
                                     </DataGrid>
@@ -366,8 +344,8 @@
 
                             <Border Grid.Column="1" Style="{StaticResource StatCardStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="Bottom 5 Drycker" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
-                                    <DataGrid ItemsSource="{Binding StatisticsViewModel.BottomDrinkItems}"
+                                    <TextBlock Text="Minst sålda alkoholfria drycker" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                                    <DataGrid ItemsSource="{Binding StatisticsViewModel.BottomNonAlcoholicDrinkItems}"
                                              AutoGenerateColumns="False"
                                              IsReadOnly="True"
                                              HeadersVisibility="Column"
@@ -375,7 +353,50 @@
                                              Background="White"
                                              AlternatingRowBackground="#f9f9f9">
                                         <DataGrid.Columns>
-                                            <DataGridTextColumn Header="Dryck" Binding="{Binding ItemName}" Width="*"/>
+                                            <DataGridTextColumn Header="Alkoholfri dryck" Binding="{Binding ItemName}" Width="*"/>
+                                            <DataGridTextColumn Header="Antal" Binding="{Binding SoldCount}" Width="80"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Style="{StaticResource StatCardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="Mest sålda alkoholdrycker" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                                    <DataGrid ItemsSource="{Binding StatisticsViewModel.TopAlcoholicDrinkItems}"
+                                             AutoGenerateColumns="False"
+                                             IsReadOnly="True"
+                                             HeadersVisibility="Column"
+                                             GridLinesVisibility="None"
+                                             Background="White"
+                                             AlternatingRowBackground="#f9f9f9">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Alkoholdryck" Binding="{Binding ItemName}" Width="*"/>
+                                            <DataGridTextColumn Header="Antal" Binding="{Binding SoldCount}" Width="80"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="1" Style="{StaticResource StatCardStyle}">
+                                <StackPanel>
+                                    <TextBlock Text="Minst sålda alkoholdrycker" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                                    <DataGrid ItemsSource="{Binding StatisticsViewModel.BottomAlcoholicDrinkItems}"
+                                             AutoGenerateColumns="False"
+                                             IsReadOnly="True"
+                                             HeadersVisibility="Column"
+                                             GridLinesVisibility="None"
+                                             Background="White"
+                                             AlternatingRowBackground="#f9f9f9">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Alkoholdryck" Binding="{Binding ItemName}" Width="*"/>
                                             <DataGridTextColumn Header="Antal" Binding="{Binding SoldCount}" Width="80"/>
                                         </DataGrid.Columns>
                                     </DataGrid>

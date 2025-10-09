@@ -41,8 +41,33 @@ namespace EmployeePresentation.ViewModel
         [ObservableProperty] private string? newWaiterPhone;
         [ObservableProperty] private int newWaiterRestaurantId;
 
-        
+        [RelayCommand]
+        private void ShowAdd()
+        {
+            IsAddVisible = true;
+            IsListVisible = false;
+        }
 
+        [RelayCommand]
+        private void ShowList()
+        {
+            IsAddVisible = false;
+            IsListVisible = true;
+        }
+
+        // optional: hide everything (back to just menu)
+        [RelayCommand]
+        private void ShowMenu()
+        {
+            IsAddVisible = false;
+            IsListVisible = false;
+        }
+
+        [ObservableProperty] private bool isAddVisible;
+        [ObservableProperty] private bool isListVisible;
+
+        
+        
 
         #region "Constructor"
         public AdminViewModel()

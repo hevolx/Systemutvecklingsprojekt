@@ -66,8 +66,19 @@ namespace EmployeePresentation.ViewModel
         [ObservableProperty] private bool isAddVisible;
         [ObservableProperty] private bool isListVisible;
 
-        
-        
+        [ObservableProperty] private Waiter? selectedWaiter;
+
+        // Update CanExecute when selection changes
+        partial void OnSelectedWaiterChanged(Waiter? value)
+            => DeleteWaiterCommand.NotifyCanExecuteChanged();
+
+
+        // CanExecute for delete
+        public bool CanDeleteWaiter => SelectedWaiter != null;
+
+        private bool CanDelete(Waiter? w) => w is not null;
+
+
 
         #region "Constructor"
         public AdminViewModel()
@@ -149,6 +160,42 @@ namespace EmployeePresentation.ViewModel
                 Waiters.Clear();
                 foreach (var w in list)
                     Waiters.Add(w);
+            }
+            catch (Exception ex)
+            {
+                _messageService.ShowErrorMessage(ex.Message);
+            }
+        }
+
+        /*[RelayCommand(CanExecute = nameof(CanDeleteWaiter))]
+        private void DeleteWaiter()
+        {
+            if (SelectedWaiter is null) return;
+
+            try
+            {
+                _dataLoaderService.DeleteWaiter(SelectedWaiter.EmployeeId);
+                Waiters.Remove(SelectedWaiter);
+                _messageService.ShowSuccessMessage("Servitören togs bort.");
+                SelectedWaiter = null;
+            }
+            catch (Exception ex)
+            {
+                _messageService.ShowErrorMessage(ex.Message);
+            }
+        }*/
+
+        [RelayCommand(CanExecute = nameof(CanDelete))]
+        private void DeleteWaiter(Waiter? w)
+        {
+            if (w is null) return;
+
+            try
+            {
+                _dataLoaderService.DeleteWaiter(w.EmployeeId);   // BL/UoW does Save();
+                Waiters.Remove(w);                               // update UI
+                SelectedWaiter = null;                           // clear selection
+                _messageService.ShowSuccessMessage("Servitören togs bort.");
             }
             catch (Exception ex)
             {

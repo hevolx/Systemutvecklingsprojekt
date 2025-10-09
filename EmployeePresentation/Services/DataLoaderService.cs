@@ -27,7 +27,12 @@ namespace EmployeePresentation.Services
         public IEnumerable<Waiter> GetAllWaiters()
         {
             // through your controller ? repository ? EF
-            return _employeeController.GetAllWaiters();  // or _waiterController if you have one
+            return _employeeController.GetAllWaiters();  
+        }
+
+        public void DeleteWaiter(int employeeId)
+        {
+            _employeeController.DeleteWaiter(employeeId);
         }
 
         /// <summary>

@@ -44,5 +44,18 @@ namespace Businesslayer
         {
             return _unitOfWork.Waiters.GetAll().OfType<Waiter>(); 
         }
+
+        public void DeleteWaiter(int employeeId)
+        {
+            // Prefer the Waiters repository if you have it
+            var waiter = _unitOfWork.Waiters.Get(employeeId);
+            if (waiter == null)
+                throw new InvalidOperationException($"Servitör med id {employeeId} hittades inte.");
+
+            _unitOfWork.Waiters.Remove(waiter);
+            _unitOfWork.Save();
+        }
+
+
     }
 }

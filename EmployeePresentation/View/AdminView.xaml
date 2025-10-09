@@ -5,29 +5,31 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:viewmodels="clr-namespace:EmployeePresentation.ViewModel"
         mc:Ignorable="d"
-        Title="{Binding WindowTitle}" Height="520" Width="900">
+        Title="{Binding WindowTitle}"
+        Height="520" Width="900">
 
-    <!-- VM -->
+    <!-- ViewModel -->
     <Window.DataContext>
         <viewmodels:AdminViewModel/>
     </Window.DataContext>
 
+    <!-- Converters -->
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
     </Window.Resources>
 
-    <!-- Layout: [menu | content | logout] -->
+    <!-- Layout: menu | content | logout -->
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="220"/>
-            <!-- menu -->
+            <!-- Menu -->
             <ColumnDefinition/>
-            <!-- content -->
+            <!-- Content -->
             <ColumnDefinition Width="200"/>
-            <!-- logout -->
+            <!-- Logout -->
         </Grid.ColumnDefinitions>
 
-        <!-- LEFT: persistent menu (always visible) -->
+        <!-- LEFT: persistent menu -->
         <Border Grid.Column="0" Margin="12" Padding="12" CornerRadius="8" Background="#0F000000">
             <StackPanel>
                 <TextBlock Text="Åtgärder" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8"/>
@@ -43,7 +45,7 @@
         <!-- MIDDLE: content area -->
         <Grid Grid.Column="1" Margin="20">
 
-            <!-- PLACEHOLDER (shows on initial load: only menu visible) -->
+            <!-- Placeholder when nothing selected -->
             <Grid>
                 <Grid.Style>
                     <Style TargetType="Grid">
@@ -58,8 +60,11 @@
                         </Style.Triggers>
                     </Style>
                 </Grid.Style>
-                <TextBlock Text="Välj en åtgärd i menyn" Opacity="0.6"
-                           FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <TextBlock Text="Välj en åtgärd i menyn"
+                           Opacity="0.6"
+                           FontSize="16"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"/>
             </Grid>
 
             <!-- ADD WAITER -->
@@ -75,7 +80,7 @@
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="140"/>
-                    <ColumnDefinition/>
+                    <ColumnDefinition />
                 </Grid.ColumnDefinitions>
 
                 <TextBlock Grid.Row="0" Grid.Column="0" Text="Förnamn:"  Margin="0,0,10,8" VerticalAlignment="Center"/>
@@ -103,22 +108,38 @@
                         CommandParameter="{Binding ElementName=PwdBox}"/>
             </Grid>
 
-            <!-- LIST WAITER -->
+            <!-- LIST / LOAD & DELETE WAITER -->
             <Grid Visibility="{Binding IsListVisible, Converter={StaticResource BoolToVis}}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition/>
+                    <RowDefinition />
                 </Grid.RowDefinitions>
 
-                <Button Content="Ladda alla" Width="160" Height="34" Command="{Binding LoadWaitersCommand}"/>
+                <!-- Buttons row -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                    <Button Content="Ladda alla"
+                            Width="160" Height="34"
+                            Command="{Binding LoadWaitersCommand}"/>
+                    <Button Content="Ta bort markerad"
+                            Width="160" Height="34" Margin="8,0,0,0"
+                            Command="{Binding DeleteWaiterCommand}"
+                            CommandParameter="{Binding SelectedWaiter}"/>
+                </StackPanel>
 
-                <DataGrid Grid.Row="1" ItemsSource="{Binding Waiters}" AutoGenerateColumns="False" Margin="0,10,0,0"
-                          CanUserAddRows="False" IsReadOnly="True">
+                <!-- DataGrid -->
+                <DataGrid Grid.Row="1"
+                          ItemsSource="{Binding Waiters}"
+                          SelectedItem="{Binding SelectedWaiter, Mode=TwoWay}"
+                          SelectionMode="Single"
+                          SelectionUnit="FullRow"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          IsReadOnly="True">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="ID"           Binding="{Binding EmployeeId}"  Width="60"/>
-                        <DataGridTextColumn Header="Förnamn"      Binding="{Binding FirstName}"   Width="*"/>
-                        <DataGridTextColumn Header="Efternamn"    Binding="{Binding LastName}"    Width="*"/>
-                        <DataGridTextColumn Header="E-post"       Binding="{Binding Email}"       Width="2*"/>
+                        <DataGridTextColumn Header="ID"           Binding="{Binding EmployeeId}" Width="60"/>
+                        <DataGridTextColumn Header="Förnamn"      Binding="{Binding FirstName}"  Width="*"/>
+                        <DataGridTextColumn Header="Efternamn"    Binding="{Binding LastName}"   Width="*"/>
+                        <DataGridTextColumn Header="E-post"       Binding="{Binding Email}"      Width="2*"/>
                         <DataGridTextColumn Header="Telefon"      Binding="{Binding PhoneNumber}" Width="*"/>
                         <DataGridTextColumn Header="RestaurangId" Binding="{Binding RestaurantId}" Width="*"/>
                     </DataGrid.Columns>
@@ -126,10 +147,10 @@
             </Grid>
         </Grid>
 
-        <!-- RIGHT: Logout -->
+        <!-- RIGHT: logout -->
         <Border Grid.Column="2" Background="#1c2227" Padding="5" Width="180" Height="80"
                 Margin="10" CornerRadius="10" HorizontalAlignment="Left" VerticalAlignment="Top">
-            <Button Cursor="Hand" Command="{Binding ExitCommand}"
+            <Button Cursor="Hand" Command="{Binding LogoutCommand}"
                     Background="Transparent" BorderThickness="0">
                 <StackPanel>
                     <Image Source="/Images/logout-white.png" Width="24" Height="24" HorizontalAlignment="Center"/>
@@ -139,6 +160,8 @@
         </Border>
     </Grid>
 </Window>
+
+
 
 
 

@@ -24,6 +24,12 @@ namespace EmployeePresentation.Services
             _employeeController.AddWaiter(waiter, plainPassword);
         }
 
+        public IEnumerable<Waiter> GetAllWaiters()
+        {
+            // through your controller ? repository ? EF
+            return _employeeController.GetAllWaiters();  // or _waiterController if you have one
+        }
+
         /// <summary>
         /// Lägger till, uppdaterar eller tar bort en entitet i databasen.
         /// </summary>

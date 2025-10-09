@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:viewmodels="clr-namespace:EmployeePresentation.ViewModel"
         mc:Ignorable="d"
-        Title="{Binding WindowTitle}" Height="450" Width="800">
+        Title="{Binding WindowTitle}" Height="450" Width="900">
 
     <Window.DataContext>
         <viewmodels:AdminViewModel/>
@@ -18,22 +18,34 @@
             <ColumnDefinition Width="200" />
         </Grid.ColumnDefinitions>
 
-        <!-- LEFT: Add waiter form -->
+        <!-- LEFT: Add waiter form + Read waiter list -->
         <Grid Grid.Column="0" Margin="20">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
+                <!-- 0: First name -->
                 <RowDefinition Height="Auto"/>
+                <!-- 1: Last name -->
                 <RowDefinition Height="Auto"/>
+                <!-- 2: Email -->
                 <RowDefinition Height="Auto"/>
+                <!-- 3: Phone -->
                 <RowDefinition Height="Auto"/>
+                <!-- 4: RestaurantId -->
                 <RowDefinition Height="Auto"/>
+                <!-- 5: Password -->
                 <RowDefinition Height="Auto"/>
+                <!-- 6: Add button -->
+                <RowDefinition Height="Auto"/>
+                <!-- 7: Read header + button -->
+                <RowDefinition Height="*"   />
+                <!-- 8: DataGrid -->
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
+            <!-- ADD WAITER -->
             <TextBlock Grid.Row="0" Grid.Column="0" Text="Förnamn:"  Margin="0,0,10,8" VerticalAlignment="Center"/>
             <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding NewWaiterFirstName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
 
@@ -52,12 +64,30 @@
             <TextBlock   Grid.Row="5" Grid.Column="0" Text="Lösenord:" Margin="0,0,10,8" VerticalAlignment="Center"/>
             <PasswordBox Grid.Row="5" Grid.Column="1" x:Name="PwdBox" Margin="0,0,0,8"/>
 
-            <!-- Pass the PasswordBox, not its Password -->
             <Button Grid.Row="6" Grid.ColumnSpan="2"
                     Content="Lägg till servitör"
                     Height="36" Width="180" HorizontalAlignment="Left"
                     Command="{Binding AddWaiterCommand}"
                     CommandParameter="{Binding ElementName=PwdBox}" />
+
+            <!-- READ WAITER -->
+            <StackPanel Grid.Row="7" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,12,0,6">
+                <TextBlock Text="Servitörer" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <Button Content="Visa alla" Width="120" Height="28" Command="{Binding LoadWaitersCommand}"/>
+            </StackPanel>
+
+            <DataGrid Grid.Row="8" Grid.ColumnSpan="2" Margin="0,6,0,0"
+                      ItemsSource="{Binding Waiters}" AutoGenerateColumns="False"
+                      CanUserAddRows="False" IsReadOnly="True" HeadersVisibility="Column">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="ID"           Binding="{Binding EmployeeId}"   Width="70"/>
+                    <DataGridTextColumn Header="Förnamn"      Binding="{Binding FirstName}"    Width="*"/>
+                    <DataGridTextColumn Header="Efternamn"    Binding="{Binding LastName}"     Width="*"/>
+                    <DataGridTextColumn Header="E-post"       Binding="{Binding Email}"        Width="2*"/>
+                    <DataGridTextColumn Header="Telefon"      Binding="{Binding PhoneNumber}"  Width="*"/>
+                    <DataGridTextColumn Header="RestaurangId" Binding="{Binding RestaurantId}" Width="100"/>
+                </DataGrid.Columns>
+            </DataGrid>
         </Grid>
 
         <!-- RIGHT: Logout -->

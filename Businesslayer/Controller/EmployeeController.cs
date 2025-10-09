@@ -40,6 +40,9 @@ namespace Businesslayer
             _unitOfWork.Save();
         }
 
-
+        public IEnumerable<Waiter> GetAllWaiters()
+        {
+            return _unitOfWork.Waiters.GetAll().OfType<Waiter>(); 
+        }
     }
 }

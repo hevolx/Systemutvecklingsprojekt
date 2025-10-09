@@ -3,8 +3,10 @@ using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.Services;
 using Entities.Model;
 using Entities.Model.Employees;
+using System.Collections.ObjectModel;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
+using static CommunityToolkit.Mvvm.ComponentModel.__Internals.__TaskExtensions.TaskAwaitableWithoutEndValidation;
 
 namespace EmployeePresentation.ViewModel
 {
@@ -17,6 +19,8 @@ namespace EmployeePresentation.ViewModel
     public partial class AdminViewModel : NavigationViewModel
 
     {
+        public ObservableCollection<Waiter> Waiters { get; } = new();
+
         #region "Controller"
         private readonly IMessageService _messageService;
         private readonly DataLoaderService _dataLoaderService;
@@ -58,6 +62,8 @@ namespace EmployeePresentation.ViewModel
             }
         }
         #endregion
+
+        
 
         #region "Commands"
         [RelayCommand]
@@ -102,6 +108,22 @@ namespace EmployeePresentation.ViewModel
                 NewWaiterFirstName = NewWaiterLastName = NewWaiterEmail = NewWaiterPhone = string.Empty;
                 NewWaiterRestaurantId = 0;
                 pwdBox?.Clear();
+            }
+            catch (Exception ex)
+            {
+                _messageService.ShowErrorMessage(ex.Message);
+            }
+        }
+
+        [RelayCommand]
+        private void LoadWaiters()
+        {
+            try
+            {
+                var list = _dataLoaderService.GetAllWaiters(); // IEnumerable<Waiter>
+                Waiters.Clear();
+                foreach (var w in list)
+                    Waiters.Add(w);
             }
             catch (Exception ex)
             {

@@ -283,7 +283,7 @@
 
                             <Border Grid.Column="0" Style="{StaticResource StatCardStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="Mest sålda maträtter" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                                    <TextBlock Text="Mest sålda maträtter" Foreground="black" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
                                     <DataGrid ItemsSource="{Binding StatisticsViewModel.TopFoodItems}"
                                              AutoGenerateColumns="False"
                                              IsReadOnly="True"
@@ -301,7 +301,7 @@
 
                             <Border Grid.Column="1" Style="{StaticResource StatCardStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="Minst sålda maträtter" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                                    <TextBlock Text="Minst sålda maträtter" Foreground="black" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
                                     <DataGrid ItemsSource="{Binding StatisticsViewModel.BottomFoodItems}"
                                              AutoGenerateColumns="False"
                                              IsReadOnly="True"
@@ -326,7 +326,7 @@
 
                             <Border Grid.Column="0" Style="{StaticResource StatCardStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="Mest sålda alkoholfria drycker" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                                    <TextBlock Text="Mest sålda alkoholfria drycker" Foreground="black" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
                                     <DataGrid ItemsSource="{Binding StatisticsViewModel.TopNonAlcoholicDrinkItems}"
                                              AutoGenerateColumns="False"
                                              IsReadOnly="True"
@@ -344,7 +344,7 @@
 
                             <Border Grid.Column="1" Style="{StaticResource StatCardStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="Minst sålda alkoholfria drycker" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                                    <TextBlock Text="Minst sålda alkoholfria drycker" Foreground="black" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
                                     <DataGrid ItemsSource="{Binding StatisticsViewModel.BottomNonAlcoholicDrinkItems}"
                                              AutoGenerateColumns="False"
                                              IsReadOnly="True"
@@ -369,7 +369,7 @@
 
                             <Border Grid.Column="0" Style="{StaticResource StatCardStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="Mest sålda alkoholdrycker" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                                    <TextBlock Text="Mest sålda alkoholdrycker" Foreground="black" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
                                     <DataGrid ItemsSource="{Binding StatisticsViewModel.TopAlcoholicDrinkItems}"
                                              AutoGenerateColumns="False"
                                              IsReadOnly="True"
@@ -387,7 +387,7 @@
 
                             <Border Grid.Column="1" Style="{StaticResource StatCardStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="Minst sålda alkoholdrycker" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
+                                    <TextBlock Text="Minst sålda alkoholdrycker" Foreground="black" FontSize="16" FontWeight="Bold" Margin="0,0,0,10"/>
                                     <DataGrid ItemsSource="{Binding StatisticsViewModel.BottomAlcoholicDrinkItems}"
                                              AutoGenerateColumns="False"
                                              IsReadOnly="True"

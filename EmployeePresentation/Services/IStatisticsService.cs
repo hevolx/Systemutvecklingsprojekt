@@ -175,6 +175,21 @@ namespace EmployeePresentation.Services
         Dictionary<int, int> GetDrinkSalesPerHour(int restaurantId, DateOnly date);
 
         /// <summary>
+        /// Hämtar försäljning av mat i kronor per timme för en specifik dag
+        /// </summary>
+        Dictionary<int, decimal> GetFoodSalesAmountPerHour(int restaurantId, DateOnly date);
+
+        /// <summary>
+        /// Hämtar försäljning av alkoholdrycker i kronor per timme för en specifik dag
+        /// </summary>
+        Dictionary<int, decimal> GetAlcoholicDrinkSalesAmountPerHour(int restaurantId, DateOnly date);
+
+        /// <summary>
+        /// Hämtar försäljning av alkoholfria drycker i kronor per timme för en specifik dag
+        /// </summary>
+        Dictionary<int, decimal> GetNonAlcoholicDrinkSalesAmountPerHour(int restaurantId, DateOnly date);
+
+        /// <summary>
         /// Hämtar total försäljning i kronor per timme för en specifik dag
         /// </summary>
         Dictionary<int, decimal> GetTotalSalesAmountPerHour(int restaurantId, DateOnly date);

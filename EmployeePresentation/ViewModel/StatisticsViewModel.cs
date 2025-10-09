@@ -856,142 +856,301 @@ namespace EmployeePresentation.ViewModel
         /// </summary>
         private void UpdateProductSalesChart(int restaurantId, int? year, int? month)
         {
-            var plotModel = CreateBasicPlotModel("Produktförsäljning", "Försäljning (SEK)");
-
-            var allDates = new HashSet<DateOnly>();
-            Dictionary<DateOnly, decimal>? foodData = null;
-            Dictionary<DateOnly, decimal>? alcoholicData = null;
-            Dictionary<DateOnly, decimal>? nonAlcoholicData = null;
-
-            if (ShowFood)
+            var plotModel = new PlotModel
             {
-                foodData = _statisticsService.GetFoodSalesAmountPerDay(restaurantId, this.selectedFilter, year, month);
-                foreach (var date in foodData.Keys) allDates.Add(date);
-            }
-
-            if (ShowAlcoholic)
-            {
-                alcoholicData = _statisticsService.GetAlcoholicDrinkSalesAmountPerDay(restaurantId, this.selectedFilter, year, month);
-                foreach (var date in alcoholicData.Keys) allDates.Add(date);
-            }
-
-            if (ShowNonAlcoholic)
-            {
-                nonAlcoholicData = _statisticsService.GetNonAlcoholicDrinkSalesAmountPerDay(restaurantId, this.selectedFilter, year, month);
-                foreach (var date in nonAlcoholicData.Keys) allDates.Add(date);
-            }
-
-            if (!allDates.Any())
-            {
-                ProductSalesChartModel = new PlotModel { Title = "Inga produktdata", Background = OxyColors.White };
-                return;
-            }
-
-            var sortedDates = allDates.OrderBy(d => d).ToList();
-            var labels = sortedDates.Select(d => d.ToString("dd MMM")).ToArray();
-
-            // Skapa kategoriaxel
-            var categoryAxis = new CategoryAxis
-            {
-                Position = AxisPosition.Bottom,
-                Title = "Datum",
-                TitleFontSize = 14,
-                FontSize = 12,
-                MajorGridlineStyle = LineStyle.Solid,
-                MajorGridlineColor = OxyColor.FromRgb(240, 240, 240),
-                Angle = -45
+                Title = "Produktförsäljning",
+                TitleFontSize = 18,
+                Background = OxyColors.White,
+                PlotAreaBorderColor = OxyColors.LightGray
             };
 
-            foreach (var label in labels)
-            {
-                categoryAxis.Labels.Add(label);
-            }
+            // Kontrollera om vi ska visa per timme (idag) eller per dag
+            bool showPerHour = this.selectedFilter == TimeFilter.Today;
 
-            plotModel.Axes.Clear();
-            plotModel.Axes.Add(categoryAxis);
-            plotModel.Axes.Add(new LinearAxis
+            if (showPerHour)
             {
-                Position = AxisPosition.Left,
-                Title = "Försäljning (SEK)",
-                TitleFontSize = 14,
-                FontSize = 12,
-                MajorGridlineStyle = LineStyle.Solid,
-                MajorGridlineColor = OxyColor.FromRgb(240, 240, 240),
-                Minimum = 0,
-                StringFormat = "C0"
-            });
+                // Visa per timme för dagens statistik
+                var today = DateOnly.FromDateTime(DateTime.Today);
+                
+                Dictionary<int, decimal>? foodData = null;
+                Dictionary<int, decimal>? alcoholicData = null;
+                Dictionary<int, decimal>? nonAlcoholicData = null;
 
-            // Lägg till serier
-            if (ShowFood && foodData != null)
-            {
-                var foodSeries = new LineSeries
+                if (ShowFood)
                 {
-                    Title = "??? Mat",
-                    Color = OxyColor.FromRgb(39, 174, 96),
-                    StrokeThickness = 3,
-                    MarkerType = MarkerType.Circle,
-                    MarkerSize = 6,
-                    MarkerFill = OxyColor.FromRgb(39, 174, 96),
-                    MarkerStroke = OxyColors.White,
-                    MarkerStrokeThickness = 2
-                };
-
-                for (int i = 0; i < sortedDates.Count; i++)
-                {
-                    var amount = foodData.GetValueOrDefault(sortedDates[i], 0);
-                    foodSeries.Points.Add(new DataPoint(i, (double)amount));
+                    foodData = _statisticsService.GetFoodSalesAmountPerHour(restaurantId, today);
                 }
 
-                plotModel.Series.Add(foodSeries);
-            }
-
-            if (ShowAlcoholic && alcoholicData != null)
-            {
-                var alcoholSeries = new LineSeries
+                if (ShowAlcoholic)
                 {
-                    Title = "?? Alkoholdryck",
-                    Color = OxyColor.FromRgb(231, 76, 60),
-                    StrokeThickness = 3,
-                    MarkerType = MarkerType.Square,
-                    MarkerSize = 6,
-                    MarkerFill = OxyColor.FromRgb(231, 76, 60),
-                    MarkerStroke = OxyColors.White,
-                    MarkerStrokeThickness = 2
-                };
-
-                for (int i = 0; i < sortedDates.Count; i++)
-                {
-                    var amount = alcoholicData.GetValueOrDefault(sortedDates[i], 0);
-                    alcoholSeries.Points.Add(new DataPoint(i, (double)amount));
+                    alcoholicData = _statisticsService.GetAlcoholicDrinkSalesAmountPerHour(restaurantId, today);
                 }
 
-                plotModel.Series.Add(alcoholSeries);
-            }
-
-            if (ShowNonAlcoholic && nonAlcoholicData != null)
-            {
-                var nonAlcoholSeries = new LineSeries
+                if (ShowNonAlcoholic)
                 {
-                    Title = "?? Alkoholfri dryck",
-                    Color = OxyColor.FromRgb(52, 152, 219),
-                    StrokeThickness = 3,
-                    MarkerType = MarkerType.Diamond,
-                    MarkerSize = 7,
-                    MarkerFill = OxyColor.FromRgb(52, 152, 219),
-                    MarkerStroke = OxyColors.White,
-                    MarkerStrokeThickness = 2
-                };
-
-                for (int i = 0; i < sortedDates.Count; i++)
-                {
-                    var amount = nonAlcoholicData.GetValueOrDefault(sortedDates[i], 0);
-                    nonAlcoholSeries.Points.Add(new DataPoint(i, (double)amount));
+                    nonAlcoholicData = _statisticsService.GetNonAlcoholicDrinkSalesAmountPerHour(restaurantId, today);
                 }
 
-                plotModel.Series.Add(nonAlcoholSeries);
-            }
+                // Om ingen data finns
+                if (foodData == null && alcoholicData == null && nonAlcoholicData == null)
+                {
+                    ProductSalesChartModel = new PlotModel 
+                    { 
+                        Title = "Inga produktdata",
+                        Background = OxyColors.White
+                    };
+                    return;
+                }
 
-            ProductSalesChartModel = plotModel;
+                // Skapa labels för timmar (10:00 - 23:00)
+                var hours = Enumerable.Range(10, 14).ToList(); // 10 till 23 (14 timmar)
+                var labels = hours.Select(h => $"{h:D2}:00").ToArray();
+
+                // Skapa kategoriaxel med timmar
+                var categoryAxis = new CategoryAxis
+                {
+                    Position = AxisPosition.Bottom,
+                    Title = "Klockslag",
+                    TitleFontSize = 14,
+                    FontSize = 12,
+                    MajorGridlineStyle = LineStyle.Solid,
+                    MajorGridlineColor = OxyColor.FromRgb(240, 240, 240),
+                    Angle = -45
+                };
+
+                foreach (var label in labels)
+                {
+                    categoryAxis.Labels.Add(label);
+                }
+
+                plotModel.Axes.Add(categoryAxis);
+
+                // Lägg till Y-axel
+                plotModel.Axes.Add(new LinearAxis
+                {
+                    Position = AxisPosition.Left,
+                    Title = "Försäljning (SEK)",
+                    TitleFontSize = 14,
+                    FontSize = 12,
+                    MajorGridlineStyle = LineStyle.Solid,
+                    MajorGridlineColor = OxyColor.FromRgb(240, 240, 240),
+                    MinorGridlineStyle = LineStyle.Dot,
+                    MinorGridlineColor = OxyColor.FromRgb(250, 250, 250),
+                    Minimum = 0,
+                    StringFormat = "C0"
+                });
+
+                // Lägg till matserien om vald
+                if (ShowFood && foodData != null)
+                {
+                    var foodSeries = new LineSeries
+                    {
+                        Title = "Mat",
+                        Color = OxyColor.FromRgb(39, 174, 96),
+                        StrokeThickness = 3,
+                        MarkerType = MarkerType.Circle,
+                        MarkerSize = 6,
+                        MarkerFill = OxyColor.FromRgb(39, 174, 96),
+                        MarkerStroke = OxyColors.White,
+                        MarkerStrokeThickness = 2
+                    };
+
+                    for (int i = 0; i < hours.Count; i++)
+                    {
+                        var amount = foodData.GetValueOrDefault(hours[i], 0);
+                        foodSeries.Points.Add(new DataPoint(i, (double)amount));
+                    }
+
+                    plotModel.Series.Add(foodSeries);
+                }
+
+                // Lägg till alkoholdryckserien om vald
+                if (ShowAlcoholic && alcoholicData != null)
+                {
+                    var alcoholSeries = new LineSeries
+                    {
+                        Title = "Alkoholdryck",
+                        Color = OxyColor.FromRgb(231, 76, 60),
+                        StrokeThickness = 3,
+                        MarkerType = MarkerType.Square,
+                        MarkerSize = 6,
+                        MarkerFill = OxyColor.FromRgb(231, 76, 60),
+                        MarkerStroke = OxyColors.White,
+                        MarkerStrokeThickness = 2
+                    };
+
+                    for (int i = 0; i < hours.Count; i++)
+                    {
+                        var amount = alcoholicData.GetValueOrDefault(hours[i], 0);
+                        alcoholSeries.Points.Add(new DataPoint(i, (double)amount));
+                    }
+
+                    plotModel.Series.Add(alcoholSeries);
+                }
+
+                // Lägg till alkoholfri dryckserien om vald
+                if (ShowNonAlcoholic && nonAlcoholicData != null)
+                {
+                    var nonAlcoholSeries = new LineSeries
+                    {
+                        Title = "Alkoholfri dryck",
+                        Color = OxyColor.FromRgb(52, 152, 219),
+                        StrokeThickness = 3,
+                        MarkerType = MarkerType.Diamond,
+                        MarkerSize = 7,
+                        MarkerFill = OxyColor.FromRgb(52, 152, 219),
+                        MarkerStroke = OxyColors.White,
+                        MarkerStrokeThickness = 2
+                    };
+
+                    for (int i = 0; i < hours.Count; i++)
+                    {
+                        var amount = nonAlcoholicData.GetValueOrDefault(hours[i], 0);
+                        nonAlcoholSeries.Points.Add(new DataPoint(i, (double)amount));
+                    }
+
+                    plotModel.Series.Add(nonAlcoholSeries);
+                }
+
+                ProductSalesChartModel = plotModel;
+            }
+            else
+            {
+                // Visa per dag (befintlig kod)
+                var allDates = new HashSet<DateOnly>();
+                Dictionary<DateOnly, decimal>? foodData = null;
+                Dictionary<DateOnly, decimal>? alcoholicData = null;
+                Dictionary<DateOnly, decimal>? nonAlcoholicData = null;
+
+                if (ShowFood)
+                {
+                    foodData = _statisticsService.GetFoodSalesAmountPerDay(restaurantId, this.selectedFilter, year, month);
+                    foreach (var date in foodData.Keys) allDates.Add(date);
+                }
+
+                if (ShowAlcoholic)
+                {
+                    alcoholicData = _statisticsService.GetAlcoholicDrinkSalesAmountPerDay(restaurantId, this.selectedFilter, year, month);
+                    foreach (var date in alcoholicData.Keys) allDates.Add(date);
+                }
+
+                if (ShowNonAlcoholic)
+                {
+                    nonAlcoholicData = _statisticsService.GetNonAlcoholicDrinkSalesAmountPerDay(restaurantId, this.selectedFilter, year, month);
+                    foreach (var date in nonAlcoholicData.Keys) allDates.Add(date);
+                }
+
+                if (!allDates.Any())
+                {
+                    ProductSalesChartModel = new PlotModel { Title = "Inga produktdata", Background = OxyColors.White };
+                    return;
+                }
+
+                var sortedDates = allDates.OrderBy(d => d).ToList();
+                var labels = sortedDates.Select(d => d.ToString("dd MMM")).ToArray();
+
+                // Skapa kategoriaxel
+                var categoryAxis = new CategoryAxis
+                {
+                    Position = AxisPosition.Bottom,
+                    Title = "Datum",
+                    TitleFontSize = 14,
+                    FontSize = 12,
+                    MajorGridlineStyle = LineStyle.Solid,
+                    MajorGridlineColor = OxyColor.FromRgb(240, 240, 240),
+                    Angle = -45
+                };
+
+                foreach (var label in labels)
+                {
+                    categoryAxis.Labels.Add(label);
+                }
+
+                plotModel.Axes.Add(categoryAxis);
+                plotModel.Axes.Add(new LinearAxis
+                {
+                    Position = AxisPosition.Left,
+                    Title = "Försäljning (SEK)",
+                    TitleFontSize = 14,
+                    FontSize = 12,
+                    MajorGridlineStyle = LineStyle.Solid,
+                    MajorGridlineColor = OxyColor.FromRgb(240, 240, 240),
+                    Minimum = 0,
+                    StringFormat = "C0"
+                });
+
+                // Lägg till serier
+                if (ShowFood && foodData != null)
+                {
+                    var foodSeries = new LineSeries
+                    {
+                        Title = "Mat",
+                        Color = OxyColor.FromRgb(39, 174, 96),
+                        StrokeThickness = 3,
+                        MarkerType = MarkerType.Circle,
+                        MarkerSize = 6,
+                        MarkerFill = OxyColor.FromRgb(39, 174, 96),
+                        MarkerStroke = OxyColors.White,
+                        MarkerStrokeThickness = 2
+                    };
+
+                    for (int i = 0; i < sortedDates.Count; i++)
+                    {
+                        var amount = foodData.GetValueOrDefault(sortedDates[i], 0);
+                        foodSeries.Points.Add(new DataPoint(i, (double)amount));
+                    }
+
+                    plotModel.Series.Add(foodSeries);
+                }
+
+                if (ShowAlcoholic && alcoholicData != null)
+                {
+                    var alcoholSeries = new LineSeries
+                    {
+                        Title = "Alkoholdryck",
+                        Color = OxyColor.FromRgb(231, 76, 60),
+                        StrokeThickness = 3,
+                        MarkerType = MarkerType.Square,
+                        MarkerSize = 6,
+                        MarkerFill = OxyColor.FromRgb(231, 76, 60),
+                        MarkerStroke = OxyColors.White,
+                        MarkerStrokeThickness = 2
+                    };
+
+                    for (int i = 0; i < sortedDates.Count; i++)
+                    {
+                        var amount = alcoholicData.GetValueOrDefault(sortedDates[i], 0);
+                        alcoholSeries.Points.Add(new DataPoint(i, (double)amount));
+                    }
+
+                    plotModel.Series.Add(alcoholSeries);
+                }
+
+                if (ShowNonAlcoholic && nonAlcoholicData != null)
+                {
+                    var nonAlcoholSeries = new LineSeries
+                    {
+                        Title = "Alkoholfri dryck",
+                        Color = OxyColor.FromRgb(52, 152, 219),
+                        StrokeThickness = 3,
+                        MarkerType = MarkerType.Diamond,
+                        MarkerSize = 7,
+                        MarkerFill = OxyColor.FromRgb(52, 152, 219),
+                        MarkerStroke = OxyColors.White,
+                        MarkerStrokeThickness = 2
+                    };
+
+                    for (int i = 0; i < sortedDates.Count; i++)
+                    {
+                        var amount = nonAlcoholicData.GetValueOrDefault(sortedDates[i], 0);
+                        nonAlcoholSeries.Points.Add(new DataPoint(i, (double)amount));
+                    }
+
+                    plotModel.Series.Add(nonAlcoholSeries);
+                }
+
+                ProductSalesChartModel = plotModel;
+            }
         }
 
         /// <summary>

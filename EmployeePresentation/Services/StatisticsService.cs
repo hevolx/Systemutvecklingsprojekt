@@ -867,6 +867,50 @@ namespace EmployeePresentation.Services
             }
             return result;
         }
+
+        /// <summary>
+        /// Hämtar försäljning per servitör/säljare för en restaurang med tidsfilter
+        /// Endast Waiters visas då de är de som utför försäljning
+        /// </summary>
+        public Dictionary<string, decimal> GetSalesPerWaiter(int restaurantId, TimeFilter filter = TimeFilter.Today, int? year = null, int? month = null)
+        {
+            var dateRange = GetDateRangeFromFilter(filter, year, month);
+
+            // Hämta alla orders för restaurangen
+            var ordersQuery = _unitOfWork.Orders.GetAllWithRelations()
+                .Where(o => o.Table != null && o.Table.RestaurantId == restaurantId);
+
+            // Tillämpa datumfilter på orders
+            ordersQuery = ApplyDateFilterOrders(ordersQuery, dateRange);
+
+            // Materialisera data först med ToList() för att undvika EF-översättningsproblem
+            var orders = ordersQuery
+                .Where(o => o.Employee != null)
+                .Select(o => new
+                {
+                    WaiterName = o.Employee!.FirstName + " " + o.Employee.LastName,
+                    OrderItems = o.OrderItems.Select(oi => new
+                    {
+                        Quantity = oi.Quantity,
+                        Price = oi.MenuItem.Price
+                    }).ToList()
+                })
+                .ToList();
+
+            // Gruppera och beräkna försäljning i minnet
+            var salesPerWaiter = orders
+                .GroupBy(o => o.WaiterName)
+                .Select(g => new
+                {
+                    WaiterName = g.Key,
+                    TotalSales = g.SelectMany(o => o.OrderItems)
+                                  .Sum(oi => oi.Quantity * oi.Price)
+                })
+                .OrderByDescending(x => x.TotalSales)
+                .ToDictionary(x => x.WaiterName, x => x.TotalSales);
+
+            return salesPerWaiter;
+        }
     }
 }
 

@@ -404,6 +404,31 @@
                             </Border>
                         </Grid>
 
+                        <Border Style="{StaticResource StatCardStyle}">
+                            <StackPanel>
+                                <TextBlock Text="Försäljning per servitör/säljare" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
+                                <DataGrid ItemsSource="{Binding StatisticsViewModel.WaiterSales}"
+                                         AutoGenerateColumns="False"
+                                         IsReadOnly="True"
+                                         HeadersVisibility="Column"
+                                         GridLinesVisibility="None"
+                                         Background="White"
+                                         AlternatingRowBackground="#f9f9f9">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Servitör/Säljare" Binding="{Binding WaiterName}" Width="*" FontSize="14"/>
+                                        <DataGridTextColumn Header="Total försäljning (SEK)" Binding="{Binding FormattedSales}" Width="200" FontSize="14">
+                                            <DataGridTextColumn.ElementStyle>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                                </Style>
+                                            </DataGridTextColumn.ElementStyle>
+                                        </DataGridTextColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                            </StackPanel>
+                        </Border>
+
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

@@ -62,6 +62,9 @@ namespace EmployeePresentation.ViewModel
         private ObservableCollection<MenuItemStatistic> bottomAlcoholicDrinkItems = new ObservableCollection<MenuItemStatistic>();
 
         [ObservableProperty]
+        private ObservableCollection<WaiterSalesStatistic> waiterSales = new ObservableCollection<WaiterSalesStatistic>();
+
+        [ObservableProperty]
         private PlotModel? chartModel;
 
         [ObservableProperty]
@@ -363,6 +366,18 @@ namespace EmployeePresentation.ViewModel
                 {
                     ItemName = item.Key,
                     SoldCount = item.Value
+                });
+            }
+
+            // Uppdatera servitörsförsäljning
+            var waiterSalesData = _statisticsService.GetSalesPerWaiter(restaurantId, this.selectedFilter, year, month);
+            this.waiterSales.Clear();
+            foreach (var sale in waiterSalesData)
+            {
+                this.waiterSales.Add(new WaiterSalesStatistic
+                {
+                    WaiterName = sale.Key,
+                    TotalSales = sale.Value
                 });
             }
 
@@ -1734,6 +1749,20 @@ namespace EmployeePresentation.ViewModel
     {
         public string ItemName { get; set; } = string.Empty;
         public int SoldCount { get; set; }
+    }
+
+    /// <summary>
+    /// Klass för att representera försäljning per servitör
+    /// </summary>
+    public class WaiterSalesStatistic
+    {
+        public string WaiterName { get; set; } = string.Empty;
+        public decimal TotalSales { get; set; }
+        
+        /// <summary>
+        /// Formaterad försäljningssumma för visning
+        /// </summary>
+        public string FormattedSales => $"{TotalSales:N2} kr";
     }
 
     /// <summary>

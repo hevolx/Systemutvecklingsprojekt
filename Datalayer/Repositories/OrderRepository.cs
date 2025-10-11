@@ -23,6 +23,7 @@ namespace Datalayer.Repositories
         {
             return Context.Orders
                 .Include(o => o.Table)
+                .Include(o => o.Employee)  // Lägg till Employee för servitörsstatistik
                 .Include(o => o.OrderItems)
                     .ThenInclude(oi => oi.MenuItem)
                 .AsQueryable();

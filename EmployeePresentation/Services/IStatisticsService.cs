@@ -175,6 +175,11 @@ namespace EmployeePresentation.Services
         Dictionary<int, int> GetDrinkSalesPerHour(int restaurantId, DateOnly date);
 
         /// <summary>
+        /// Hämtar total försäljning i kronor per timme för en specifik dag
+        /// </summary>
+        Dictionary<int, decimal> GetTotalSalesAmountPerHour(int restaurantId, DateOnly date);
+
+        /// <summary>
         /// Hämtar försäljning av mat i kronor per timme för en specifik dag
         /// </summary>
         Dictionary<int, decimal> GetFoodSalesAmountPerHour(int restaurantId, DateOnly date);
@@ -190,9 +195,14 @@ namespace EmployeePresentation.Services
         Dictionary<int, decimal> GetNonAlcoholicDrinkSalesAmountPerHour(int restaurantId, DateOnly date);
 
         /// <summary>
-        /// Hämtar total försäljning i kronor per timme för en specifik dag
+        /// Hämtar försäljning per servitör/säljare för en restaurang med tidsfilter
         /// </summary>
-        Dictionary<int, decimal> GetTotalSalesAmountPerHour(int restaurantId, DateOnly date);
+        /// <param name="restaurantId">Restaurang ID</param>
+        /// <param name="filter">Tidsfilter</param>
+        /// <param name="year">År för specifik månad</param>
+        /// <param name="month">Månad för specifik månad</param>
+        /// <returns>Dictionary med servitörens namn som nyckel och total försäljning i SEK som värde</returns>
+        Dictionary<string, decimal> GetSalesPerWaiter(int restaurantId, TimeFilter filter = TimeFilter.Today, int? year = null, int? month = null);
     }
 
     /// <summary>

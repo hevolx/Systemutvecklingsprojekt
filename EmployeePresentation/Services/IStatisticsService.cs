@@ -1,3 +1,5 @@
+using Datalayer.Repositories.Interfaces;
+
 namespace EmployeePresentation.Services
 {
     /// <summary>
@@ -203,6 +205,38 @@ namespace EmployeePresentation.Services
         /// <param name="month">Månad för specifik månad</param>
         /// <returns>Dictionary med servitörens namn som nyckel och total försäljning i SEK som värde</returns>
         Dictionary<string, decimal> GetSalesPerWaiter(int restaurantId, TimeFilter filter = TimeFilter.Today, int? year = null, int? month = null);
+
+        // ==================== DETALJERAD MENYSTATISTIK MED PRIS & MOMS ====================
+
+        /// <summary>
+        /// Hämtar detaljerad statistik för mest sålda maträtter med pris och moms
+        /// </summary>
+        List<MenuItemDetailedStatistic> GetDetailedTopFoodItems(int restaurantId, TimeFilter filter = TimeFilter.Today, int? year = null, int? month = null, int topCount = 5);
+
+        /// <summary>
+        /// Hämtar detaljerad statistik för minst sålda maträtter med pris och moms
+        /// </summary>
+        List<MenuItemDetailedStatistic> GetDetailedBottomFoodItems(int restaurantId, TimeFilter filter = TimeFilter.Today, int? year = null, int? month = null, int bottomCount = 5);
+
+        /// <summary>
+        /// Hämtar detaljerad statistik för mest sålda alkoholdrycker med pris och moms
+        /// </summary>
+        List<MenuItemDetailedStatistic> GetDetailedTopAlcoholicDrinkItems(int restaurantId, TimeFilter filter = TimeFilter.Today, int? year = null, int? month = null, int topCount = 5);
+
+        /// <summary>
+        /// Hämtar detaljerad statistik för minst sålda alkoholdrycker med pris och moms
+        /// </summary>
+        List<MenuItemDetailedStatistic> GetDetailedBottomAlcoholicDrinkItems(int restaurantId, TimeFilter filter = TimeFilter.Today, int? year = null, int? month = null, int bottomCount = 5);
+
+        /// <summary>
+        /// Hämtar detaljerad statistik för mest sålda alkoholfria drycker med pris och moms
+        /// </summary>
+        List<MenuItemDetailedStatistic> GetDetailedTopNonAlcoholicDrinkItems(int restaurantId, TimeFilter filter = TimeFilter.Today, int? year = null, int? month = null, int topCount = 5);
+
+        /// <summary>
+        /// Hämtar detaljerad statistik för minst sålda alkoholfria drycker med pris och moms
+        /// </summary>
+        List<MenuItemDetailedStatistic> GetDetailedBottomNonAlcoholicDrinkItems(int restaurantId, TimeFilter filter = TimeFilter.Today, int? year = null, int? month = null, int bottomCount = 5);
     }
 
     /// <summary>

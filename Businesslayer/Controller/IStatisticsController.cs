@@ -1,3 +1,4 @@
+using Datalayer.Repositories.Interfaces;
 using Entities.Model;
 
 namespace Businesslayer.Controller
@@ -27,6 +28,28 @@ namespace Businesslayer.Controller
             bool top);
 
         Dictionary<string, int> GetDrinkItemsByAlcoholType(
+            int restaurantId,
+            bool isAlcoholic,
+            DateOnly? startDate,
+            DateOnly? endDate,
+            int count,
+            bool top);
+
+        /// <summary>
+        /// Hämtar detaljerad menystatistik med pris och moms
+        /// </summary>
+        List<MenuItemDetailedStatistic> GetDetailedMenuItemsByCategory(
+            int restaurantId,
+            MenuItem.MenuItemCategory category,
+            DateOnly? startDate,
+            DateOnly? endDate,
+            int count,
+            bool top);
+
+        /// <summary>
+        /// Hämtar detaljerad dryckstatistik med pris och moms
+        /// </summary>
+        List<MenuItemDetailedStatistic> GetDetailedDrinkItemsByAlcoholType(
             int restaurantId,
             bool isAlcoholic,
             DateOnly? startDate,

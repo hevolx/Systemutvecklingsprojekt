@@ -59,6 +59,28 @@ namespace Datalayer.Repositories.Interfaces
             int count, 
             bool top);
 
+        /// <summary>
+        /// Hämtar detaljerad menystatistik med pris och moms per kategori
+        /// </summary>
+        List<MenuItemDetailedStatistic> GetDetailedMenuItemsByCategory(
+            int restaurantId,
+            MenuItem.MenuItemCategory category,
+            DateOnly? startDate,
+            DateOnly? endDate,
+            int count,
+            bool top);
+
+        /// <summary>
+        /// Hämtar detaljerad dryckstatistik med pris och moms baserat på alkoholhalt
+        /// </summary>
+        List<MenuItemDetailedStatistic> GetDetailedDrinkItemsByAlcoholType(
+            int restaurantId,
+            bool isAlcoholic,
+            DateOnly? startDate,
+            DateOnly? endDate,
+            int count,
+            bool top);
+
         // ==================== FÖRSÄLJNINGSSTATISTIK PER DAG ====================
 
         /// <summary>
@@ -128,5 +150,16 @@ namespace Datalayer.Repositories.Interfaces
         /// Hämtar försäljning per servitör/säljare för en restaurang
         /// </summary>
         Dictionary<string, decimal> GetSalesPerWaiter(int restaurantId, DateOnly? startDate, DateOnly? endDate);
+    }
+
+    /// <summary>
+    /// Detaljerad statistik för menyobjekt med pris och moms
+    /// </summary>
+    public class MenuItemDetailedStatistic
+    {
+        public string ItemName { get; set; } = string.Empty;
+        public int SoldCount { get; set; }
+        public decimal PricePerUnit { get; set; }
+        public decimal VATPerUnit { get; set; }
     }
 }

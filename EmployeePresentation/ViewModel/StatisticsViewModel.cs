@@ -198,21 +198,21 @@ namespace EmployeePresentation.ViewModel
 
         private void UpdateStatisticsTables(int restaurantId, int? year, int? month)
         {
-            // Maträtter
-            UpdateCollection(this.topFoodItems, _statisticsService.GetTopFoodItems(restaurantId, this.selectedFilter, year, month));
-            UpdateCollection(this.bottomFoodItems, _statisticsService.GetBottomFoodItems(restaurantId, this.selectedFilter, year, month));
+            // Maträtter - UPPDATERAD MED PRIS & MOMS
+            UpdateDetailedCollection(this.topFoodItems, _statisticsService.GetDetailedTopFoodItems(restaurantId, this.selectedFilter, year, month));
+            UpdateDetailedCollection(this.bottomFoodItems, _statisticsService.GetDetailedBottomFoodItems(restaurantId, this.selectedFilter, year, month));
 
-            // Drycker
+            // Drycker - använder gamla metoden (ingen pris/moms-info krävs här)
             UpdateCollection(this.topDrinkItems, _statisticsService.GetTopDrinkItems(restaurantId, this.selectedFilter, year, month));
             UpdateCollection(this.bottomDrinkItems, _statisticsService.GetBottomDrinkItems(restaurantId, this.selectedFilter, year, month));
 
-            // Alkoholfria drycker
-            UpdateCollection(this.topNonAlcoholicDrinkItems, _statisticsService.GetTopNonAlcoholicDrinkItems(restaurantId, this.selectedFilter, year, month));
-            UpdateCollection(this.bottomNonAlcoholicDrinkItems, _statisticsService.GetBottomNonAlcoholicDrinkItems(restaurantId, this.selectedFilter, year, month));
+            // Alkoholfria drycker - UPPDATERAD MED PRIS & MOMS
+            UpdateDetailedCollection(this.topNonAlcoholicDrinkItems, _statisticsService.GetDetailedTopNonAlcoholicDrinkItems(restaurantId, this.selectedFilter, year, month));
+            UpdateDetailedCollection(this.bottomNonAlcoholicDrinkItems, _statisticsService.GetDetailedBottomNonAlcoholicDrinkItems(restaurantId, this.selectedFilter, year, month));
 
-            // Alkoholdrycker
-            UpdateCollection(this.topAlcoholicDrinkItems, _statisticsService.GetTopAlcoholicDrinkItems(restaurantId, this.selectedFilter, year, month));
-            UpdateCollection(this.bottomAlcoholicDrinkItems, _statisticsService.GetBottomAlcoholicDrinkItems(restaurantId, this.selectedFilter, year, month));
+            // Alkoholdrycker - UPPDATERAD MED PRIS & MOMS
+            UpdateDetailedCollection(this.topAlcoholicDrinkItems, _statisticsService.GetDetailedTopAlcoholicDrinkItems(restaurantId, this.selectedFilter, year, month));
+            UpdateDetailedCollection(this.bottomAlcoholicDrinkItems, _statisticsService.GetDetailedBottomAlcoholicDrinkItems(restaurantId, this.selectedFilter, year, month));
 
             // Servitörsförsäljning
             var waiterSalesData = _statisticsService.GetSalesPerWaiter(restaurantId, this.selectedFilter, year, month);
@@ -235,7 +235,27 @@ namespace EmployeePresentation.ViewModel
                 collection.Add(new MenuItemStatistic
                 {
                     ItemName = item.Key,
-                    SoldCount = item.Value
+                    SoldCount = item.Value,
+                    PricePerUnit = 0,  // Ingen pris-info från denna metod
+                    VATPerUnit = 0     // Ingen moms-info från denna metod
+                });
+            }
+        }
+
+        /// <summary>
+        /// Uppdaterar kollektion med detaljerad statistik (inkl. pris och moms)
+        /// </summary>
+        private void UpdateDetailedCollection(ObservableCollection<MenuItemStatistic> collection, List<Datalayer.Repositories.Interfaces.MenuItemDetailedStatistic> data)
+        {
+            collection.Clear();
+            foreach (var item in data)
+            {
+                collection.Add(new MenuItemStatistic
+                {
+                    ItemName = item.ItemName,
+                    SoldCount = item.SoldCount,
+                    PricePerUnit = item.PricePerUnit,
+                    VATPerUnit = item.VATPerUnit
                 });
             }
         }

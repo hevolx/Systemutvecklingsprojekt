@@ -1,5 +1,6 @@
 using Businesslayer.Controller;
 using Datalayer;
+using Datalayer.Repositories.Interfaces;
 using Entities.Model;
 
 namespace Businesslayer.Controller
@@ -73,6 +74,30 @@ namespace Businesslayer.Controller
             bool top)
         {
             return _unitOfWork.Statistics.GetDrinkItemsByAlcoholType(
+                restaurantId, isAlcoholic, startDate, endDate, count, top);
+        }
+
+        public List<MenuItemDetailedStatistic> GetDetailedMenuItemsByCategory(
+            int restaurantId,
+            MenuItem.MenuItemCategory category,
+            DateOnly? startDate,
+            DateOnly? endDate,
+            int count,
+            bool top)
+        {
+            return _unitOfWork.Statistics.GetDetailedMenuItemsByCategory(
+                restaurantId, category, startDate, endDate, count, top);
+        }
+
+        public List<MenuItemDetailedStatistic> GetDetailedDrinkItemsByAlcoholType(
+            int restaurantId,
+            bool isAlcoholic,
+            DateOnly? startDate,
+            DateOnly? endDate,
+            int count,
+            bool top)
+        {
+            return _unitOfWork.Statistics.GetDetailedDrinkItemsByAlcoholType(
                 restaurantId, isAlcoholic, startDate, endDate, count, top);
         }
 

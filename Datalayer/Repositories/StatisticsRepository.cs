@@ -136,6 +136,73 @@ namespace Datalayer.Repositories
             return result.ToDictionary(x => x.Name, x => x.Count);
         }
 
+        /// <summary>
+        /// Hämtar detaljerad menystatistik med pris och moms per kategori
+        /// </summary>
+        public List<MenuItemDetailedStatistic> GetDetailedMenuItemsByCategory(
+            int restaurantId,
+            MenuItem.MenuItemCategory category,
+            DateOnly? startDate,
+            DateOnly? endDate,
+            int count,
+            bool top)
+        {
+            var ordersQuery = GetOrdersQuery(restaurantId, startDate, endDate);
+
+            var menuItemStats = ordersQuery
+                .SelectMany(o => o.OrderItems)
+                .Where(oi => oi.MenuItem.Category == category)
+                .GroupBy(oi => new { oi.MenuItem.Name, oi.MenuItem.Price, oi.MenuItem.VAT })
+                .Select(g => new MenuItemDetailedStatistic
+                {
+                    ItemName = g.Key.Name,
+                    SoldCount = g.Sum(oi => oi.Quantity),
+                    PricePerUnit = g.Key.Price,
+                    VATPerUnit = g.Key.VAT
+                })
+                .ToList();
+
+            var result = top
+                ? menuItemStats.OrderByDescending(x => x.SoldCount).Take(count).ToList()
+                : menuItemStats.OrderBy(x => x.SoldCount).Take(count).ToList();
+
+            return result;
+        }
+
+        /// <summary>
+        /// Hämtar detaljerad dryckstatistik med pris och moms baserat på alkoholhalt
+        /// </summary>
+        public List<MenuItemDetailedStatistic> GetDetailedDrinkItemsByAlcoholType(
+            int restaurantId,
+            bool isAlcoholic,
+            DateOnly? startDate,
+            DateOnly? endDate,
+            int count,
+            bool top)
+        {
+            var ordersQuery = GetOrdersQuery(restaurantId, startDate, endDate);
+
+            var menuItemStats = ordersQuery
+                .SelectMany(o => o.OrderItems)
+                .Where(oi => oi.MenuItem.Category == MenuItem.MenuItemCategory.Dryck &&
+                            oi.MenuItem.IsAlcoholic == isAlcoholic)
+                .GroupBy(oi => new { oi.MenuItem.Name, oi.MenuItem.Price, oi.MenuItem.VAT })
+                .Select(g => new MenuItemDetailedStatistic
+                {
+                    ItemName = g.Key.Name,
+                    SoldCount = g.Sum(oi => oi.Quantity),
+                    PricePerUnit = g.Key.Price,
+                    VATPerUnit = g.Key.VAT
+                })
+                .ToList();
+
+            var result = top
+                ? menuItemStats.OrderByDescending(x => x.SoldCount).Take(count).ToList()
+                : menuItemStats.OrderBy(x => x.SoldCount).Take(count).ToList();
+
+            return result;
+        }
+
         // ==================== FÖRSÄLJNINGSSTATISTIK PER DAG ====================
 
         public Dictionary<DateOnly, int> GetMenuItemSalesPerDay(

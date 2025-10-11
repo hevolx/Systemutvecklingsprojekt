@@ -293,7 +293,25 @@
                                              AlternatingRowBackground="#f9f9f9">
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="Matratt" Binding="{Binding ItemName}" Width="*"/>
-                                            <DataGridTextColumn Header="Antal" Binding="{Binding SoldCount}" Width="80"/>
+                                            <DataGridTextColumn Header="Antal" Binding="{Binding SoldCount}" Width="60"/>
+                                            <DataGridTextColumn Header="Pris/st" Binding="{Binding FormattedPricePerUnit}" Width="80"/>
+                                            <DataGridTextColumn Header="Moms/st" Binding="{Binding FormattedVATPerUnit}" Width="80"/>
+                                            <DataGridTextColumn Header="Total kostnad" Binding="{Binding FormattedTotalCost}" Width="110">
+                                                <DataGridTextColumn.ElementStyle>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                        <Setter Property="Foreground" Value="#27ae60"/>
+                                                    </Style>
+                                                </DataGridTextColumn.ElementStyle>
+                                            </DataGridTextColumn>
+                                            <DataGridTextColumn Header="Total moms" Binding="{Binding FormattedTotalVAT}" Width="100">
+                                                <DataGridTextColumn.ElementStyle>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                        <Setter Property="Foreground" Value="#e67e22"/>
+                                                    </Style>
+                                                </DataGridTextColumn.ElementStyle>
+                                            </DataGridTextColumn>
                                         </DataGrid.Columns>
                                     </DataGrid>
                                 </StackPanel>
@@ -311,7 +329,25 @@
                                              AlternatingRowBackground="#f9f9f9">
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="Matratt" Binding="{Binding ItemName}" Width="*"/>
-                                            <DataGridTextColumn Header="Antal" Binding="{Binding SoldCount}" Width="80"/>
+                                            <DataGridTextColumn Header="Antal" Binding="{Binding SoldCount}" Width="60"/>
+                                            <DataGridTextColumn Header="Pris/st" Binding="{Binding FormattedPricePerUnit}" Width="80"/>
+                                            <DataGridTextColumn Header="Moms/st" Binding="{Binding FormattedVATPerUnit}" Width="80"/>
+                                            <DataGridTextColumn Header="Total kostnad" Binding="{Binding FormattedTotalCost}" Width="110">
+                                                <DataGridTextColumn.ElementStyle>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                        <Setter Property="Foreground" Value="#27ae60"/>
+                                                    </Style>
+                                                </DataGridTextColumn.ElementStyle>
+                                            </DataGridTextColumn>
+                                            <DataGridTextColumn Header="Total moms" Binding="{Binding FormattedTotalVAT}" Width="100">
+                                                <DataGridTextColumn.ElementStyle>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                        <Setter Property="Foreground" Value="#e67e22"/>
+                                                    </Style>
+                                                </DataGridTextColumn.ElementStyle>
+                                            </DataGridTextColumn>
                                         </DataGrid.Columns>
                                     </DataGrid>
                                 </StackPanel>
@@ -336,7 +372,25 @@
                                              AlternatingRowBackground="#f9f9f9">
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="Alkoholfri dryck" Binding="{Binding ItemName}" Width="*"/>
-                                            <DataGridTextColumn Header="Antal" Binding="{Binding SoldCount}" Width="80"/>
+                                            <DataGridTextColumn Header="Antal" Binding="{Binding SoldCount}" Width="60"/>
+                                            <DataGridTextColumn Header="Pris/st" Binding="{Binding FormattedPricePerUnit}" Width="80"/>
+                                            <DataGridTextColumn Header="Moms/st" Binding="{Binding FormattedVATPerUnit}" Width="80"/>
+                                            <DataGridTextColumn Header="Total kostnad" Binding="{Binding FormattedTotalCost}" Width="110">
+                                                <DataGridTextColumn.ElementStyle>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                        <Setter Property="Foreground" Value="#3498db"/>
+                                                    </Style>
+                                                </DataGridTextColumn.ElementStyle>
+                                            </DataGridTextColumn>
+                                            <DataGridTextColumn Header="Total moms" Binding="{Binding FormattedTotalVAT}" Width="100">
+                                                <DataGridTextColumn.ElementStyle>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                        <Setter Property="Foreground" Value="#e67e22"/>
+                                                    </Style>
+                                                </DataGridTextColumn.ElementStyle>
+                                            </DataGridTextColumn>
                                         </DataGrid.Columns>
                                     </DataGrid>
                                 </StackPanel>
@@ -354,7 +408,25 @@
                                              AlternatingRowBackground="#f9f9f9">
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="Alkoholfri dryck" Binding="{Binding ItemName}" Width="*"/>
-                                            <DataGridTextColumn Header="Antal" Binding="{Binding SoldCount}" Width="80"/>
+                                            <DataGridTextColumn Header="Antal" Binding="{Binding SoldCount}" Width="60"/>
+                                            <DataGridTextColumn Header="Pris/st" Binding="{Binding FormattedPricePerUnit}" Width="80"/>
+                                            <DataGridTextColumn Header="Moms/st" Binding="{Binding FormattedVATPerUnit}" Width="80"/>
+                                            <DataGridTextColumn Header="Total kostnad" Binding="{Binding FormattedTotalCost}" Width="110">
+                                                <DataGridTextColumn.ElementStyle>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                        <Setter Property="Foreground" Value="#3498db"/>
+                                                    </Style>
+                                                </DataGridTextColumn.ElementStyle>
+                                            </DataGridTextColumn>
+                                            <DataGridTextColumn Header="Total moms" Binding="{Binding FormattedTotalVAT}" Width="100">
+                                                <DataGridTextColumn.ElementStyle>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                        <Setter Property="Foreground" Value="#e67e22"/>
+                                                    </Style>
+                                                </DataGridTextColumn.ElementStyle>
+                                            </DataGridTextColumn>
                                         </DataGrid.Columns>
                                     </DataGrid>
                                 </StackPanel>
@@ -379,7 +451,25 @@
                                              AlternatingRowBackground="#f9f9f9">
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="Alkoholdryck" Binding="{Binding ItemName}" Width="*"/>
-                                            <DataGridTextColumn Header="Antal" Binding="{Binding SoldCount}" Width="80"/>
+                                            <DataGridTextColumn Header="Antal" Binding="{Binding SoldCount}" Width="60"/>
+                                            <DataGridTextColumn Header="Pris/st" Binding="{Binding FormattedPricePerUnit}" Width="80"/>
+                                            <DataGridTextColumn Header="Moms/st" Binding="{Binding FormattedVATPerUnit}" Width="80"/>
+                                            <DataGridTextColumn Header="Total kostnad" Binding="{Binding FormattedTotalCost}" Width="110">
+                                                <DataGridTextColumn.ElementStyle>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                        <Setter Property="Foreground" Value="#e74c3c"/>
+                                                    </Style>
+                                                </DataGridTextColumn.ElementStyle>
+                                            </DataGridTextColumn>
+                                            <DataGridTextColumn Header="Total moms" Binding="{Binding FormattedTotalVAT}" Width="100">
+                                                <DataGridTextColumn.ElementStyle>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                        <Setter Property="Foreground" Value="#e67e22"/>
+                                                    </Style>
+                                                </DataGridTextColumn.ElementStyle>
+                                            </DataGridTextColumn>
                                         </DataGrid.Columns>
                                     </DataGrid>
                                 </StackPanel>
@@ -397,7 +487,25 @@
                                              AlternatingRowBackground="#f9f9f9">
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="Alkoholdryck" Binding="{Binding ItemName}" Width="*"/>
-                                            <DataGridTextColumn Header="Antal" Binding="{Binding SoldCount}" Width="80"/>
+                                            <DataGridTextColumn Header="Antal" Binding="{Binding SoldCount}" Width="60"/>
+                                            <DataGridTextColumn Header="Pris/st" Binding="{Binding FormattedPricePerUnit}" Width="80"/>
+                                            <DataGridTextColumn Header="Moms/st" Binding="{Binding FormattedVATPerUnit}" Width="80"/>
+                                            <DataGridTextColumn Header="Total kostnad" Binding="{Binding FormattedTotalCost}" Width="110">
+                                                <DataGridTextColumn.ElementStyle>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                        <Setter Property="Foreground" Value="#e74c3c"/>
+                                                    </Style>
+                                                </DataGridTextColumn.ElementStyle>
+                                            </DataGridTextColumn>
+                                            <DataGridTextColumn Header="Total moms" Binding="{Binding FormattedTotalVAT}" Width="100">
+                                                <DataGridTextColumn.ElementStyle>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                                        <Setter Property="Foreground" Value="#e67e22"/>
+                                                    </Style>
+                                                </DataGridTextColumn.ElementStyle>
+                                            </DataGridTextColumn>
                                         </DataGrid.Columns>
                                     </DataGrid>
                                 </StackPanel>

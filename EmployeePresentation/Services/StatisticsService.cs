@@ -1,4 +1,5 @@
 using Businesslayer.Controller;
+using Datalayer.Repositories.Interfaces;
 using Entities.Model;
 
 namespace EmployeePresentation.Services
@@ -279,6 +280,88 @@ namespace EmployeePresentation.Services
         {
             var dateRange = GetDateRangeFromFilter(filter, year, month);
             return _controller.GetSalesPerWaiter(restaurantId, dateRange.StartDate, dateRange.EndDate);
+        }
+
+        // ==================== DETALJERAD MENYSTATISTIK MED PRIS & MOMS ====================
+
+        public List<MenuItemDetailedStatistic> GetDetailedTopFoodItems(int restaurantId, TimeFilter filter = TimeFilter.Today, int? year = null, int? month = null, int topCount = 5)
+        {
+            var dateRange = GetDateRangeFromFilter(filter, year, month);
+            
+            var middag = _controller.GetDetailedMenuItemsByCategory(
+                restaurantId, MenuItem.MenuItemCategory.Middag, 
+                dateRange.StartDate, dateRange.EndDate, topCount, true);
+            
+            var lunch = _controller.GetDetailedMenuItemsByCategory(
+                restaurantId, MenuItem.MenuItemCategory.Lunch, 
+                dateRange.StartDate, dateRange.EndDate, topCount, true);
+
+            return middag.Concat(lunch)
+                .GroupBy(x => x.ItemName)
+                .Select(g => new MenuItemDetailedStatistic
+                {
+                    ItemName = g.Key,
+                    SoldCount = g.Sum(x => x.SoldCount),
+                    PricePerUnit = g.First().PricePerUnit,
+                    VATPerUnit = g.First().VATPerUnit
+                })
+                .OrderByDescending(x => x.SoldCount)
+                .Take(topCount)
+                .ToList();
+        }
+
+        public List<MenuItemDetailedStatistic> GetDetailedBottomFoodItems(int restaurantId, TimeFilter filter = TimeFilter.Today, int? year = null, int? month = null, int bottomCount = 5)
+        {
+            var dateRange = GetDateRangeFromFilter(filter, year, month);
+            
+            var middag = _controller.GetDetailedMenuItemsByCategory(
+                restaurantId, MenuItem.MenuItemCategory.Middag, 
+                dateRange.StartDate, dateRange.EndDate, int.MaxValue, false);
+            
+            var lunch = _controller.GetDetailedMenuItemsByCategory(
+                restaurantId, MenuItem.MenuItemCategory.Lunch, 
+                dateRange.StartDate, dateRange.EndDate, int.MaxValue, false);
+
+            return middag.Concat(lunch)
+                .GroupBy(x => x.ItemName)
+                .Select(g => new MenuItemDetailedStatistic
+                {
+                    ItemName = g.Key,
+                    SoldCount = g.Sum(x => x.SoldCount),
+                    PricePerUnit = g.First().PricePerUnit,
+                    VATPerUnit = g.First().VATPerUnit
+                })
+                .OrderBy(x => x.SoldCount)
+                .Take(bottomCount)
+                .ToList();
+        }
+
+        public List<MenuItemDetailedStatistic> GetDetailedTopAlcoholicDrinkItems(int restaurantId, TimeFilter filter = TimeFilter.Today, int? year = null, int? month = null, int topCount = 5)
+        {
+            var dateRange = GetDateRangeFromFilter(filter, year, month);
+            return _controller.GetDetailedDrinkItemsByAlcoholType(
+                restaurantId, true, dateRange.StartDate, dateRange.EndDate, topCount, true);
+        }
+
+        public List<MenuItemDetailedStatistic> GetDetailedBottomAlcoholicDrinkItems(int restaurantId, TimeFilter filter = TimeFilter.Today, int? year = null, int? month = null, int bottomCount = 5)
+        {
+            var dateRange = GetDateRangeFromFilter(filter, year, month);
+            return _controller.GetDetailedDrinkItemsByAlcoholType(
+                restaurantId, true, dateRange.StartDate, dateRange.EndDate, bottomCount, false);
+        }
+
+        public List<MenuItemDetailedStatistic> GetDetailedTopNonAlcoholicDrinkItems(int restaurantId, TimeFilter filter = TimeFilter.Today, int? year = null, int? month = null, int topCount = 5)
+        {
+            var dateRange = GetDateRangeFromFilter(filter, year, month);
+            return _controller.GetDetailedDrinkItemsByAlcoholType(
+                restaurantId, false, dateRange.StartDate, dateRange.EndDate, topCount, true);
+        }
+
+        public List<MenuItemDetailedStatistic> GetDetailedBottomNonAlcoholicDrinkItems(int restaurantId, TimeFilter filter = TimeFilter.Today, int? year = null, int? month = null, int bottomCount = 5)
+        {
+            var dateRange = GetDateRangeFromFilter(filter, year, month);
+            return _controller.GetDetailedDrinkItemsByAlcoholType(
+                restaurantId, false, dateRange.StartDate, dateRange.EndDate, bottomCount, false);
         }
 
         // ==================== HJÄLPMETODER (AFFÄRSLOGIK) ====================

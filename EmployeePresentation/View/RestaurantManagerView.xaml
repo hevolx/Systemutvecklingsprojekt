@@ -168,6 +168,31 @@
                     </StackPanel>
                 </WrapPanel>
 
+                <WrapPanel HorizontalAlignment="Left" Margin="0,15,0,0">
+                    <Button Content="📊 Generera PDF" 
+                           Command="{Binding GeneratePDFReportCommand}"
+                           Style="{StaticResource FilterButtonStyle}"
+                           Background="#27ae60"/>
+                    <Button Content="📧 Skicka PDF via Email" 
+                           Command="{Binding SendPDFReportAsyncCommand}"
+                           Style="{StaticResource FilterButtonStyle}"
+                           Background="#e67e22"/>
+                    <Button Content="💾 Exportera CSV (Bokföring)" 
+                           Command="{Binding ExportTransactionsToCSVCommand}"
+                           Style="{StaticResource FilterButtonStyle}"
+                           Background="#9b59b6"/>
+                    <Button Content="⏰ Aktivera Schemaläggning" 
+                           Command="{Binding StartSchedulerCommand}"
+                           Style="{StaticResource FilterButtonStyle}"
+                           Background="#16a085"
+                           Visibility="{Binding IsSchedulerActive, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Inverted}"/>
+                    <Button Content="⏸️ Stoppa Schemaläggning" 
+                           Command="{Binding StopSchedulerCommand}"
+                           Style="{StaticResource FilterButtonStyle}"
+                           Background="#c0392b"
+                           Visibility="{Binding IsSchedulerActive, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                </WrapPanel>
+
                 <TextBlock Text="{Binding StatisticsViewModel.FilterDescription}" 
                           FontStyle="Italic" 
                           Foreground="Gray"

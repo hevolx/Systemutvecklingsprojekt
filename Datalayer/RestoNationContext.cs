@@ -73,6 +73,15 @@ namespace Datalayer
                 .HasForeignKey(c => c.RestaurantId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            modelBuilder.Entity<Customer>()
+                .Property(c => c.Email)
+                .IsRequired(); 
+
+            modelBuilder.Entity<Customer>()
+                .HasIndex(c => c.Email)
+                .IsUnique();   
+
+
             // Restaurant -> Bookings
             modelBuilder.Entity<Booking>()
                 .HasOne(b => b.Restaurant)

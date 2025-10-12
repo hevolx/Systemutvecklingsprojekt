@@ -19,8 +19,7 @@
 
                 <TextBlock Text="Telefon" Margin="0,8,0,0"/>
                 <TextBox Text="{Binding MemberPhone, UpdateSourceTrigger=PropertyChanged}" Width="260"/>
-
-                <TextBlock Text="RestaurangId" Margin="0,8,0,0"/>
+                <TextBlock Text="RestaurangId" Width="78"/>
                 <TextBox Text="{Binding MemberRestaurantId, UpdateSourceTrigger=PropertyChanged}" Width="120"/>
 
                 <Separator Margin="0,12,0,12"/>

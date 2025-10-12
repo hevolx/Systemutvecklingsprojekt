@@ -41,6 +41,8 @@ namespace EmployeePresentation.ViewModel
         [ObservableProperty] private string? newWaiterPhone;
         [ObservableProperty] private int newWaiterRestaurantId;
 
+        
+
         [RelayCommand]
         private void ShowAdd()
         {
@@ -65,19 +67,16 @@ namespace EmployeePresentation.ViewModel
 
         [ObservableProperty] private bool isAddVisible;
         [ObservableProperty] private bool isListVisible;
+        [ObservableProperty] private bool isEditVisible;
 
         [ObservableProperty] private Waiter? selectedWaiter;
+        [ObservableProperty] private Waiter? editableWaiter;
 
         // Update CanExecute when selection changes
         partial void OnSelectedWaiterChanged(Waiter? value)
             => DeleteWaiterCommand.NotifyCanExecuteChanged();
 
-
-        // CanExecute for delete
-        public bool CanDeleteWaiter => SelectedWaiter != null;
-
         private bool CanDelete(Waiter? w) => w is not null;
-
 
 
         #region "Constructor"
@@ -167,23 +166,7 @@ namespace EmployeePresentation.ViewModel
             }
         }
 
-        /*[RelayCommand(CanExecute = nameof(CanDeleteWaiter))]
-        private void DeleteWaiter()
-        {
-            if (SelectedWaiter is null) return;
-
-            try
-            {
-                _dataLoaderService.DeleteWaiter(SelectedWaiter.EmployeeId);
-                Waiters.Remove(SelectedWaiter);
-                _messageService.ShowSuccessMessage("Servitören togs bort.");
-                SelectedWaiter = null;
-            }
-            catch (Exception ex)
-            {
-                _messageService.ShowErrorMessage(ex.Message);
-            }
-        }*/
+        
 
         [RelayCommand(CanExecute = nameof(CanDelete))]
         private void DeleteWaiter(Waiter? w)
@@ -201,6 +184,66 @@ namespace EmployeePresentation.ViewModel
             {
                 _messageService.ShowErrorMessage(ex.Message);
             }
+        }
+
+        [RelayCommand]
+        private void EditWaiter()
+        {
+            if (SelectedWaiter == null)
+            {
+                _messageService.ShowErrorMessage("Välj en servitör att redigera.");
+                return;
+            }
+
+            // Make a copy of the selected waiter so you can safely edit
+            EditableWaiter = new Waiter
+            {
+                EmployeeId = SelectedWaiter.EmployeeId,
+                FirstName = SelectedWaiter.FirstName,
+                LastName = SelectedWaiter.LastName,
+                Email = SelectedWaiter.Email,
+                PhoneNumber = SelectedWaiter.PhoneNumber,
+                RestaurantId = SelectedWaiter.RestaurantId
+            };
+
+            // Show edit section, hide others
+            IsEditVisible = true;
+            IsAddVisible = false;
+            IsListVisible = false;
+        }
+
+        [RelayCommand]
+        private void SaveEditedWaiter()
+        {
+            try
+            {
+                if (EditableWaiter == null)
+                {
+                    _messageService.ShowErrorMessage("Ingen servitör att spara.");
+                    return;
+                }
+
+                _dataLoaderService.UpdateWaiter(EditableWaiter);
+                _messageService.ShowSuccessMessage("Servitören uppdaterades.");
+
+                // Refresh list after save
+                LoadWaiters();
+
+                // Return to list
+                IsEditVisible = false;
+                IsListVisible = true;
+            }
+            catch (Exception ex)
+            {
+                _messageService.ShowErrorMessage(ex.Message);
+            }
+        }
+
+        [RelayCommand]
+        private void CancelEdit()
+        {
+            IsEditVisible = false;
+            IsListVisible = true;
         }
 
     }

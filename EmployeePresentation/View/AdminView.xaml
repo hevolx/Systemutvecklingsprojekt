@@ -4,6 +4,8 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:viewmodels="clr-namespace:EmployeePresentation.ViewModel"
+        
+        xmlns:conv="clr-namespace:EmployeePresentation.Converter"
         mc:Ignorable="d"
         Title="{Binding WindowTitle}"
         Height="520" Width="900">
@@ -17,6 +19,8 @@
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
     </Window.Resources>
+
+    
 
     <!-- Layout: menu | content | logout -->
     <Grid>
@@ -124,6 +128,12 @@
                             Width="160" Height="34" Margin="8,0,0,0"
                             Command="{Binding DeleteWaiterCommand}"
                             CommandParameter="{Binding SelectedWaiter}"/>
+                    <Button Content="Redigera markerad"
+                            Command="{Binding EditWaiterCommand}"
+                            Width="160" Height="34" Margin="8,0,0,0"/>
+                            
+                            
+
                 </StackPanel>
 
                 <!-- DataGrid -->
@@ -145,6 +155,47 @@
                     </DataGrid.Columns>
                 </DataGrid>
             </Grid>
+            <!-- ✅ NEW: EDIT WAITER SECTION -->
+            <Grid Visibility="{Binding IsEditVisible, Converter={StaticResource BoolToVis}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="140"/>
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Förnamn:" Margin="0,0,10,8" VerticalAlignment="Center"/>
+                <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding EditableWaiter.FirstName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Efternamn:" Margin="0,0,10,8" VerticalAlignment="Center"/>
+                <TextBox   Grid.Row="1" Grid.Column="1" Text="{Binding EditableWaiter.LastName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="E-post:" Margin="0,0,10,8" VerticalAlignment="Center"/>
+                <TextBox   Grid.Row="2" Grid.Column="1" Text="{Binding EditableWaiter.Email, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="Telefon:" Margin="0,0,10,8" VerticalAlignment="Center"/>
+                <TextBox   Grid.Row="3" Grid.Column="1" Text="{Binding EditableWaiter.PhoneNumber, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="Restaurang-Id:" Margin="0,0,10,8" VerticalAlignment="Center"/>
+                <TextBox   Grid.Row="4" Grid.Column="1" Text="{Binding EditableWaiter.RestaurantId, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+                <StackPanel Grid.Row="5" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,10,0,0">
+                    <Button Content="Spara"
+                            Width="120"
+                            Margin="0,0,10,0"
+                            Command="{Binding SaveEditedWaiterCommand}"/>
+                    <Button Content="Avbryt"
+                            Width="120"
+                            Command="{Binding CancelEditCommand}"/>
+                </StackPanel>
+            </Grid>
+            
         </Grid>
 
         <!-- RIGHT: logout -->

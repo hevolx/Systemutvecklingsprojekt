@@ -35,6 +35,12 @@ namespace EmployeePresentation.Services
             _employeeController.DeleteWaiter(employeeId);
         }
 
+        public void UpdateWaiter(Waiter waiter)
+        {
+            _employeeController.UpdateWaiter(waiter);
+        }
+
+
         /// <summary>
         /// Lägger till, uppdaterar eller tar bort en entitet i databasen.
         /// </summary>

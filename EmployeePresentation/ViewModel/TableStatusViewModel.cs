@@ -30,9 +30,11 @@ namespace EmployeePresentation.ViewModel
         {
             ActiveTables.Clear();
             
-            // Filtrera bokningar som är aktiva (inte avbokade)
+            // Filtrera bokningar som är aktiva (inte avbokade eller avslutna)
             var activeBookings = bookings
-                .Where(b => b.Status != Booking.BookingStatus.Avbokad && b.Table != null)
+                .Where(b => b.Status != Booking.BookingStatus.Avbokad 
+                         && b.Status != Booking.BookingStatus.Avslutad 
+                         && b.Table != null)
                 .OrderBy(b => b.Status) // Sortera efter status
                 .ThenBy(b => b.TimeSlot); // Sedan efter tid
 
@@ -62,6 +64,7 @@ namespace EmployeePresentation.ViewModel
                 {
                     var activeBookings = tableVm.Table.Bookings
                         .Where(b => b.Status != Booking.BookingStatus.Avbokad 
+                                 && b.Status != Booking.BookingStatus.Avslutad
                                  && b.Date == DateOnly.FromDateTime(DateTime.Today))
                         .OrderBy(b => b.Status)
                         .ThenBy(b => b.TimeSlot);
@@ -175,12 +178,21 @@ namespace EmployeePresentation.ViewModel
             if (activeTable == null)
                 return;
 
-            // Ta bort bokningen från aktiva bord
-            ActiveTables.Remove(activeTable);
-            OnPropertyChanged(nameof(HasNoActiveTables));
+            // Uppdatera bokningens status till Avslutad i databasen
+            bool success = _dataLoaderService._bookingController.UpdateBookingStatus(
+                activeTable.Booking.BookingId, 
+                Booking.BookingStatus.Avslutad);
 
-            // TODO: Uppdatera bord-status till Ledigt
-            // TODO: Eventuellt arkivera bokningen eller markera som slutförd
+            if (success)
+            {
+                // Uppdatera lokal status
+                activeTable.Booking.Status = Booking.BookingStatus.Avslutad;
+                activeTable.Refresh();
+
+                // Ta bort bokningen från aktiva bord
+                ActiveTables.Remove(activeTable);
+                OnPropertyChanged(nameof(HasNoActiveTables));
+            }
         }
     }
 }

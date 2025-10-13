@@ -32,42 +32,52 @@ public class Table
 
     /// <summary>
     /// Beräknar bordets status baserat på bokningar, orders och aktuell tid.
-    /// Prioriteringsordning: Aktivt > Betalt > Bokat > Ledigt.
+    /// Ny prioriteringsordning: Bokningsstatus är primär källa → Orders som backup → Ledigt
     /// </summary>
     private TableStatus CalculateStatus()
     {
         DateOnly today = DateOnly.FromDateTime(DateTime.Today);
         TimeOnly now = TimeOnly.FromDateTime(DateTime.Now);
         
-        // 1. Om det finns obetalda orders: Aktivt
+        // Hitta aktiv bokning (inom 2-timmars fönster idag)
+        var activeBooking = Bookings?.FirstOrDefault(b =>
+            b.Date == today &&
+            b.TimeSlot <= now &&
+            now < b.TimeSlot.AddHours(2) &&
+            b.Status != Booking.BookingStatus.Avbokad &&
+            b.Status != Booking.BookingStatus.Betald);
+        
+        // 1. PRIORITET: Aktiv bokning med Anlände-status → Gäster sitter vid bordet
+        if (activeBooking?.Status == Booking.BookingStatus.Anlände)
+            return TableStatus.Aktivt;
+        
+        // 2. PRIORITET: Aktiv bokning med Nota-status → Nota är skapad, väntar på betalning
+        if (activeBooking?.Status == Booking.BookingStatus.Nota)
+            return TableStatus.Betalt;
+        
+        // 3. PRIORITET: Orders (backup om bokningsstatus inte är uppdaterad)
+        // Om det finns obetalda orders → Gäster är aktiva
         if (Orders?.Any(o => !o.IsPaid) == true)
             return TableStatus.Aktivt;
         
-        // 2. Om det finns betalda orders: Betalt
+        // Om det finns betalda orders → Nota är klar
         if (Orders?.Any(o => o.IsPaid) == true)
             return TableStatus.Betalt;
         
-        // 3. Om det finns bokade bokningar idag som överlappar nuvarande tid: Bokat
-        // (En bokning överlappar om TimeSlot <= now < TimeSlot + 2 timmar)
-        bool hasOverlappingBooking = Bookings?.Any(b =>
-            b.Date == today &&
-            b.Status == Booking.BookingStatus.Bokat &&
-            b.TimeSlot <= now &&
-            now < b.TimeSlot.AddHours(2)) == true;
-        
-        if (hasOverlappingBooking)
+        // 4. PRIORITET: Framtida/väntande bokning (Bokat-status)
+        if (activeBooking?.Status == Booking.BookingStatus.Bokat)
             return TableStatus.Bokat;
         
-        // 4. Annars: Ledigt
+        // 5. Standard: Ledigt
         return TableStatus.Ledigt;
     }
 
     public enum TableStatus
     {
         Ledigt, // Ingen bokning vid tillfället på bordet
-        Bokat, // Bokning ligger på bordet
+        Bokat,  // Bokning ligger på bordet
         Aktivt, // Kund sitter vid bordet
-        Betalt // Kund har betalat, men har inte lämnat bordet än. Därmed inte ledigt.
+        Betalt  // Kund har betalat, men har inte lämnat bordet än. Därmed inte ledigt.
     }
 
 }

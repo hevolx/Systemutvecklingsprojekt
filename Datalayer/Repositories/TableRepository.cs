@@ -64,6 +64,7 @@ namespace Datalayer.Repositories
         public IEnumerable<Table> GetTablesByRestaurant(int restaurantId)
         {
             return Context.Tables
+                .AsNoTracking() // Hämta alltid färsk data från databasen utan caching
                 .Where(t => t.RestaurantId == restaurantId)
                 .Include(t => t.Restaurant) // Laddar Restaurant navigation property
                 .Include(t => t.Bookings) // Laddar bokningar för bordet

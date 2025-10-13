@@ -443,6 +443,14 @@ namespace EmployeePresentation.ViewModel
 
         partial void OnSelectedTimeSlotChanged(TimeSlotViewModel? value)
         {
+            // Om en ny tidsslot väljs medan ett bord redan är valt
+            if (value != null && SelectedTable != null)
+            {
+                // Återställ det valda bordet
+                SelectedTable = null;
+                ShowBookingPanel = false; // Dölj bokningspanelen
+            }
+            
             FilterTablesByTimeSlot();
         }
 
@@ -580,9 +588,12 @@ namespace EmployeePresentation.ViewModel
         private bool IsTableAvailableAtTime(Table table, DateOnly date, TimeOnly startTime, TimeOnly endTime)
         {
             // Kontrollera om det finns några bokningar för detta bord vid den tiden
+            // Bokningar med status Bokat, Anlände eller Nota blockerar bordet
             var conflictingBookings = table.Bookings?
                 .Where(b => b.Date == date &&
-                           b.Status == Booking.BookingStatus.Bokat &&
+                           (b.Status == Booking.BookingStatus.Bokat ||
+                            b.Status == Booking.BookingStatus.Anlände ||
+                            b.Status == Booking.BookingStatus.Nota) &&
                            !(b.TimeSlot.AddHours(2) <= startTime || b.TimeSlot >= endTime))
                 .ToList();
 

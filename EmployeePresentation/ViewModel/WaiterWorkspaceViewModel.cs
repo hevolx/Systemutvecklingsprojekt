@@ -131,6 +131,8 @@ namespace EmployeePresentation.ViewModel
             TableStatusViewModel = new TableStatusViewModel(_dataLoaderService);
             BookingPanelViewModel = new BookingPanelViewModel(_dataLoaderService, _bookingService, _tableMapViewModel, AllTables, TableStatusViewModel, waiter.RestaurantId);
 
+            // Koppla TableStatusViewModel till BookingPanelViewModel för att möjliggöra bordskarta-refresh
+            TableStatusViewModel.SetBookingPanelViewModel(BookingPanelViewModel);
 
             // Prenumerera på restaurangändring
             BookingPanelViewModel.RestaurantChanged += OnRestaurantChanged;
@@ -335,7 +337,7 @@ namespace EmployeePresentation.ViewModel
         }
 
         /// <summary>
-        /// Uppdaterar alla aktiva bokningar för ett bord idag till Avslutad
+        /// Uppdaterar alla aktiva bokningar för ett bord idag till Betald
         /// </summary>
         private void UpdateBookingsToCompleted(int tableId)
         {
@@ -345,7 +347,7 @@ namespace EmployeePresentation.ViewModel
 
             foreach (var booking in bookingsToComplete)
             {
-                _dataLoaderService._bookingController.UpdateBookingStatus(booking.BookingId, Booking.BookingStatus.Avslutad);
+                _dataLoaderService._bookingController.UpdateBookingStatus(booking.BookingId, Booking.BookingStatus.Betald);
             }
         }
 

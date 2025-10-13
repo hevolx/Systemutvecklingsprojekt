@@ -12,6 +12,7 @@ namespace EmployeePresentation.ViewModel
     public partial class TableStatusViewModel : ViewModelBase
     {
         private readonly DataLoaderService _dataLoaderService;
+        private BookingPanelViewModel? _bookingPanelViewModel;
 
         [ObservableProperty]
         private ObservableCollection<ActiveTableViewModel> activeTables = new();
@@ -19,6 +20,14 @@ namespace EmployeePresentation.ViewModel
         public TableStatusViewModel(DataLoaderService dataLoaderService)
         {
             _dataLoaderService = dataLoaderService;
+        }
+
+        /// <summary>
+        /// Kopplar BookingPanelViewModel för att möjliggöra bordskarta-refresh
+        /// </summary>
+        public void SetBookingPanelViewModel(BookingPanelViewModel bookingPanelViewModel)
+        {
+            _bookingPanelViewModel = bookingPanelViewModel;
         }
 
         public bool HasNoActiveTables => ActiveTables.Count == 0;
@@ -30,10 +39,10 @@ namespace EmployeePresentation.ViewModel
         {
             ActiveTables.Clear();
             
-            // Filtrera bokningar som är aktiva (inte avbokade eller avslutna)
+            // Filtrera bokningar som är aktiva (inte avbokade eller betalda)
             var activeBookings = bookings
                 .Where(b => b.Status != Booking.BookingStatus.Avbokad 
-                         && b.Status != Booking.BookingStatus.Avslutad 
+                         && b.Status != Booking.BookingStatus.Betald 
                          && b.Table != null)
                 .OrderBy(b => b.Status) // Sortera efter status
                 .ThenBy(b => b.TimeSlot); // Sedan efter tid
@@ -64,7 +73,7 @@ namespace EmployeePresentation.ViewModel
                 {
                     var activeBookings = tableVm.Table.Bookings
                         .Where(b => b.Status != Booking.BookingStatus.Avbokad 
-                                 && b.Status != Booking.BookingStatus.Avslutad
+                                 && b.Status != Booking.BookingStatus.Betald
                                  && b.Date == DateOnly.FromDateTime(DateTime.Today))
                         .OrderBy(b => b.Status)
                         .ThenBy(b => b.TimeSlot);
@@ -114,6 +123,9 @@ namespace EmployeePresentation.ViewModel
                 // Ta bort från listan
                 ActiveTables.Remove(activeTable);
                 OnPropertyChanged(nameof(HasNoActiveTables));
+
+                // Uppdatera bordskartan
+                RefreshTableMap();
             }
         }
 
@@ -149,6 +161,9 @@ namespace EmployeePresentation.ViewModel
                 // Uppdatera lokal status
                 activeTable.Booking.Status = Booking.BookingStatus.Anlände;
                 activeTable.Refresh();
+
+                // Uppdatera bordskartan
+                RefreshTableMap();
             }
         }
 
@@ -174,16 +189,19 @@ namespace EmployeePresentation.ViewModel
             if (activeTable == null)
                 return;
 
-            // Uppdatera bokningsstatus till Betalt i databasen
+            // Uppdatera bokningsstatus till Nota i databasen
             bool success = _dataLoaderService._bookingController.UpdateBookingStatus(
                 activeTable.Booking.BookingId, 
-                Booking.BookingStatus.Betalt);
+                Booking.BookingStatus.Nota);
 
             if (success)
             {
                 // Uppdatera lokal status
-                activeTable.Booking.Status = Booking.BookingStatus.Betalt;
+                activeTable.Booking.Status = Booking.BookingStatus.Nota;
                 activeTable.Refresh();
+
+                // Uppdatera bordskartan
+                RefreshTableMap();
 
                 // TODO: Hantera betalning via OrderController
                 // Skapa eller uppdatera Order och markera som betald
@@ -199,21 +217,32 @@ namespace EmployeePresentation.ViewModel
             if (activeTable == null)
                 return;
 
-            // Uppdatera bokningens status till Avslutad i databasen
+            // Uppdatera bokningens status till Betald i databasen
             bool success = _dataLoaderService._bookingController.UpdateBookingStatus(
                 activeTable.Booking.BookingId, 
-                Booking.BookingStatus.Avslutad);
+                Booking.BookingStatus.Betald);
 
             if (success)
             {
                 // Uppdatera lokal status
-                activeTable.Booking.Status = Booking.BookingStatus.Avslutad;
+                activeTable.Booking.Status = Booking.BookingStatus.Betald;
                 activeTable.Refresh();
 
                 // Ta bort bokningen från aktiva bord
                 ActiveTables.Remove(activeTable);
                 OnPropertyChanged(nameof(HasNoActiveTables));
+
+                // Uppdatera bordskartan
+                RefreshTableMap();
             }
+        }
+
+        /// <summary>
+        /// Uppdaterar bordskartan efter statusändringar genom att ladda om alla bord från databasen
+        /// </summary>
+        private void RefreshTableMap()
+        {
+            _bookingPanelViewModel?.RefreshTablesAfterBooking();
         }
     }
 }

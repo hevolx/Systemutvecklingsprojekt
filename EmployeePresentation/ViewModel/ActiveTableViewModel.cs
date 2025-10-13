@@ -34,8 +34,8 @@ namespace EmployeePresentation.ViewModel
         {
             Booking.BookingStatus.Bokat => "BOKAT",
             Booking.BookingStatus.Anlände => "ANLÄNDE",
-            Booking.BookingStatus.Betalt => "BETALT",
-            Booking.BookingStatus.Avslutad => "AVSLUTAD",
+            Booking.BookingStatus.Nota => "NOTA",
+            Booking.BookingStatus.Betald => "BETALD",
             Booking.BookingStatus.Avbokad => "AVBOKAD",
             _ => "OKÄND"
         };
@@ -44,8 +44,8 @@ namespace EmployeePresentation.ViewModel
         {
             Booking.BookingStatus.Bokat => new SolidColorBrush(Color.FromRgb(52, 152, 219)),       // Blå
             Booking.BookingStatus.Anlände => new SolidColorBrush(Color.FromRgb(230, 126, 34)),     // Orange
-            Booking.BookingStatus.Betalt => new SolidColorBrush(Color.FromRgb(39, 174, 96)),       // Grön
-            Booking.BookingStatus.Avslutad => new SolidColorBrush(Color.FromRgb(149, 165, 166)),   // Grå
+            Booking.BookingStatus.Nota => new SolidColorBrush(Color.FromRgb(39, 174, 96)),         // Grön
+            Booking.BookingStatus.Betald => new SolidColorBrush(Color.FromRgb(149, 165, 166)),     // Grå
             Booking.BookingStatus.Avbokad => new SolidColorBrush(Color.FromRgb(192, 57, 43)),      // Röd
             _ => new SolidColorBrush(Color.FromRgb(127, 140, 141))
         };
@@ -100,9 +100,9 @@ namespace EmployeePresentation.ViewModel
         
         public bool IsStatusArrived => _booking.Status == Booking.BookingStatus.Anlände;
 
-        // ============ EXPANDERAD VY - Stadie 3: Betalt ============
+        // ============ EXPANDERAD VY - Stadie 3: Nota ============
         
-        public bool IsStatusCompleted => _booking.Status == Booking.BookingStatus.Betalt;
+        public bool IsStatusCompleted => _booking.Status == Booking.BookingStatus.Nota;
 
         // ============ METODER ============
 

@@ -21,25 +21,28 @@ namespace Datalayer.Repositories
         // Example:
         // public IEnumerable<Admin> GetActiveAdmins() => Context.Set<Admin>().Where(a => a.IsActive);
 
-        /*public void UpdateWaiter(Admin entity) // Edit existing waiters   -----> implement later
-        {
-            if (entity == null)
-                throw new ArgumentNullException(nameof(entity));
+        
 
-            var keyName = Context.Model.FindEntityType(typeof(Admin))?
+        // Only Admins can update waiters
+        public void UpdateWaiter(Waiter waiter)
+        {
+            if (waiter == null)
+                throw new ArgumentNullException(nameof(waiter));
+
+            var keyName = Context.Model.FindEntityType(typeof(Waiter))?
                 .FindPrimaryKey()?
                 .Properties
                 .Select(x => x.Name)
-                .Single();
+                .SingleOrDefault();
 
             if (keyName != null)
             {
-                var keyValue = typeof(Admin).GetProperty(keyName)?.GetValue(entity);
+                var keyValue = typeof(Waiter).GetProperty(keyName)?.GetValue(waiter);
 
-                var existingEntity = Context.Set<Admin>().Local
+                var existingEntity = Context.Set<Waiter>().Local
                     .FirstOrDefault(e =>
                     {
-                        var existingKey = typeof(Admin).GetProperty(keyName)?.GetValue(e);
+                        var existingKey = typeof(Waiter).GetProperty(keyName)?.GetValue(e);
                         return existingKey != null && existingKey.Equals(keyValue);
                     });
 
@@ -47,9 +50,9 @@ namespace Datalayer.Repositories
                     Context.Entry(existingEntity).State = EntityState.Detached;
             }
 
-            Context.Attach(entity);
-            Context.Entry(entity).State = EntityState.Modified;
-        }*/
+            Context.Attach(waiter);
+            Context.Entry(waiter).State = EntityState.Modified;
+        }
     }
    
 }

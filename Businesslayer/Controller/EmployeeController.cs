@@ -61,8 +61,7 @@ namespace Businesslayer
             if (waiter == null)
                 throw new ArgumentNullException(nameof(waiter));
 
-            _unitOfWork.Waiters.Update(waiter);
-            //_unitOfWork.Admins.UpdateWaiter(waiter); // specifc method in AdminRepository implement later
+            _unitOfWork.Admins.UpdateWaiter(waiter); 
             _unitOfWork.Save();
         }
 

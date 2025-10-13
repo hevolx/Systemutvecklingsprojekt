@@ -94,42 +94,7 @@ namespace Datalayer.Repositories
 
 
 
-        // Update 
-        public void Update(TEntity entity)
-        {
-            if (entity == null)
-                throw new ArgumentNullException(nameof(entity));
-
-            // Get the primary key name dynamically (works for EmployeeId, WaiterId, etc.)
-            var keyName = Context.Model.FindEntityType(typeof(TEntity))?
-                .FindPrimaryKey()?
-                .Properties
-                .Select(x => x.Name)
-                .Single();
-
-            if (keyName != null)
-            {
-                // Get the key value from the incoming entity
-                var keyValue = typeof(TEntity).GetProperty(keyName)?.GetValue(entity);
-
-                // Find if the entity is already being tracked with that key
-                var existingEntity = Context.Set<TEntity>().Local
-                    .FirstOrDefault(e =>
-                    {
-                        var existingKey = typeof(TEntity).GetProperty(keyName)?.GetValue(e);
-                        return existingKey != null && existingKey.Equals(keyValue);
-                    });
-
-                // Detach existing tracked entity if found
-                if (existingEntity != null)
-                {
-                    Context.Entry(existingEntity).State = EntityState.Detached;
-                }
-            }
-
-            Context.Attach(entity);
-            Context.Entry(entity).State = EntityState.Modified;
-        }
+        
 
 
 

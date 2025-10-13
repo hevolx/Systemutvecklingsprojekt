@@ -11,6 +11,13 @@ namespace EmployeePresentation.ViewModel
     {
         private readonly Table _table;
 
+        // UI-specifika properties för filtrering
+        [ObservableProperty]
+        private bool? isAvailableForSlot;
+
+        [ObservableProperty]
+        private bool isMatchingCapacity;
+
         public TableViewModel(Table table)
         {
             _table = table;
@@ -27,6 +34,7 @@ namespace EmployeePresentation.ViewModel
         public int GridRow => _table.GridRow;
         public int GridColumn => _table.GridColumn;
         public ICollection<Order> Orders => _table.Orders;
+        public ICollection<Booking> Bookings => _table.Bookings;
 
         // UI-specifika computed properties
         public string Name => $"Bord {_table.TableNumber}";
@@ -40,13 +48,19 @@ namespace EmployeePresentation.ViewModel
             _ => "Okänd"
         };
 
-        public Brush StatusColor => _table.Status switch
+        public Brush StatusColor => IsAvailableForSlot switch
         {
-            Entities.Model.Table.TableStatus.Ledigt => new SolidColorBrush(Color.FromRgb(39, 174, 96)), // Grönt
-            Entities.Model.Table.TableStatus.Bokat => new SolidColorBrush(Color.FromRgb(52, 152, 219)), // Blått
-            Entities.Model.Table.TableStatus.Aktivt => new SolidColorBrush(Color.FromRgb(230, 126, 34)), // Orange
-            Entities.Model.Table.TableStatus.Betalt => new SolidColorBrush(Color.FromRgb(149, 165, 166)), // Grått
-            _ => new SolidColorBrush(Color.FromRgb(127, 140, 141))
+            true when IsMatchingCapacity => new SolidColorBrush(Color.FromRgb(39, 174, 96)),    // Grön för tillgänglig och rätt storlek
+            true when !IsMatchingCapacity => new SolidColorBrush(Color.FromRgb(241, 196, 15)), // Gul för tillgänglig men fel storlek
+            false => new SolidColorBrush(Color.FromRgb(192, 57, 43)),                         // Röd för upptagen
+            _ => _table.Status switch                                                        // Annars, visa normal status
+            {
+                Entities.Model.Table.TableStatus.Ledigt => new SolidColorBrush(Color.FromRgb(39, 174, 96)), // Grönt
+                Entities.Model.Table.TableStatus.Bokat => new SolidColorBrush(Color.FromRgb(52, 152, 219)), // Blått
+                Entities.Model.Table.TableStatus.Aktivt => new SolidColorBrush(Color.FromRgb(230, 126, 34)), // Orange
+                Entities.Model.Table.TableStatus.Betalt => new SolidColorBrush(Color.FromRgb(149, 165, 166)), // Grått
+                _ => new SolidColorBrush(Color.FromRgb(127, 140, 141))
+            }
         };
 
         public string SeatsInfo => $"Platser: {_table.NumberOfSeats}";
@@ -133,10 +147,25 @@ namespace EmployeePresentation.ViewModel
         public bool HasAllergy => !string.IsNullOrEmpty(AllergyInfo);
 
         /// <summary>
+        /// Uppdaterar status för bordet baserat på tillgänglighet för en tidsslot
+        /// </summary>
+        public void UpdateAvailabilityStatus(bool isAvailable, int requiredSeats)
+        {
+            IsAvailableForSlot = isAvailable;
+            IsMatchingCapacity = _table.NumberOfSeats >= requiredSeats;
+            OnPropertyChanged(nameof(StatusColor));
+            OnPropertyChanged(nameof(StatusText));
+        }
+
+        /// <summary>
         /// Uppdatera alla properties när underliggande Table ändras
         /// </summary>
         public void Refresh()
         {
+            // Återställ filtreringsstatus
+            IsAvailableForSlot = null;
+            IsMatchingCapacity = false;
+
             OnPropertyChanged(nameof(Status));
             OnPropertyChanged(nameof(StatusText));
             OnPropertyChanged(nameof(StatusColor));

@@ -28,6 +28,15 @@ namespace EmployeePresentation.ViewModel
         }
 
         /// <summary>
+        /// Laddar bord för en specifik restaurang
+        /// </summary>
+        public void LoadRestaurant(int restaurantId)
+        {
+            _currentRestaurantId = restaurantId;
+            LoadTablesForRestaurant(restaurantId);
+        }
+
+        /// <summary>
         /// Uppdaterar bordslistan (används efter att en bokning har skapats)
         /// </summary>
         public void RefreshTables()
@@ -60,6 +69,14 @@ namespace EmployeePresentation.ViewModel
             {
                 Tables.Add(table);
             }
+        }
+
+        /// <summary>
+        /// Uppdaterar bord efter en bokning har skapats
+        /// </summary>
+        public void RefreshAfterBooking()
+        {
+            RefreshTables();
         }
 
         /// <summary>

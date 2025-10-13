@@ -43,6 +43,10 @@
                 <Button Content="Visa servitörer"
                         Height="36"
                         Command="{Binding ShowListCommand}"/>
+                <Button Content="Hantera kunder"
+                        Height="36" Margin="0,8,0,0"
+                        Command="{Binding ShowCustomerMenuCommand}"/>
+
             </StackPanel>
         </Border>
 
@@ -195,7 +199,46 @@
                             Command="{Binding CancelEditCommand}"/>
                 </StackPanel>
             </Grid>
-            
+
+            <!-- LIST / DELETE CUSTOMER -->
+            <Grid Visibility="{Binding IsCustomerMenuVisible, Converter={StaticResource BoolToVis}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition />
+                </Grid.RowDefinitions>
+
+                <!-- Buttons row -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                    <Button Content="Visa alla kunder"
+                Width="160" Height="34"
+                Command="{Binding LoadCustomersCommand}"/>
+                    <Button Content="Ta bort markerad"
+                Width="160" Height="34" Margin="8,0,0,0"
+                Command="{Binding DeleteCustomerCommand}"
+                CommandParameter="{Binding SelectedCustomer}"/>
+                </StackPanel>
+
+                <!-- DataGrid -->
+                <DataGrid Grid.Row="1"
+              ItemsSource="{Binding Customers}"
+              SelectedItem="{Binding SelectedCustomer, Mode=TwoWay}"
+              SelectionMode="Single"
+              SelectionUnit="FullRow"
+              AutoGenerateColumns="False"
+              CanUserAddRows="False"
+              IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="ID"         Binding="{Binding CustomerId}" Width="60"/>
+                        <DataGridTextColumn Header="Förnamn"    Binding="{Binding FirstName}"  Width="*"/>
+                        <DataGridTextColumn Header="Efternamn"  Binding="{Binding LastName}"   Width="*"/>
+                        <DataGridTextColumn Header="E-post"     Binding="{Binding Email}"      Width="2*"/>
+                        <DataGridTextColumn Header="Telefon"    Binding="{Binding PhoneNumber}" Width="*"/>
+                        <DataGridTextColumn Header="Lojalitetsnivå" Binding="{Binding Loyalty}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+
+
         </Grid>
 
         <!-- RIGHT: logout -->

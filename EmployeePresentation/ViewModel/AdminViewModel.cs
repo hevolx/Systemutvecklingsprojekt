@@ -72,11 +72,43 @@ namespace EmployeePresentation.ViewModel
         [ObservableProperty] private Waiter? selectedWaiter;
         [ObservableProperty] private Waiter? editableWaiter;
 
+        // Kunder
+        [ObservableProperty] private ObservableCollection<Customer> customers = new();
+        [ObservableProperty] private Customer selectedCustomer;
+
+        [ObservableProperty] private bool isCustomerMenuVisible;
+
         // Update CanExecute when selection changes
         partial void OnSelectedWaiterChanged(Waiter? value)
             => DeleteWaiterCommand.NotifyCanExecuteChanged();
 
         private bool CanDelete(Waiter? w) => w is not null;
+
+        [RelayCommand]
+        private void ShowCustomerMenu()
+        {
+            IsCustomerMenuVisible = true;
+            IsAddVisible = false;
+            IsListVisible = false;
+            IsEditVisible = false;
+        }
+
+        [RelayCommand]
+        private void LoadCustomers()
+        {
+            Customers = new ObservableCollection<Customer>(_dataLoaderService.GetAllCustomers());
+        }
+
+        [RelayCommand]
+        private void DeleteCustomer()
+        {
+            if (SelectedCustomer != null)
+            {
+                _dataLoaderService.DeleteCustomer(SelectedCustomer.CustomerId);
+                Customers.Remove(SelectedCustomer);
+            }
+        }
+
 
 
         #region "Constructor"

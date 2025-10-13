@@ -40,6 +40,20 @@ namespace EmployeePresentation.Services
             _employeeController.UpdateWaiter(waiter);
         }
 
+        
+
+        public IEnumerable<Customer> GetAllCustomers()
+        {
+            return _employeeController.GetAllCustomers();
+        }
+
+        public void DeleteCustomer(int customerId)
+        {
+            _employeeController.DeleteCustomer(customerId);
+        }
+
+
+
 
         /// <summary>
         /// Lägger till, uppdaterar eller tar bort en entitet i databasen.

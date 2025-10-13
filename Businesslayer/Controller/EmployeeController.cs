@@ -65,6 +65,31 @@ namespace Businesslayer
             _unitOfWork.Save();
         }
 
+        public IEnumerable<Customer> GetAllCustomers()
+        {
+            return _unitOfWork.Customers.GetAll().ToList();
+        }
+
+
+
+
+        // Tar bort reladerade bokningar innan kunden tas bort
+        public void DeleteCustomer(int customerId)
+        {
+            var customer = _unitOfWork.Customers.Get(customerId);
+            if (customer == null) return;
+
+            // Delete all related bookings first
+            var bookings = _unitOfWork.Bookings.GetAll().Where(b => b.CustomerId == customerId).ToList();
+            foreach (var booking in bookings)
+            {
+                _unitOfWork.Bookings.Remove(booking);
+            }
+
+            _unitOfWork.Customers.Remove(customer);
+            _unitOfWork.Save();
+        }
+
 
     }
 }

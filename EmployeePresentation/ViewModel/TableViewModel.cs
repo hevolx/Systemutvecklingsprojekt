@@ -120,7 +120,7 @@ namespace EmployeePresentation.ViewModel
             DateOnly today = DateOnly.FromDateTime(DateTime.Today);
             
             var todaysBookings = _table.Bookings?
-                .Where(b => b.Date == today && b.Status == Booking.BookingStatus.Bekräftad)
+                .Where(b => b.Date == today && b.Status == Booking.BookingStatus.Bokat)
                 .OrderBy(b => b.TimeSlot)
                 .ToList();
 

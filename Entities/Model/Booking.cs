@@ -41,7 +41,7 @@ namespace Entities.Model
         /// <summary>
         /// Status för bokningen
         /// </summary>
-        public BookingStatus Status { get; set; } = BookingStatus.Bekräftad;
+        public BookingStatus Status { get; set; } = BookingStatus.Bokat;
 
         public enum BookingType
         {
@@ -58,8 +58,9 @@ namespace Entities.Model
 
         public enum BookingStatus
         {
-            Bekräftad,    // Bokningen är bekräftad
+            Bokat,    // Bokningen är bekräftad
             Anlände,      // Kunden har anlänt
+            Betalt,       // Kunden har betalat
             Avslutad,     // Sittningen är klar
             Avbokad       // Bokningen är avbokad
         }

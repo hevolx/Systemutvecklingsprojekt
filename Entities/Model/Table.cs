@@ -47,11 +47,11 @@ public class Table
         if (Orders?.Any(o => o.IsPaid) == true)
             return TableStatus.Betalt;
         
-        // 3. Om det finns bekräftade bokningar idag som överlappar nuvarande tid: Bokat
+        // 3. Om det finns bokade bokningar idag som överlappar nuvarande tid: Bokat
         // (En bokning överlappar om TimeSlot <= now < TimeSlot + 2 timmar)
         bool hasOverlappingBooking = Bookings?.Any(b =>
             b.Date == today &&
-            b.Status == Booking.BookingStatus.Bekräftad &&
+            b.Status == Booking.BookingStatus.Bokat &&
             b.TimeSlot <= now &&
             now < b.TimeSlot.AddHours(2)) == true;
         

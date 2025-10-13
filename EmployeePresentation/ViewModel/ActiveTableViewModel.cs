@@ -32,35 +32,37 @@ namespace EmployeePresentation.ViewModel
 
         public string BookingStatusText => _booking.Status switch
         {
-            Booking.BookingStatus.Bekräftad => "BEKRÄFTAD",
+            Booking.BookingStatus.Bokat => "BOKAT",
             Booking.BookingStatus.Anlände => "ANLÄNDE",
-            Booking.BookingStatus.Avslutad => "BETALT",
+            Booking.BookingStatus.Betalt => "BETALT",
+            Booking.BookingStatus.Avslutad => "AVSLUTAD",
             Booking.BookingStatus.Avbokad => "AVBOKAD",
             _ => "OKÄND"
         };
 
         public Brush BookingStatusColor => _booking.Status switch
         {
-            Booking.BookingStatus.Bekräftad => new SolidColorBrush(Color.FromRgb(52, 152, 219)),   // Blå
+            Booking.BookingStatus.Bokat => new SolidColorBrush(Color.FromRgb(52, 152, 219)),       // Blå
             Booking.BookingStatus.Anlände => new SolidColorBrush(Color.FromRgb(230, 126, 34)),     // Orange
+            Booking.BookingStatus.Betalt => new SolidColorBrush(Color.FromRgb(39, 174, 96)),       // Grön
             Booking.BookingStatus.Avslutad => new SolidColorBrush(Color.FromRgb(149, 165, 166)),   // Grå
             Booking.BookingStatus.Avbokad => new SolidColorBrush(Color.FromRgb(192, 57, 43)),      // Röd
             _ => new SolidColorBrush(Color.FromRgb(127, 140, 141))
         };
 
-        public string ArrivalTimeText => _booking.Status == Booking.BookingStatus.Bekräftad 
+        public string ArrivalTimeText => _booking.Status == Booking.BookingStatus.Bokat 
             ? $"Ankomst: {_booking.TimeSlot:HH:mm}" 
             : string.Empty;
 
-        public bool HasArrivalTime => _booking.Status == Booking.BookingStatus.Bekräftad;
+        public bool HasArrivalTime => _booking.Status == Booking.BookingStatus.Bokat;
 
         public string CustomerName => _booking.Customer?.FullName ?? "Okänd kund";
 
         public string GuestCountText => $"{_booking.NumberOfGuests} {(_booking.NumberOfGuests == 1 ? "gäst" : "gäster")}";
 
-        // ============ EXPANDERAD VY - Stadie 1: Bekräftad ============
+        // ============ EXPANDERAD VY - Stadie 1: Bokat ============
         
-        public bool IsStatusConfirmed => _booking.Status == Booking.BookingStatus.Bekräftad;
+        public bool IsStatusConfirmed => _booking.Status == Booking.BookingStatus.Bokat;
 
         public string LoyaltyPointsText
         {
@@ -98,9 +100,9 @@ namespace EmployeePresentation.ViewModel
         
         public bool IsStatusArrived => _booking.Status == Booking.BookingStatus.Anlände;
 
-        // ============ EXPANDERAD VY - Stadie 3: Avslutad/Betalt ============
+        // ============ EXPANDERAD VY - Stadie 3: Betalt ============
         
-        public bool IsStatusCompleted => _booking.Status == Booking.BookingStatus.Avslutad;
+        public bool IsStatusCompleted => _booking.Status == Booking.BookingStatus.Betalt;
 
         // ============ METODER ============
 

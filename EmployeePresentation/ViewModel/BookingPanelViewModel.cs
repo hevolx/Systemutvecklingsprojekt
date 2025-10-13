@@ -214,7 +214,7 @@ namespace EmployeePresentation.ViewModel
                     NumberOfGuests = NumberOfGuests,
                     SpecialRequests = specialRequestsToUse,
                     Type = Booking.BookingType.Dinner,
-                    Status = Booking.BookingStatus.Bekräftad
+                    Status = Booking.BookingStatus.Bokat
                 };
 
                 // Lägg till bokningen via BookingController med objekt
@@ -582,7 +582,7 @@ namespace EmployeePresentation.ViewModel
             // Kontrollera om det finns några bokningar för detta bord vid den tiden
             var conflictingBookings = table.Bookings?
                 .Where(b => b.Date == date &&
-                           b.Status == Booking.BookingStatus.Bekräftad &&
+                           b.Status == Booking.BookingStatus.Bokat &&
                            !(b.TimeSlot.AddHours(2) <= startTime || b.TimeSlot >= endTime))
                 .ToList();
 

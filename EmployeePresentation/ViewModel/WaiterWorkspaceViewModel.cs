@@ -341,7 +341,7 @@ namespace EmployeePresentation.ViewModel
         {
             DateOnly today = DateOnly.FromDateTime(DateTime.Today);
             var bookingsToComplete = _dataLoaderService._bookingController.GetBookingsByRestaurantAndDate(CurrentRestaurantId, today)
-                .Where(b => b.TableId == tableId && b.Status == Booking.BookingStatus.Bekräftad);
+                .Where(b => b.TableId == tableId && b.Status == Booking.BookingStatus.Bokat);
 
             foreach (var booking in bookingsToComplete)
             {

@@ -100,14 +100,21 @@ namespace EmployeePresentation.ViewModel
             if (activeTable == null)
                 return;
 
-            // TODO: Implementera logik för att avboka bokningen
-            // Detta bör interagera med BookingController för att uppdatera statusen
-            activeTable.Booking.Status = Booking.BookingStatus.Avbokad;
-            activeTable.Refresh();
-            
-            // Ta bort från listan
-            ActiveTables.Remove(activeTable);
-            OnPropertyChanged(nameof(HasNoActiveTables));
+            // Uppdatera bokningens status till Avbokad i databasen
+            bool success = _dataLoaderService._bookingController.UpdateBookingStatus(
+                activeTable.Booking.BookingId, 
+                Booking.BookingStatus.Avbokad);
+
+            if (success)
+            {
+                // Uppdatera lokal status
+                activeTable.Booking.Status = Booking.BookingStatus.Avbokad;
+                activeTable.Refresh();
+                
+                // Ta bort från listan
+                ActiveTables.Remove(activeTable);
+                OnPropertyChanged(nameof(HasNoActiveTables));
+            }
         }
 
         /// <summary>
@@ -132,11 +139,17 @@ namespace EmployeePresentation.ViewModel
             if (activeTable == null)
                 return;
 
-            // Uppdatera bokningsstatus till Anlände
-            activeTable.Booking.Status = Booking.BookingStatus.Anlände;
-            activeTable.Refresh();
+            // Uppdatera bokningsstatus till Anlände i databasen
+            bool success = _dataLoaderService._bookingController.UpdateBookingStatus(
+                activeTable.Booking.BookingId, 
+                Booking.BookingStatus.Anlände);
 
-            // TODO: Spara ändringen till databasen via BookingController
+            if (success)
+            {
+                // Uppdatera lokal status
+                activeTable.Booking.Status = Booking.BookingStatus.Anlände;
+                activeTable.Refresh();
+            }
         }
 
         /// <summary>
@@ -161,12 +174,20 @@ namespace EmployeePresentation.ViewModel
             if (activeTable == null)
                 return;
 
-            // Uppdatera bokningsstatus till Avslutad
-            activeTable.Booking.Status = Booking.BookingStatus.Avslutad;
-            activeTable.Refresh();
+            // Uppdatera bokningsstatus till Betalt i databasen
+            bool success = _dataLoaderService._bookingController.UpdateBookingStatus(
+                activeTable.Booking.BookingId, 
+                Booking.BookingStatus.Betalt);
 
-            // TODO: Hantera betalning via OrderController
-            // Skapa eller uppdatera Order och markera som betald
+            if (success)
+            {
+                // Uppdatera lokal status
+                activeTable.Booking.Status = Booking.BookingStatus.Betalt;
+                activeTable.Refresh();
+
+                // TODO: Hantera betalning via OrderController
+                // Skapa eller uppdatera Order och markera som betald
+            }
         }
 
         /// <summary>

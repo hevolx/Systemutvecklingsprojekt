@@ -15,5 +15,10 @@ namespace Datalayer.Repositories
             : base(context)
         {
         }
+
+        public void Update(Booking booking)
+        {
+            Context.Bookings.Update(booking);
+        }
     }
 }

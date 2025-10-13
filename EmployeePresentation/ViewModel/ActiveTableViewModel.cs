@@ -1,0 +1,128 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using Entities.Model;
+using System.Windows.Media;
+
+namespace EmployeePresentation.ViewModel
+{
+    /// <summary>
+    /// ViewModel för ett aktivt bord i TableStatus-vyn
+    /// Hanterar expandering och visar bokningsdetaljer baserat på status
+    /// </summary>
+    public partial class ActiveTableViewModel : ObservableObject
+    {
+        private readonly Booking _booking;
+        private readonly Table _table;
+
+        [ObservableProperty]
+        private bool isExpanded;
+
+        public ActiveTableViewModel(Booking booking, Table table)
+        {
+            _booking = booking;
+            _table = table;
+        }
+
+        // Exponera underliggande objekt
+        public Booking Booking => _booking;
+        public Table Table => _table;
+
+        // ============ MINIMAL VY - Alltid synlig ============
+        
+        public string TableName => $"Bord {_table.TableNumber}";
+
+        public string BookingStatusText => _booking.Status switch
+        {
+            Booking.BookingStatus.Bekräftad => "BEKRÄFTAD",
+            Booking.BookingStatus.Anlände => "ANLÄNDE",
+            Booking.BookingStatus.Avslutad => "BETALT",
+            Booking.BookingStatus.Avbokad => "AVBOKAD",
+            _ => "OKÄND"
+        };
+
+        public Brush BookingStatusColor => _booking.Status switch
+        {
+            Booking.BookingStatus.Bekräftad => new SolidColorBrush(Color.FromRgb(52, 152, 219)),   // Blå
+            Booking.BookingStatus.Anlände => new SolidColorBrush(Color.FromRgb(230, 126, 34)),     // Orange
+            Booking.BookingStatus.Avslutad => new SolidColorBrush(Color.FromRgb(149, 165, 166)),   // Grå
+            Booking.BookingStatus.Avbokad => new SolidColorBrush(Color.FromRgb(192, 57, 43)),      // Röd
+            _ => new SolidColorBrush(Color.FromRgb(127, 140, 141))
+        };
+
+        public string ArrivalTimeText => _booking.Status == Booking.BookingStatus.Bekräftad 
+            ? $"Ankomst: {_booking.TimeSlot:HH:mm}" 
+            : string.Empty;
+
+        public bool HasArrivalTime => _booking.Status == Booking.BookingStatus.Bekräftad;
+
+        public string CustomerName => _booking.Customer?.FullName ?? "Okänd kund";
+
+        public string GuestCountText => $"{_booking.NumberOfGuests} {(_booking.NumberOfGuests == 1 ? "gäst" : "gäster")}";
+
+        // ============ EXPANDERAD VY - Stadie 1: Bekräftad ============
+        
+        public bool IsStatusConfirmed => _booking.Status == Booking.BookingStatus.Bekräftad;
+
+        public string LoyaltyPointsText
+        {
+            get
+            {
+                if (_booking.Customer == null || !_booking.Customer.IsLoyaltyMember)
+                    return "Ej medlem";
+
+                int points = (int)_booking.Customer.LoyaltyLevel;
+                return $"{points} poäng";
+            }
+        }
+
+        public string LoyaltyLevelText => _booking.Customer?.LoyaltyLevel switch
+        {
+            Customer.Loyalty.Bronze => "BRONS",
+            Customer.Loyalty.Silver => "SILVER",
+            Customer.Loyalty.Gold => "GULD",
+            _ => "INGEN"
+        };
+
+        public Brush LoyaltyLevelColor => _booking.Customer?.LoyaltyLevel switch
+        {
+            Customer.Loyalty.Bronze => new SolidColorBrush(Color.FromRgb(205, 127, 50)),   // Brons
+            Customer.Loyalty.Silver => new SolidColorBrush(Color.FromRgb(192, 192, 192)),  // Silver
+            Customer.Loyalty.Gold => new SolidColorBrush(Color.FromRgb(255, 215, 0)),      // Guld
+            _ => new SolidColorBrush(Color.FromRgb(149, 165, 166))                          // Grå för ingen
+        };
+
+        public bool HasSpecialRequests => !string.IsNullOrWhiteSpace(_booking.SpecialRequests);
+
+        public string SpecialRequestsText => _booking.SpecialRequests ?? string.Empty;
+
+        // ============ EXPANDERAD VY - Stadie 2: Anlände ============
+        
+        public bool IsStatusArrived => _booking.Status == Booking.BookingStatus.Anlände;
+
+        // ============ EXPANDERAD VY - Stadie 3: Avslutad/Betalt ============
+        
+        public bool IsStatusCompleted => _booking.Status == Booking.BookingStatus.Avslutad;
+
+        // ============ METODER ============
+
+        /// <summary>
+        /// Uppdaterar alla properties när bokningen ändras
+        /// </summary>
+        public void Refresh()
+        {
+            OnPropertyChanged(nameof(BookingStatusText));
+            OnPropertyChanged(nameof(BookingStatusColor));
+            OnPropertyChanged(nameof(ArrivalTimeText));
+            OnPropertyChanged(nameof(HasArrivalTime));
+            OnPropertyChanged(nameof(CustomerName));
+            OnPropertyChanged(nameof(GuestCountText));
+            OnPropertyChanged(nameof(IsStatusConfirmed));
+            OnPropertyChanged(nameof(IsStatusArrived));
+            OnPropertyChanged(nameof(IsStatusCompleted));
+            OnPropertyChanged(nameof(LoyaltyPointsText));
+            OnPropertyChanged(nameof(LoyaltyLevelText));
+            OnPropertyChanged(nameof(LoyaltyLevelColor));
+            OnPropertyChanged(nameof(HasSpecialRequests));
+            OnPropertyChanged(nameof(SpecialRequestsText));
+        }
+    }
+}

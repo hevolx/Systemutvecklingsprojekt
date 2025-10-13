@@ -58,7 +58,7 @@ namespace Datalayer.Repositories
                 Context.Set<TEntity>().AddRange(entities);
             }
         }
-
+        
         public void Remove(TEntity entity)
         {
             if (entity is null)

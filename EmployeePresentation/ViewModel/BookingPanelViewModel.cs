@@ -175,18 +175,23 @@ namespace EmployeePresentation.ViewModel
             {
                 int customerId;
                 string? emailToUse = string.IsNullOrWhiteSpace(CustomerEmail) ? null : CustomerEmail;
+                bool isLoyaltyMember = !string.IsNullOrWhiteSpace(emailToUse);
 
                 // Om kunden inte finns, skapa en ny
                 if (ExistingCustomer == null)
                 {
-                    Customer newCustomer = _dataLoaderService._customerController.CreateCustomer(
-                        CustomerFirstName,
-                        CustomerLastName,
-                        CustomerPhoneNumber,
-                        emailToUse,
-                        SelectedRestaurant.RestaurantId,
-                        SelectedRestaurant.RestaurantId
-                    );
+                    Customer newCustomer = new Customer
+                    {
+                        FirstName = CustomerFirstName,
+                        LastName = CustomerLastName,
+                        PhoneNumber = CustomerPhoneNumber,
+                        Email = emailToUse,
+                        RestaurantId = SelectedRestaurant.RestaurantId,
+                        LoyaltyLevel = Customer.Loyalty.Bronze,
+                        IsLoyaltyMember = isLoyaltyMember
+                    };
+
+                    _dataLoaderService._customerController.CreateCustomer(newCustomer);
                     customerId = newCustomer.CustomerId;
                 }
                 else
@@ -194,29 +199,29 @@ namespace EmployeePresentation.ViewModel
                     customerId = ExistingCustomer.CustomerId;
                 }
 
-                // Skapa bokningen
+                // Skapa bokningsobjektet
                 DateOnly bookingDate = DateOnly.FromDateTime(SelectedDate);
                 TimeOnly bookingTime = SelectedTimeSlot.TimeSlot;
-
                 string? specialRequestsToUse = string.IsNullOrWhiteSpace(SpecialRequests) ? null : SpecialRequests;
 
-                Booking? booking = _dataLoaderService._bookingController.CreateBooking(
-                    customerId,
-                    SelectedRestaurant.RestaurantId,
-                    bookingDate,
-                    bookingTime,
-                    NumberOfGuests,
-                    specialRequestsToUse
-                );
-
-                if (booking == null)
+                Booking newBooking = new Booking
                 {
-                    _messageService.ShowErrorMessage("Kunde inte skapa bokningen. Inget ledigt bord hittades.");
-                    return;
-                }
+                    CustomerId = customerId,
+                    RestaurantId = SelectedRestaurant.RestaurantId,
+                    TableId = SelectedTable.TableId,
+                    Date = bookingDate,
+                    TimeSlot = bookingTime,
+                    NumberOfGuests = NumberOfGuests,
+                    SpecialRequests = specialRequestsToUse,
+                    Type = Booking.BookingType.Dinner,
+                    Status = Booking.BookingStatus.Bekräftad
+                };
+
+                // Lägg till bokningen via BookingController med objekt
+                _dataLoaderService._bookingController.AddBooking(newBooking);
 
                 // Notifiera genom IBookingService
-                _bookingService.NotifyBookingCreated(booking);
+                _bookingService.NotifyBookingCreated(newBooking);
 
                 // Rensa formuläret
                 ClearBookingForm();
@@ -364,7 +369,7 @@ namespace EmployeePresentation.ViewModel
         {
             if (_tableStatusViewModel != null)
             {
-                _tableStatusViewModel.RefreshActiveTables(_allTables);
+                _tableStatusViewModel.RefreshActiveTablesFromTableViewModels(_allTables);
             }
         }
 

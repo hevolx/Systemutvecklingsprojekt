@@ -27,26 +27,14 @@ namespace Businesslayer.Controller
         /// Automatiskt medlemskap vid registrerad e-postadress. 
         /// Anges ingen e-postadress skall poäng inte räknas för kunden
         /// </summary>
-        public Customer CreateCustomer(string firstName, string lastName, string phoneNumber, string? email, int restaurantId, int? homeRestaurantId = null)
+        public void CreateCustomer(Customer? newCustomer)
         {
             // Automatiskt medlemskap endast om e-postadress finns
-            bool isLoyaltyMember = !string.IsNullOrWhiteSpace(email);
             
-            Customer newCustomer = new Customer
-            {
-                FirstName = firstName,
-                LastName = lastName,
-                PhoneNumber = phoneNumber,
-                Email = email,
-                RestaurantId = restaurantId,
-                LoyaltyLevel = Customer.Loyalty.Bronze,
-                IsLoyaltyMember = isLoyaltyMember
-            };
+            
 
             _customerRepository.Add(newCustomer);
             _unitOfWork.Save();
-
-            return newCustomer;
         }
 
         /// <summary>

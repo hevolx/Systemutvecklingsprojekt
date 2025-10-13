@@ -9,5 +9,6 @@ namespace Datalayer.Repositories.Interfaces
 {
     public interface IBookingRepository : IRepository<Booking>
     {
+        void Update(Booking booking);
     }
 }

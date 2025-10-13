@@ -12,9 +12,6 @@ namespace Businesslayer.Controller
     public class BookingController
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly IBookingRepository _bookingRepository;
-        private readonly ITableRepository _tableRepository;
-        private readonly ICustomerRepository _customerRepository;
 
         /// <summary>
         /// Max antal månader framåt i tiden som bokning kan göras
@@ -28,74 +25,26 @@ namespace Businesslayer.Controller
         public BookingController()
         {
             _unitOfWork = new UnitOfWork();
-            _bookingRepository = _unitOfWork.Bookings;
-            _tableRepository = _unitOfWork.Tables;
-            _customerRepository = _unitOfWork.Customers;
         }
 
-        /// <summary>
-        /// Skapar en ny bokning (CREATE)
-        /// Följer Information Expert (GRASP) - BookingController vet hur man skapar bokningar
-        /// </summary>
-        /// <param name="customerId">ID för kunden</param>
-        /// <param name="restaurantId">ID för restaurangen</param>
-        /// <param name="date">Datum för bokningen</param>
-        /// <param name="timeSlot">Tidslot för bokningen</param>
-        /// <param name="numberOfGuests">Antal gäster</param>
-        /// <param name="specialRequests">Specialkost eller annan information (valfritt)</param>
-        /// <returns>Den skapade bokningen eller null om ingen lämplig plats finns</returns>
-        public Booking? CreateBooking(int customerId, int restaurantId, DateOnly date, TimeOnly timeSlot, int numberOfGuests, string? specialRequests = null)
+        public void AddBooking(Booking? booking)
         {
-            // Validera att kunden finns
-            Customer? customer = _customerRepository.Get(customerId);
-            if (customer == null)
-            {
-                throw new ArgumentException($"Kund med ID {customerId} finns inte.");
-            }
-
-            // Validera att bokningen inte är mer än 3 månader framåt
-            DateOnly today = DateOnly.FromDateTime(DateTime.Today);
-            DateOnly maxDate = today.AddMonths(MAX_BOOKING_MONTHS);
-            
-            if (date > maxDate)
-            {
-                throw new ArgumentException($"Bokningar kan endast göras max {MAX_BOOKING_MONTHS} månader framåt i tiden.");
-            }
-
-            if (date < today)
-            {
-                throw new ArgumentException("Bokningar kan inte göras för datum i det förflutna.");
-            }
-
-            // Hitta ett lämpligt bord
-            Table? availableTable = FindAvailableTable(restaurantId, date, timeSlot, numberOfGuests);
-            
-            if (availableTable == null)
-            {
-                return null; // Inget bord tillgängligt
-            }
-
-            // Skapa bokningen
-            Booking newBooking = new Booking
-            {
-                CustomerId = customerId,
-                RestaurantId = restaurantId,
-                TableId = availableTable.TableId,
-                Date = date,
-                TimeSlot = timeSlot,
-                NumberOfGuests = numberOfGuests,
-                SpecialRequests = specialRequests,
-                Type = Booking.BookingType.Dinner,
-                Status = Booking.BookingStatus.Bekräftad
-            };
-
-            // Lägg till i repository
-            _bookingRepository.Add(newBooking);
+            _unitOfWork.Bookings.Add(booking);
             
             // Spara ändringar
             _unitOfWork.Save();
+        }
 
-            return newBooking;
+        public void UpdateBooking(Booking? updateBooking)
+        {
+            _unitOfWork.Bookings.Update(updateBooking);
+            _unitOfWork.Save();
+        }
+
+        public void RemoveBooking(Booking? booking)
+        {
+            _unitOfWork.Bookings.Remove(booking);
+            _unitOfWork.Save();
         }
 
         /// <summary>
@@ -103,7 +52,7 @@ namespace Businesslayer.Controller
         /// </summary>
         public Booking? GetBooking(int bookingId)
         {
-            return _bookingRepository.Get(bookingId);
+            return _unitOfWork.Bookings.Get(bookingId);
         }
 
         /// <summary>
@@ -112,7 +61,7 @@ namespace Businesslayer.Controller
         public IEnumerable<Booking> GetBookingsByRestaurantAndDate(int restaurantId, DateOnly date)
         {
             // Använd Find-metoden för att filtrera
-            IEnumerable<Booking> bookings = _bookingRepository.Find(
+            IEnumerable<Booking> bookings = _unitOfWork.Bookings.Find(
                 b => b.RestaurantId == restaurantId && b.Date == date
             );
 
@@ -120,98 +69,24 @@ namespace Businesslayer.Controller
         }
 
         /// <summary>
-        /// Uppdaterar en befintlig bokning (UPDATE)
-        /// Stödjer av- och ombokningar som sker via telefon eller på plats i restauranger
-        /// </summary>
-        public bool UpdateBooking(int bookingId, DateOnly? newDate, TimeOnly? newTimeSlot, int? newNumberOfGuests, Booking.BookingStatus? newStatus, string? specialRequests = null)
-        {
-            Booking? booking = _bookingRepository.Get(bookingId);
-            
-            if (booking == null)
-            {
-                return false;
-            }
-
-            // Validera datum om det ändras
-            if (newDate.HasValue)
-            {
-                DateOnly today = DateOnly.FromDateTime(DateTime.Today);
-                DateOnly maxDate = today.AddMonths(MAX_BOOKING_MONTHS);
-                
-                if (newDate.Value > maxDate)
-                {
-                    throw new ArgumentException($"Bokningar kan endast göras max {MAX_BOOKING_MONTHS} månader framåt i tiden.");
-                }
-                
-                booking.Date = newDate.Value;
-            }
-
-            if (newTimeSlot.HasValue)
-            {
-                booking.TimeSlot = newTimeSlot.Value;
-            }
-
-            if (newNumberOfGuests.HasValue)
-            {
-                booking.NumberOfGuests = newNumberOfGuests.Value;
-                
-                // Kolla om vi behöver hitta ett nytt bord
-                Table? newTable = FindAvailableTable(booking.RestaurantId, booking.Date, booking.TimeSlot, booking.NumberOfGuests);
-                if (newTable != null)
-                {
-                    booking.TableId = newTable.TableId;
-                }
-            }
-
-            if (newStatus.HasValue)
-            {
-                booking.Status = newStatus.Value;
-            }
-
-            if (specialRequests != null)
-            {
-                booking.SpecialRequests = specialRequests;
-            }
-
-            // Spara ändringar
-            _unitOfWork.Save();
-
-            return true;
-        }
-
-        /// <summary>
-        /// Tar bort en bokning (DELETE)
-        /// </summary>
-        public bool DeleteBooking(int bookingId)
-        {
-            Booking? booking = _bookingRepository.Get(bookingId);
-            
-            if (booking == null)
-            {
-                return false;
-            }
-
-            _bookingRepository.Remove(booking);
-            _unitOfWork.Save();
-
-            return true;
-        }
-
-        /// <summary>
-        /// Avbokar en bokning (ändrar status till Avbokad)
-        /// Av- och ombokningar sker via telefon eller på plats i restauranger
-        /// </summary>
-        public bool CancelBooking(int bookingId)
-        {
-            return UpdateBooking(bookingId, null, null, null, Booking.BookingStatus.Avbokad);
-        }
-
-        /// <summary>
         /// Uppdaterar endast status för en bokning
         /// </summary>
+        /// <param name="bookingId">ID för bokningen</param>
+        /// <param name="newStatus">Ny status</param>
+        /// <returns>True om uppdateringen lyckades, annars false</returns>
         public bool UpdateBookingStatus(int bookingId, Booking.BookingStatus newStatus)
         {
-            return UpdateBooking(bookingId, null, null, null, newStatus);
+            Booking? booking = _unitOfWork.Bookings.Get(bookingId);
+            
+            if (booking == null)
+            {
+                return false;
+            }
+
+            booking.Status = newStatus;
+            _unitOfWork.Save();
+
+            return true;
         }
 
         /// <summary>
@@ -221,15 +96,15 @@ namespace Businesslayer.Controller
         private Table? FindAvailableTable(int restaurantId, DateOnly date, TimeOnly timeSlot, int numberOfGuests)
         {
             // Hämta alla bord för restaurangen
-            IEnumerable<Table> allTables = _tableRepository.Find(t => t.RestaurantId == restaurantId);
+            IEnumerable<Table> allTables = _unitOfWork.Tables.Find(t => t.RestaurantId == restaurantId);
 
             // Filtrera bord som har tillräckligt med platser
-            IEnumerable<Table> suitableTables = new List<Table>();
+            List<Table> suitableTables = new List<Table>();
             foreach (Table table in allTables)
             {
                 if (table.NumberOfSeats >= numberOfGuests)
                 {
-                    ((List<Table>)suitableTables).Add(table);
+                    suitableTables.Add(table);
                 }
             }
 
@@ -256,7 +131,7 @@ namespace Businesslayer.Controller
         private bool IsTableAvailable(int tableId, DateOnly date, TimeOnly startTime, TimeOnly endTime)
         {
             // Hämta alla bokningar för bordet på det datumet
-            IEnumerable<Booking> existingBookings = _bookingRepository.Find(
+            IEnumerable<Booking> existingBookings = _unitOfWork.Bookings.Find(
                 b => b.TableId == tableId && 
                      b.Date == date && 
                      b.Status != Booking.BookingStatus.Avbokad
@@ -323,7 +198,7 @@ namespace Businesslayer.Controller
         /// </summary>
         public IEnumerable<Booking> GetBookingsByCustomer(int customerId)
         {
-            return _bookingRepository.Find(b => b.CustomerId == customerId);
+            return _unitOfWork.Bookings.Find(b => b.CustomerId == customerId);
         }
     }
 }

@@ -39,13 +39,19 @@ namespace EmployeePresentation.ViewModel
         // UI-specifika computed properties
         public string Name => $"Bord {_table.TableNumber}";
 
-        public string StatusText => _table.Status switch
+        public string StatusText => IsAvailableForSlot switch
         {
-            Entities.Model.Table.TableStatus.Ledigt => "Ledigt",
-            Entities.Model.Table.TableStatus.Bokat => "Bokat",
-            Entities.Model.Table.TableStatus.Aktivt => "Aktivt",
-            Entities.Model.Table.TableStatus.Betalt => "Betalt",
-            _ => "Okänd"
+            true when IsMatchingCapacity => "Tillgänglig",
+            true when !IsMatchingCapacity => "För litet",
+            false => "Upptagen",
+            _ => _table.Status switch
+            {
+                Entities.Model.Table.TableStatus.Ledigt => "Ledigt",
+                Entities.Model.Table.TableStatus.Bokat => "Bokat",
+                Entities.Model.Table.TableStatus.Aktivt => "Aktivt",
+                Entities.Model.Table.TableStatus.Betalt => "Betalt",
+                _ => "Okänd"
+            }
         };
 
         public Brush StatusColor => IsAvailableForSlot switch
@@ -147,6 +153,15 @@ namespace EmployeePresentation.ViewModel
         public bool HasAllergy => !string.IsNullOrEmpty(AllergyInfo);
 
         /// <summary>
+        /// Indikerar om bordet är klickbart för bokning (endast tillgängliga bord med rätt kapacitet)
+        /// </summary>
+        public bool IsClickableForBooking => IsAvailableForSlot switch
+        {
+            true when IsMatchingCapacity => true,
+            _ => false
+        };
+
+        /// <summary>
         /// Uppdaterar status för bordet baserat på tillgänglighet för en tidsslot
         /// </summary>
         public void UpdateAvailabilityStatus(bool isAvailable, int requiredSeats)
@@ -155,6 +170,7 @@ namespace EmployeePresentation.ViewModel
             IsMatchingCapacity = _table.NumberOfSeats >= requiredSeats;
             OnPropertyChanged(nameof(StatusColor));
             OnPropertyChanged(nameof(StatusText));
+            OnPropertyChanged(nameof(IsClickableForBooking));
         }
 
         /// <summary>
@@ -175,6 +191,7 @@ namespace EmployeePresentation.ViewModel
             OnPropertyChanged(nameof(StatusDetails));
             OnPropertyChanged(nameof(AllergyInfo));
             OnPropertyChanged(nameof(HasAllergy));
+            OnPropertyChanged(nameof(IsClickableForBooking));
         }
     }
 }

@@ -14,39 +14,173 @@ namespace EmployeePresentation.ViewModel
         private readonly DataLoaderService _dataLoaderService;
 
         [ObservableProperty]
-        private ObservableCollection<TableViewModel> activeTables = new();
+        private ObservableCollection<ActiveTableViewModel> activeTables = new();
 
         public TableStatusViewModel(DataLoaderService dataLoaderService)
         {
             _dataLoaderService = dataLoaderService;
         }
 
+        public bool HasNoActiveTables => ActiveTables.Count == 0;
+
         /// <summary>
-        /// Uppdaterar listan över aktiva bord
+        /// Uppdaterar listan över aktiva bord baserat på bokningar
         /// </summary>
-        public void RefreshActiveTables(ObservableCollection<TableViewModel> allTables)
+        public void RefreshActiveTables(IEnumerable<Booking> bookings, IEnumerable<Table> tables)
         {
             ActiveTables.Clear();
-            foreach (var tableVm in allTables)
+            
+            // Filtrera bokningar som är aktiva (inte avbokade)
+            var activeBookings = bookings
+                .Where(b => b.Status != Booking.BookingStatus.Avbokad && b.Table != null)
+                .OrderBy(b => b.Status) // Sortera efter status
+                .ThenBy(b => b.TimeSlot); // Sedan efter tid
+
+            foreach (var booking in activeBookings)
             {
-                if (tableVm.Status == Table.TableStatus.Aktivt || tableVm.Status == Table.TableStatus.Bokat)
+                var table = tables.FirstOrDefault(t => t.TableId == booking.TableId);
+                if (table != null)
                 {
-                    ActiveTables.Add(tableVm);
+                    ActiveTables.Add(new ActiveTableViewModel(booking, table));
                 }
             }
+
+            OnPropertyChanged(nameof(HasNoActiveTables));
         }
 
         /// <summary>
-        /// Command för att välja ett bord från listan
+        /// Alternativ metod för att uppdatera baserat på TableViewModel
+        /// </summary>
+        public void RefreshActiveTablesFromTableViewModels(ObservableCollection<TableViewModel> allTables)
+        {
+            ActiveTables.Clear();
+
+            foreach (var tableVm in allTables)
+            {
+                // Hämta aktiva bokningar för varje bord
+                if (tableVm.Table.Bookings != null)
+                {
+                    var activeBookings = tableVm.Table.Bookings
+                        .Where(b => b.Status != Booking.BookingStatus.Avbokad 
+                                 && b.Date == DateOnly.FromDateTime(DateTime.Today))
+                        .OrderBy(b => b.Status)
+                        .ThenBy(b => b.TimeSlot);
+
+                    foreach (var booking in activeBookings)
+                    {
+                        ActiveTables.Add(new ActiveTableViewModel(booking, tableVm.Table));
+                    }
+                }
+            }
+
+            OnPropertyChanged(nameof(HasNoActiveTables));
+        }
+
+        /// <summary>
+        /// Toggles expandering av ett bord
         /// </summary>
         [RelayCommand]
-        private void SelectTable(TableViewModel? tableViewModel)
+        private void ToggleExpand(ActiveTableViewModel? activeTable)
         {
-            if (tableViewModel == null)
+            if (activeTable == null)
                 return;
 
-            // Här kan du lägga till logik för att hantera val av bord från TableStatus
-            // T.ex. navigera till bordet eller visa mer info
+            activeTable.IsExpanded = !activeTable.IsExpanded;
+        }
+
+        /// <summary>
+        /// Avbokar en bokning
+        /// </summary>
+        [RelayCommand]
+        private async Task CancelBooking(ActiveTableViewModel? activeTable)
+        {
+            if (activeTable == null)
+                return;
+
+            // TODO: Implementera logik för att avboka bokningen
+            // Detta bör interagera med BookingController för att uppdatera statusen
+            activeTable.Booking.Status = Booking.BookingStatus.Avbokad;
+            activeTable.Refresh();
+            
+            // Ta bort från listan
+            ActiveTables.Remove(activeTable);
+            OnPropertyChanged(nameof(HasNoActiveTables));
+        }
+
+        /// <summary>
+        /// Öppnar dialog för att uppdatera bokning
+        /// </summary>
+        [RelayCommand]
+        private void UpdateBooking(ActiveTableViewModel? activeTable)
+        {
+            if (activeTable == null)
+                return;
+
+            // TODO: Öppna dialog eller navigera till bokningsuppdatering
+            // Detta kan öppna BookingPanel i redigeringsläge
+        }
+
+        /// <summary>
+        /// Markerar att gästen har anlänt
+        /// </summary>
+        [RelayCommand]
+        private async Task MarkAsArrived(ActiveTableViewModel? activeTable)
+        {
+            if (activeTable == null)
+                return;
+
+            // Uppdatera bokningsstatus till Anlände
+            activeTable.Booking.Status = Booking.BookingStatus.Anlände;
+            activeTable.Refresh();
+
+            // TODO: Spara ändringen till databasen via BookingController
+        }
+
+        /// <summary>
+        /// Öppnar vy för att lägga till menyobjekt på notan
+        /// </summary>
+        [RelayCommand]
+        private void AddToOrder(ActiveTableViewModel? activeTable)
+        {
+            if (activeTable == null)
+                return;
+
+            // TODO: Öppna meny/nota-vy för att lägga till beställningar
+            // Detta kan öppna en separat dialog eller navigera till nota-vyn
+        }
+
+        /// <summary>
+        /// Markerar att betalning är genomförd
+        /// </summary>
+        [RelayCommand]
+        private async Task Pay(ActiveTableViewModel? activeTable)
+        {
+            if (activeTable == null)
+                return;
+
+            // Uppdatera bokningsstatus till Avslutad
+            activeTable.Booking.Status = Booking.BookingStatus.Avslutad;
+            activeTable.Refresh();
+
+            // TODO: Hantera betalning via OrderController
+            // Skapa eller uppdatera Order och markera som betald
+        }
+
+        /// <summary>
+        /// Markerar att gästerna har lämnat och stänger bokningen
+        /// </summary>
+        [RelayCommand]
+        private async Task GuestsLeft(ActiveTableViewModel? activeTable)
+        {
+            if (activeTable == null)
+                return;
+
+            // Ta bort bokningen från aktiva bord
+            ActiveTables.Remove(activeTable);
+            OnPropertyChanged(nameof(HasNoActiveTables));
+
+            // TODO: Uppdatera bord-status till Ledigt
+            // TODO: Eventuellt arkivera bokningen eller markera som slutförd
         }
     }
 }

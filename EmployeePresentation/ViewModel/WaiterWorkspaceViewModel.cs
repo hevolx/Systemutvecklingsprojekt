@@ -163,7 +163,7 @@ namespace EmployeePresentation.ViewModel
         /// <summary>
         /// Command för att välja ett bord från kartan eller listan
         /// </summary>
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(CanSelectTable))]
         private void SelectTable(object? parameter)
         {
             TableViewModel? tableViewModel = parameter as TableViewModel;
@@ -180,22 +180,50 @@ namespace EmployeePresentation.ViewModel
             if (tableViewModel == null)
                 return;
 
-            // Om BookingPanelViewModel finns, sätt SelectedTable där
-            if (BookingPanelViewModel != null)
+            // Om en tidsslot är vald i BookingPanelViewModel, hantera bokningsflödet
+            if (BookingPanelViewModel?.SelectedTimeSlot != null)
             {
-                // Om en tidsslot är vald i BookingPanelViewModel, hantera bokningsflödet
-                if (BookingPanelViewModel?.SelectedTimeSlot != null)
+                // Kontrollera om bordet är tillgängligt för bokning
+                if (!tableViewModel.IsClickableForBooking)
                 {
-                    BookingPanelViewModel.SelectedTable = tableViewModel;
+                    _messageService.ShowErrorMessage("Detta bord är inte tillgängligt för den valda tiden eller har för få platser.");
+                    return;
                 }
-                else
-                {
-                    // Annars, hantera vanligt val av bord för att se orderdetaljer
-                    SelectedTable = tableViewModel;
-                    UpdateSelectedTableInfo();
-                    LoadOrdersForSelectedTable();
-                }
+                
+                BookingPanelViewModel.SelectedTable = tableViewModel;
             }
+            else
+            {
+                // Annars, hantera vanligt val av bord för att se orderdetaljer
+                SelectedTable = tableViewModel;
+                UpdateSelectedTableInfo();
+                LoadOrdersForSelectedTable();
+            }
+        }
+
+        /// <summary>
+        /// Kontrollerar om ett bord kan väljas
+        /// </summary>
+        private bool CanSelectTable(object? parameter)
+        {
+            TableViewModel? tableViewModel = parameter as TableViewModel;
+            
+            if (tableViewModel == null && parameter is Table table)
+            {
+                tableViewModel = FindTableViewModelById(table.TableId);
+            }
+
+            if (tableViewModel == null)
+                return false;
+
+            // Om en tidsslot är vald, tillåt endast klick på tillgängliga bord
+            if (BookingPanelViewModel?.SelectedTimeSlot != null)
+            {
+                return tableViewModel.IsClickableForBooking;
+            }
+
+            // Annars tillåt alltid val (för att visa orderdetaljer)
+            return true;
         }
 
         /// <summary>

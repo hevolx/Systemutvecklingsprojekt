@@ -99,15 +99,34 @@ namespace EmployeePresentation.ViewModel
             Customers = new ObservableCollection<Customer>(_dataLoaderService.GetAllCustomers());
         }
 
+        
+
         [RelayCommand]
         private void DeleteCustomer()
         {
-            if (SelectedCustomer != null)
+            if (SelectedCustomer == null)
+            {
+                _messageService.ShowErrorMessage("Välj en kund att ta bort.");
+                return;
+            }
+
+            try
             {
                 _dataLoaderService.DeleteCustomer(SelectedCustomer.CustomerId);
                 Customers.Remove(SelectedCustomer);
+                _messageService.ShowSuccessMessage("Kunden togs bort.");
+            }
+            catch (InvalidOperationException ex)
+            {
+                _messageService.ShowErrorMessage(ex.Message);
+            }
+            catch (Exception)
+            {
+                _messageService.ShowErrorMessage("Ett oväntat fel inträffade vid borttagning av kund.");
             }
         }
+
+
 
 
 

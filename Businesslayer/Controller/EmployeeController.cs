@@ -74,7 +74,7 @@ namespace Businesslayer
 
 
         // Tar bort reladerade bokningar innan kunden tas bort
-        public void DeleteCustomer(int customerId)
+        /*public void DeleteCustomer(int customerId)
         {
             var customer = _unitOfWork.Customers.Get(customerId);
             if (customer == null) return;
@@ -88,8 +88,23 @@ namespace Businesslayer
 
             _unitOfWork.Customers.Remove(customer);
             _unitOfWork.Save();
-        }
+        }*/
+        
+        // Tar inte bort kunden om den har bokningar kopplade till sig
+        public void DeleteCustomer(int customerId)
+        {
+            var customer = _unitOfWork.Customers.Get(customerId);
+            if (customer == null) return;
 
+            bool hasBookings = _unitOfWork.Bookings.GetAll().Any(b => b.CustomerId == customerId);
+            if (hasBookings)
+            {
+                throw new InvalidOperationException("Kunden kan inte tas bort eftersom den har bokningar kopplade till sig.");
+            }
+
+            _unitOfWork.Customers.Remove(customer);
+            _unitOfWork.Save();
+        }
 
     }
 }

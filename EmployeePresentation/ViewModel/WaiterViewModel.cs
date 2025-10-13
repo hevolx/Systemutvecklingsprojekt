@@ -48,8 +48,7 @@ namespace EmployeePresentation.ViewModel
                 WindowTitle = $"Välkommen {Waiter.FullName} till din servitörvy";
                 
                 // Skapa workspace ViewModel och ladda restaurangens data med injected IBookingService
-                WorkspaceViewModel = new WaiterWorkspaceViewModel(_dataLoaderService, Waiter.RestaurantId, Waiter.EmployeeId, _bookingService);
-                WorkspaceViewModel.LoadRestaurant(Waiter.RestaurantId);
+                WorkspaceViewModel = new WaiterWorkspaceViewModel(_dataLoaderService, Waiter, _bookingService);
             }
             else
             {

@@ -31,7 +31,7 @@ namespace Entities.Model
 
         public int NumberOfGuests { get; set; }
         public BookingType Type { get; set; }
-        public DeliveryService? Delivery { get; set; }
+        public DeliveryService? Delivery { get; set; } = null;
 
         /// <summary>
         /// Textfält för specialkost eller annan information om bokningen

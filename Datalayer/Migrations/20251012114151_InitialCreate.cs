@@ -150,7 +150,6 @@ namespace Datalayer.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     RestaurantId = table.Column<int>(type: "int", nullable: false),
                     NumberOfSeats = table.Column<int>(type: "int", nullable: false),
-                    Status = table.Column<int>(type: "int", nullable: false),
                     GridRow = table.Column<int>(type: "int", nullable: false),
                     GridColumn = table.Column<int>(type: "int", nullable: false)
                 },
@@ -378,49 +377,14 @@ namespace Datalayer.Migrations
 
             migrationBuilder.InsertData(
                 table: "Tables",
-                columns: new[] { "TableId", "GridColumn", "GridRow", "NumberOfSeats", "RestaurantId", "Status" },
+                columns: new[] { "TableId", "GridColumn", "GridRow", "NumberOfSeats", "RestaurantId" },
                 values: new object[,]
                 {
-                    { 1, 0, 0, 4, 1, 0 },
-                    { 2, 1, 0, 2, 1, 0 },
-                    { 3, 0, 1, 6, 2, 2 }
-                });
-
-            migrationBuilder.InsertData(
-                table: "Bookings",
-                columns: new[] { "BookingId", "CustomerId", "Date", "Delivery", "NumberOfGuests", "RestaurantId", "SpecialRequests", "Status", "TableId", "TimeSlot", "Type" },
-                values: new object[,]
-                {
-                    { 1, 1, new DateOnly(2025, 1, 2), null, 2, 2, null, 0, null, new TimeOnly(18, 0, 0), 0 },
-                    { 2, 2, new DateOnly(2025, 1, 3), null, 4, 1, "Glutenfri kost", 0, null, new TimeOnly(19, 0, 0), 0 }
-                });
-
-            migrationBuilder.InsertData(
-                table: "Loggings",
-                columns: new[] { "LoggingId", "DateTime", "EmployeeId", "EmployeeId1", "Event", "Module" },
-                values: new object[,]
-                {
-                    { 1, new DateTime(2025, 1, 1, 12, 5, 0, 0, DateTimeKind.Utc), 4, null, "Skapade Order #1", 2 },
-                    { 2, new DateTime(2025, 1, 1, 12, 13, 0, 0, DateTimeKind.Utc), 5, null, "Bekräftade Booking #1", 3 }
-                });
-
-            migrationBuilder.InsertData(
-                table: "Orders",
-                columns: new[] { "OrderId", "ClosedAt", "CreatedAt", "EmployeeId", "IsPaid", "TableId" },
-                values: new object[,]
-                {
-                    { 1, null, new DateTime(2025, 1, 1, 12, 0, 0, 0, DateTimeKind.Utc), 4, false, 1 },
-                    { 2, null, new DateTime(2025, 1, 1, 12, 10, 0, 0, DateTimeKind.Utc), 5, false, 2 }
-                });
-
-            migrationBuilder.InsertData(
-                table: "OrderItems",
-                columns: new[] { "OrderItemId", "MenuItemId", "OrderId", "Quantity" },
-                values: new object[,]
-                {
-                    { 1, 1, 1, 1 },
-                    { 2, 2, 1, 2 },
-                    { 3, 3, 2, 1 }
+                    { 1, 0, 0, 4, 1 },
+                    { 2, 1, 0, 2, 1 },
+                    { 3, 1, 3, 6, 1 },
+                    { 4, 2, 1, 8, 1 },
+                    { 5, 0, 1, 6, 2 }
                 });
 
             migrationBuilder.CreateIndex(

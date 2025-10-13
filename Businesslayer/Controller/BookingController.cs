@@ -92,27 +92,10 @@ namespace Businesslayer.Controller
             // Lägg till i repository
             _bookingRepository.Add(newBooking);
             
-            // Uppdatera bordets status till Bokat om bokningen är för idag eller framtiden
-            UpdateTableStatusForBooking(availableTable, date);
-            
             // Spara ändringar
             _unitOfWork.Save();
 
             return newBooking;
-        }
-
-        /// <summary>
-        /// Uppdaterar bordets status baserat på bokning
-        /// </summary>
-        private void UpdateTableStatusForBooking(Table table, DateOnly bookingDate)
-        {
-            // Om bokningen är för idag eller framtiden, sätt status till Bokat
-            DateOnly today = DateOnly.FromDateTime(DateTime.Today);
-            
-            if (bookingDate >= today && table.Status == Table.TableStatus.Ledigt)
-            {
-                table.Status = Table.TableStatus.Bokat;
-            }
         }
 
         /// <summary>
@@ -221,6 +204,14 @@ namespace Businesslayer.Controller
         public bool CancelBooking(int bookingId)
         {
             return UpdateBooking(bookingId, null, null, null, Booking.BookingStatus.Avbokad);
+        }
+
+        /// <summary>
+        /// Uppdaterar endast status för en bokning
+        /// </summary>
+        public bool UpdateBookingStatus(int bookingId, Booking.BookingStatus newStatus)
+        {
+            return UpdateBooking(bookingId, null, null, null, newStatus);
         }
 
         /// <summary>

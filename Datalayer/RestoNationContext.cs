@@ -225,9 +225,11 @@ namespace Datalayer
             // ------------ Tables ------------
             // OBS: Din enum heter Table.Status – inte Table.TableStatus
             modelBuilder.Entity<Table>().HasData(
-                new { TableId = 1, RestaurantId = 1, NumberOfSeats = 4, Status = Table.TableStatus.Ledigt, GridRow = 0, GridColumn = 0 },
-                new { TableId = 2, RestaurantId = 1, NumberOfSeats = 2, Status = Table.TableStatus.Ledigt, GridRow = 0, GridColumn = 1 },
-                new { TableId = 3, RestaurantId = 2, NumberOfSeats = 6, Status = Table.TableStatus.Aktivt, GridRow = 1, GridColumn = 0 }
+                new { TableId = 1, RestaurantId = 1, NumberOfSeats = 4, GridRow = 0, GridColumn = 0 },
+                new { TableId = 2, RestaurantId = 1, NumberOfSeats = 2, GridRow = 0, GridColumn = 1 },
+                new { TableId = 3, RestaurantId = 1, NumberOfSeats = 6, GridRow = 3, GridColumn = 1 },
+                new { TableId = 4, RestaurantId = 1, NumberOfSeats = 8, GridRow = 1, GridColumn = 2 },
+                new { TableId = 5, RestaurantId = 2, NumberOfSeats = 6, GridRow = 1, GridColumn = 0 }
             );
 
             // ------------ MenuItems ------------
@@ -270,59 +272,13 @@ namespace Datalayer
                 new { RestaurantMenuItemId = 14, RestaurantId = 3, MenuItemId = 4 }
             );
             // ------------ Orders ------------
-            var orderCreated1 = new DateTime(2025, 01, 01, 12, 00, 00, DateTimeKind.Utc);
-            var orderCreated2 = new DateTime(2025, 01, 01, 12, 10, 00, DateTimeKind.Utc);
-
-            modelBuilder.Entity<Order>().HasData(
-                new { OrderId = 1, EmployeeId = 4, TableId = 1, CreatedAt = orderCreated1, ClosedAt = (DateTime?)null, IsPaid = false },
-                new { OrderId = 2, EmployeeId = 5, TableId = 2, CreatedAt = orderCreated2, ClosedAt = (DateTime?)null, IsPaid = false }
-            );
+            // Ta bort seed-data för orders för en ren start
 
             // ------------ OrderItems ------------
-            modelBuilder.Entity<OrderItem>().HasData(
-                new { OrderItemId = 1, OrderId = 1, MenuItemId = 1, Quantity = 1 },
-                new { OrderItemId = 2, OrderId = 1, MenuItemId = 2, Quantity = 2 },
-                new { OrderItemId = 3, OrderId = 2, MenuItemId = 3, Quantity = 1 }
-            );
+            // Ta bort seed-data för orderitems
 
             // ------------ Bookings ------------
-            // Uppdatera Bookings:
-            modelBuilder.Entity<Booking>().HasData(
-                new
-                {
-                    BookingId = 1,
-                    CustomerId = 1,
-                    RestaurantId = 2,
-                    TableId = (int?)null,
-                    Date = new DateOnly(2025, 01, 02),
-                    TimeSlot = new TimeOnly(18, 0),
-                    NumberOfGuests = 2,
-                    Type = Booking.BookingType.Dinner,
-                    Delivery = (Booking.DeliveryService?)null,
-                    Status = Booking.BookingStatus.Bekräftad,
-                    SpecialRequests = (string?)null  // Nytt fält
-                },
-                new
-                {
-                    BookingId = 2,
-                    CustomerId = 2,
-                    RestaurantId = 1,
-                    TableId = (int?)null,
-                    Date = new DateOnly(2025, 01, 03),
-                    TimeSlot = new TimeOnly(19, 0),
-                    NumberOfGuests = 4,
-                    Type = Booking.BookingType.Dinner,
-                    Delivery = (Booking.DeliveryService?)null,
-                    Status = Booking.BookingStatus.Bekräftad,
-                    SpecialRequests = "Glutenfri kost"  // Nytt fält med exempel
-                }
-            );
-
-            // ------------ Logging ------------
-            modelBuilder.Entity<Logging>().HasData(
-                new { LoggingId = 1, EmployeeId = 4, DateTime = orderCreated1.AddMinutes(5), Module = Logging.LoggingModule.Order, Event = "Skapade Order #1" },
-                new { LoggingId = 2, EmployeeId = 5, DateTime = orderCreated2.AddMinutes(3), Module = Logging.LoggingModule.Booking, Event = "Bekräftade Booking #1" }
-            );
+            // Lämna tom för att servitörer skapar bokningar från scratch
         }
     }
 }

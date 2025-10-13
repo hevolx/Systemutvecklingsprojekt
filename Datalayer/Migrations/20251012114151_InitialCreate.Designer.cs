@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Datalayer.Migrations
 {
     [DbContext(typeof(RestoNationContext))]
-    [Migration("20251008111237_InitialCreate")]
+    [Migration("20251012114151_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -72,31 +72,6 @@ namespace Datalayer.Migrations
                     b.HasIndex("TableId");
 
                     b.ToTable("Bookings");
-
-                    b.HasData(
-                        new
-                        {
-                            BookingId = 1,
-                            CustomerId = 1,
-                            Date = new DateOnly(2025, 1, 2),
-                            NumberOfGuests = 2,
-                            RestaurantId = 2,
-                            Status = 0,
-                            TimeSlot = new TimeOnly(18, 0, 0),
-                            Type = 0
-                        },
-                        new
-                        {
-                            BookingId = 2,
-                            CustomerId = 2,
-                            Date = new DateOnly(2025, 1, 3),
-                            NumberOfGuests = 4,
-                            RestaurantId = 1,
-                            SpecialRequests = "Glutenfri kost",
-                            Status = 0,
-                            TimeSlot = new TimeOnly(19, 0, 0),
-                            Type = 0
-                        });
                 });
 
             modelBuilder.Entity("Entities.Model.Customer", b =>
@@ -326,24 +301,6 @@ namespace Datalayer.Migrations
                     b.HasIndex("EmployeeId1");
 
                     b.ToTable("Loggings");
-
-                    b.HasData(
-                        new
-                        {
-                            LoggingId = 1,
-                            DateTime = new DateTime(2025, 1, 1, 12, 5, 0, 0, DateTimeKind.Utc),
-                            EmployeeId = 4,
-                            Event = "Skapade Order #1",
-                            Module = 2
-                        },
-                        new
-                        {
-                            LoggingId = 2,
-                            DateTime = new DateTime(2025, 1, 1, 12, 13, 0, 0, DateTimeKind.Utc),
-                            EmployeeId = 5,
-                            Event = "Bekräftade Booking #1",
-                            Module = 3
-                        });
                 });
 
             modelBuilder.Entity("Entities.Model.MenuItem", b =>
@@ -516,24 +473,6 @@ namespace Datalayer.Migrations
                     b.HasIndex("TableId");
 
                     b.ToTable("Orders");
-
-                    b.HasData(
-                        new
-                        {
-                            OrderId = 1,
-                            CreatedAt = new DateTime(2025, 1, 1, 12, 0, 0, 0, DateTimeKind.Utc),
-                            EmployeeId = 4,
-                            IsPaid = false,
-                            TableId = 1
-                        },
-                        new
-                        {
-                            OrderId = 2,
-                            CreatedAt = new DateTime(2025, 1, 1, 12, 10, 0, 0, DateTimeKind.Utc),
-                            EmployeeId = 5,
-                            IsPaid = false,
-                            TableId = 2
-                        });
                 });
 
             modelBuilder.Entity("Entities.Model.OrderItem", b =>
@@ -560,29 +499,6 @@ namespace Datalayer.Migrations
                     b.HasIndex("OrderId");
 
                     b.ToTable("OrderItems");
-
-                    b.HasData(
-                        new
-                        {
-                            OrderItemId = 1,
-                            MenuItemId = 1,
-                            OrderId = 1,
-                            Quantity = 1
-                        },
-                        new
-                        {
-                            OrderItemId = 2,
-                            MenuItemId = 2,
-                            OrderId = 1,
-                            Quantity = 2
-                        },
-                        new
-                        {
-                            OrderItemId = 3,
-                            MenuItemId = 3,
-                            OrderId = 2,
-                            Quantity = 1
-                        });
                 });
 
             modelBuilder.Entity("Entities.Model.Region", b =>
@@ -799,9 +715,6 @@ namespace Datalayer.Migrations
                     b.Property<int>("RestaurantId")
                         .HasColumnType("int");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
-
                     b.HasKey("TableId");
 
                     b.HasIndex("RestaurantId");
@@ -815,8 +728,7 @@ namespace Datalayer.Migrations
                             GridColumn = 0,
                             GridRow = 0,
                             NumberOfSeats = 4,
-                            RestaurantId = 1,
-                            Status = 0
+                            RestaurantId = 1
                         },
                         new
                         {
@@ -824,17 +736,31 @@ namespace Datalayer.Migrations
                             GridColumn = 1,
                             GridRow = 0,
                             NumberOfSeats = 2,
-                            RestaurantId = 1,
-                            Status = 0
+                            RestaurantId = 1
                         },
                         new
                         {
                             TableId = 3,
+                            GridColumn = 1,
+                            GridRow = 3,
+                            NumberOfSeats = 6,
+                            RestaurantId = 1
+                        },
+                        new
+                        {
+                            TableId = 4,
+                            GridColumn = 2,
+                            GridRow = 1,
+                            NumberOfSeats = 8,
+                            RestaurantId = 1
+                        },
+                        new
+                        {
+                            TableId = 5,
                             GridColumn = 0,
                             GridRow = 1,
                             NumberOfSeats = 6,
-                            RestaurantId = 2,
-                            Status = 2
+                            RestaurantId = 2
                         });
                 });
 

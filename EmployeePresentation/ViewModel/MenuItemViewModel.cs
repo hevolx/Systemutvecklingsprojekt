@@ -14,6 +14,8 @@ namespace EmployeePresentation.ViewModel
         [ObservableProperty]
         private int quantity;
 
+        public event EventHandler? QuantityChanged;
+
         public MenuItemViewModel(MenuItem menuItem)
         {
             _menuItem = menuItem;
@@ -45,6 +47,9 @@ namespace EmployeePresentation.ViewModel
             OnPropertyChanged(nameof(TotalPrice));
             OnPropertyChanged(nameof(TotalPriceText));
             OnPropertyChanged(nameof(HasQuantity));
+            
+            // Meddela att quantity har ändrats
+            QuantityChanged?.Invoke(this, EventArgs.Empty);
         }
 
         public void IncrementQuantity()

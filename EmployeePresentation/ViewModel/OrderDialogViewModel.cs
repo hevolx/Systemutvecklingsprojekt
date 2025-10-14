@@ -30,6 +30,15 @@ namespace EmployeePresentation.ViewModel
         [ObservableProperty]
         private MenuItem.MenuItemCategory? selectedCategory = null;
 
+        [ObservableProperty]
+        private decimal totalAmount = 0;
+
+        [ObservableProperty]
+        private string totalAmountText = "Total: 0,00 kr";
+
+        [ObservableProperty]
+        private bool hasItems = false;
+
         public OrderDialogViewModel(DataLoaderService dataLoaderService, int tableId, int employeeId, Window dialogWindow)
         {
             _dataLoaderService = dataLoaderService;
@@ -41,10 +50,6 @@ namespace EmployeePresentation.ViewModel
         }
 
         public string TableInfo => $"Bord: {_tableId}";
-        
-        public decimal TotalAmount => MenuItems.Sum(m => m.TotalPrice);
-        public string TotalAmountText => $"Total: {TotalAmount:F2} kr";
-        public bool HasItems => MenuItems.Any(m => m.HasQuantity);
 
         private void LoadMenuItems()
         {
@@ -53,10 +58,16 @@ namespace EmployeePresentation.ViewModel
             MenuItems.Clear();
             foreach (var menuItem in allMenuItems.OrderBy(m => m.Category).ThenBy(m => m.Name))
             {
-                MenuItems.Add(new MenuItemViewModel(menuItem));
+                var menuItemVm = new MenuItemViewModel(menuItem);
+                
+                // Prenumerera på QuantityChanged event
+                menuItemVm.QuantityChanged += (sender, args) => UpdateTotals();
+                
+                MenuItems.Add(menuItemVm);
             }
 
             FilterMenuItems();
+            UpdateTotals();
         }
 
         partial void OnSearchTextChanged(string value)
@@ -95,14 +106,12 @@ namespace EmployeePresentation.ViewModel
         private void IncrementQuantity(MenuItemViewModel menuItemVm)
         {
             menuItemVm.IncrementQuantity();
-            UpdateTotals();
         }
 
         [RelayCommand]
         private void DecrementQuantity(MenuItemViewModel menuItemVm)
         {
             menuItemVm.DecrementQuantity();
-            UpdateTotals();
         }
 
         [RelayCommand]
@@ -168,9 +177,9 @@ namespace EmployeePresentation.ViewModel
 
         private void UpdateTotals()
         {
-            OnPropertyChanged(nameof(TotalAmount));
-            OnPropertyChanged(nameof(TotalAmountText));
-            OnPropertyChanged(nameof(HasItems));
+            TotalAmount = MenuItems.Sum(m => m.TotalPrice);
+            TotalAmountText = $"Total: {TotalAmount:F2} kr";
+            HasItems = MenuItems.Any(m => m.HasQuantity);
         }
     }
 }

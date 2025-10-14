@@ -404,7 +404,7 @@
                                                                 CommandParameter="{Binding}"/>
                                                         
                                                         <Button Grid.Column="1" 
-                                                                Content="Betala" 
+                                                                Content="Nota" 
                                                                 Background="#27AE60"
                                                                 Foreground="White"
                                                                 FontSize="10"

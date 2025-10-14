@@ -239,26 +239,34 @@ namespace EmployeePresentation.ViewModel
             if (activeTable == null)
                 return;
 
-            // Uppdatera bokningsstatus till Nota i databasen
-            bool success = _dataLoaderService._bookingController.UpdateBookingStatus(
-                activeTable.Booking.BookingId, 
-                Booking.BookingStatus.Nota);
+            // Öppna nota-dialog för att visa kvitto
+            var receiptDialog = new ReceiptDialog(activeTable.Table, activeTable.Booking);
+            var result = receiptDialog.ShowDialog();
 
-            if (success)
+            // Om användaren bekräftar betalningen
+            if (result == true)
             {
-                // Uppdatera lokal status
-                activeTable.Booking.Status = Booking.BookingStatus.Nota;
-                activeTable.Refresh();
+                // Uppdatera bokningsstatus till Nota i databasen
+                bool success = _dataLoaderService._bookingController.UpdateBookingStatus(
+                    activeTable.Booking.BookingId, 
+                    Booking.BookingStatus.Nota);
 
-                // Ta bort från aktiva bord
-                ActiveTables.Remove(activeTable);
-                OnPropertyChanged(nameof(HasNoActiveTables));
+                if (success)
+                {
+                    // Uppdatera lokal status
+                    activeTable.Booking.Status = Booking.BookingStatus.Nota;
+                    activeTable.Refresh();
 
-                // Uppdatera bordskartan
-                RefreshTableMap();
+                    // Ta bort från aktiva bord
+                    ActiveTables.Remove(activeTable);
+                    OnPropertyChanged(nameof(HasNoActiveTables));
 
-                // TODO: Hantera betalning via OrderController
-                // Markera order som betald
+                    // Uppdatera bordskartan
+                    RefreshTableMap();
+
+                    // TODO: Hantera betalning via OrderController
+                    // Markera order som betald
+                }
             }
         }
 

@@ -138,8 +138,54 @@ namespace EmployeePresentation.ViewModel
             if (activeTable == null)
                 return;
 
-            // TODO: Öppna dialog eller navigera till bokningsuppdatering
-            // Detta kan öppna BookingPanel i redigeringsläge
+            // Hämta bokningen utan tracking för att undvika EF-konflikter
+            var booking = _dataLoaderService._bookingController.GetBookingNoTracking(activeTable.Booking.BookingId);
+            if (booking == null)
+            {
+                // Visa felmeddelande om bokningen inte hittas
+                return;
+            }
+
+            // Hämta kunden utan tracking för att undvika EF-konflikter
+            var customer = _dataLoaderService._customerController.GetCustomerNoTracking(booking.CustomerId);
+            if (customer == null)
+            {
+                // Visa felmeddelande om kunden inte hittas
+                return;
+            }
+
+            // Skapa ViewModel för dialogen
+            var dialogViewModel = new UpdateBookingDialogViewModel(
+                _dataLoaderService,
+                booking,
+                customer);
+
+            // Öppna dialogen
+            var dialog = new View.Dialogs.UpdateBookingDialog(dialogViewModel);
+            bool? result = dialog.ShowDialog();
+
+            // Om användaren sparat ändringar, uppdatera UI
+            if (result == true)
+            {
+                // Hämta den uppdaterade bokningen från databasen MED Customer och Table
+                var updatedBooking = _dataLoaderService._bookingController.GetBookingWithCustomer(activeTable.Booking.BookingId);
+                
+                if (updatedBooking != null)
+                {
+                    // Uppdatera ActiveTableViewModel med den nya bokningen
+                    // Detta triggar automatiskt Refresh() i ActiveTableViewModel
+                    activeTable.Booking = updatedBooking;
+                    
+                    // Uppdatera Table om det har ändrats
+                    if (updatedBooking.Table != null)
+                    {
+                        activeTable.Table = updatedBooking.Table;
+                    }
+                }
+
+                // Uppdatera bordskartan (detta laddar om alla bord från databasen)
+                RefreshTableMap();
+            }
         }
 
         /// <summary>

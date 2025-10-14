@@ -11,7 +11,6 @@ namespace Businesslayer.Controller
     public class CustomerController
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly ICustomerRepository _customerRepository;
 
         /// <summary>
         /// Konstruktor som skapar en ny UnitOfWork-instans
@@ -19,7 +18,6 @@ namespace Businesslayer.Controller
         public CustomerController()
         {
             _unitOfWork = new UnitOfWork();
-            _customerRepository = _unitOfWork.Customers;
         }
 
         /// <summary>
@@ -33,7 +31,7 @@ namespace Businesslayer.Controller
             
             
 
-            _customerRepository.Add(newCustomer);
+            _unitOfWork.Customers.Add(newCustomer);
             _unitOfWork.Save();
         }
 
@@ -42,7 +40,16 @@ namespace Businesslayer.Controller
         /// </summary>
         public Customer? GetCustomer(int customerId)
         {
-            return _customerRepository.Get(customerId);
+            return _unitOfWork.Customers.Get(customerId);
+        }
+
+        /// <summary>
+        /// Hämtar en kund utan EF tracking (för uppdateringar)
+        /// </summary>
+        public Customer? GetCustomerNoTracking(int customerId)
+        {
+            var customers = _unitOfWork.Customers.Find(c => c.CustomerId == customerId);
+            return customers.FirstOrDefault();
         }
 
         /// <summary>
@@ -50,7 +57,7 @@ namespace Businesslayer.Controller
         /// </summary>
         public IEnumerable<Customer> GetAllCustomers()
         {
-            return _customerRepository.GetAll();
+            return _unitOfWork.Customers.GetAll();
         }
 
         /// <summary>
@@ -58,7 +65,7 @@ namespace Businesslayer.Controller
         /// </summary>
         public IEnumerable<Customer> GetCustomersByRestaurant(int restaurantId)
         {
-            return _customerRepository.Find(c => c.RestaurantId == restaurantId);
+            return _unitOfWork.Customers.Find(c => c.RestaurantId == restaurantId);
         }
 
         /// <summary>
@@ -66,7 +73,7 @@ namespace Businesslayer.Controller
         /// </summary>
         public Customer? FindCustomerByPhoneNumber(string phoneNumber)
         {
-            IEnumerable<Customer> customers = _customerRepository.Find(c => c.PhoneNumber == phoneNumber);
+            IEnumerable<Customer> customers = _unitOfWork.Customers.Find(c => c.PhoneNumber == phoneNumber);
             
             // Returnera första kunden eller null
             foreach (Customer customer in customers)
@@ -75,6 +82,18 @@ namespace Businesslayer.Controller
             }
             
             return null;
+        }
+
+        /// <summary>
+        /// Uppdaterar en befintlig kund (UPDATE)
+        /// </summary>
+        public void UpdateCustomer(Customer? customer)
+        {
+            if (customer == null)
+                return;
+
+            _unitOfWork.Customers.Update(customer);
+            _unitOfWork.Save();
         }
     }
 }

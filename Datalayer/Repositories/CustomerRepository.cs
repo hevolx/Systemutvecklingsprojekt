@@ -14,5 +14,9 @@ namespace Datalayer.Repositories
             : base(context)
         {
         }
+        public void Update(Customer customer)
+        {
+            Context.Customers.Update(customer);
+        }
     }
 }

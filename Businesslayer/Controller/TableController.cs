@@ -29,6 +29,22 @@ namespace Businesslayer.Controller
         }
 
         /// <summary>
+        /// Hämtar alla bord för en restaurang (alias för GetTablesByRestaurant)
+        /// </summary>
+        public IEnumerable<Table> GetTablesByRestaurantId(int restaurantId)
+        {
+            return _unitOfWork.Tables.GetTablesByRestaurant(restaurantId);
+        }
+
+        /// <summary>
+        /// Hämtar ett specifikt bord baserat på ID
+        /// </summary>
+        public Table? GetTable(int tableId)
+        {
+            return _unitOfWork.Tables.Get(tableId);
+        }
+
+        /// <summary>
         /// Uppdaterar bordpositioner och sparar till databasen
         /// </summary>
         public void UpdateTablePositions(IEnumerable<Table> tables)

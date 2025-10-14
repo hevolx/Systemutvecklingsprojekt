@@ -56,6 +56,23 @@ namespace Businesslayer.Controller
         }
 
         /// <summary>
+        /// Hämtar en bokning utan EF tracking (för uppdateringar)
+        /// </summary>
+        public Booking? GetBookingNoTracking(int bookingId)
+        {
+            return _unitOfWork.Bookings.GetNoTracking(bookingId);
+        }
+
+        /// <summary>
+        /// Hämtar en bokning med Customer och Table inkluderade
+        /// </summary>
+        public Booking? GetBookingWithCustomer(int bookingId)
+        {
+            return _unitOfWork.Bookings.GetWithCustomer(bookingId);
+        }
+        
+
+        /// <summary>
         /// Hämtar alla bokningar för en restaurang på ett specifikt datum (READ)
         /// </summary>
         public IEnumerable<Booking> GetBookingsByRestaurantAndDate(int restaurantId, DateOnly date)
@@ -127,6 +144,7 @@ namespace Businesslayer.Controller
 
         /// <summary>
         /// Kontrollerar om ett bord är tillgängligt under en viss tidsperiod
+        /// En bokning blockerar endast tider som BÖRJAR inom dess 2-timmars fönster
         /// </summary>
         private bool IsTableAvailable(int tableId, DateOnly date, TimeOnly startTime, TimeOnly endTime)
         {
@@ -137,19 +155,17 @@ namespace Businesslayer.Controller
                      b.Status != Booking.BookingStatus.Avbokad
             );
 
-            // Kontrollera om någon bokning överlappar med den nya tiden
+            // Kontrollera om någon bokning blockerar den nya tiden
             foreach (Booking booking in existingBookings)
             {
                 TimeOnly bookingStart = booking.TimeSlot;
                 TimeOnly bookingEnd = booking.TimeSlot.AddHours(2);
 
-                // Kontrollera överlappning
-                // En överlappning sker om:
-                // - Nya bokningens starttid är innan befintlig bokning slutar OCH
-                // - Nya bokningens sluttid är efter befintlig bokning börjar
-                bool overlaps = startTime < bookingEnd && endTime > bookingStart;
+                // Konflikt sker endast om den nya bokningen BÖRJAR inom den befintliga bokningens tidsperiod
+                // Detta tillåter bokningar som slutar strax innan eller precis när en ny börjar
+                bool startsWithinBooking = startTime >= bookingStart && startTime < bookingEnd;
                 
-                if (overlaps)
+                if (startsWithinBooking)
                 {
                     return false; // Bordet är upptaget
                 }

@@ -360,6 +360,12 @@ namespace EmployeePresentation.ViewModel
             _tableMapViewModel.RefreshAfterBooking();
             RefreshAllTables();
             RefreshActiveTables();
+            
+            // Återställ tidsslot-filtrering efter uppdatering
+            if (SelectedTimeSlot != null)
+            {
+                FilterTablesByTimeSlot();
+            }
         }
 
         /// <summary>
@@ -381,7 +387,17 @@ namespace EmployeePresentation.ViewModel
             _allTables.Clear();
             foreach (var table in _tableMapViewModel.Tables)
             {
-                _allTables.Add(new TableViewModel(table));
+                var tableVm = new TableViewModel(table);
+                _allTables.Add(tableVm);
+            }
+            
+            // Om ingen tidsslot är vald, säkerställ att alla bord är i grundläge
+            if (SelectedTimeSlot == null)
+            {
+                foreach (var tableVm in _allTables)
+                {
+                    tableVm.Refresh(); // Återställer IsAvailableForSlot till null
+                }
             }
         }
 
@@ -584,20 +600,39 @@ namespace EmployeePresentation.ViewModel
 
         /// <summary>
         /// Kontrollerar om ett bord är tillgängligt vid en viss tid
+        /// En bokning blockerar endast tider som BÖRJAR inom dess 2-timmars fönster
         /// </summary>
         private bool IsTableAvailableAtTime(Table table, DateOnly date, TimeOnly startTime, TimeOnly endTime)
         {
             // Kontrollera om det finns några bokningar för detta bord vid den tiden
             // Bokningar med status Bokat, Anlände eller Nota blockerar bordet
-            var conflictingBookings = table.Bookings?
+            var relevantBookings = table.Bookings?
                 .Where(b => b.Date == date &&
                            (b.Status == Booking.BookingStatus.Bokat ||
                             b.Status == Booking.BookingStatus.Anlände ||
-                            b.Status == Booking.BookingStatus.Nota) &&
-                           !(b.TimeSlot.AddHours(2) <= startTime || b.TimeSlot >= endTime))
+                            b.Status == Booking.BookingStatus.Nota))
                 .ToList();
 
-            return conflictingBookings == null || !conflictingBookings.Any();
+            if (relevantBookings == null || !relevantBookings.Any())
+                return true;
+
+            // Kontrollera varje bokning för konflikt
+            foreach (var booking in relevantBookings)
+            {
+                TimeOnly bookingStart = booking.TimeSlot;
+                TimeOnly bookingEnd = booking.TimeSlot.AddHours(2);
+
+                // Konflikt sker endast om den nya bokningen BÖRJAR inom den befintliga bokningens tidsperiod
+                // Detta tillåter bokningar som slutar strax innan eller precis när en ny börjar
+                bool startsWithinBooking = startTime >= bookingStart && startTime < bookingEnd;
+
+                if (startsWithinBooking)
+                {
+                    return false; // Konflikt hittad
+                }
+            }
+
+            return true; // Ingen konflikt
         }
     }
 }

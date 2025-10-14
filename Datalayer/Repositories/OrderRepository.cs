@@ -1,5 +1,6 @@
 ﻿using Datalayer.Repositories.Interfaces;
 using Entities.Model;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,6 +16,19 @@ namespace Datalayer.Repositories
         {
         }
 
+        /// <summary>
+        /// Hämtar alla orders med inkluderade relationer för statistik
+        /// </summary>
+        public IQueryable<Order> GetAllWithRelations()
+        {
+            return Context.Orders
+                .Include(o => o.Table)
+                .Include(o => o.Employee)  // Lägg till Employee för servitörsstatistik
+                .Include(o => o.OrderItems)
+                    .ThenInclude(oi => oi.MenuItem)
+                .AsQueryable();
+        }
+        
         /// <summary>
         /// Hämtar alla obetalda orders för ett specifikt bord
         /// Följer Information Expert (GRASP) - Repository vet hur man hämtar data från databasen

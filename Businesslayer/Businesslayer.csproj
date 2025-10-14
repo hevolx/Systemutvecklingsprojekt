@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Folder Include="Controllers\Interfaces\" />
     <Folder Include="Services\" />
   </ItemGroup>
 

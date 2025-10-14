@@ -17,6 +17,9 @@ namespace EmployeePresentation.ViewModel
         [ObservableProperty]
         private decimal totalAmount;
 
+        [ObservableProperty]
+        private string paymentMethod = "Kort"; // Standard: Betala med kort
+
         public ReceiptDialogViewModel(Table table, Booking booking)
         {
             _table = table;
@@ -30,6 +33,21 @@ namespace EmployeePresentation.ViewModel
         public string CustomerName => _booking.Customer?.FullName ?? "Okänd kund";
         public string GuestCount => $"{_booking.NumberOfGuests} {(_booking.NumberOfGuests == 1 ? "gäst" : "gäster")}";
         public string TotalAmountText => $"Total: {TotalAmount:F2} kr";
+
+        /// <summary>
+        /// Kontrollerar om kunden är lojalitetsmedlem
+        /// </summary>
+        public bool IsLoyaltyMember => _booking.Customer?.IsLoyaltyMember ?? false;
+
+        /// <summary>
+        /// Betalningsmetod är "Poäng"
+        /// </summary>
+        public bool IsPayingWithPoints => PaymentMethod == "Poäng";
+
+        /// <summary>
+        /// Betalningsmetod är "Kort"
+        /// </summary>
+        public bool IsPayingWithCard => PaymentMethod == "Kort";
 
         /// <summary>
         /// Laddar alla orderitems från bordets obetalda orders
@@ -51,6 +69,28 @@ namespace EmployeePresentation.ViewModel
 
             TotalAmount = unpaidOrders.Sum(o => o.TotalAmount);
             OnPropertyChanged(nameof(TotalAmountText));
+        }
+
+        /// <summary>
+        /// Välj betalningsmetod: Poäng
+        /// </summary>
+        [RelayCommand]
+        private void SelectPaymentPoints()
+        {
+            PaymentMethod = "Poäng";
+            OnPropertyChanged(nameof(IsPayingWithPoints));
+            OnPropertyChanged(nameof(IsPayingWithCard));
+        }
+
+        /// <summary>
+        /// Välj betalningsmetod: Kort
+        /// </summary>
+        [RelayCommand]
+        private void SelectPaymentCard()
+        {
+            PaymentMethod = "Kort";
+            OnPropertyChanged(nameof(IsPayingWithPoints));
+            OnPropertyChanged(nameof(IsPayingWithCard));
         }
 
         /// <summary>

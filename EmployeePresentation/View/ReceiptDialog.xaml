@@ -5,11 +5,15 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
         Title="Nota" 
-        Height="600" 
+        Height="700" 
         Width="500"
         WindowStartupLocation="CenterScreen"
         Background="#F5F5F5"
         ResizeMode="NoResize">
+    
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+    </Window.Resources>
     
     <Grid Margin="20">
         <Grid.RowDefinitions>
@@ -17,6 +21,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
@@ -168,8 +173,93 @@
                        HorizontalAlignment="Right"/>
         </Border>
 
+        <!-- Betalningsmetoder -->
+        <Border Grid.Row="5" 
+                Background="White" 
+                Padding="15"
+                CornerRadius="8"
+                BorderBrush="#E0E0E0"
+                BorderThickness="1"
+                Margin="0,0,0,15">
+            <StackPanel>
+                <TextBlock Text="V&#228;lj betalningsmetod:" 
+                           FontSize="14" 
+                           FontWeight="Bold"
+                           Foreground="#2C3E50"
+                           Margin="0,0,0,10"/>
+                
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <!-- Betala med poang (endast synlig for lojalitetsmedlemmar) -->
+                    <Button Grid.Column="0" 
+                            Content="Betala med po&#228;ng" 
+                            Command="{Binding SelectPaymentPointsCommand}"
+                            Height="50"
+                            Margin="0,0,5,0"
+                            FontSize="14"
+                            FontWeight="SemiBold"
+                            BorderThickness="2"
+                            Cursor="Hand"
+                            Visibility="{Binding IsLoyaltyMember, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Background" Value="White"/>
+                                <Setter Property="Foreground" Value="#F39C12"/>
+                                <Setter Property="BorderBrush" Value="#F39C12"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPayingWithPoints}" Value="True">
+                                        <Setter Property="Background" Value="#F39C12"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                        <Setter Property="BorderBrush" Value="#F39C12"/>
+                                    </DataTrigger>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#F39C12"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    
+                    <!-- Betala med kort -->
+                    <Button Grid.Column="1" 
+                            Content="Betala med kort" 
+                            Command="{Binding SelectPaymentCardCommand}"
+                            Height="50"
+                            Margin="5,0,0,0"
+                            FontSize="14"
+                            FontWeight="SemiBold"
+                            BorderThickness="2"
+                            Cursor="Hand">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Background" Value="White"/>
+                                <Setter Property="Foreground" Value="#3498DB"/>
+                                <Setter Property="BorderBrush" Value="#3498DB"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPayingWithCard}" Value="True">
+                                        <Setter Property="Background" Value="#3498DB"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                        <Setter Property="BorderBrush" Value="#3498DB"/>
+                                    </DataTrigger>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#3498DB"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </Grid>
+            </StackPanel>
+        </Border>
+
         <!-- Knappar -->
-        <StackPanel Grid.Row="5" 
+        <StackPanel Grid.Row="6" 
                     Orientation="Horizontal" 
                     HorizontalAlignment="Center">
             <Button Content="Avbryt" 

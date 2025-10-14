@@ -246,6 +246,13 @@ namespace EmployeePresentation.ViewModel
             // Om användaren bekräftar betalningen
             if (result == true)
             {
+                // Hämta vald betalningsmetod
+                string paymentMethod = receiptDialog.PaymentMethod;
+
+                // TODO: Hantera betalning baserat på vald metod
+                // Om "Poäng" - lägg till lojalitetspoäng till kunden
+                // Om "Kort" - standardbetalning
+
                 // Uppdatera bokningsstatus till Nota i databasen
                 bool success = _dataLoaderService._bookingController.UpdateBookingStatus(
                     activeTable.Booking.BookingId, 
@@ -264,8 +271,7 @@ namespace EmployeePresentation.ViewModel
                     // Uppdatera bordskartan
                     RefreshTableMap();
 
-                    // TODO: Hantera betalning via OrderController
-                    // Markera order som betald
+                    // TODO: Markera order som betald
                 }
             }
         }

@@ -18,6 +18,11 @@ namespace EmployeePresentation.View
             DataContext = _viewModel;
         }
 
+        /// <summary>
+        /// Hämtar vald betalningsmetod
+        /// </summary>
+        public string PaymentMethod => _viewModel.PaymentMethod;
+
         protected override void OnContentRendered(System.EventArgs e)
         {
             base.OnContentRendered(e);

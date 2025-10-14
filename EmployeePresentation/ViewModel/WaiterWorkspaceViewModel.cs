@@ -133,6 +133,9 @@ namespace EmployeePresentation.ViewModel
 
             // Koppla TableStatusViewModel till BookingPanelViewModel för att möjliggöra bordskarta-refresh
             TableStatusViewModel.SetBookingPanelViewModel(BookingPanelViewModel);
+            
+            // Sätt aktuell employee för orders
+            TableStatusViewModel.SetCurrentEmployee(waiter.EmployeeId);
 
             // Prenumerera på restaurangändring
             BookingPanelViewModel.RestaurantChanged += OnRestaurantChanged;

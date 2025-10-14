@@ -68,5 +68,120 @@ namespace Businesslayer.Controller
 
             return tableOrders;
         }
+
+        /// <summary>
+        /// Skapar en ny order för ett bord och en specifik bokning
+        /// </summary>
+        public Order CreateOrder(int tableId, int employeeId, int? bookingId = null)
+        {
+            var order = new Order
+            {
+                TableId = tableId,
+                EmployeeId = employeeId,
+                BookingId = bookingId,
+                CreatedAt = DateTime.Now,
+                IsPaid = false
+            };
+
+            _unitOfWork.Orders.Add(order);
+            _unitOfWork.Save();
+            
+            return order;
+        }
+
+        /// <summary>
+        /// Lägger till ett orderitem till en befintlig order
+        /// </summary>
+        public void AddOrderItem(int orderId, int menuItemId, int quantity)
+        {
+            var order = _unitOfWork.Orders.Get(orderId);
+            if (order == null)
+                throw new ArgumentException($"Order with ID {orderId} not found");
+
+            var menuItem = _unitOfWork.MenuItems.Get(menuItemId);
+            if (menuItem == null)
+                throw new ArgumentException($"MenuItem with ID {menuItemId} not found");
+
+            // Kontrollera om orderitem redan finns, isåfall öka quantity
+            var existingItem = order.OrderItems.FirstOrDefault(oi => oi.MenuItemId == menuItemId);
+            if (existingItem != null)
+            {
+                existingItem.Quantity += quantity;
+            }
+            else
+            {
+                var orderItem = new OrderItem
+                {
+                    OrderId = orderId,
+                    MenuItemId = menuItemId,
+                    Quantity = quantity,
+                    MenuItem = menuItem
+                };
+                _unitOfWork.OrderItems.Add(orderItem);
+            }
+
+            _unitOfWork.Save();
+        }
+
+        /// <summary>
+        /// Hämtar eller skapar en aktiv (obetald) order för ett bord och bokning
+        /// </summary>
+        public Order GetOrCreateActiveOrder(int tableId, int employeeId, int? bookingId = null)
+        {
+            // Försök hitta en obetald order för denna bokning
+            var activeOrder = GetUnpaidOrdersByTable(tableId)
+                .FirstOrDefault(o => o.BookingId == bookingId);
+            
+            if (activeOrder != null)
+                return activeOrder;
+
+            return CreateOrder(tableId, employeeId, bookingId);
+        }
+
+        /// <summary>
+        /// Hämtar alla menuitems
+        /// </summary>
+        public IEnumerable<MenuItem> GetAllMenuItems()
+        {
+            return _unitOfWork.MenuItems.GetAll();
+        }
+
+        /// <summary>
+        /// Markerar en order som betald
+        /// </summary>
+        public bool MarkOrderAsPaid(int orderId)
+        {
+            var order = _unitOfWork.Orders.Get(orderId);
+            if (order == null)
+                return false;
+
+            order.IsPaid = true;
+            order.ClosedAt = DateTime.Now;
+            _unitOfWork.Save();
+            
+            return true;
+        }
+
+        /// <summary>
+        /// Markerar alla obetalda orders för en specifik bokning som betalda
+        /// </summary>
+        public bool MarkBookingOrdersAsPaid(int bookingId)
+        {
+            var bookingOrders = _unitOfWork.Orders
+                .Find(o => o.BookingId == bookingId && !o.IsPaid)
+                .ToList();
+
+            if (!bookingOrders.Any())
+                return false;
+
+            foreach (var order in bookingOrders)
+            {
+                order.IsPaid = true;
+                order.ClosedAt = DateTime.Now;
+            }
+
+            _unitOfWork.Save();
+            return true;
+        }
     }
 }

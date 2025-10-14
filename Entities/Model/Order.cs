@@ -16,6 +16,10 @@ namespace Entities.Model
         public int TableId { get; set; }
         public Table Table { get; set; } = null!;
 
+        // * -> 1 (många Orders per Booking) - NY RELATION
+        public int? BookingId { get; set; }
+        public Booking? Booking { get; set; }
+
         // 1 -> * (Order har många OrderItems)
         public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
 

@@ -22,6 +22,9 @@ namespace Entities.Model
         public int? TableId { get; set; }
         public Table? Table { get; set; }
 
+        // 1 -> * (en Booking kan ha flera Orders)
+        public ICollection<Order> Orders { get; set; } = new List<Order>();
+
         public required DateOnly Date { get; set; }
 
         /// <summary>

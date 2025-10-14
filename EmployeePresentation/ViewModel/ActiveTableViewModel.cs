@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Entities.Model;
 using System.Windows.Media;
+using System.Linq;
 
 namespace EmployeePresentation.ViewModel
 {
@@ -137,6 +138,55 @@ namespace EmployeePresentation.ViewModel
         
         public bool IsStatusArrived => _booking.Status == Booking.BookingStatus.Anlände;
 
+        /// <summary>
+        /// Hämtar alla obetalda orders för bordet och denna specifika bokning
+        /// </summary>
+        private IEnumerable<Order> GetUnpaidOrders()
+        {
+            return _table.Orders?.Where(o => !o.IsPaid && o.BookingId == _booking.BookingId) 
+                ?? Enumerable.Empty<Order>();
+        }
+
+        /// <summary>
+        /// Totalsumma för alla obetalda orders
+        /// </summary>
+        public decimal TotalOrderAmount
+        {
+            get
+            {
+                var unpaidOrders = GetUnpaidOrders();
+                return unpaidOrders.Sum(o => o.TotalAmount);
+            }
+        }
+
+        /// <summary>
+        /// Formaterad totalsumma som text
+        /// </summary>
+        public string TotalOrderAmountText => $"Total: {TotalOrderAmount:F2} kr";
+
+        /// <summary>
+        /// Kontrollerar om bordet har någon order
+        /// </summary>
+        public bool HasOrders => GetUnpaidOrders().Any();
+
+        /// <summary>
+        /// Kontrollerar om bordet inte har någon order
+        /// </summary>
+        public bool HasNoOrders => !HasOrders;
+
+        /// <summary>
+        /// Lista över alla orderitems från alla obetalda orders
+        /// </summary>
+        public IEnumerable<OrderItemViewModel> OrderItems
+        {
+            get
+            {
+                var unpaidOrders = GetUnpaidOrders();
+                var allOrderItems = unpaidOrders.SelectMany(o => o.OrderItems);
+                return allOrderItems.Select(oi => new OrderItemViewModel(oi));
+            }
+        }
+
         // ============ EXPANDERAD VY - Stadie 3: Nota ============
         
         public bool IsStatusCompleted => _booking.Status == Booking.BookingStatus.Nota;
@@ -162,6 +212,13 @@ namespace EmployeePresentation.ViewModel
             OnPropertyChanged(nameof(LoyaltyLevelColor));
             OnPropertyChanged(nameof(HasSpecialRequests));
             OnPropertyChanged(nameof(SpecialRequestsText));
+            
+            // Nya properties för Stadie 2
+            OnPropertyChanged(nameof(TotalOrderAmount));
+            OnPropertyChanged(nameof(TotalOrderAmountText));
+            OnPropertyChanged(nameof(HasOrders));
+            OnPropertyChanged(nameof(HasNoOrders));
+            OnPropertyChanged(nameof(OrderItems));
         }
     }
 }

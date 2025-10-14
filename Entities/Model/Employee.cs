@@ -51,5 +51,8 @@ namespace Entities.Model
         // Employee has many Loggings 1..* <-> Logging has one Employee 1..1, ska kunna vara nullable då en anställd kan ha inga loggar.
         public ICollection<Logging>? Loggings { get; set; }
 
+        // Employee has many Bookings 1..* <-> Booking has one Employee 0..1, ska kunna vara nullable då en anställd kan ha inga bokningar.
+        public ICollection<Booking>? Bookings { get; set; }
+
     }
 }

@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Datalayer.Migrations
 {
     [DbContext(typeof(RestoNationContext))]
-    [Migration("20251014121306_InitialCreate")]
+    [Migration("20251014122812_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -42,6 +42,9 @@ namespace Datalayer.Migrations
                     b.Property<int?>("Delivery")
                         .HasColumnType("int");
 
+                    b.Property<int?>("EmployeeId")
+                        .HasColumnType("int");
+
                     b.Property<int>("NumberOfGuests")
                         .HasColumnType("int");
 
@@ -66,6 +69,8 @@ namespace Datalayer.Migrations
                     b.HasKey("BookingId");
 
                     b.HasIndex("CustomerId");
+
+                    b.HasIndex("EmployeeId");
 
                     b.HasIndex("RestaurantId");
 
@@ -266,6 +271,19 @@ namespace Datalayer.Migrations
                             PasswordSalt = new byte[] { 6, 211, 45, 97, 150, 56, 82, 179, 162, 118, 151, 33, 221, 219, 6, 205 },
                             PhoneNumber = "0723010845",
                             RestaurantId = 2
+                        },
+                        new
+                        {
+                            EmployeeId = 7,
+                            CanManageEmployees = false,
+                            Email = "sam@restonation.se",
+                            EmployeeType = "Waiter",
+                            FirstName = "Sam",
+                            LastName = "Airey",
+                            PasswordHash = new byte[] { 86, 121, 65, 31, 159, 20, 232, 194, 183, 112, 42, 121, 111, 87, 122, 125, 19, 70, 230, 36, 10, 53, 118, 210, 5, 72, 18, 161, 226, 132, 134, 218 },
+                            PasswordSalt = new byte[] { 6, 211, 45, 97, 150, 56, 82, 179, 162, 118, 151, 33, 221, 219, 6, 205 },
+                            PhoneNumber = "0723290787",
+                            RestaurantId = 2
                         });
                 });
 
@@ -280,7 +298,7 @@ namespace Datalayer.Migrations
                     b.Property<DateTime>("DateTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("EmployeeId")
+                    b.Property<int?>("EmployeeId")
                         .HasColumnType("int");
 
                     b.Property<int?>("EmployeeId1")
@@ -313,6 +331,9 @@ namespace Datalayer.Migrations
                     b.Property<int>("Category")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsAlcoholic")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -332,6 +353,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 1,
                             Category = 0,
+                            IsAlcoholic = false,
                             Name = "Grillad lax med citronpotatis",
                             Price = 179.00m,
                             VAT = 12.00m
@@ -340,6 +362,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 2,
                             Category = 0,
+                            IsAlcoholic = false,
                             Name = "Renskavsgryta med kantareller",
                             Price = 189.00m,
                             VAT = 12.00m
@@ -348,6 +371,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 3,
                             Category = 0,
+                            IsAlcoholic = false,
                             Name = "Vegetarisk lasagne",
                             Price = 165.00m,
                             VAT = 12.00m
@@ -356,6 +380,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 4,
                             Category = 0,
+                            IsAlcoholic = false,
                             Name = "Biff Tartar med pommes",
                             Price = 189.00m,
                             VAT = 12.00m
@@ -364,6 +389,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 5,
                             Category = 0,
+                            IsAlcoholic = false,
                             Name = "Ryggbiff med pom chatue",
                             Price = 189.00m,
                             VAT = 12.00m
@@ -372,6 +398,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 6,
                             Category = 1,
+                            IsAlcoholic = false,
                             Name = "Köttbullar med potatismos",
                             Price = 115.00m,
                             VAT = 12.00m
@@ -380,6 +407,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 7,
                             Category = 1,
+                            IsAlcoholic = false,
                             Name = "Fiskgratäng med dillsås",
                             Price = 115.00m,
                             VAT = 12.00m
@@ -388,6 +416,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 8,
                             Category = 1,
+                            IsAlcoholic = false,
                             Name = "Ärtsoppa och pannkakor",
                             Price = 115.00m,
                             VAT = 12.00m
@@ -396,6 +425,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 9,
                             Category = 1,
+                            IsAlcoholic = false,
                             Name = "Fläsk med löksås",
                             Price = 115.00m,
                             VAT = 12.00m
@@ -404,6 +434,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 10,
                             Category = 1,
+                            IsAlcoholic = false,
                             Name = "Fläskkarré och potatis",
                             Price = 115.00m,
                             VAT = 12.00m
@@ -412,6 +443,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 11,
                             Category = 2,
+                            IsAlcoholic = false,
                             Name = "Läsk 33cl",
                             Price = 25.00m,
                             VAT = 12.00m
@@ -420,6 +452,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 12,
                             Category = 2,
+                            IsAlcoholic = false,
                             Name = "Kaffe/te",
                             Price = 20.00m,
                             VAT = 12.00m
@@ -428,6 +461,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 13,
                             Category = 2,
+                            IsAlcoholic = true,
                             Name = "Husets vin (glas)",
                             Price = 65.00m,
                             VAT = 25.00m
@@ -436,6 +470,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 14,
                             Category = 2,
+                            IsAlcoholic = true,
                             Name = "Öl (tap)",
                             Price = 55.00m,
                             VAT = 25.00m
@@ -804,6 +839,11 @@ namespace Datalayer.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Entities.Model.Employee", "Employee")
+                        .WithMany("Bookings")
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Entities.Model.Restaurant", "Restaurant")
                         .WithMany("Bookings")
                         .HasForeignKey("RestaurantId")
@@ -816,6 +856,8 @@ namespace Datalayer.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Customer");
+
+                    b.Navigation("Employee");
 
                     b.Navigation("Restaurant");
 
@@ -849,8 +891,7 @@ namespace Datalayer.Migrations
                     b.HasOne("Entities.Model.Employee", "Employee")
                         .WithMany()
                         .HasForeignKey("EmployeeId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Entities.Model.Employee", null)
                         .WithMany("Loggings")
@@ -956,6 +997,8 @@ namespace Datalayer.Migrations
 
             modelBuilder.Entity("Entities.Model.Employee", b =>
                 {
+                    b.Navigation("Bookings");
+
                     b.Navigation("Loggings");
                 });
 

@@ -73,68 +73,6 @@ namespace Datalayer.Migrations
 
                     b.HasIndex("TableId");
 
-                    b.HasData(
-                        new
-                        {
-                            BookingId = 1,
-                            CustomerId = 1,
-                            Date = new DateOnly(2025, 10, 2),
-                            EmployeeId = 7,
-                            NumberOfGuests = 2,
-                            RestaurantId = 2,
-                            Type = 0
-                        },
-                        new
-                        {
-                            BookingId = 2,
-                            CustomerId = 2,
-                            Date = new DateOnly(2025, 1, 3),
-                            EmployeeId = 5,
-                            NumberOfGuests = 4,
-                            RestaurantId = 1,
-                            Type = 0
-                        },
-                        new
-                        {
-                            BookingId = 3,
-                            CustomerId = 1,
-                            Date = new DateOnly(2025, 1, 5),
-                            EmployeeId = 4,
-                            NumberOfGuests = 3,
-                            RestaurantId = 1,
-                            Type = 0
-                        },
-                        new
-                        {
-                            BookingId = 4,
-                            CustomerId = 2,
-                            Date = new DateOnly(2025, 1, 7),
-                            Delivery = 0,
-                            EmployeeId = 5,
-                            NumberOfGuests = 2,
-                            RestaurantId = 1,
-                            Type = 1
-                        },
-                        new
-                        {
-                            BookingId = 5,
-                            CustomerId = 1,
-                            Date = new DateOnly(2025, 1, 10),
-                            EmployeeId = 4,
-                            NumberOfGuests = 6,
-                            RestaurantId = 1,
-                            Type = 0
-                        },
-                        new
-                        {
-                            BookingId = 6,
-                            CustomerId = 2,
-                            Date = new DateOnly(2025, 10, 6),
-                            EmployeeId = 7,
-                            NumberOfGuests = 4,
-                            RestaurantId = 2,
-                            Type = 0
-                        });
                     b.ToTable("Bookings");
                 });
 
@@ -357,7 +295,7 @@ namespace Datalayer.Migrations
                     b.Property<DateTime>("DateTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("EmployeeId")
+                    b.Property<int?>("EmployeeId")
                         .HasColumnType("int");
 
                     b.Property<int?>("EmployeeId1")
@@ -571,29 +509,6 @@ namespace Datalayer.Migrations
                     b.HasIndex("TableId");
 
                     b.ToTable("Orders");
-
-                    b.HasData(
-                        new
-                        {
-                            OrderId = 1,
-                            CreatedAt = new DateTime(2025, 1, 1, 12, 0, 0, 0, DateTimeKind.Utc),
-                            EmployeeId = 4,
-                            TableId = 1
-                        },
-                        new
-                        {
-                            OrderId = 2,
-                            CreatedAt = new DateTime(2025, 1, 1, 12, 10, 0, 0, DateTimeKind.Utc),
-                            EmployeeId = 5,
-                            TableId = 2
-                        },
-                        new
-                        {
-                            OrderId = 3,
-                            CreatedAt = new DateTime(2025, 10, 5, 13, 30, 0, 0, DateTimeKind.Utc),
-                            EmployeeId = 7,
-                            TableId = 3
-                        });
                 });
 
             modelBuilder.Entity("Entities.Model.OrderItem", b =>
@@ -620,50 +535,6 @@ namespace Datalayer.Migrations
                     b.HasIndex("OrderId");
 
                     b.ToTable("OrderItems");
-
-                    b.HasData(
-                        new
-                        {
-                            OrderItemId = 1,
-                            MenuItemId = 1,
-                            OrderId = 1,
-                            Quantity = 1
-                        },
-                        new
-                        {
-                            OrderItemId = 2,
-                            MenuItemId = 2,
-                            OrderId = 1,
-                            Quantity = 2
-                        },
-                        new
-                        {
-                            OrderItemId = 3,
-                            MenuItemId = 3,
-                            OrderId = 2,
-                            Quantity = 1
-                        },
-                        new
-                        {
-                            OrderItemId = 4,
-                            MenuItemId = 6,
-                            OrderId = 3,
-                            Quantity = 2
-                        },
-                        new
-                        {
-                            OrderItemId = 5,
-                            MenuItemId = 7,
-                            OrderId = 3,
-                            Quantity = 1
-                        },
-                        new
-                        {
-                            OrderItemId = 6,
-                            MenuItemId = 11,
-                            OrderId = 3,
-                            Quantity = 3
-                        });
                 });
 
             modelBuilder.Entity("Entities.Model.Region", b =>
@@ -1017,8 +888,7 @@ namespace Datalayer.Migrations
                     b.HasOne("Entities.Model.Employee", "Employee")
                         .WithMany()
                         .HasForeignKey("EmployeeId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Entities.Model.Employee", null)
                         .WithMany("Loggings")

@@ -22,7 +22,8 @@ namespace Datalayer.Migrations
                     Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Price = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     VAT = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Category = table.Column<int>(type: "int", nullable: false)
+                    Category = table.Column<int>(type: "int", nullable: false),
+                    IsAlcoholic = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -71,6 +72,7 @@ namespace Datalayer.Migrations
                     CustomerId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     LoyaltyLevel = table.Column<int>(type: "int", nullable: false),
+                    IsLoyaltyMember = table.Column<bool>(type: "bit", nullable: false),
                     RestaurantId = table.Column<int>(type: "int", nullable: false),
                     FirstName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     LastName = table.Column<string>(type: "nvarchar(max)", nullable: false),
@@ -149,7 +151,8 @@ namespace Datalayer.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     RestaurantId = table.Column<int>(type: "int", nullable: false),
                     NumberOfSeats = table.Column<int>(type: "int", nullable: false),
-                    Status = table.Column<int>(type: "int", nullable: false)
+                    GridRow = table.Column<int>(type: "int", nullable: false),
+                    GridColumn = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -163,6 +166,34 @@ namespace Datalayer.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Loggings",
+                columns: table => new
+                {
+                    LoggingId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    EmployeeId = table.Column<int>(type: "int", nullable: true),
+                    DateTime = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Module = table.Column<int>(type: "int", nullable: false),
+                    Event = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    EmployeeId1 = table.Column<int>(type: "int", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Loggings", x => x.LoggingId);
+                    table.ForeignKey(
+                        name: "FK_Loggings_Employees_EmployeeId",
+                        column: x => x.EmployeeId,
+                        principalTable: "Employees",
+                        principalColumn: "EmployeeId",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_Loggings_Employees_EmployeeId1",
+                        column: x => x.EmployeeId1,
+                        principalTable: "Employees",
+                        principalColumn: "EmployeeId");
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Bookings",
                 columns: table => new
                 {
@@ -171,10 +202,14 @@ namespace Datalayer.Migrations
                     CustomerId = table.Column<int>(type: "int", nullable: false),
                     RestaurantId = table.Column<int>(type: "int", nullable: false),
                     EmployeeId = table.Column<int>(type: "int", nullable: true),
+                    TableId = table.Column<int>(type: "int", nullable: true),
                     Date = table.Column<DateOnly>(type: "date", nullable: false),
+                    TimeSlot = table.Column<TimeOnly>(type: "time", nullable: false),
                     NumberOfGuests = table.Column<int>(type: "int", nullable: false),
                     Type = table.Column<int>(type: "int", nullable: false),
-                    Delivery = table.Column<int>(type: "int", nullable: true)
+                    Delivery = table.Column<int>(type: "int", nullable: true),
+                    SpecialRequests = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Status = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -197,28 +232,12 @@ namespace Datalayer.Migrations
                         principalTable: "Restaurants",
                         principalColumn: "RestaurantId",
                         onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Loggings",
-                columns: table => new
-                {
-                    LoggingId = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    EmployeeId = table.Column<int>(type: "int", nullable: true),
-                    DateTime = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Module = table.Column<int>(type: "int", nullable: false),
-                    Event = table.Column<string>(type: "nvarchar(max)", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Loggings", x => x.LoggingId);
                     table.ForeignKey(
-                        name: "FK_Loggings_Employees_EmployeeId",
-                        column: x => x.EmployeeId,
-                        principalTable: "Employees",
-                        principalColumn: "EmployeeId",
-                        onDelete: ReferentialAction.SetNull);
+                        name: "FK_Bookings_Tables_TableId",
+                        column: x => x.TableId,
+                        principalTable: "Tables",
+                        principalColumn: "TableId",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -229,12 +248,19 @@ namespace Datalayer.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     EmployeeId = table.Column<int>(type: "int", nullable: false),
                     TableId = table.Column<int>(type: "int", nullable: false),
+                    BookingId = table.Column<int>(type: "int", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    ClosedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
+                    ClosedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    IsPaid = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Orders", x => x.OrderId);
+                    table.ForeignKey(
+                        name: "FK_Orders_Bookings_BookingId",
+                        column: x => x.BookingId,
+                        principalTable: "Bookings",
+                        principalColumn: "BookingId");
                     table.ForeignKey(
                         name: "FK_Orders_Employees_EmployeeId",
                         column: x => x.EmployeeId,
@@ -278,23 +304,23 @@ namespace Datalayer.Migrations
 
             migrationBuilder.InsertData(
                 table: "MenuItems",
-                columns: new[] { "MenuItemId", "Category", "Name", "Price", "VAT" },
+                columns: new[] { "MenuItemId", "Category", "IsAlcoholic", "Name", "Price", "VAT" },
                 values: new object[,]
                 {
-                    { 1, 0, "Grillad lax med citronpotatis", 179.00m, 12.00m },
-                    { 2, 0, "Renskavsgryta med kantareller", 189.00m, 12.00m },
-                    { 3, 0, "Vegetarisk lasagne", 165.00m, 12.00m },
-                    { 4, 0, "Biff Tartar med pommes", 189.00m, 12.00m },
-                    { 5, 0, "Ryggbiff med pom chatue", 189.00m, 12.00m },
-                    { 6, 1, "Köttbullar med potatismos", 115.00m, 12.00m },
-                    { 7, 1, "Fiskgratäng med dillsås", 115.00m, 12.00m },
-                    { 8, 1, "Ärtsoppa och pannkakor", 115.00m, 12.00m },
-                    { 9, 1, "Fläsk med löksås", 115.00m, 12.00m },
-                    { 10, 1, "Fläskkarré och potatis", 115.00m, 12.00m },
-                    { 11, 2, "Läsk 33cl", 25.00m, 12.00m },
-                    { 12, 2, "Kaffe/te", 20.00m, 12.00m },
-                    { 13, 2, "Husets vin (glas)", 65.00m, 25.00m },
-                    { 14, 2, "Öl (tap)", 55.00m, 25.00m }
+                    { 1, 0, false, "Grillad lax med citronpotatis", 179.00m, 12.00m },
+                    { 2, 0, false, "Renskavsgryta med kantareller", 189.00m, 12.00m },
+                    { 3, 0, false, "Vegetarisk lasagne", 165.00m, 12.00m },
+                    { 4, 0, false, "Biff Tartar med pommes", 189.00m, 12.00m },
+                    { 5, 0, false, "Ryggbiff med pom chatue", 189.00m, 12.00m },
+                    { 6, 1, false, "Köttbullar med potatismos", 115.00m, 12.00m },
+                    { 7, 1, false, "Fiskgratäng med dillsås", 115.00m, 12.00m },
+                    { 8, 1, false, "Ärtsoppa och pannkakor", 115.00m, 12.00m },
+                    { 9, 1, false, "Fläsk med löksås", 115.00m, 12.00m },
+                    { 10, 1, false, "Fläskkarré och potatis", 115.00m, 12.00m },
+                    { 11, 2, false, "Läsk 33cl", 25.00m, 12.00m },
+                    { 12, 2, false, "Kaffe/te", 20.00m, 12.00m },
+                    { 13, 2, true, "Husets vin (glas)", 65.00m, 25.00m },
+                    { 14, 2, true, "Öl (tap)", 55.00m, 25.00m }
                 });
 
             migrationBuilder.InsertData(
@@ -318,11 +344,11 @@ namespace Datalayer.Migrations
 
             migrationBuilder.InsertData(
                 table: "Customers",
-                columns: new[] { "CustomerId", "Email", "FirstName", "LastName", "LoyaltyLevel", "PhoneNumber", "RestaurantId" },
+                columns: new[] { "CustomerId", "Email", "FirstName", "IsLoyaltyMember", "LastName", "LoyaltyLevel", "PhoneNumber", "RestaurantId" },
                 values: new object[,]
                 {
-                    { 1, "peter.andersson@example.com", "Peter", "Andersson", 0, "0702000001", 1 },
-                    { 2, "karin.holm@example.com", "Karin", "Holm", 75, "0702000002", 2 }
+                    { 1, null, "Drop-in", false, "kund", 0, "0000000000", 1 },
+                    { 2, "karin.holm@example.com", "Karin", true, "Holm", 75, "0702000002", 2 }
                 });
 
             migrationBuilder.InsertData(
@@ -370,57 +396,14 @@ namespace Datalayer.Migrations
 
             migrationBuilder.InsertData(
                 table: "Tables",
-                columns: new[] { "TableId", "NumberOfSeats", "RestaurantId", "Status" },
+                columns: new[] { "TableId", "GridColumn", "GridRow", "NumberOfSeats", "RestaurantId" },
                 values: new object[,]
                 {
-                    { 1, 4, 1, 0 },
-                    { 2, 2, 1, 0 },
-                    { 3, 6, 2, 2 }
-                });
-
-            migrationBuilder.InsertData(
-                table: "Bookings",
-                columns: new[] { "BookingId", "CustomerId", "Date", "Delivery", "EmployeeId", "NumberOfGuests", "RestaurantId", "Type" },
-                values: new object[,]
-                {
-                    { 1, 1, new DateOnly(2025, 10, 2), null, 7, 2, 2, 0 },
-                    { 2, 2, new DateOnly(2025, 1, 3), null, 5, 4, 1, 0 },
-                    { 3, 1, new DateOnly(2025, 1, 5), null, 4, 3, 1, 0 },
-                    { 4, 2, new DateOnly(2025, 1, 7), 0, 5, 2, 1, 1 },
-                    { 5, 1, new DateOnly(2025, 1, 10), null, 4, 6, 1, 0 },
-                    { 6, 2, new DateOnly(2025, 10, 6), null, 7, 4, 2, 0 }
-                });
-
-            migrationBuilder.InsertData(
-                table: "Loggings",
-                columns: new[] { "LoggingId", "DateTime", "EmployeeId", "Event", "Module" },
-                values: new object[,]
-                {
-                    { 1, new DateTime(2025, 1, 1, 12, 5, 0, 0, DateTimeKind.Utc), 4, "Skapade Order #1", 2 },
-                    { 2, new DateTime(2025, 1, 1, 12, 13, 0, 0, DateTimeKind.Utc), 5, "Bekräftade Booking #1", 3 }
-                });
-
-            migrationBuilder.InsertData(
-                table: "Orders",
-                columns: new[] { "OrderId", "ClosedAt", "CreatedAt", "EmployeeId", "TableId" },
-                values: new object[,]
-                {
-                    { 1, null, new DateTime(2025, 1, 1, 12, 0, 0, 0, DateTimeKind.Utc), 4, 1 },
-                    { 2, null, new DateTime(2025, 1, 1, 12, 10, 0, 0, DateTimeKind.Utc), 5, 2 },
-                    { 3, null, new DateTime(2025, 10, 5, 13, 30, 0, 0, DateTimeKind.Utc), 7, 3 }
-                });
-
-            migrationBuilder.InsertData(
-                table: "OrderItems",
-                columns: new[] { "OrderItemId", "MenuItemId", "OrderId", "Quantity" },
-                values: new object[,]
-                {
-                    { 1, 1, 1, 1 },
-                    { 2, 2, 1, 2 },
-                    { 3, 3, 2, 1 },
-                    { 4, 6, 3, 2 },
-                    { 5, 7, 3, 1 },
-                    { 6, 11, 3, 3 }
+                    { 1, 0, 0, 4, 1 },
+                    { 2, 1, 0, 2, 1 },
+                    { 3, 1, 3, 6, 1 },
+                    { 4, 2, 1, 8, 1 },
+                    { 5, 0, 1, 6, 2 }
                 });
 
             migrationBuilder.CreateIndex(
@@ -439,6 +422,11 @@ namespace Datalayer.Migrations
                 column: "RestaurantId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Bookings_TableId",
+                table: "Bookings",
+                column: "TableId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Customers_RestaurantId",
                 table: "Customers",
                 column: "RestaurantId");
@@ -454,6 +442,11 @@ namespace Datalayer.Migrations
                 column: "EmployeeId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Loggings_EmployeeId1",
+                table: "Loggings",
+                column: "EmployeeId1");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_OrderItems_MenuItemId",
                 table: "OrderItems",
                 column: "MenuItemId");
@@ -462,6 +455,11 @@ namespace Datalayer.Migrations
                 name: "IX_OrderItems_OrderId",
                 table: "OrderItems",
                 column: "OrderId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Orders_BookingId",
+                table: "Orders",
+                column: "BookingId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Orders_EmployeeId",
@@ -498,9 +496,6 @@ namespace Datalayer.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "Bookings");
-
-            migrationBuilder.DropTable(
                 name: "Loggings");
 
             migrationBuilder.DropTable(
@@ -510,13 +505,16 @@ namespace Datalayer.Migrations
                 name: "RestaurantMenuItems");
 
             migrationBuilder.DropTable(
-                name: "Customers");
-
-            migrationBuilder.DropTable(
                 name: "Orders");
 
             migrationBuilder.DropTable(
                 name: "MenuItems");
+
+            migrationBuilder.DropTable(
+                name: "Bookings");
+
+            migrationBuilder.DropTable(
+                name: "Customers");
 
             migrationBuilder.DropTable(
                 name: "Employees");

@@ -143,6 +143,15 @@ namespace Businesslayer.Controller
         }
 
         /// <summary>
+        /// Hittar ett ledigt bord för lunchbokning (offentlig metod)
+        /// Används för automatisk bordstilldelning vid lunch
+        /// </summary>
+        public Table? FindAvailableTableForLunch(int restaurantId, DateOnly date, TimeOnly timeSlot, int numberOfGuests)
+        {
+            return FindAvailableTable(restaurantId, date, timeSlot, numberOfGuests);
+        }
+
+        /// <summary>
         /// Kontrollerar om ett bord är tillgängligt under en viss tidsperiod
         /// En bokning blockerar endast tider som BÖRJAR inom dess 2-timmars fönster
         /// </summary>
@@ -152,14 +161,17 @@ namespace Businesslayer.Controller
             IEnumerable<Booking> existingBookings = _unitOfWork.Bookings.Find(
                 b => b.TableId == tableId && 
                      b.Date == date && 
-                     b.Status != Booking.BookingStatus.Avbokad
+                     b.Status != Booking.BookingStatus.Avbokad &&
+                     b.Status != Booking.BookingStatus.Betald
             );
 
             // Kontrollera om någon bokning blockerar den nya tiden
             foreach (Booking booking in existingBookings)
             {
                 TimeOnly bookingStart = booking.TimeSlot;
-                TimeOnly bookingEnd = booking.TimeSlot.AddHours(2);
+                // Dynamisk sittningslängd baserat på bokningstyp
+                int duration = booking.Type == Booking.BookingType.Lunch ? 1 : 2;
+                TimeOnly bookingEnd = bookingStart.AddHours(duration);
 
                 // Konflikt sker endast om den nya bokningen BÖRJAR inom den befintliga bokningens tidsperiod
                 // Detta tillåter bokningar som slutar strax innan eller precis när en ny börjar

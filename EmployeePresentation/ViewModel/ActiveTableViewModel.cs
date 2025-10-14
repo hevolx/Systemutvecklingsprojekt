@@ -68,11 +68,30 @@ namespace EmployeePresentation.ViewModel
             _ => new SolidColorBrush(Color.FromRgb(127, 140, 141))
         };
 
-        public string ArrivalTimeText => _booking.Status == Booking.BookingStatus.Bokat 
-            ? $"Ankomst: {_booking.TimeSlot:HH:mm}" 
-            : string.Empty;
+        public string ArrivalTimeText
+        {
+            get
+            {
+                // För lunch: visa alltid tiden (i alla stadier)
+                if (_booking.Type == Booking.BookingType.Lunch)
+                {
+                    return _booking.Status switch
+                    {
+                        Booking.BookingStatus.Bokat => $"Ankomst: {_booking.TimeSlot:HH:mm} (1h)",
+                        Booking.BookingStatus.Anlände => $"Drop-in: {_booking.TimeSlot:HH:mm} (1h)",
+                        Booking.BookingStatus.Nota => $"Sittning: {_booking.TimeSlot:HH:mm} (1h)",
+                        _ => string.Empty
+                    };
+                }
+                
+                // För middag: visa endast när status är Bokat
+                return _booking.Status == Booking.BookingStatus.Bokat 
+                    ? $"Ankomst: {_booking.TimeSlot:HH:mm} (2h)" 
+                    : string.Empty;
+            }
+        }
 
-        public bool HasArrivalTime => _booking.Status == Booking.BookingStatus.Bokat;
+        public bool HasArrivalTime => _booking.Type == Booking.BookingType.Lunch || _booking.Status == Booking.BookingStatus.Bokat;
 
         public string CustomerName => _booking.Customer?.FullName ?? "Okänd kund";
 

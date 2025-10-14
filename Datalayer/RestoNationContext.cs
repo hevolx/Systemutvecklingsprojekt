@@ -201,13 +201,13 @@ namespace Datalayer
             new
             {
                 CustomerId = 1,
-                FirstName = "Peter",
-                LastName = "Andersson",
-                PhoneNumber = "0702000001",
-                Email = "peter.andersson@example.com",
+                FirstName = "Drop-in",
+                LastName = "kund",
+                PhoneNumber = "0000000000",
+                Email = (string?)null,
                 LoyaltyLevel = Customer.Loyalty.Bronze,
                 RestaurantId = 1,  // Hemmarestaurang
-                IsLoyaltyMember = true        // Nytt fält
+                IsLoyaltyMember = false        // Drop-in kunder är inte medlemmar initialt
             },
             new
             {
@@ -218,7 +218,7 @@ namespace Datalayer
                 Email = "karin.holm@example.com",
                 LoyaltyLevel = Customer.Loyalty.Gold,
                 RestaurantId = 2,  // Hemmarestaurang
-                IsLoyaltyMember = true        // Nytt fält
+                IsLoyaltyMember = true
             }
         );
 

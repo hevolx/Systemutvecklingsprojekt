@@ -333,7 +333,7 @@ namespace Datalayer.Migrations
                 columns: new[] { "CustomerId", "Email", "FirstName", "IsLoyaltyMember", "LastName", "LoyaltyLevel", "PhoneNumber", "RestaurantId" },
                 values: new object[,]
                 {
-                    { 1, "peter.andersson@example.com", "Peter", true, "Andersson", 0, "0702000001", 1 },
+                    { 1, null, "Drop-in", false, "Kund", 0, "0000000000", 1 },
                     { 2, "karin.holm@example.com", "Karin", true, "Holm", 75, "0702000002", 2 }
                 });
 

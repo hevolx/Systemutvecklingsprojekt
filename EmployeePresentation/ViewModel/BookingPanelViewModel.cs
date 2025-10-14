@@ -75,9 +75,19 @@ namespace EmployeePresentation.ViewModel
         [ObservableProperty]
         private TableViewModel? selectedTable;
 
+        [ObservableProperty]
+        private string selectedBookingType = "Middag";
+
+        [ObservableProperty]
+        private bool isLunchBooking = false;
+
+        [ObservableProperty]
+        private bool isDinnerBooking = true;
+
         public ObservableCollection<Region> AllRegions { get; } = new();
         public ObservableCollection<Restaurant> FilteredRestaurants { get; } = new();
         public ObservableCollection<TimeSlotViewModel> AvailableTimeSlots { get; } = new();
+        public ObservableCollection<string> BookingTypes { get; } = new() { "Middag", "Lunch", "Takeaway" };
         public Action<int> RestaurantChanged { get; internal set; }
 
         public BookingPanelViewModel(DataLoaderService dataLoaderService, IBookingService bookingService, TableMapViewModel tableMapViewModel, ObservableCollection<TableViewModel> allTables, TableStatusViewModel tableStatusViewModel, int restaurantId)
@@ -118,35 +128,72 @@ namespace EmployeePresentation.ViewModel
             timeSlot.Select();
             SelectedTimeSlot = timeSlot;
 
-            // Filtrera borden baserat på vald tidsslot
-            FilterTablesByTimeSlot();
-
-            // Dölj bokningspanelen om den är öppen
-            ShowBookingPanel = false;
+            // För lunch används inte tidsslots (denna metod ska inte kallas för lunch)
+            // Men om den ändå kallas, visa bara bokningspanel direkt
+            if (IsLunchBooking)
+            {
+                ShowBookingPanel = true;
+            }
+            else
+            {
+                // För middag: filtrera borden baserat på vald tidsslot
+                FilterTablesByTimeSlot();
+                // Dölj bokningspanelen om den är öppen
+                ShowBookingPanel = false;
+            }
         }
 
         [RelayCommand]
         private void CreateBooking()
         {
-            // Validering
-            if (string.IsNullOrWhiteSpace(CustomerPhoneNumber))
+            // Validering för lunch - kontrollera att det inte är för sent
+            if (IsLunchBooking)
             {
-                _messageService.ShowErrorMessage("Telefonnummer måste anges.");
-                return;
+                TimeOnly now = TimeOnly.FromDateTime(DateTime.Now);
+                TimeOnly lunchCutoff = new TimeOnly(15, 0); // 15:00
+
+                if (now >= lunchCutoff)
+                {
+                    _messageService.ShowErrorMessage("Lunch drop-in kan inte bokas efter 15:00 då köket stänger för att förbereda middag.");
+                    return;
+                }
             }
 
-            if (string.IsNullOrWhiteSpace(CustomerFirstName))
+            // Validering för middag
+            if (IsDinnerBooking)
             {
-                _messageService.ShowErrorMessage("Förnamn måste anges.");
-                return;
+                if (string.IsNullOrWhiteSpace(CustomerPhoneNumber))
+                {
+                    _messageService.ShowErrorMessage("Telefonnummer måste anges.");
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(CustomerFirstName))
+                {
+                    _messageService.ShowErrorMessage("Förnamn måste anges.");
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(CustomerLastName))
+                {
+                    _messageService.ShowErrorMessage("Efternamn måste anges.");
+                    return;
+                }
+
+                if (SelectedTable == null)
+                {
+                    _messageService.ShowErrorMessage("Välj ett bord.");
+                    return;
+                }
+
+                if (SelectedTimeSlot == null)
+                {
+                    _messageService.ShowErrorMessage("Välj en tidsslot.");
+                    return;
+                }
             }
 
-            if (string.IsNullOrWhiteSpace(CustomerLastName))
-            {
-                _messageService.ShowErrorMessage("Efternamn måste anges.");
-                return;
-            }
-
+            // Gemensam validering
             if (NumberOfGuests <= 0)
             {
                 _messageService.ShowErrorMessage("Antal gäster måste vara minst 1.");
@@ -159,65 +206,103 @@ namespace EmployeePresentation.ViewModel
                 return;
             }
 
-            if (SelectedTimeSlot == null)
-            {
-                _messageService.ShowErrorMessage("Välj en tidsslot.");
-                return;
-            }
-
-            if (SelectedTable == null)
-            {
-                _messageService.ShowErrorMessage("Välj ett bord.");
-                return;
-            }
-
             try
             {
                 int customerId;
-                string? emailToUse = string.IsNullOrWhiteSpace(CustomerEmail) ? null : CustomerEmail;
-                bool isLoyaltyMember = !string.IsNullOrWhiteSpace(emailToUse);
+                int? tableId;
+                Booking.BookingType bookingType;
+                DateOnly bookingDate;
+                TimeOnly bookingTime;
+                Table? assignedTable = null; // Används för bekräftelsemeddelande
 
-                // Om kunden inte finns, skapa en ny
-                if (ExistingCustomer == null)
+                // Bestäm bokningstyp
+                switch (SelectedBookingType)
                 {
-                    Customer newCustomer = new Customer
-                    {
-                        FirstName = CustomerFirstName,
-                        LastName = CustomerLastName,
-                        PhoneNumber = CustomerPhoneNumber,
-                        Email = emailToUse,
-                        RestaurantId = SelectedRestaurant.RestaurantId,
-                        LoyaltyLevel = Customer.Loyalty.Bronze,
-                        IsLoyaltyMember = isLoyaltyMember
-                    };
+                    case "Lunch":
+                        bookingType = Booking.BookingType.Lunch;
+                        break;
+                    case "Takeaway":
+                        bookingType = Booking.BookingType.Takeaway;
+                        break;
+                    default:
+                        bookingType = Booking.BookingType.Dinner;
+                        break;
+                }
 
-                    _dataLoaderService._customerController.CreateCustomer(newCustomer);
-                    customerId = newCustomer.CustomerId;
+                // För lunch: använd Drop-in kund (CustomerId 1), realtid och hitta automatiskt bord
+                if (IsLunchBooking)
+                {
+                    customerId = 1; // Drop-in kund
+                    bookingDate = DateOnly.FromDateTime(DateTime.Now); // Alltid idag
+                    bookingTime = TimeOnly.FromDateTime(DateTime.Now); // Nuvarande tid
+
+                    // Hitta automatiskt ett ledigt bord
+                    Table? availableTable = _dataLoaderService._bookingController.FindAvailableTableForLunch(
+                        SelectedRestaurant.RestaurantId,
+                        bookingDate,
+                        bookingTime,
+                        NumberOfGuests);
+
+                    if (availableTable == null)
+                    {
+                        _messageService.ShowErrorMessage("Inget ledigt bord hittades för detta antal gäster. Försök igen senare eller justera antal gäster.");
+                        return;
+                    }
+
+                    assignedTable = availableTable;
+                    tableId = availableTable.TableId;
                 }
                 else
                 {
-                    customerId = ExistingCustomer.CustomerId;
+                    // För middag: hantera kund och bord som tidigare
+                    bookingDate = DateOnly.FromDateTime(SelectedDate);
+                    bookingTime = SelectedTimeSlot!.TimeSlot;
+
+                    string? emailToUse = string.IsNullOrWhiteSpace(CustomerEmail) ? null : CustomerEmail;
+                    bool isLoyaltyMember = !string.IsNullOrWhiteSpace(emailToUse);
+
+                    if (ExistingCustomer == null)
+                    {
+                        Customer newCustomer = new Customer
+                        {
+                            FirstName = CustomerFirstName,
+                            LastName = CustomerLastName,
+                            PhoneNumber = CustomerPhoneNumber,
+                            Email = emailToUse,
+                            RestaurantId = SelectedRestaurant.RestaurantId,
+                            LoyaltyLevel = Customer.Loyalty.Bronze,
+                            IsLoyaltyMember = isLoyaltyMember
+                        };
+
+                        _dataLoaderService._customerController.CreateCustomer(newCustomer);
+                        customerId = newCustomer.CustomerId;
+                    }
+                    else
+                    {
+                        customerId = ExistingCustomer.CustomerId;
+                    }
+
+                    assignedTable = SelectedTable?.Table;
+                    tableId = SelectedTable!.TableId;
                 }
 
                 // Skapa bokningsobjektet
-                DateOnly bookingDate = DateOnly.FromDateTime(SelectedDate);
-                TimeOnly bookingTime = SelectedTimeSlot.TimeSlot;
                 string? specialRequestsToUse = string.IsNullOrWhiteSpace(SpecialRequests) ? null : SpecialRequests;
 
                 Booking newBooking = new Booking
                 {
                     CustomerId = customerId,
                     RestaurantId = SelectedRestaurant.RestaurantId,
-                    TableId = SelectedTable.TableId,
+                    TableId = tableId,
                     Date = bookingDate,
                     TimeSlot = bookingTime,
                     NumberOfGuests = NumberOfGuests,
                     SpecialRequests = specialRequestsToUse,
-                    Type = Booking.BookingType.Dinner,
-                    Status = Booking.BookingStatus.Bokat
+                    Type = bookingType,
+                    Status = IsLunchBooking ? Booking.BookingStatus.Anlände : Booking.BookingStatus.Bokat // Lunch börjar direkt som "Anlände"
                 };
 
-                // Lägg till bokningen via BookingController med objekt
+                // Lägg till bokningen via BookingController
                 _dataLoaderService._bookingController.AddBooking(newBooking);
 
                 // Notifiera genom IBookingService
@@ -226,7 +311,10 @@ namespace EmployeePresentation.ViewModel
                 // Rensa formuläret
                 ClearBookingForm();
                 
-                _messageService.ShowSuccessMessage("Bokning skapad!");
+                string bookingTypeText = IsLunchBooking 
+                    ? $"Lunch drop-in bokning skapad (kl. {bookingTime:HH:mm}, Bord {assignedTable?.TableNumber ?? tableId})" 
+                    : "Bokning skapad";
+                _messageService.ShowSuccessMessage($"{bookingTypeText}!");
             }
             catch (ArgumentException ex)
             {
@@ -246,25 +334,40 @@ namespace EmployeePresentation.ViewModel
 
         private void ClearBookingForm()
         {
-            CustomerFirstName = string.Empty;
-            CustomerLastName = string.Empty;
-            CustomerPhoneNumber = string.Empty;
-            CustomerEmail = string.Empty;
-            SpecialRequests = string.Empty;
-            HasExistingCustomer = false;
-            ExistingCustomer = null;
-            ShowBookingPanel = false;
-            SelectedTable = null;
-            
-            // Avmarkera tidsslot
-            if (SelectedTimeSlot != null)
+            // För lunch: behåll formuläret synligt och rensa endast specialönskemål
+            if (IsLunchBooking)
             {
-                SelectedTimeSlot.Deselect();
-                SelectedTimeSlot = null;
+                SpecialRequests = string.Empty;
+                // Behåll ShowBookingPanel = true för lunch så formuläret förblir synligt
+                ShowBookingPanel = true;
+                // Behåll antal gäster, restaurang etc. för snabb nästa bokning
+                
+                // Uppdatera bokningslistan men behåll formuläret
+                RefreshTablesAfterBooking();
             }
+            else
+            {
+                // För middag: rensa allt som tidigare
+                CustomerFirstName = string.Empty;
+                CustomerLastName = string.Empty;
+                CustomerPhoneNumber = string.Empty;
+                CustomerEmail = string.Empty;
+                SpecialRequests = string.Empty;
+                HasExistingCustomer = false;
+                ExistingCustomer = null;
+                ShowBookingPanel = false;
+                SelectedTable = null;
+                
+                // Avmarkera tidsslot
+                if (SelectedTimeSlot != null)
+                {
+                    SelectedTimeSlot.Deselect();
+                    SelectedTimeSlot = null;
+                }
 
-            // Ladda om alla bord och återställ deras status
-            RefreshTablesAfterBooking();
+                // Ladda om alla bord och återställ deras status
+                RefreshTablesAfterBooking();
+            }
         }
 
         private void LoadAllRegions()
@@ -435,7 +538,16 @@ namespace EmployeePresentation.ViewModel
 
         partial void OnNumberOfGuestsChanged(int value)
         {
-            LoadAvailableTimeSlots();
+            if (IsLunchBooking)
+            {
+                // För lunch: filtrera bord baserat på nuvarande tid
+                FilterTablesForLunchDropIn();
+            }
+            else
+            {
+                // För middag: ladda om tidsslots
+                LoadAvailableTimeSlots();
+            }
         }
 
         partial void OnSelectedRegionChanged(Region? value)
@@ -450,10 +562,22 @@ namespace EmployeePresentation.ViewModel
         {
             if (value != null)
             {
-                LoadAvailableTimeSlots();
                 // Ladda om borden för den nya restaurangen
                 LoadRestaurant(value.RestaurantId);
                 RestaurantChanged?.Invoke(value.RestaurantId);
+
+                if (IsLunchBooking)
+                {
+                    // För lunch: filtrera bord direkt baserat på nuvarande tid
+                    FilterTablesForLunchDropIn();
+                    // Visa bokningspanel direkt för lunch
+                    ShowBookingPanel = true;
+                }
+                else
+                {
+                    // För middag: ladda tidsslots
+                    LoadAvailableTimeSlots();
+                }
             }
         }
 
@@ -472,9 +596,48 @@ namespace EmployeePresentation.ViewModel
 
         partial void OnSelectedTableChanged(TableViewModel? value)
         {
-            if (value != null && SelectedTimeSlot != null)
+            // Endast för middag: visa bokningspanel när både bord och tidsslot är valda
+            if (value != null && IsDinnerBooking && SelectedTimeSlot != null && SelectedRestaurant != null)
             {
                 ShowBookingPanel = true;
+            }
+        }
+
+        partial void OnSelectedBookingTypeChanged(string value)
+        {
+            // Uppdatera flags baserat på vald bokningstyp
+            IsLunchBooking = value == "Lunch";
+            IsDinnerBooking = value == "Middag";
+
+            // Återställ bokningen när typ ändras
+            SelectedTable = null;
+            
+            if (SelectedTimeSlot != null)
+            {
+                SelectedTimeSlot.Deselect();
+                SelectedTimeSlot = null;
+            }
+
+            if (IsLunchBooking)
+            {
+                // För lunch: låsändra datum till idag och ladda inte tidsslots
+                SelectedDate = DateTime.Today;
+                AvailableTimeSlots.Clear();
+                
+                // Filtrera bord baserat på nuvarande tid och 1-timmes sittning
+                FilterTablesForLunchDropIn();
+                
+                // Visa bokningspanel direkt för lunch (inget bordval krävs)
+                if (SelectedRestaurant != null)
+                {
+                    ShowBookingPanel = true;
+                }
+            }
+            else
+            {
+                // För middag: dölj bokningspanel och ladda tidsslots
+                ShowBookingPanel = false;
+                LoadAvailableTimeSlots();
             }
         }
 
@@ -599,6 +762,30 @@ namespace EmployeePresentation.ViewModel
         }
 
         /// <summary>
+        /// Filtrerar bord för lunch drop-in baserat på nuvarande tid och 1-timmes sittning
+        /// </summary>
+        private void FilterTablesForLunchDropIn()
+        {
+            if (SelectedRestaurant == null) return;
+
+            // Hämta alla bord för restaurangen
+            var allTableModels = _tableMapViewModel.Tables.Select(t => _allTables.FirstOrDefault(vm => vm.TableId == t.TableId)).Where(vm => vm != null);
+
+            DateOnly today = DateOnly.FromDateTime(DateTime.Now);
+            TimeOnly now = TimeOnly.FromDateTime(DateTime.Now);
+            TimeOnly endTime = now.AddHours(1); // 1-timmes sittning för lunch
+
+            foreach (var tableVm in allTableModels)
+            {
+                // Kontrollera om bordet är tillgängligt för lunch drop-in (1 timme)
+                bool isAvailable = IsTableAvailableForLunch(tableVm!.Table, today, now, endTime);
+
+                // Uppdatera TableViewModel
+                tableVm.UpdateAvailabilityStatus(isAvailable, NumberOfGuests);
+            }
+        }
+
+        /// <summary>
         /// Kontrollerar om ett bord är tillgängligt vid en viss tid
         /// En bokning blockerar endast tider som BÖRJAR inom dess 2-timmars fönster
         /// </summary>
@@ -620,7 +807,9 @@ namespace EmployeePresentation.ViewModel
             foreach (var booking in relevantBookings)
             {
                 TimeOnly bookingStart = booking.TimeSlot;
-                TimeOnly bookingEnd = booking.TimeSlot.AddHours(2);
+                // Olika sittningslängd beroende på bokningstyp
+                int duration = booking.Type == Booking.BookingType.Lunch ? 1 : 2;
+                TimeOnly bookingEnd = bookingStart.AddHours(duration);
 
                 // Konflikt sker endast om den nya bokningen BÖRJAR inom den befintliga bokningens tidsperiod
                 // Detta tillåter bokningar som slutar strax innan eller precis när en ny börjar
@@ -633,6 +822,40 @@ namespace EmployeePresentation.ViewModel
             }
 
             return true; // Ingen konflikt
+        }
+
+        /// <summary>
+        /// Kontrollerar om ett bord är tillgängligt för lunch drop-in (1-timmes sittning)
+        /// </summary>
+        private bool IsTableAvailableForLunch(Table table, DateOnly date, TimeOnly startTime, TimeOnly endTime)
+        {
+            var relevantBookings = table.Bookings?
+                .Where(b => b.Date == date &&
+                           (b.Status == Booking.BookingStatus.Bokat ||
+                            b.Status == Booking.BookingStatus.Anlände ||
+                            b.Status == Booking.BookingStatus.Nota))
+                .ToList();
+
+            if (relevantBookings == null || !relevantBookings.Any())
+                return true;
+
+            foreach (var booking in relevantBookings)
+            {
+                TimeOnly bookingStart = booking.TimeSlot;
+                // Dynamisk sittningslängd baserat på bokningstyp
+                int duration = booking.Type == Booking.BookingType.Lunch ? 1 : 2;
+                TimeOnly bookingEnd = bookingStart.AddHours(duration);
+
+                // Kontrollera överlappning för 1-timmes lunch sittning
+                bool hasOverlap = startTime < bookingEnd && endTime > bookingStart;
+
+                if (hasOverlap)
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
     }
 }

@@ -46,6 +46,7 @@ namespace Entities.Model
         public enum BookingType
         {
             Dinner,
+            Lunch,
             Takeaway
         }
 

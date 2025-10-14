@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Datalayer.Migrations
 {
     [DbContext(typeof(RestoNationContext))]
-    [Migration("20251012114151_InitialCreate")]
+    [Migration("20251014102921_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -115,12 +115,11 @@ namespace Datalayer.Migrations
                         new
                         {
                             CustomerId = 1,
-                            Email = "peter.andersson@example.com",
-                            FirstName = "Peter",
-                            IsLoyaltyMember = true,
-                            LastName = "Andersson",
+                            FirstName = "Drop-in",
+                            IsLoyaltyMember = false,
+                            LastName = "Kund",
                             LoyaltyLevel = 0,
-                            PhoneNumber = "0702000001",
+                            PhoneNumber = "0000000000",
                             RestaurantId = 1
                         },
                         new

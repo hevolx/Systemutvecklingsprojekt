@@ -11,8 +11,8 @@ namespace EmployeePresentation.ViewModel
     /// </summary>
     public partial class ActiveTableViewModel : ObservableObject
     {
-        private readonly Booking _booking;
-        private readonly Table _table;
+        private Booking _booking;
+        private Table _table;
 
         [ObservableProperty]
         private bool isExpanded;
@@ -23,9 +23,27 @@ namespace EmployeePresentation.ViewModel
             _table = table;
         }
 
-        // Exponera underliggande objekt
-        public Booking Booking => _booking;
-        public Table Table => _table;
+        // Exponera underliggande objekt med setter för att kunna uppdatera
+        public Booking Booking 
+        { 
+            get => _booking;
+            set
+            {
+                _booking = value;
+                Refresh(); // Uppdatera alla properties automatiskt
+            }
+        }
+        
+        public Table Table 
+        { 
+            get => _table;
+            set
+            {
+                _table = value;
+                OnPropertyChanged(nameof(Table));
+                OnPropertyChanged(nameof(TableName));
+            }
+        }
 
         // ============ MINIMAL VY - Alltid synlig ============
         
@@ -51,11 +69,30 @@ namespace EmployeePresentation.ViewModel
             _ => new SolidColorBrush(Color.FromRgb(127, 140, 141))
         };
 
-        public string ArrivalTimeText => _booking.Status == Booking.BookingStatus.Bokat 
-            ? $"Ankomst: {_booking.TimeSlot:HH:mm}" 
-            : string.Empty;
+        public string ArrivalTimeText
+        {
+            get
+            {
+                // För lunch: visa alltid tiden (i alla stadier)
+                if (_booking.Type == Booking.BookingType.Lunch)
+                {
+                    return _booking.Status switch
+                    {
+                        Booking.BookingStatus.Bokat => $"Ankomst: {_booking.TimeSlot:HH:mm} (1h)",
+                        Booking.BookingStatus.Anlände => $"Drop-in: {_booking.TimeSlot:HH:mm} (1h)",
+                        Booking.BookingStatus.Nota => $"Sittning: {_booking.TimeSlot:HH:mm} (1h)",
+                        _ => string.Empty
+                    };
+                }
+                
+                // För middag: visa endast när status är Bokat
+                return _booking.Status == Booking.BookingStatus.Bokat 
+                    ? $"Ankomst: {_booking.TimeSlot:HH:mm} (2h)" 
+                    : string.Empty;
+            }
+        }
 
-        public bool HasArrivalTime => _booking.Status == Booking.BookingStatus.Bokat;
+        public bool HasArrivalTime => _booking.Type == Booking.BookingType.Lunch || _booking.Status == Booking.BookingStatus.Bokat;
 
         public string CustomerName => _booking.Customer?.FullName ?? "Okänd kund";
 

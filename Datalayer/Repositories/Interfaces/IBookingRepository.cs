@@ -9,6 +9,8 @@ namespace Datalayer.Repositories.Interfaces
 {
     public interface IBookingRepository : IRepository<Booking>
     {
+        Booking? GetNoTracking(int bookingId);
+        Booking? GetWithCustomer(int bookingId);
         void Update(Booking booking);
     }
 }

@@ -28,5 +28,59 @@ namespace Datalayer.Repositories
                     .ThenInclude(oi => oi.MenuItem)
                 .AsQueryable();
         }
+        
+        /// <summary>
+        /// Hämtar alla obetalda orders för ett specifikt bord
+        /// Följer Information Expert (GRASP) - Repository vet hur man hämtar data från databasen
+        /// </summary>
+        public IEnumerable<Order> GetUnpaidOrdersByTable(int tableId)
+        {
+            List<Order> unpaidOrders = new List<Order>();
+
+            IEnumerable<Order> allOrders = GetAll();
+            foreach (Order order in allOrders)
+            {
+                if (order.TableId == tableId && !order.IsPaid)
+                {
+                    unpaidOrders.Add(order);
+                }
+            }
+
+            return unpaidOrders;
+        }
+
+        /// <summary>
+        /// Beräknar totalsumman för en samling orders
+        /// Följer Single Responsibility Principle - Repository ansvarar för databeräkningar
+        /// </summary>
+        public decimal CalculateTotalAmount(IEnumerable<Order> orders)
+        {
+            decimal total = 0;
+
+            foreach (Order order in orders)
+            {
+                total += order.TotalAmount;
+            }
+
+            return total;
+        }
+
+        /// <summary>
+        /// Kontrollerar om det finns några orders för ett bord
+        /// </summary>
+        public bool HasOrders(int tableId)
+        {
+            IEnumerable<Order> allOrders = GetAll();
+
+            foreach (Order order in allOrders)
+            {
+                if (order.TableId == tableId)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
     }
 }

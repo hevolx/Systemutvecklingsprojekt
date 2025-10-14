@@ -48,6 +48,18 @@ namespace Datalayer.Migrations
                     b.Property<int>("RestaurantId")
                         .HasColumnType("int");
 
+                    b.Property<string>("SpecialRequests")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TableId")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("TimeSlot")
+                        .HasColumnType("time");
+
                     b.Property<int>("Type")
                         .HasColumnType("int");
 
@@ -59,7 +71,7 @@ namespace Datalayer.Migrations
 
                     b.HasIndex("RestaurantId");
 
-                    b.ToTable("Bookings");
+                    b.HasIndex("TableId");
 
                     b.HasData(
                         new
@@ -123,6 +135,7 @@ namespace Datalayer.Migrations
                             RestaurantId = 2,
                             Type = 0
                         });
+                    b.ToTable("Bookings");
                 });
 
             modelBuilder.Entity("Entities.Model.Customer", b =>
@@ -139,6 +152,9 @@ namespace Datalayer.Migrations
                     b.Property<string>("FirstName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsLoyaltyMember")
+                        .HasColumnType("bit");
 
                     b.Property<string>("LastName")
                         .IsRequired()
@@ -163,11 +179,11 @@ namespace Datalayer.Migrations
                         new
                         {
                             CustomerId = 1,
-                            Email = "peter.andersson@example.com",
-                            FirstName = "Peter",
-                            LastName = "Andersson",
+                            FirstName = "Drop-in",
+                            IsLoyaltyMember = false,
+                            LastName = "Kund",
                             LoyaltyLevel = 0,
-                            PhoneNumber = "0702000001",
+                            PhoneNumber = "0000000000",
                             RestaurantId = 1
                         },
                         new
@@ -175,6 +191,7 @@ namespace Datalayer.Migrations
                             CustomerId = 2,
                             Email = "karin.holm@example.com",
                             FirstName = "Karin",
+                            IsLoyaltyMember = true,
                             LastName = "Holm",
                             LoyaltyLevel = 75,
                             PhoneNumber = "0702000002",
@@ -340,7 +357,10 @@ namespace Datalayer.Migrations
                     b.Property<DateTime>("DateTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("EmployeeId")
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("EmployeeId1")
                         .HasColumnType("int");
 
                     b.Property<string>("Event")
@@ -354,25 +374,9 @@ namespace Datalayer.Migrations
 
                     b.HasIndex("EmployeeId");
 
-                    b.ToTable("Loggings");
+                    b.HasIndex("EmployeeId1");
 
-                    b.HasData(
-                        new
-                        {
-                            LoggingId = 1,
-                            DateTime = new DateTime(2025, 1, 1, 12, 5, 0, 0, DateTimeKind.Utc),
-                            EmployeeId = 4,
-                            Event = "Skapade Order #1",
-                            Module = 2
-                        },
-                        new
-                        {
-                            LoggingId = 2,
-                            DateTime = new DateTime(2025, 1, 1, 12, 13, 0, 0, DateTimeKind.Utc),
-                            EmployeeId = 5,
-                            Event = "Bekräftade Booking #1",
-                            Module = 3
-                        });
+                    b.ToTable("Loggings");
                 });
 
             modelBuilder.Entity("Entities.Model.MenuItem", b =>
@@ -540,6 +544,9 @@ namespace Datalayer.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OrderId"));
 
+                    b.Property<int?>("BookingId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("ClosedAt")
                         .HasColumnType("datetime2");
 
@@ -549,10 +556,15 @@ namespace Datalayer.Migrations
                     b.Property<int>("EmployeeId")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsPaid")
+                        .HasColumnType("bit");
+
                     b.Property<int>("TableId")
                         .HasColumnType("int");
 
                     b.HasKey("OrderId");
+
+                    b.HasIndex("BookingId");
 
                     b.HasIndex("EmployeeId");
 
@@ -856,13 +868,16 @@ namespace Datalayer.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TableId"));
 
+                    b.Property<int>("GridColumn")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GridRow")
+                        .HasColumnType("int");
+
                     b.Property<int>("NumberOfSeats")
                         .HasColumnType("int");
 
                     b.Property<int>("RestaurantId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Status")
                         .HasColumnType("int");
 
                     b.HasKey("TableId");
@@ -875,23 +890,42 @@ namespace Datalayer.Migrations
                         new
                         {
                             TableId = 1,
+                            GridColumn = 0,
+                            GridRow = 0,
                             NumberOfSeats = 4,
-                            RestaurantId = 1,
-                            Status = 0
+                            RestaurantId = 1
                         },
                         new
                         {
                             TableId = 2,
+                            GridColumn = 1,
+                            GridRow = 0,
                             NumberOfSeats = 2,
-                            RestaurantId = 1,
-                            Status = 0
+                            RestaurantId = 1
                         },
                         new
                         {
                             TableId = 3,
+                            GridColumn = 1,
+                            GridRow = 3,
                             NumberOfSeats = 6,
-                            RestaurantId = 2,
-                            Status = 2
+                            RestaurantId = 1
+                        },
+                        new
+                        {
+                            TableId = 4,
+                            GridColumn = 2,
+                            GridRow = 1,
+                            NumberOfSeats = 8,
+                            RestaurantId = 1
+                        },
+                        new
+                        {
+                            TableId = 5,
+                            GridColumn = 0,
+                            GridRow = 1,
+                            NumberOfSeats = 6,
+                            RestaurantId = 2
                         });
                 });
 
@@ -942,11 +976,18 @@ namespace Datalayer.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Entities.Model.Table", "Table")
+                        .WithMany("Bookings")
+                        .HasForeignKey("TableId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Customer");
 
                     b.Navigation("Employee");
 
                     b.Navigation("Restaurant");
+
+                    b.Navigation("Table");
                 });
 
             modelBuilder.Entity("Entities.Model.Customer", b =>
@@ -974,15 +1015,24 @@ namespace Datalayer.Migrations
             modelBuilder.Entity("Entities.Model.Logging", b =>
                 {
                     b.HasOne("Entities.Model.Employee", "Employee")
-                        .WithMany("Loggings")
+                        .WithMany()
                         .HasForeignKey("EmployeeId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Entities.Model.Employee", null)
+                        .WithMany("Loggings")
+                        .HasForeignKey("EmployeeId1");
 
                     b.Navigation("Employee");
                 });
 
             modelBuilder.Entity("Entities.Model.Order", b =>
                 {
+                    b.HasOne("Entities.Model.Booking", "Booking")
+                        .WithMany("Orders")
+                        .HasForeignKey("BookingId");
+
                     b.HasOne("Entities.Model.Employee", "Employee")
                         .WithMany()
                         .HasForeignKey("EmployeeId")
@@ -994,6 +1044,8 @@ namespace Datalayer.Migrations
                         .HasForeignKey("TableId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Booking");
 
                     b.Navigation("Employee");
 
@@ -1060,6 +1112,11 @@ namespace Datalayer.Migrations
                     b.Navigation("Restaurant");
                 });
 
+            modelBuilder.Entity("Entities.Model.Booking", b =>
+                {
+                    b.Navigation("Orders");
+                });
+
             modelBuilder.Entity("Entities.Model.Customer", b =>
                 {
                     b.Navigation("Bookings");
@@ -1102,6 +1159,8 @@ namespace Datalayer.Migrations
 
             modelBuilder.Entity("Entities.Model.Table", b =>
                 {
+                    b.Navigation("Bookings");
+
                     b.Navigation("Orders");
                 });
 #pragma warning restore 612, 618

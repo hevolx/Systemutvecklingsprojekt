@@ -34,5 +34,45 @@ namespace Datalayer.Repositories
                 .OrderBy(r => r.Name)
                 .ToList();
         }
+
+        public Restaurant? GetRestaurantWithTables(int restaurantId)
+        {
+            return Context.Restaurants
+                .Include(r => r.Tables)
+                .AsNoTracking()
+                .FirstOrDefault(r => r.RestaurantId == restaurantId);
+        }
+
+        /// <summary>
+        /// Hittar en restaurang baserat på ID från en given collection
+        /// Använder explicit loop istället för LINQ lambda
+        /// </summary>
+        public Restaurant? FindRestaurantById(IEnumerable<Restaurant> restaurants, int restaurantId)
+        {
+            foreach (Restaurant restaurant in restaurants)
+            {
+                if (restaurant.RestaurantId == restaurantId)
+                {
+                    return restaurant;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Kontrollerar om en restaurang med givet ID finns i en collection
+        /// Använder explicit loop istället för LINQ lambda
+        /// </summary>
+        public bool RestaurantExistsInCollection(IEnumerable<Restaurant> restaurants, int restaurantId)
+        {
+            foreach (Restaurant restaurant in restaurants)
+            {
+                if (restaurant.RestaurantId == restaurantId)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 }

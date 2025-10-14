@@ -23,7 +23,7 @@ namespace Datalayer
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
              optionsBuilder
-                .UseSqlServer("Server=(localdb)\\mssqllocaldb;Database=RestoNationDB2;Trusted_Connection=True;");
+                .UseSqlServer("Server=(localdb)\\mssqllocaldb;Database=RestoNationDB;Trusted_Connection=True;");
             base.OnConfiguring(optionsBuilder);
         }
 
@@ -87,6 +87,13 @@ namespace Datalayer
                 .HasForeignKey(b => b.CustomerId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // Table -> Bookings (nya relationen)
+            modelBuilder.Entity<Booking>()
+                .HasOne(b => b.Table)
+                .WithMany(t => t.Bookings)
+                .HasForeignKey(b => b.TableId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             // Restaurant -> Tables
             modelBuilder.Entity<Table>()
                 .HasOne(t => t.Restaurant)
@@ -138,9 +145,9 @@ namespace Datalayer
             // Logging -> Employee (informativ koppling)
             modelBuilder.Entity<Logging>()
                 .HasOne(l => l.Employee)
-                .WithMany(e => e.Loggings)
+                .WithMany()
                 .HasForeignKey(l => l.EmployeeId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Employee -> Bookings (bokningar skapade av anställd)
             modelBuilder.Entity<Booking>()
@@ -203,16 +210,38 @@ namespace Datalayer
 
             // ------------ Customers ------------
             modelBuilder.Entity<Customer>().HasData(
-                new { CustomerId = 1, FirstName = "Peter", LastName = "Andersson", PhoneNumber = "0702000001", Email = "peter.andersson@example.com", LoyaltyLevel = Customer.Loyalty.Bronze, RestaurantId = 1 },
-                new { CustomerId = 2, FirstName = "Karin", LastName = "Holm", PhoneNumber = "0702000002", Email = "karin.holm@example.com", LoyaltyLevel = Customer.Loyalty.Gold, RestaurantId = 2 }
-            );
+            new
+            {
+                CustomerId = 1,
+                FirstName = "Drop-in",
+                LastName = "kund",
+                PhoneNumber = "0000000000",
+                Email = (string?)null,
+                LoyaltyLevel = Customer.Loyalty.Bronze,
+                RestaurantId = 1,  // Hemmarestaurang
+                IsLoyaltyMember = false        // Drop-in kunder är inte medlemmar initialt
+            },
+            new
+            {
+                CustomerId = 2,
+                FirstName = "Karin",
+                LastName = "Holm",
+                PhoneNumber = "0702000002",
+                Email = "karin.holm@example.com",
+                LoyaltyLevel = Customer.Loyalty.Gold,
+                RestaurantId = 2,  // Hemmarestaurang
+                IsLoyaltyMember = true
+            }
+        );
 
             // ------------ Tables ------------
             // OBS: Din enum heter Table.Status – inte Table.TableStatus
             modelBuilder.Entity<Table>().HasData(
-                new { TableId = 1, RestaurantId = 1, NumberOfSeats = 4, Status = Table.TableStatus.Ledigt },
-                new { TableId = 2, RestaurantId = 1, NumberOfSeats = 2, Status = Table.TableStatus.Ledigt },
-                new { TableId = 3, RestaurantId = 2, NumberOfSeats = 6, Status = Table.TableStatus.Aktivt }
+                new { TableId = 1, RestaurantId = 1, NumberOfSeats = 4, GridRow = 0, GridColumn = 0 },
+                new { TableId = 2, RestaurantId = 1, NumberOfSeats = 2, GridRow = 0, GridColumn = 1 },
+                new { TableId = 3, RestaurantId = 1, NumberOfSeats = 6, GridRow = 3, GridColumn = 1 },
+                new { TableId = 4, RestaurantId = 1, NumberOfSeats = 8, GridRow = 1, GridColumn = 2 },
+                new { TableId = 5, RestaurantId = 2, NumberOfSeats = 6, GridRow = 1, GridColumn = 0 }
             );
 
             // ------------ MenuItems ------------
@@ -253,42 +282,6 @@ namespace Datalayer
                 new { RestaurantMenuItemId = 12, RestaurantId = 3, MenuItemId = 2 },
                 new { RestaurantMenuItemId = 13, RestaurantId = 3, MenuItemId = 9 },
                 new { RestaurantMenuItemId = 14, RestaurantId = 3, MenuItemId = 4 }
-            );
-            // ------------ Orders ------------
-            var orderCreated1 = new DateTime(2025, 01, 01, 12, 00, 00, DateTimeKind.Utc);
-            var orderCreated2 = new DateTime(2025, 01, 01, 12, 10, 00, DateTimeKind.Utc);
-            var orderCreated3 = new DateTime(2025, 10, 05, 13, 30, 00, DateTimeKind.Utc);
-
-            modelBuilder.Entity<Order>().HasData(
-                new { OrderId = 1, EmployeeId = 4, TableId = 1, CreatedAt = orderCreated1, ClosedAt = (DateTime?)null },
-                new { OrderId = 2, EmployeeId = 5, TableId = 2, CreatedAt = orderCreated2, ClosedAt = (DateTime?)null },
-                new { OrderId = 3, EmployeeId = 7, TableId = 3, CreatedAt = orderCreated3, ClosedAt = (DateTime?)null }
-            );
-
-            // ------------ OrderItems ------------
-            modelBuilder.Entity<OrderItem>().HasData(
-                new { OrderItemId = 1, OrderId = 1, MenuItemId = 1, Quantity = 1 },
-                new { OrderItemId = 2, OrderId = 1, MenuItemId = 2, Quantity = 2 },
-                new { OrderItemId = 3, OrderId = 2, MenuItemId = 3, Quantity = 1 },
-                new { OrderItemId = 4, OrderId = 3, MenuItemId = 6, Quantity = 2 },
-                new { OrderItemId = 5, OrderId = 3, MenuItemId = 7, Quantity = 1 },
-                new { OrderItemId = 6, OrderId = 3, MenuItemId = 11, Quantity = 3 }
-            );
-
-            // ------------ Bookings ------------
-            modelBuilder.Entity<Booking>().HasData(
-                new { BookingId = 1, CustomerId = 1, RestaurantId = 2, EmployeeId = 7, Date = new DateOnly(2025, 10, 02), NumberOfGuests = 2, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null },
-                new { BookingId = 2, CustomerId = 2, RestaurantId = 1, EmployeeId = 5, Date = new DateOnly(2025, 01, 03), NumberOfGuests = 4, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null },
-                new { BookingId = 3, CustomerId = 1, RestaurantId = 1, EmployeeId = 4, Date = new DateOnly(2025, 01, 05), NumberOfGuests = 3, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null },
-                new { BookingId = 4, CustomerId = 2, RestaurantId = 1, EmployeeId = 5, Date = new DateOnly(2025, 01, 07), NumberOfGuests = 2, Type = Booking.BookingType.Takeaway, Delivery = Booking.DeliveryService.Foodora },
-                new { BookingId = 5, CustomerId = 1, RestaurantId = 1, EmployeeId = 4, Date = new DateOnly(2025, 01, 10), NumberOfGuests = 6, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null },
-                new { BookingId = 6, CustomerId = 2, RestaurantId = 2, EmployeeId = 7, Date = new DateOnly(2025, 10, 06), NumberOfGuests = 4, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null }
-            );
-
-            // ------------ Logging ------------
-            modelBuilder.Entity<Logging>().HasData(
-                new { LoggingId = 1, EmployeeId = 4, DateTime = orderCreated1.AddMinutes(5), Module = Logging.LoggingModule.Order, Event = "Skapade Order #1" },
-                new { LoggingId = 2, EmployeeId = 5, DateTime = orderCreated2.AddMinutes(3), Module = Logging.LoggingModule.Booking, Event = "Bekräftade Booking #1" }
             );
         }
     }

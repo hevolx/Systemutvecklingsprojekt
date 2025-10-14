@@ -9,195 +9,23 @@
         xmlns:oxy="http://oxyplot.org/wpf"
         xmlns:local="clr-namespace:EmployeePresentation.View"
         mc:Ignorable="d"
-        Title="{Binding WindowTitle}" Height="800" Width="1400"
-        WindowState="Maximized">
+        Title="{Binding WindowTitle}" Height="450" Width="800"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        ResizeMode="NoResize">
+    <Window.DataContext>
+        <viewmodels:RestaurantManagerViewModel/>
+    </Window.DataContext>
 
-    <Window.Resources>
-        <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
-        
-        <Style x:Key="FilterButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="#3498db"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Padding" Value="15,8"/>
-            <Setter Property="Margin" Value="5"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" 
-                                CornerRadius="5"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#2980b9"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
 
-        <Style x:Key="StatCardStyle" TargetType="Border">
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="CornerRadius" Value="10"/>
-            <Setter Property="Padding" Value="20"/>
-            <Setter Property="Margin" Value="10"/>
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.3" Color="Gray"/>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="TabItemStyle" TargetType="TabItem">
-            <Setter Property="FontSize" Value="16"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Padding" Value="20,10"/>
-            <Setter Property="Background" Value="#ecf0f1"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TabItem">
-                        <Border Name="Border" 
-                                Background="{TemplateBinding Background}"
-                                BorderThickness="0"
-                                CornerRadius="5,5,0,0"
-                                Margin="2,0">
-                            <ContentPresenter x:Name="ContentSite"
-                                            VerticalAlignment="Center"
-                                            HorizontalAlignment="Center"
-                                            ContentSource="Header"
-                                            Margin="{TemplateBinding Padding}"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Border" Property="Background" Value="#3498db"/>
-                                <Setter Property="Foreground" Value="White"/>
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Border" Property="Background" Value="#5dade2"/>
-                                <Setter Property="Foreground" Value="White"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Colored CheckBox Styles -->
-        <Style x:Key="ColoredCheckBoxStyle" TargetType="CheckBox">
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Cursor" Value="Hand"/>
-        </Style>
-
-        <Style x:Key="BlueCheckBox" TargetType="CheckBox" BasedOn="{StaticResource ColoredCheckBoxStyle}">
-            <Setter Property="Foreground" Value="#3498db"/>
-        </Style>
-
-        <Style x:Key="GreenCheckBox" TargetType="CheckBox" BasedOn="{StaticResource ColoredCheckBoxStyle}">
-            <Setter Property="Foreground" Value="#27ae60"/>
-        </Style>
-
-        <Style x:Key="OrangeCheckBox" TargetType="CheckBox" BasedOn="{StaticResource ColoredCheckBoxStyle}">
-            <Setter Property="Foreground" Value="#e67e22"/>
-        </Style>
-
-        <Style x:Key="PurpleCheckBox" TargetType="CheckBox" BasedOn="{StaticResource ColoredCheckBoxStyle}">
-            <Setter Property="Foreground" Value="#9b59b6"/>
-        </Style>
-
-        <Style x:Key="RedCheckBox" TargetType="CheckBox" BasedOn="{StaticResource ColoredCheckBoxStyle}">
-            <Setter Property="Foreground" Value="#e74c3c"/>
-        </Style>
-    </Window.Resources>
-
-    <Grid Background="#f5f6fa">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
-
-        <Border Grid.Row="0" Background="#1c2227" Padding="15">
-            <Grid>
-                <TextBlock Text="{Binding WindowTitle}" 
-                          Foreground="White" 
-                          FontSize="20" 
-                          FontWeight="Bold"
-                          VerticalAlignment="Center"/>
-                <Button HorizontalAlignment="Right" 
-                       Command="{Binding LogoutCommand}"
-                       Style="{StaticResource FilterButtonStyle}"
-                       Background="#e74c3c">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="Logga ut" VerticalAlignment="Center"/>
-                    </StackPanel>
-                </Button>
-            </Grid>
-        </Border>
-
-        <Border Grid.Row="1" Style="{StaticResource StatCardStyle}" Margin="20,20,20,10">
-            <StackPanel>
-                <TextBlock Text="Tidsfilter" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
-                <WrapPanel HorizontalAlignment="Left">
-                    <Button Content="Idag" 
-                           Command="{Binding StatisticsViewModel.SetFilterTodayCommand}"
-                           Style="{StaticResource FilterButtonStyle}"/>
-                    <Button Content="Denna veckan" 
-                           Command="{Binding StatisticsViewModel.SetFilterThisWeekCommand}"
-                           Style="{StaticResource FilterButtonStyle}"/>
-                    <Button Content="Denna manaden" 
-                           Command="{Binding StatisticsViewModel.SetFilterThisMonthCommand}"
-                           Style="{StaticResource FilterButtonStyle}"/>
-                    
-                    <StackPanel Orientation="Horizontal" Margin="10,0,0,0">
-                        <TextBlock Text="Valj manad:" 
-                                  VerticalAlignment="Center" 
-                                  FontWeight="SemiBold" 
-                                  Margin="0,0,10,0"/>
-                        <ComboBox ItemsSource="{Binding StatisticsViewModel.AvailableMonths}"
-                                 SelectedItem="{Binding StatisticsViewModel.SelectedMonth, Mode=TwoWay}"
-                                 DisplayMemberPath="DisplayName"
-                                 Width="200"
-                                 VerticalAlignment="Center"/>
-                    </StackPanel>
-                </WrapPanel>
-
-                <WrapPanel HorizontalAlignment="Left" Margin="0,15,0,0">
-                    <Button Content="📊 Generera PDF" 
-                           Command="{Binding GeneratePDFReportCommand}"
-                           Style="{StaticResource FilterButtonStyle}"
-                           Background="#27ae60"/>
-                    <Button Content="📧 Skicka PDF via Email" 
-                           Command="{Binding SendPDFReportAsyncCommand}"
-                           Style="{StaticResource FilterButtonStyle}"
-                           Background="#e67e22"/>
-                    <Button Content="💾 Exportera CSV (Bokföring)" 
-                           Command="{Binding ExportTransactionsToCSVCommand}"
-                           Style="{StaticResource FilterButtonStyle}"
-                           Background="#9b59b6"/>
-                    <Button Content="⏰ Aktivera Schemaläggning" 
-                           Command="{Binding StartSchedulerCommand}"
-                           Style="{StaticResource FilterButtonStyle}"
-                           Background="#16a085"
-                           Visibility="{Binding IsSchedulerActive, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Inverted}"/>
-                    <Button Content="⏸️ Stoppa Schemaläggning" 
-                           Command="{Binding StopSchedulerCommand}"
-                           Style="{StaticResource FilterButtonStyle}"
-                           Background="#c0392b"
-                           Visibility="{Binding IsSchedulerActive, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                </WrapPanel>
-
-                <TextBlock Text="{Binding StatisticsViewModel.FilterDescription}" 
-                          FontStyle="Italic" 
-                          Foreground="Gray"
-                          Margin="0,10,0,0"/>
-            </StackPanel>
+    <Grid>
+        <Border Grid.Column="1" Background="#1c2227" Padding="5" Width="120" Height="60" Margin="5" CornerRadius="10" HorizontalAlignment="Left">
+            <Button Cursor="Hand" Name="LogoutButton" Command="{Binding LogoutCommand}">
+                <StackPanel>
+                    <Image Source="/Images/logout-white.png" Width="24" Height="24" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Logout" Foreground="White" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                </StackPanel>
+            </Button>
         </Border>
 
         <TabControl Grid.Row="2" Margin="20,0,20,20" Background="Transparent" BorderThickness="0">

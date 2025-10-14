@@ -4,7 +4,7 @@ using Entities.Model.Employees;
 using System.Runtime.InteropServices;
 using System.Security;
 
-namespace Businesslayer
+namespace Businesslayer.Controller
 {
     /// <summary>
     /// Controller for handling login operations.
@@ -24,6 +24,14 @@ namespace Businesslayer
         public IEnumerable<Region> GetAllRegions()
         {
             return _unitOfWork.Regions.GetAllRegions();
+        }
+
+        /// <summary>
+        /// Hittar en region baserat på ID från en given collection
+        /// </summary>
+        public Region? FindRegionById(IEnumerable<Region> regions, int regionId)
+        {
+            return _unitOfWork.Regions.FindRegionById(regions, regionId);
         }
     }
 }

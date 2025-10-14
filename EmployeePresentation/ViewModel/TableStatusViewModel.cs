@@ -1,18 +1,23 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.Services;
+using EmployeePresentation.View;
 using Entities.Model;
 using System.Collections.ObjectModel;
 
 namespace EmployeePresentation.ViewModel
 {
     /// <summary>
-    /// ViewModel för TableStatus UserControl - hanterar listan av aktiva bord
+    /// ViewModel för TableStatus UserControl - hanterar listan av aktiva bord och bekräftade bokningar
     /// </summary>
     public partial class TableStatusViewModel : ViewModelBase
     {
         private readonly DataLoaderService _dataLoaderService;
         private BookingPanelViewModel? _bookingPanelViewModel;
+        private int _currentEmployeeId;
+
+        [ObservableProperty]
+        private ObservableCollection<ActiveTableViewModel> confirmedBookings = new();
 
         [ObservableProperty]
         private ObservableCollection<ActiveTableViewModel> activeTables = new();
@@ -23,6 +28,14 @@ namespace EmployeePresentation.ViewModel
         }
 
         /// <summary>
+        /// Sätter aktuell employeeId för att kunna skapa orders
+        /// </summary>
+        public void SetCurrentEmployee(int employeeId)
+        {
+            _currentEmployeeId = employeeId;
+        }
+
+        /// <summary>
         /// Kopplar BookingPanelViewModel för att möjliggöra bordskarta-refresh
         /// </summary>
         public void SetBookingPanelViewModel(BookingPanelViewModel bookingPanelViewModel)
@@ -30,24 +43,37 @@ namespace EmployeePresentation.ViewModel
             _bookingPanelViewModel = bookingPanelViewModel;
         }
 
+        public bool HasNoConfirmedBookings => ConfirmedBookings.Count == 0;
         public bool HasNoActiveTables => ActiveTables.Count == 0;
 
         /// <summary>
-        /// Uppdaterar listan över aktiva bord baserat på bokningar
+        /// Uppdaterar listan över aktiva bord och bekräftade bokningar baserat på bokningar
         /// </summary>
         public void RefreshActiveTables(IEnumerable<Booking> bookings, IEnumerable<Table> tables)
         {
+            ConfirmedBookings.Clear();
             ActiveTables.Clear();
             
-            // Filtrera bokningar som är aktiva (inte avbokade eller betalda)
-            var activeBookings = bookings
-                .Where(b => b.Status != Booking.BookingStatus.Avbokad 
-                         && b.Status != Booking.BookingStatus.Betald 
-                         && b.Table != null)
-                .OrderBy(b => b.Status) // Sortera efter status
-                .ThenBy(b => b.TimeSlot); // Sedan efter tid
+            // Filtrera bekräftade bokningar
+            var confirmedBookings = bookings
+                .Where(b => b.Status == Booking.BookingStatus.Bokat && b.Table != null)
+                .OrderBy(b => b.TimeSlot);
 
-            foreach (var booking in activeBookings)
+            foreach (var booking in confirmedBookings)
+            {
+                var table = tables.FirstOrDefault(t => t.TableId == booking.TableId);
+                if (table != null)
+                {
+                    ConfirmedBookings.Add(new ActiveTableViewModel(booking, table));
+                }
+            }
+
+            // Filtrera anlända bokningar (aktiva bord)
+            var arrivedBookings = bookings
+                .Where(b => b.Status == Booking.BookingStatus.Anlände && b.Table != null)
+                .OrderBy(b => b.TimeSlot);
+
+            foreach (var booking in arrivedBookings)
             {
                 var table = tables.FirstOrDefault(t => t.TableId == booking.TableId);
                 if (table != null)
@@ -56,6 +82,7 @@ namespace EmployeePresentation.ViewModel
                 }
             }
 
+            OnPropertyChanged(nameof(HasNoConfirmedBookings));
             OnPropertyChanged(nameof(HasNoActiveTables));
         }
 
@@ -64,27 +91,37 @@ namespace EmployeePresentation.ViewModel
         /// </summary>
         public void RefreshActiveTablesFromTableViewModels(ObservableCollection<TableViewModel> allTables)
         {
+            ConfirmedBookings.Clear();
             ActiveTables.Clear();
 
             foreach (var tableVm in allTables)
             {
-                // Hämta aktiva bokningar för varje bord
+                // Hämta bokningar för varje bord
                 if (tableVm.Table.Bookings != null)
                 {
-                    var activeBookings = tableVm.Table.Bookings
-                        .Where(b => b.Status != Booking.BookingStatus.Avbokad 
-                                 && b.Status != Booking.BookingStatus.Betald
+                    var confirmedBookings = tableVm.Table.Bookings
+                        .Where(b => b.Status == Booking.BookingStatus.Bokat
                                  && b.Date == DateOnly.FromDateTime(DateTime.Today))
-                        .OrderBy(b => b.Status)
-                        .ThenBy(b => b.TimeSlot);
+                        .OrderBy(b => b.TimeSlot);
 
-                    foreach (var booking in activeBookings)
+                    foreach (var booking in confirmedBookings)
+                    {
+                        ConfirmedBookings.Add(new ActiveTableViewModel(booking, tableVm.Table));
+                    }
+
+                    var arrivedBookings = tableVm.Table.Bookings
+                        .Where(b => b.Status == Booking.BookingStatus.Anlände
+                                 && b.Date == DateOnly.FromDateTime(DateTime.Today))
+                        .OrderBy(b => b.TimeSlot);
+
+                    foreach (var booking in arrivedBookings)
                     {
                         ActiveTables.Add(new ActiveTableViewModel(booking, tableVm.Table));
                     }
                 }
             }
 
+            OnPropertyChanged(nameof(HasNoConfirmedBookings));
             OnPropertyChanged(nameof(HasNoActiveTables));
         }
 
@@ -121,8 +158,8 @@ namespace EmployeePresentation.ViewModel
                 activeTable.Refresh();
                 
                 // Ta bort från listan
-                ActiveTables.Remove(activeTable);
-                OnPropertyChanged(nameof(HasNoActiveTables));
+                ConfirmedBookings.Remove(activeTable);
+                OnPropertyChanged(nameof(HasNoConfirmedBookings));
 
                 // Uppdatera bordskartan
                 RefreshTableMap();
@@ -162,6 +199,13 @@ namespace EmployeePresentation.ViewModel
                 activeTable.Booking.Status = Booking.BookingStatus.Anlände;
                 activeTable.Refresh();
 
+                // Flytta från bekräftade bokningar till aktiva bord
+                ConfirmedBookings.Remove(activeTable);
+                ActiveTables.Add(activeTable);
+                
+                OnPropertyChanged(nameof(HasNoConfirmedBookings));
+                OnPropertyChanged(nameof(HasNoActiveTables));
+
                 // Uppdatera bordskartan
                 RefreshTableMap();
             }
@@ -173,11 +217,17 @@ namespace EmployeePresentation.ViewModel
         [RelayCommand]
         private void AddToOrder(ActiveTableViewModel? activeTable)
         {
-            if (activeTable == null)
+            if (activeTable == null || activeTable.Table == null)
                 return;
 
-            // TODO: Öppna meny/nota-vy för att lägga till beställningar
-            // Detta kan öppna en separat dialog eller navigera till nota-vyn
+            var dialog = new OrderDialog(_dataLoaderService, activeTable.Table.TableId, _currentEmployeeId);
+            var result = dialog.ShowDialog();
+
+            if (result == true)
+            {
+                // Order sparades, uppdatera bordet om nödvändigt
+                RefreshTableMap();
+            }
         }
 
         /// <summary>
@@ -200,11 +250,15 @@ namespace EmployeePresentation.ViewModel
                 activeTable.Booking.Status = Booking.BookingStatus.Nota;
                 activeTable.Refresh();
 
+                // Ta bort från aktiva bord
+                ActiveTables.Remove(activeTable);
+                OnPropertyChanged(nameof(HasNoActiveTables));
+
                 // Uppdatera bordskartan
                 RefreshTableMap();
 
                 // TODO: Hantera betalning via OrderController
-                // Skapa eller uppdatera Order och markera som betald
+                // Markera order som betald
             }
         }
 

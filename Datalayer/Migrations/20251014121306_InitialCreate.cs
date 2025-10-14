@@ -240,6 +240,7 @@ namespace Datalayer.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     EmployeeId = table.Column<int>(type: "int", nullable: false),
                     TableId = table.Column<int>(type: "int", nullable: false),
+                    BookingId = table.Column<int>(type: "int", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     ClosedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     IsPaid = table.Column<bool>(type: "bit", nullable: false)
@@ -247,6 +248,11 @@ namespace Datalayer.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Orders", x => x.OrderId);
+                    table.ForeignKey(
+                        name: "FK_Orders_Bookings_BookingId",
+                        column: x => x.BookingId,
+                        principalTable: "Bookings",
+                        principalColumn: "BookingId");
                     table.ForeignKey(
                         name: "FK_Orders_Employees_EmployeeId",
                         column: x => x.EmployeeId,
@@ -333,7 +339,7 @@ namespace Datalayer.Migrations
                 columns: new[] { "CustomerId", "Email", "FirstName", "IsLoyaltyMember", "LastName", "LoyaltyLevel", "PhoneNumber", "RestaurantId" },
                 values: new object[,]
                 {
-                    { 1, null, "Drop-in", false, "Kund", 0, "0000000000", 1 },
+                    { 1, null, "Drop-in", false, "kund", 0, "0000000000", 1 },
                     { 2, "karin.holm@example.com", "Karin", true, "Holm", 75, "0702000002", 2 }
                 });
 
@@ -433,6 +439,11 @@ namespace Datalayer.Migrations
                 column: "OrderId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Orders_BookingId",
+                table: "Orders",
+                column: "BookingId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Orders_EmployeeId",
                 table: "Orders",
                 column: "EmployeeId");
@@ -467,9 +478,6 @@ namespace Datalayer.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "Bookings");
-
-            migrationBuilder.DropTable(
                 name: "Loggings");
 
             migrationBuilder.DropTable(
@@ -479,16 +487,19 @@ namespace Datalayer.Migrations
                 name: "RestaurantMenuItems");
 
             migrationBuilder.DropTable(
-                name: "Customers");
-
-            migrationBuilder.DropTable(
                 name: "Orders");
 
             migrationBuilder.DropTable(
                 name: "MenuItems");
 
             migrationBuilder.DropTable(
+                name: "Bookings");
+
+            migrationBuilder.DropTable(
                 name: "Employees");
+
+            migrationBuilder.DropTable(
+                name: "Customers");
 
             migrationBuilder.DropTable(
                 name: "Tables");

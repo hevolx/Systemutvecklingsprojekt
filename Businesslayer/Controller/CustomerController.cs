@@ -109,7 +109,7 @@ namespace Businesslayer.Controller
         /// </summary>
         public bool AddLoyaltyPoints(int customerId, int points)
         {
-            var customer = _customerRepository.Get(customerId);
+            var customer = _unitOfWork.Customers.Get(customerId);
             if (customer == null)
                 return false;
 
@@ -136,7 +136,7 @@ namespace Businesslayer.Controller
         /// </summary>
         public bool DeductLoyaltyPoints(int customerId, int points)
         {
-            var customer = _customerRepository.Get(customerId);
+            var customer = _unitOfWork.Customers.Get(customerId);
             if (customer == null)
                 return false;
 
@@ -163,7 +163,7 @@ namespace Businesslayer.Controller
         /// </summary>
         public bool UpdateCustomerEmail(int customerId, string email)
         {
-            var customer = _customerRepository.Get(customerId);
+            var customer = _unitOfWork.Customers.Get(customerId);
             if (customer == null)
                 return false;
 

@@ -114,7 +114,7 @@ namespace Datalayer.Migrations
                             CustomerId = 1,
                             FirstName = "Drop-in",
                             IsLoyaltyMember = false,
-                            LastName = "Kund",
+                            LastName = "kund",
                             LoyaltyLevel = 0,
                             PhoneNumber = "0000000000",
                             RestaurantId = 1

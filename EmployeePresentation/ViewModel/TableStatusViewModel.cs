@@ -220,7 +220,7 @@ namespace EmployeePresentation.ViewModel
             if (activeTable == null || activeTable.Table == null)
                 return;
 
-            var dialog = new OrderDialog(_dataLoaderService, activeTable.Table.TableId, _currentEmployeeId);
+            var dialog = new OrderDialog(_dataLoaderService, activeTable.Table.TableId, _currentEmployeeId, activeTable.Booking.BookingId);
             var result = dialog.ShowDialog();
 
             if (result == true)
@@ -240,38 +240,89 @@ namespace EmployeePresentation.ViewModel
                 return;
 
             // Öppna nota-dialog för att visa kvitto
-            var receiptDialog = new ReceiptDialog(activeTable.Table, activeTable.Booking);
+            var receiptDialog = new ReceiptDialog(activeTable.Table, activeTable.Booking, _dataLoaderService._customerController);
             var result = receiptDialog.ShowDialog();
 
             // Om användaren bekräftar betalningen
             if (result == true)
             {
-                // Hämta vald betalningsmetod
+                // Hämta vald betalningsmetod, e-postadress och hittad kund
                 string paymentMethod = receiptDialog.PaymentMethod;
+                string emailAddress = receiptDialog.EmailAddress;
+                Customer? payingCustomer = receiptDialog.FoundCustomer;
 
-                // TODO: Hantera betalning baserat på vald metod
-                // Om "Poäng" - lägg till lojalitetspoäng till kunden
-                // Om "Kort" - standardbetalning
+                bool paymentSuccess = false;
 
-                // Uppdatera bokningsstatus till Nota i databasen
-                bool success = _dataLoaderService._bookingController.UpdateBookingStatus(
-                    activeTable.Booking.BookingId, 
-                    Booking.BookingStatus.Nota);
-
-                if (success)
+                // Hantera betalning baserat påvald metod
+                if (paymentMethod == "Poäng")
                 {
-                    // Uppdatera lokal status
-                    activeTable.Booking.Status = Booking.BookingStatus.Nota;
-                    activeTable.Refresh();
+                    // Betalning med poäng - Dra av 100 poäng från kunden (baserat på e-post)
+                    if (payingCustomer != null)
+                    {
+                        paymentSuccess = _dataLoaderService._customerController.DeductLoyaltyPoints(
+                            payingCustomer.CustomerId, 100);
+                    }
+                }
+                else if (paymentMethod == "Kort")
+                {
+                    // Betalning med kort - Lägg till 10 poäng om e-postadress är ifylld
+                    paymentSuccess = true; // Kortbetalning lyckas alltid
 
-                    // Ta bort från aktiva bord
-                    ActiveTables.Remove(activeTable);
-                    OnPropertyChanged(nameof(HasNoActiveTables));
+                    if (!string.IsNullOrWhiteSpace(emailAddress))
+                    {
+                        // Om kunden finns, uppdatera den
+                        if (payingCustomer != null)
+                        {
+                            // Uppdatera kundens e-postadress om den har ändrats
+                            if (string.IsNullOrWhiteSpace(payingCustomer.Email) || 
+                                payingCustomer.Email != emailAddress)
+                            {
+                                _dataLoaderService._customerController.UpdateCustomerEmail(
+                                    payingCustomer.CustomerId, emailAddress);
+                            }
 
-                    // Uppdatera bordskartan
-                    RefreshTableMap();
+                            // Lägg till 10 lojalitetspoäng
+                            _dataLoaderService._customerController.AddLoyaltyPoints(
+                                payingCustomer.CustomerId, 10);
+                        }
+                        else
+                        {
+                            // Om ingen kund hittades via e-post, använd bokningens kund
+                            if (activeTable.Booking.Customer != null)
+                            {
+                                _dataLoaderService._customerController.UpdateCustomerEmail(
+                                    activeTable.Booking.Customer.CustomerId, emailAddress);
+                                
+                                _dataLoaderService._customerController.AddLoyaltyPoints(
+                                    activeTable.Booking.Customer.CustomerId, 10);
+                            }
+                        }
+                    }
+                }
 
-                    // TODO: Markera order som betald
+                if (paymentSuccess)
+                {
+                    // Markera alla orders för denna bokning som betalda
+                    _dataLoaderService._orderController.MarkBookingOrdersAsPaid(activeTable.Booking.BookingId);
+
+                    // Uppdatera bokningsstatus till Nota i databasen
+                    bool statusSuccess = _dataLoaderService._bookingController.UpdateBookingStatus(
+                        activeTable.Booking.BookingId, 
+                        Booking.BookingStatus.Nota);
+
+                    if (statusSuccess)
+                    {
+                        // Uppdatera lokal status
+                        activeTable.Booking.Status = Booking.BookingStatus.Nota;
+                        activeTable.Refresh();
+
+                        // Ta bort från aktiva bord
+                        ActiveTables.Remove(activeTable);
+                        OnPropertyChanged(nameof(HasNoActiveTables));
+
+                        // Uppdatera bordskartan
+                        RefreshTableMap();
+                    }
                 }
             }
         }

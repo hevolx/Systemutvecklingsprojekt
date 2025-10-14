@@ -448,6 +448,9 @@ namespace Datalayer.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OrderId"));
 
+                    b.Property<int?>("BookingId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("ClosedAt")
                         .HasColumnType("datetime2");
 
@@ -464,6 +467,8 @@ namespace Datalayer.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("OrderId");
+
+                    b.HasIndex("BookingId");
 
                     b.HasIndex("EmployeeId");
 
@@ -854,6 +859,10 @@ namespace Datalayer.Migrations
 
             modelBuilder.Entity("Entities.Model.Order", b =>
                 {
+                    b.HasOne("Entities.Model.Booking", "Booking")
+                        .WithMany("Orders")
+                        .HasForeignKey("BookingId");
+
                     b.HasOne("Entities.Model.Employee", "Employee")
                         .WithMany()
                         .HasForeignKey("EmployeeId")
@@ -865,6 +874,8 @@ namespace Datalayer.Migrations
                         .HasForeignKey("TableId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Booking");
 
                     b.Navigation("Employee");
 
@@ -929,6 +940,11 @@ namespace Datalayer.Migrations
                         .IsRequired();
 
                     b.Navigation("Restaurant");
+                });
+
+            modelBuilder.Entity("Entities.Model.Booking", b =>
+                {
+                    b.Navigation("Orders");
                 });
 
             modelBuilder.Entity("Entities.Model.Customer", b =>

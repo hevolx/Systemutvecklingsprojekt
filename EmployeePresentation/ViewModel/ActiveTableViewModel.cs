@@ -102,11 +102,12 @@ namespace EmployeePresentation.ViewModel
         public bool IsStatusArrived => _booking.Status == Booking.BookingStatus.Anlände;
 
         /// <summary>
-        /// Hämtar alla obetalda orders för bordet
+        /// Hämtar alla obetalda orders för bordet och denna specifika bokning
         /// </summary>
         private IEnumerable<Order> GetUnpaidOrders()
         {
-            return _table.Orders?.Where(o => !o.IsPaid) ?? Enumerable.Empty<Order>();
+            return _table.Orders?.Where(o => !o.IsPaid && o.BookingId == _booking.BookingId) 
+                ?? Enumerable.Empty<Order>();
         }
 
         /// <summary>

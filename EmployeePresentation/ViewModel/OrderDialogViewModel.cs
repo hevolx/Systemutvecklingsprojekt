@@ -16,6 +16,7 @@ namespace EmployeePresentation.ViewModel
         private readonly DataLoaderService _dataLoaderService;
         private readonly int _tableId;
         private readonly int _employeeId;
+        private readonly int? _bookingId;
         private readonly Window _dialogWindow;
 
         [ObservableProperty]
@@ -39,11 +40,12 @@ namespace EmployeePresentation.ViewModel
         [ObservableProperty]
         private bool hasItems = false;
 
-        public OrderDialogViewModel(DataLoaderService dataLoaderService, int tableId, int employeeId, Window dialogWindow)
+        public OrderDialogViewModel(DataLoaderService dataLoaderService, int tableId, int employeeId, int? bookingId, Window dialogWindow)
         {
             _dataLoaderService = dataLoaderService;
             _tableId = tableId;
             _employeeId = employeeId;
+            _bookingId = bookingId;
             _dialogWindow = dialogWindow;
 
             LoadMenuItems();
@@ -148,7 +150,8 @@ namespace EmployeePresentation.ViewModel
 
             try
             {
-                var order = _dataLoaderService._orderController.GetOrCreateActiveOrder(_tableId, _employeeId);
+                // Skapa eller hämta order med bookingId
+                var order = _dataLoaderService._orderController.GetOrCreateActiveOrder(_tableId, _employeeId, _bookingId);
 
                 foreach (var item in itemsToAdd)
                 {

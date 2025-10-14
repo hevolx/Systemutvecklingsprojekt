@@ -9,10 +9,10 @@ namespace EmployeePresentation.View
     /// </summary>
     public partial class OrderDialog : Window
     {
-        public OrderDialog(DataLoaderService dataLoaderService, int tableId, int employeeId)
+        public OrderDialog(DataLoaderService dataLoaderService, int tableId, int employeeId, int? bookingId = null)
         {
             InitializeComponent();
-            DataContext = new OrderDialogViewModel(dataLoaderService, tableId, employeeId, this);
+            DataContext = new OrderDialogViewModel(dataLoaderService, tableId, employeeId, bookingId, this);
         }
     }
 }

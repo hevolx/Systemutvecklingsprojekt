@@ -76,5 +76,95 @@ namespace Businesslayer.Controller
             
             return null;
         }
+
+        /// <summary>
+        /// Söker efter kund baserat på e-postadress
+        /// </summary>
+        public Customer? FindCustomerByEmail(string email)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+                return null;
+
+            IEnumerable<Customer> customers = _unitOfWork.Customers.Find(c => 
+                c.Email != null && c.Email.ToLower() == email.ToLower());
+            
+            // Returnera första kunden eller null
+            foreach (Customer customer in customers)
+            {
+                return customer;
+            }
+            
+            return null;
+        }
+
+        /// <summary>
+        /// Lägger till lojalitetspoäng till en kund
+        /// </summary>
+        public bool AddLoyaltyPoints(int customerId, int points)
+        {
+            var customer = _customerRepository.Get(customerId);
+            if (customer == null)
+                return false;
+
+            // Lägg till poäng genom att öka LoyaltyLevel
+            int currentPoints = (int)customer.LoyaltyLevel;
+            int newPoints = currentPoints + points;
+            
+            // Begränsa till max 100 poäng (Gold-nivån)
+            if (newPoints > 100)
+                newPoints = 100;
+
+            customer.LoyaltyLevel = (Customer.Loyalty)newPoints;
+            
+            // Markera som lojalitetsmedlem om inte redan
+            if (!customer.IsLoyaltyMember)
+                customer.IsLoyaltyMember = true;
+
+            _unitOfWork.Save();
+            return true;
+        }
+
+        /// <summary>
+        /// Drar av lojalitetspoäng från en kund (vid betalning med poäng)
+        /// </summary>
+        public bool DeductLoyaltyPoints(int customerId, int points)
+        {
+            var customer = _customerRepository.Get(customerId);
+            if (customer == null)
+                return false;
+
+            int currentPoints = (int)customer.LoyaltyLevel;
+            
+            // Kontrollera att kunden har tillräckligt med poäng
+            if (currentPoints < points)
+                return false;
+
+            int newPoints = currentPoints - points;
+            
+            // Säkerställ att poängen inte blir negativa
+            if (newPoints < 0)
+                newPoints = 0;
+
+            customer.LoyaltyLevel = (Customer.Loyalty)newPoints;
+            
+            _unitOfWork.Save();
+            return true;
+        }
+
+        /// <summary>
+        /// Uppdaterar kundens e-postadress och aktiverar lojalitetsmedlemskap
+        /// </summary>
+        public bool UpdateCustomerEmail(int customerId, string email)
+        {
+            var customer = _customerRepository.Get(customerId);
+            if (customer == null)
+                return false;
+
+            customer.Email = email;
+            customer.IsLoyaltyMember = true;
+
+            _unitOfWork.Save();
+            return true;
+        }
     }
 }

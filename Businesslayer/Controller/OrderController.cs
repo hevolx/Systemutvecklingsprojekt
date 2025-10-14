@@ -70,14 +70,15 @@ namespace Businesslayer.Controller
         }
 
         /// <summary>
-        /// Skapar en ny order för ett bord
+        /// Skapar en ny order för ett bord och en specifik bokning
         /// </summary>
-        public Order CreateOrder(int tableId, int employeeId)
+        public Order CreateOrder(int tableId, int employeeId, int? bookingId = null)
         {
             var order = new Order
             {
                 TableId = tableId,
                 EmployeeId = employeeId,
+                BookingId = bookingId,
                 CreatedAt = DateTime.Now,
                 IsPaid = false
             };
@@ -123,16 +124,18 @@ namespace Businesslayer.Controller
         }
 
         /// <summary>
-        /// Hämtar eller skapar en aktiv (obetald) order för ett bord
+        /// Hämtar eller skapar en aktiv (obetald) order för ett bord och bokning
         /// </summary>
-        public Order GetOrCreateActiveOrder(int tableId, int employeeId)
+        public Order GetOrCreateActiveOrder(int tableId, int employeeId, int? bookingId = null)
         {
-            var activeOrder = GetUnpaidOrdersByTable(tableId).FirstOrDefault();
+            // Försök hitta en obetald order för denna bokning
+            var activeOrder = GetUnpaidOrdersByTable(tableId)
+                .FirstOrDefault(o => o.BookingId == bookingId);
             
             if (activeOrder != null)
                 return activeOrder;
 
-            return CreateOrder(tableId, employeeId);
+            return CreateOrder(tableId, employeeId, bookingId);
         }
 
         /// <summary>
@@ -156,6 +159,28 @@ namespace Businesslayer.Controller
             order.ClosedAt = DateTime.Now;
             _unitOfWork.Save();
             
+            return true;
+        }
+
+        /// <summary>
+        /// Markerar alla obetalda orders för en specifik bokning som betalda
+        /// </summary>
+        public bool MarkBookingOrdersAsPaid(int bookingId)
+        {
+            var bookingOrders = _unitOfWork.Orders
+                .Find(o => o.BookingId == bookingId && !o.IsPaid)
+                .ToList();
+
+            if (!bookingOrders.Any())
+                return false;
+
+            foreach (var order in bookingOrders)
+            {
+                order.IsPaid = true;
+                order.ClosedAt = DateTime.Now;
+            }
+
+            _unitOfWork.Save();
             return true;
         }
     }

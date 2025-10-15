@@ -1,6 +1,7 @@
 using Businesslayer;
 using Businesslayer.Controller;
 using Entities.Model;
+using Entities.Model.Employees;
 using System.Windows;
 
 namespace EmployeePresentation.Services
@@ -23,7 +24,7 @@ namespace EmployeePresentation.Services
         public DataLoaderService()
         {
             _loginController = ControllerLoaderService._loginController;
-            _employeeController = ControllerLoaderService._employeeController; 
+            _employeeController = ControllerLoaderService._employeeController;
             _regionController = ControllerLoaderService._regionController;
             _restaurantController = ControllerLoaderService._restaurantController;
             _tableController = ControllerLoaderService._tableController;
@@ -31,6 +32,42 @@ namespace EmployeePresentation.Services
             _customerController = ControllerLoaderService._customerController;
             _orderController = ControllerLoaderService._orderController;
         }
+
+        public void AddWaiter(Waiter waiter, string plainPassword)
+        {
+            _employeeController.AddWaiter(waiter, plainPassword);
+        }
+
+        public IEnumerable<Waiter> GetAllWaiters()
+        {
+            // through your controller ? repository ? EF
+            return _employeeController.GetAllWaiters();  
+        }
+
+        public void DeleteWaiter(int employeeId)
+        {
+            _employeeController.DeleteWaiter(employeeId);
+        }
+
+        public void UpdateWaiter(Waiter waiter)
+        {
+            _employeeController.UpdateWaiter(waiter);
+        }
+
+        
+
+        public IEnumerable<Customer> GetAllCustomers()
+        {
+            return _employeeController.GetAllCustomers();
+        }
+
+        public void DeleteCustomer(int customerId)
+        {
+            _employeeController.DeleteCustomer(customerId);
+        }
+
+
+
 
         /// <summary>
         /// Hämtar en restaurang med alla dess bord

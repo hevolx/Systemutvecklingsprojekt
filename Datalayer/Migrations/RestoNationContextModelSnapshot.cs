@@ -295,7 +295,7 @@ namespace Datalayer.Migrations
                     b.Property<DateTime>("DateTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("EmployeeId")
+                    b.Property<int>("EmployeeId")
                         .HasColumnType("int");
 
                     b.Property<int?>("EmployeeId1")
@@ -889,11 +889,9 @@ namespace Datalayer.Migrations
                         .WithMany()
                         .HasForeignKey("EmployeeId")
                         .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("Entities.Model.Employee", null)
                         .WithMany("Loggings")
                         .HasForeignKey("EmployeeId1");
-
                     b.Navigation("Employee");
                 });
 

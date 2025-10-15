@@ -5,6 +5,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Datalayer;
+using Datalayer.Repositories;
 using Datalayer.Repositories.Interfaces;
 using Entities.Model;
 
@@ -157,18 +158,21 @@ namespace Businesslayer
             // Fallback om GetAll() inte finns i din förenklade IRepository:
             // Lägg hellre till en ny repositoriemetod vid behov.
             throw new NotImplementedException("Lägg ev. till GetAll() i IRepository eller en repo-metod för filtrerad listning.");
+        }
 
 
     public class CustomerService
-    {
-        public List<Customer> GetAllCustomers()
         {
-            using (var context = new RestoNationContext(new Microsoft.EntityFrameworkCore.DbContextOptions<RestoNationContext>()))
+            public List<Customer> GetAllCustomers()
             {
-                var repo = new CustomerRepository(context);
-                return repo.GetAllCustomers();
-            }
+                using (var context = new RestoNationContext(new Microsoft.EntityFrameworkCore.DbContextOptions<RestoNationContext>()))
+                {
+                    var repo = new CustomerRepository(context);
+                    return repo.GetAllCustomers();
+                }
 
+            }
         }
     }
 }
+

@@ -11,7 +11,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EmployeePresentation.ViewModels
+namespace EmployeePresentation.ViewModel
 {
     public class CustomerRegisterViewModel
     {

@@ -163,29 +163,29 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="Förnamn" Style="{StaticResource FormLabel}"/>
+                            <TextBlock Text="Förnamn" Style="{StaticResource FormLabel}" Width="63" HorizontalAlignment="Left"/>
                             <TextBox Style="{StaticResource RoundedTextBox}"
                                      Text="{Binding MemberFirstName, UpdateSourceTrigger=PropertyChanged}" Width="260"/>
 
-                            <TextBlock Text="E-post" Style="{StaticResource FormLabel}"/>
+                            <TextBlock Text="E-post" Style="{StaticResource FormLabel}" HorizontalAlignment="Left"/>
                             <TextBox Style="{StaticResource RoundedTextBox}"
                                      Text="{Binding MemberEmail, UpdateSourceTrigger=PropertyChanged}" Width="260"/>
 
-                            <TextBlock Text="RestaurangId" Style="{StaticResource FormLabel}"/>
+                            <TextBlock Text="RestaurangId" Style="{StaticResource FormLabel}" Width="79" HorizontalAlignment="Left"/>
                             <TextBox Style="{StaticResource RoundedTextBox}"
                                      Text="{Binding MemberRestaurantId, UpdateSourceTrigger=PropertyChanged}" Width="120"/>
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Margin="16,0,0,0">
-                            <TextBlock Text="Efternamn" Style="{StaticResource FormLabel}"/>
+                            <TextBlock Text="Efternamn" Style="{StaticResource FormLabel}" HorizontalAlignment="Left"/>
                             <TextBox Style="{StaticResource RoundedTextBox}"
                                      Text="{Binding MemberLastName, UpdateSourceTrigger=PropertyChanged}" Width="260"/>
 
-                            <TextBlock Text="Telefon" Style="{StaticResource FormLabel}"/>
+                            <TextBlock Text="Telefon" Style="{StaticResource FormLabel}" HorizontalAlignment="Left"/>
                             <TextBox Style="{StaticResource RoundedTextBox}"
                                      Text="{Binding MemberPhone, UpdateSourceTrigger=PropertyChanged}" Width="260"/>
 
-                            <TextBlock Text="KundId (för uppdatera/ta bort)" Style="{StaticResource FormLabel}"/>
+                            <TextBlock Text="KundId (för uppdatera/ta bort)" Style="{StaticResource FormLabel}" HorizontalAlignment="Left"/>
                             <TextBox Style="{StaticResource RoundedTextBox}"
                                      Text="{Binding SelectedCustomerId, UpdateSourceTrigger=PropertyChanged}" Width="120"/>
                         </StackPanel>
@@ -208,6 +208,13 @@
                                Foreground="#555"
                                TextWrapping="Wrap"
                                Text="{Binding StatusText}"/>
+                    <Button Content="Hämta kundregister" 
+                            Command="{Binding OpenCustomerRegisterCommand}" 
+                            Margin="715,198,0,0" 
+                            Grid.Row="1" 
+                            VerticalAlignment="Top" 
+                            Width="122" 
+                            Style="{StaticResource BaseButton}"/>
                 </Grid>
             </Border>
         </Grid>

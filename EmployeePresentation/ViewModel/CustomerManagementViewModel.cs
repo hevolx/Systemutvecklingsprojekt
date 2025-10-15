@@ -3,16 +3,19 @@ using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.Services;
 using System.Collections.Generic;
 using System.Linq;
+using System.Windows.Input;
 
 namespace EmployeePresentation.ViewModel
 {
     public partial class CustomerManagementViewModel : NavigationViewModel
     {
         private readonly DataLoaderService _data;
+        private readonly NavigationService _navigationService;
 
         public CustomerManagementViewModel()
         {
             _data = new DataLoaderService();
+            _navigationService = new NavigationService();
             // …din befintliga init…
         }
 
@@ -60,6 +63,12 @@ namespace EmployeePresentation.ViewModel
                 StatusText = $"Tog bort medlem #{SelectedCustomerId.Value}.";
             else
                 StatusText = err;
+        }
+
+        [RelayCommand]
+        private void OpenCustomerRegister()
+        {
+            _navigationService.NavigateToCustomerRegisterView();
         }
     }
 }

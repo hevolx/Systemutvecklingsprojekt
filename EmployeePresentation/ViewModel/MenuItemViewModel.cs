@@ -1,4 +1,6 @@
-﻿using EmployeePresentation.Services;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using EmployeePresentation.Services;
 using Entities.Model;
 using System;
 using System.Collections.ObjectModel;
@@ -10,55 +12,40 @@ using System.Windows.Input;
 
 namespace EmployeePresentation.ViewModel
 {
-    public class MenuItemViewModel : INotifyPropertyChanged
+    public partial class MenuItemViewModel : NavigationViewModel
     {
-        private readonly DataLoaderService _dataLoaderService = new();
-
+        private readonly DataLoaderService _dataLoaderService;
+        private readonly IMessageService _messageService;
         public ObservableCollection<MenuItem> MenuItems { get; set; } = new();
 
-        private MenuItem? _selectedItem;
-        public MenuItem? SelectedItem
-        {
-            get => _selectedItem;
-            set { _selectedItem = value; OnPropertyChanged(nameof(SelectedItem)); }
-        }
+        [ObservableProperty]
+        private MenuItem? selectedItem;
 
-        public ObservableCollection<MenuItem.MenuItemCategory> Categories { get; } =
-            new(Enum.GetValues(typeof(MenuItem.MenuItemCategory)).Cast<MenuItem.MenuItemCategory>());
+        public ObservableCollection<MenuItem.MenuItemCategory> Categories { get; }
 
+        [ObservableProperty]
         private string _name = string.Empty;
-        public string Name { get => _name; set { _name = value; OnPropertyChanged(nameof(Name)); } }
 
+        [ObservableProperty]
         private string _price = string.Empty;
-        public string Price { get => _price; set { _price = value; OnPropertyChanged(nameof(Price)); } }
 
-        private string _vat = string.Empty;
-        public string VAT { get => _vat; set { _vat = value; OnPropertyChanged(nameof(VAT)); } }
+        [ObservableProperty]
+        public string _VAT = string.Empty;
 
+        [ObservableProperty]
         private MenuItem.MenuItemCategory _selectedCategory;
-        public MenuItem.MenuItemCategory SelectedCategory
-        {
-            get => _selectedCategory;
-            set { _selectedCategory = value; OnPropertyChanged(nameof(SelectedCategory)); }
-        }
 
-        private string _addOrUpdateButtonText = "Lägg till";
-        public string AddOrUpdateButtonText
-        {
-            get => _addOrUpdateButtonText;
-            set { _addOrUpdateButtonText = value; OnPropertyChanged(nameof(AddOrUpdateButtonText)); }
-        }
-
-        // KOMMANDON
-        public ICommand AddOrUpdateCommand { get; }
-        public ICommand DeleteCommand { get; }
-        public ICommand EditCommand { get; }
+        [ObservableProperty]
+        private string addOrUpdateButtonText = "Lägg till";
 
         public MenuItemViewModel()
         {
-            AddOrUpdateCommand = new RelayCommand(_ => AddOrUpdate());
-            DeleteCommand = new RelayCommand(_ => Delete(), _ => SelectedItem != null);
-            EditCommand = new RelayCommand(_ => Edit(), _ => SelectedItem != null);
+            _dataLoaderService = new DataLoaderService();
+            _messageService = new MessageService();
+
+            // Ladda alla enum-värden till Categories
+            Categories = new ObservableCollection<MenuItem.MenuItemCategory>(Enum.GetValues<MenuItem.MenuItemCategory>()
+            );
 
             LoadMenuItems();
         }
@@ -67,7 +54,9 @@ namespace EmployeePresentation.ViewModel
         {
             MenuItems.Clear();
             foreach (var item in _dataLoaderService.GetMenuItems())
+            {
                 MenuItems.Add(item);
+            }
         }
 
         private bool TryParseDecimal(string text, out decimal value)
@@ -76,11 +65,12 @@ namespace EmployeePresentation.ViewModel
                 || decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out value);
         }
 
+        [RelayCommand]
         private void AddOrUpdate()
         {
-            if (!TryParseDecimal(Price, out var price) || !TryParseDecimal(VAT, out var vat))
+            if (!TryParseDecimal(Price, out decimal price) || !TryParseDecimal(VAT, out decimal vat))
             {
-                MessageBox.Show("Felaktigt nummerformat! Använd t.ex. 129,50 eller 129.50");
+                _messageService.ShowErrorMessage("Felaktigt nummerformat! Använd t.ex. 129, 50 eller 129.50");
                 return;
             }
 
@@ -96,7 +86,7 @@ namespace EmployeePresentation.ViewModel
 
                 _dataLoaderService.AddMenuItem(newItem);
                 MenuItems.Add(newItem);
-                MessageBox.Show("Ny rätt tillagd!");
+                _messageService.ShowSuccessMessage("Ny rätt tillagd!");
             }
             else
             {
@@ -106,7 +96,7 @@ namespace EmployeePresentation.ViewModel
                 SelectedItem.Category = SelectedCategory;
 
                 _dataLoaderService.UpdateMenuItem(SelectedItem);
-                MessageBox.Show("Rätt uppdaterad!");
+                _messageService.ShowSuccessMessage("Rätt uppdaterad!");
                 AddOrUpdateButtonText = "Lägg till";
                 SelectedItem = null;
             }
@@ -115,15 +105,17 @@ namespace EmployeePresentation.ViewModel
             LoadMenuItems();
         }
 
+        [RelayCommand]
         private void Delete()
         {
             if (SelectedItem == null) return;
             _dataLoaderService.DeleteMenuItem(SelectedItem);
             MenuItems.Remove(SelectedItem);
-            MessageBox.Show("Rätt borttagen!");
+            _messageService.ShowSuccessMessage("Rätt borttagen!");
             ClearFields();
         }
 
+        [RelayCommand]
         private void Edit()
         {
             if (SelectedItem == null) return;
@@ -141,33 +133,7 @@ namespace EmployeePresentation.ViewModel
             Name = string.Empty;
             Price = string.Empty;
             VAT = string.Empty;
-            SelectedCategory = Categories.First();
+            SelectedCategory = Categories.FirstOrDefault();
         }
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-        protected void OnPropertyChanged(string propertyName)
-            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-    }
-
-    // Enkel ICommand-implementation
-    public class RelayCommand : ICommand
-    {
-        private readonly Action<object?> _execute;
-        private readonly Predicate<object?>? _canExecute;
-
-        public RelayCommand(Action<object?> execute, Predicate<object?>? canExecute = null)
-        {
-            _execute = execute;
-            _canExecute = canExecute;
-        }
-
-        public event EventHandler? CanExecuteChanged
-        {
-            add => CommandManager.RequerySuggested += value;
-            remove => CommandManager.RequerySuggested -= value;
-        }
-
-        public bool CanExecute(object? parameter) => _canExecute?.Invoke(parameter) ?? true;
-        public void Execute(object? parameter) => _execute(parameter);
     }
 }

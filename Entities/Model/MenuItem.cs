@@ -19,7 +19,8 @@ namespace Entities.Model
         {
             Middag,
             Lunch,
-            Dryck
+            Dryck,
+            Alkoholdryck
         }
 
         // 1 -> * (MenuItem har många OrderItems)

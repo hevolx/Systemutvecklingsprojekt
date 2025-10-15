@@ -1,9 +1,12 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Entities.Model;
 using EmployeePresentation.Services;
-using System.Windows.Media.Imaging;
+using Entities.Model;
 using Entities.Model.Employees;
+using System.Collections.ObjectModel;
+using System.Windows.Controls;
+using System.Windows.Media.Imaging;
+using static CommunityToolkit.Mvvm.ComponentModel.__Internals.__TaskExtensions.TaskAwaitableWithoutEndValidation;
 
 namespace EmployeePresentation.ViewModel
 {
@@ -16,6 +19,8 @@ namespace EmployeePresentation.ViewModel
     public partial class AdminViewModel : NavigationViewModel
 
     {
+        public ObservableCollection<Waiter> Waiters { get; } = new();
+
         #region "Controller"
         private readonly IMessageService _messageService;
         private readonly DataLoaderService _dataLoaderService;
@@ -28,6 +33,102 @@ namespace EmployeePresentation.ViewModel
         [ObservableProperty]
         private Admin? admin;
         #endregion
+
+        // Fields for the new waiter (no DTO – straight from VM)
+        [ObservableProperty] private string? newWaiterFirstName;
+        [ObservableProperty] private string? newWaiterLastName;
+        [ObservableProperty] private string? newWaiterEmail;
+        [ObservableProperty] private string? newWaiterPhone;
+        [ObservableProperty] private int newWaiterRestaurantId;
+
+        
+
+        [RelayCommand]
+        private void ShowAdd()
+        {
+            IsAddVisible = true;
+            IsListVisible = false;
+        }
+
+        [RelayCommand]
+        private void ShowList()
+        {
+            IsAddVisible = false;
+            IsListVisible = true;
+        }
+
+        // optional: hide everything (back to just menu)
+        [RelayCommand]
+        private void ShowMenu()
+        {
+            IsAddVisible = false;
+            IsListVisible = false;
+        }
+
+        [ObservableProperty] private bool isAddVisible;
+        [ObservableProperty] private bool isListVisible;
+        [ObservableProperty] private bool isEditVisible;
+
+        [ObservableProperty] private Waiter? selectedWaiter;
+        [ObservableProperty] private Waiter? editableWaiter;
+
+        // Kunder
+        [ObservableProperty] private ObservableCollection<Customer> customers = new();
+        [ObservableProperty] private Customer selectedCustomer;
+
+        [ObservableProperty] private bool isCustomerMenuVisible;
+
+        // Update CanExecute when selection changes
+        partial void OnSelectedWaiterChanged(Waiter? value)
+            => DeleteWaiterCommand.NotifyCanExecuteChanged();
+
+        private bool CanDelete(Waiter? w) => w is not null;
+
+        [RelayCommand]
+        private void ShowCustomerMenu()
+        {
+            IsCustomerMenuVisible = true;
+            IsAddVisible = false;
+            IsListVisible = false;
+            IsEditVisible = false;
+        }
+
+        [RelayCommand]
+        private void LoadCustomers()
+        {
+            Customers = new ObservableCollection<Customer>(_dataLoaderService.GetAllCustomers());
+        }
+
+        
+
+        [RelayCommand]
+        private void DeleteCustomer()
+        {
+            if (SelectedCustomer == null)
+            {
+                _messageService.ShowErrorMessage("Välj en kund att ta bort.");
+                return;
+            }
+
+            try
+            {
+                _dataLoaderService.DeleteCustomer(SelectedCustomer.CustomerId);
+                Customers.Remove(SelectedCustomer);
+                _messageService.ShowSuccessMessage("Kunden togs bort.");
+            }
+            catch (InvalidOperationException ex)
+            {
+                _messageService.ShowErrorMessage(ex.Message);
+            }
+            catch (Exception)
+            {
+                _messageService.ShowErrorMessage("Ett oväntat fel inträffade vid borttagning av kund.");
+            }
+        }
+
+
+
+
 
         #region "Constructor"
         public AdminViewModel()
@@ -48,12 +149,153 @@ namespace EmployeePresentation.ViewModel
         }
         #endregion
 
+        
+
         #region "Commands"
         [RelayCommand]
         private void LogoutCommand()
         {
             _navigationService.LogOut();
-        }   
+        }
         #endregion
+
+        
+        [RelayCommand]
+        private void AddWaiter(PasswordBox? pwdBox)
+        {
+            try
+            {
+                var password = pwdBox?.Password ?? string.Empty;
+
+                // Validate required fields
+                if (string.IsNullOrWhiteSpace(NewWaiterFirstName) ||
+                    string.IsNullOrWhiteSpace(NewWaiterLastName) ||
+                    string.IsNullOrWhiteSpace(NewWaiterEmail) ||
+                    string.IsNullOrWhiteSpace(password))
+                {
+                    _messageService.ShowErrorMessage("Fyll i alla obligatoriska fält. (Validering)");
+                    return;
+                }
+
+                var waiter = new Waiter
+                {
+                    FirstName = NewWaiterFirstName!,
+                    LastName = NewWaiterLastName!,
+                    Email = NewWaiterEmail!,
+                    PhoneNumber = NewWaiterPhone ?? "",
+                    RestaurantId = NewWaiterRestaurantId
+                };
+
+                _dataLoaderService.AddWaiter(waiter, password);
+
+                _messageService.ShowSuccessMessage("Servitör skapades. Klart!");
+
+                // Clear fields and password box
+                NewWaiterFirstName = NewWaiterLastName = NewWaiterEmail = NewWaiterPhone = string.Empty;
+                NewWaiterRestaurantId = 0;
+                pwdBox?.Clear();
+            }
+            catch (Exception ex)
+            {
+                _messageService.ShowErrorMessage(ex.Message);
+            }
+        }
+
+        [RelayCommand]
+        private void LoadWaiters()
+        {
+            try
+            {
+                var list = _dataLoaderService.GetAllWaiters(); // IEnumerable<Waiter>
+                Waiters.Clear();
+                foreach (var w in list)
+                    Waiters.Add(w);
+            }
+            catch (Exception ex)
+            {
+                _messageService.ShowErrorMessage(ex.Message);
+            }
+        }
+
+        
+
+        [RelayCommand(CanExecute = nameof(CanDelete))]
+        private void DeleteWaiter(Waiter? w)
+        {
+            if (w is null) return;
+
+            try
+            {
+                _dataLoaderService.DeleteWaiter(w.EmployeeId);   // BL/UoW does Save();
+                Waiters.Remove(w);                               // update UI
+                SelectedWaiter = null;                           // clear selection
+                _messageService.ShowSuccessMessage("Servitören togs bort.");
+            }
+            catch (Exception ex)
+            {
+                _messageService.ShowErrorMessage(ex.Message);
+            }
+        }
+
+        [RelayCommand]
+        private void EditWaiter()
+        {
+            if (SelectedWaiter == null)
+            {
+                _messageService.ShowErrorMessage("Välj en servitör att redigera.");
+                return;
+            }
+
+            // Make a copy of the selected waiter so you can safely edit
+            EditableWaiter = new Waiter
+            {
+                EmployeeId = SelectedWaiter.EmployeeId,
+                FirstName = SelectedWaiter.FirstName,
+                LastName = SelectedWaiter.LastName,
+                Email = SelectedWaiter.Email,
+                PhoneNumber = SelectedWaiter.PhoneNumber,
+                RestaurantId = SelectedWaiter.RestaurantId
+            };
+
+            // Show edit section, hide others
+            IsEditVisible = true;
+            IsAddVisible = false;
+            IsListVisible = false;
+        }
+
+        [RelayCommand]
+        private void SaveEditedWaiter()
+        {
+            try
+            {
+                if (EditableWaiter == null)
+                {
+                    _messageService.ShowErrorMessage("Ingen servitör att spara.");
+                    return;
+                }
+
+                _dataLoaderService.UpdateWaiter(EditableWaiter);
+                _messageService.ShowSuccessMessage("Servitören uppdaterades.");
+
+                // Refresh list after save
+                LoadWaiters();
+
+                // Return to list
+                IsEditVisible = false;
+                IsListVisible = true;
+            }
+            catch (Exception ex)
+            {
+                _messageService.ShowErrorMessage(ex.Message);
+            }
+        }
+
+        [RelayCommand]
+        private void CancelEdit()
+        {
+            IsEditVisible = false;
+            IsListVisible = true;
+        }
+
     }
 }

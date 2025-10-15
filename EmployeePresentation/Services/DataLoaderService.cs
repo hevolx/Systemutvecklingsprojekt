@@ -1,10 +1,15 @@
 using Businesslayer;
 using Businesslayer.Controller;
 using Entities.Model;
+using Entities.Model.Employees;
 using System.Windows;
 
 namespace EmployeePresentation.Services
 {
+    /// <summary>
+    /// Service f√∂r att ladda data fr√•n controllers
+    /// F√∂ljer Facade pattern - f√∂renklar √•tkomst till olika controllers
+    /// </summary>
     public partial class DataLoaderService
     {
         public readonly LoginController _loginController;
@@ -12,13 +17,82 @@ namespace EmployeePresentation.Services
         public readonly RegionController _regionController;
         public readonly RestaurantController _restaurantController;
         public readonly MenuItemController _menuItemController; 
+        public readonly TableController _tableController;
+        public readonly BookingController _bookingController;
+        public readonly CustomerController _customerController;
+        public readonly OrderController _orderController;
+
         public DataLoaderService()
         {
             _loginController = ControllerLoaderService._loginController;
-            _employeeController = ControllerLoaderService._employeeController; 
+            _employeeController = ControllerLoaderService._employeeController;
             _regionController = ControllerLoaderService._regionController;
             _restaurantController = ControllerLoaderService._restaurantController;
             _menuItemController = new MenuItemController();
+            _tableController = ControllerLoaderService._tableController;
+            _bookingController = ControllerLoaderService._bookingController;
+            _customerController = ControllerLoaderService._customerController;
+            _orderController = ControllerLoaderService._orderController;
+        }
+
+        public void AddWaiter(Waiter waiter, string plainPassword)
+        {
+            _employeeController.AddWaiter(waiter, plainPassword);
+        }
+
+        public IEnumerable<Waiter> GetAllWaiters()
+        {
+            // through your controller ? repository ? EF
+            return _employeeController.GetAllWaiters();  
+        }
+
+        public void DeleteWaiter(int employeeId)
+        {
+            _employeeController.DeleteWaiter(employeeId);
+        }
+
+        public void UpdateWaiter(Waiter waiter)
+        {
+            _employeeController.UpdateWaiter(waiter);
+        }
+
+        
+
+        public IEnumerable<Customer> GetAllCustomers()
+        {
+            return _employeeController.GetAllCustomers();
+        }
+
+        public void DeleteCustomer(int customerId)
+        {
+            _employeeController.DeleteCustomer(customerId);
+        }
+
+
+
+
+        /// <summary>
+        /// H√§mtar en restaurang med alla dess bord
+        /// </summary>
+        public Restaurant? GetRestaurantWithTables(int restaurantId)
+        {
+            return _restaurantController.GetRestaurantWithTables(restaurantId);
+        }
+
+        /// <summary>
+        /// H√§mtar alla bord f√∂r en restaurang
+        /// </summary>
+        public IEnumerable<Table> GetTablesForRestaurant(int restaurantId)
+        {
+            return _tableController.GetTablesByRestaurant(restaurantId);
+        }
+
+        /// <summary>
+        /// Kontrollerar om borden beh√∂ver f√• positioner tilldelade
+        /// </summary>
+        public bool TablesNeedPositioning(IEnumerable<Table> tables)
+        {
+            return _tableController.TablesNeedPositioning(tables);
         }
 
         /* CRUD-metoder igen: */
@@ -52,154 +126,11 @@ namespace EmployeePresentation.Services
         #endregion
 
         /// <summary>
-        /// L‰gger till, uppdaterar eller tar bort en entitet i databasen.
+        /// Sparar bordpositioner till databasen
         /// </summary>
-        /// <typeparam name="T">Typen av entitet som ska hanteras.</typeparam>
-        /// <param name="entity">Entiteten som ska l‰ggas till, uppdateras eller tas bort.</param>
-        /// <param name="isUpdate">Anger om operationen ‰r en uppdatering (true) eller inte (false).</param>
-        /// <param name="isRemove">Anger om operationen ‰r en borttagning (1) eller inte (0).</param>
-        //public void AddOrUpdateOrRemove<T>(T entity, bool isUpdate = false, int isRemove = 0)
-        //{
-        //    #region "Add, Update, Remove | Member"
-        //    if (entity is Member member)
-        //    {
-        //        if (!string.IsNullOrWhiteSpace(member.FirstName) &&
-        //            !string.IsNullOrWhiteSpace(member.LastName) &&
-        //            !string.IsNullOrWhiteSpace(member.UserName) &&
-        //            !string.IsNullOrWhiteSpace(member.Password) &&
-        //            !string.IsNullOrWhiteSpace(member.Email) &&
-        //            !string.IsNullOrWhiteSpace(member.PhoneNumber))
-        //        {
-        //            if (isUpdate)
-        //            {
-        //                _memberController.UpdateMember(member);
-        //                MessageBox.Show($"Member: {member.FirstName} {member.LastName} has been updated");
-        //            }
-        //            else if (!isUpdate && isRemove == 1)
-        //            {
-        //                _memberController.RemoveMember(member);
-        //                MessageBox.Show($"Member: {member.FirstName} {member.LastName} has been removed");
-        //            }
-        //            else
-        //            {
-        //                _memberController.AddMember(member);
-        //                MessageBox.Show($"Member: {member.FirstName} {member.LastName} has been added");
-        //            }
-        //            /* I fˆregÂende kod kallades LoadData metoden h‰r. 
-        //             * Det bryter mot Single Responsibility Principle (SRP) 
-        //             * och d‰rmed tog vi beslutet att kalla pÂ metoderna 
-        //             * separat i respektive vy.*/
-        //        }
-        //        else
-        //        {
-        //            MessageBox.Show("All input fields are required");
-        //        }
-        //    }
-        //    #endregion
-        //    else if (entity is Coach coach)
-        //    {
-        //        if (!string.IsNullOrWhiteSpace(coach.FirstName) &&
-        //            !string.IsNullOrWhiteSpace(coach.LastName) &&
-        //            !string.IsNullOrWhiteSpace(coach.UserName) &&
-        //            !string.IsNullOrWhiteSpace(coach.Password) &&
-        //            !string.IsNullOrWhiteSpace(coach.Specialization))
-        //        {
-        //            _coachController.AddCoach(coach);
-        //            MessageBox.Show($"Coach: {coach.FirstName} {coach.LastName} has been added");
-        //        }
-        //        else
-        //        {
-        //            MessageBox.Show("All input fields are required");
-        //        }
-        //    }
-        //    #region "Add, Update, Remove | Equipment"
-        //    else if (entity is Equipment equipment)
-        //    {
-        //        if (!string.IsNullOrWhiteSpace(equipment.EquipmentName) &&
-        //            !string.IsNullOrWhiteSpace(equipment.EquipmentCondition) &&
-        //            !string.IsNullOrWhiteSpace(equipment.Category) &&
-        //            !string.IsNullOrWhiteSpace(equipment.Quantity.ToString()))
-        //        {
-        //            if (isUpdate)
-        //            {
-        //                _equipmentController.UpdateEquipment(equipment);
-        //                MessageBox.Show($"Equipment: {equipment.EquipmentName} ({equipment.Category}) has been updated");
-        //            }
-        //            else if (!isUpdate && isRemove == 1)
-        //            {
-        //                _equipmentController.RemoveEquipment(equipment);
-        //                MessageBox.Show($"Equipment: {equipment.EquipmentName} ({equipment.Category}) has been removed");
-        //            }
-        //            else
-        //            {
-        //                _equipmentController.AddEquipment(equipment);
-        //                MessageBox.Show($"Equipment: {equipment.EquipmentName} ({equipment.Category}) has been added");
-        //            }
-        //        }
-        //        else
-        //        {
-        //            MessageBox.Show("All input fields are required");
-        //        }
-        //    }
-        //    #endregion
-        //    #region "Add or update or remove | TrainingSession"
-        //    else if (entity is TrainingSession trainingSession)
-        //    {
-        //        if (!string.IsNullOrWhiteSpace(trainingSession.ActivityName) &&
-        //            !string.IsNullOrWhiteSpace(trainingSession.Location))
-        //        {
-        //            if (isUpdate)
-        //            {
-        //                _trainingSessionController.UpdateTrainingSession(trainingSession);
-        //                MessageBox.Show($"Training Session: {trainingSession.TrainingSessionId} has been updated");
-        //            }
-        //            else if (!isUpdate && isRemove == 1)
-        //            {
-        //                _trainingSessionController.RemoveTrainingSession(trainingSession);
-        //                MessageBox.Show($"Training Session: {trainingSession.TrainingSessionId} has been removed");
-        //            }
-        //            else
-        //            {
-        //                _trainingSessionController.AddTrainingSessions(trainingSession);
-        //                MessageBox.Show($"Training Session: {trainingSession.TrainingSessionId} has been added");
-        //            }
-        //        }
-        //        else
-        //        {
-        //            MessageBox.Show("All input fields are required");
-        //            return;
-        //        }
-        //    }
-        //    #endregion
-        //    #region "Add or remove | EquipmentLoan"
-        //    else if (entity is EquipmentLoan equipmentLoan)
-        //    {
-        //        if (isRemove == 1)
-        //        {
-        //            _equipmentLoanController.RemoveEquipmentLoan(equipmentLoan);
-        //            MessageBox.Show($"Equipment: {equipmentLoan.EquipmentId} has been checked out");
-        //        }
-        //        else
-        //        {
-        //            _equipmentLoanController.AddEquipmentLoan(equipmentLoan);
-        //            MessageBox.Show($"Equipment: {equipmentLoan.EquipmentId} has been checked in");
-        //        }
-        //    }
-        //    #endregion
-        //    #region "Add or remove | Participation"
-        //    else if (entity is Participation participation)
-        //    {
-        //        if (isRemove == 1)
-        //        {
-        //            _participationController.RemoveParticipation(participation);
-        //        }
-        //        else
-        //        {
-        //            _participationController.AddParticipation(participation);
-        //        }
-        //    }
-        //    #endregion
-
-        //}
+        public void SaveTablePositions(IEnumerable<Table> tables)
+        {
+            _tableController.UpdateTablePositions(tables);
+        }
     }
 }

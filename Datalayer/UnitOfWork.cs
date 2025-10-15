@@ -26,6 +26,7 @@ namespace Datalayer
         public ITableRepository Tables { get; private set; }
         public IWaiterRepository Waiters { get; private set; }
         public IEmployeeRepository Employees { get; private set; }
+        public IStatisticsRepository Statistics { get; private set; }  // Nytt repository för statistik
 
         // Anropar andra konstruktorn genom "this(new SportsystemContext()"
         // och skapar en ny instans av UnitOfWork med en ny databas.
@@ -55,6 +56,7 @@ namespace Datalayer
             Tables = new TableRepository(_context);
             Waiters = new WaiterRepository(_context);
             Employees = new EmployeeRepository(_context);
+            Statistics = new StatisticsRepository(_context);  // Initialisera statistik repository
         }
 
         //Metod som används för att släppa databasen när den inte längre används.

@@ -21,6 +21,7 @@ namespace Datalayer
         public ITableRepository Tables { get; }
         public IWaiterRepository Waiters { get; }
         public IEmployeeRepository Employees { get; }
+        public IStatisticsRepository Statistics { get; }  // Nytt repository för statistik
 
         // Sparar ändringar till databasen
         int Save();

@@ -28,11 +28,6 @@ namespace Datalayer.Repositories
                 .AsNoTracking()
                 .FirstOrDefault(e => e.EmployeeId == employeeId);
 
-            if (employee is null)
-            {
-                throw new InvalidOperationException($"Employee with id {employeeId} was not found.");
-            }
-
             return employee;
         }
     }

@@ -7,6 +7,12 @@ namespace Entities.Model
         [Key]
         public int CustomerId { get; set; }
         public Loyalty LoyaltyLevel { get; set; }
+        
+        /// <summary>
+        /// Anger om kunden ska räknas i lojalitetsprogrammet
+        /// Sant om e-postadress finns, annars falskt (poäng räknas bara vid e-post)
+        /// </summary>
+        public bool IsLoyaltyMember { get; set; }
         public enum Loyalty
         {
             Bronze = 0,

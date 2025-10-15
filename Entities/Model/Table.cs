@@ -1,29 +1,83 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
-namespace Entities.Model
+namespace Entities.Model;
+
+/// <summary>
+/// Representerar ett bord på en restaurang
+/// </summary>
+public class Table
 {
-    public class Table
+    [Key]
+    public int TableId { get; set; }
+
+    // * -> 1 (många Tables per Restaurant)
+    public int RestaurantId { get; set; }
+    public Restaurant Restaurant { get; set; } = null!;
+
+    public required int NumberOfSeats { get; set; }
+    [NotMapped]
+    public TableStatus Status => CalculateStatus();
+
+    // Position på bordskarta och bordsnummer (endast för UI)
+    [NotMapped]
+    public int TableNumber { get; set; } // UI-räknare för varje restaurang
+    public int GridRow { get; set; }
+    public int GridColumn { get; set; }
+
+    public ICollection<Order> Orders { get; set; } = new List<Order>();
+
+    // 1 -> * (en Table kan ha flera Bookings över tid)
+    public ICollection<Booking> Bookings { get; set; } = new List<Booking>();
+
+    /// <summary>
+    /// Beräknar bordets status baserat på bokningar, orders och aktuell tid.
+    /// Ny prioriteringsordning: Bokningsstatus är primär källa → Orders som backup → Ledigt
+    /// </summary>
+    private TableStatus CalculateStatus()
     {
-        [Key]
-        public int TableId { get; set; }
-
-        // * -> 1 (många Tables per Restaurant)
-        public int RestaurantId { get; set; }
-        public Restaurant Restaurant { get; set; } = null!;
-
-        // 1 -> * (en Table kan ha flera Orders över tid)
-        public ICollection<Order> Orders { get; set; } = new List<Order>();
-
-        public required int NumberOfSeats { get; set; }
-        public TableStatus Status { get; set; }
-
-        public enum TableStatus
-        {
-            Ledigt, // Ingen bokning vid tillfället på bordet
-            Bokat, // Bokning ligger på bordet
-            Aktivt, // Kund sitter vid bordet
-            Betalt // Kund har betalat, men har inte lämnat bordet än. Därmed inte ledigt.
-        }
-
+        DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+        TimeOnly now = TimeOnly.FromDateTime(DateTime.Now);
+        
+        // Hitta aktiv bokning (inom 2-timmars fönster idag)
+        var activeBooking = Bookings?.FirstOrDefault(b =>
+            b.Date == today &&
+            b.TimeSlot <= now &&
+            now < b.TimeSlot.AddHours(2) &&
+            b.Status != Booking.BookingStatus.Avbokad &&
+            b.Status != Booking.BookingStatus.Betald);
+        
+        // 1. PRIORITET: Aktiv bokning med Anlände-status → Gäster sitter vid bordet
+        if (activeBooking?.Status == Booking.BookingStatus.Anlände)
+            return TableStatus.Aktivt;
+        
+        // 2. PRIORITET: Aktiv bokning med Nota-status → Nota är skapad, väntar på betalning
+        if (activeBooking?.Status == Booking.BookingStatus.Nota)
+            return TableStatus.Betalt;
+        
+        // 3. PRIORITET: Orders (backup om bokningsstatus inte är uppdaterad)
+        // Om det finns obetalda orders → Gäster är aktiva
+        if (Orders?.Any(o => !o.IsPaid) == true)
+            return TableStatus.Aktivt;
+        
+        // Om det finns betalda orders → Nota är klar
+        if (Orders?.Any(o => o.IsPaid) == true)
+            return TableStatus.Betalt;
+        
+        // 4. PRIORITET: Framtida/väntande bokning (Bokat-status)
+        if (activeBooking?.Status == Booking.BookingStatus.Bokat)
+            return TableStatus.Bokat;
+        
+        // 5. Standard: Ledigt
+        return TableStatus.Ledigt;
     }
+
+    public enum TableStatus
+    {
+        Ledigt, // Ingen bokning vid tillfället på bordet
+        Bokat,  // Bokning ligger på bordet
+        Aktivt, // Kund sitter vid bordet
+        Betalt  // Kund har betalat, men har inte lämnat bordet än. Därmed inte ledigt.
+    }
+
 }

@@ -1,10 +1,10 @@
 # Komplettering kundmöte 1
 ## Bokning
 - [ ] Detta är den mest **kritisk funktionen**, prioriterad över t ex lojalitetspoäng
-- [ ] Öppettider för alla restauranger: 10:30–23:00, bordsbokningar möjliga från kl. 16:00.
-- [ ] Tvåtimmarsslottar för sittningar
+- [X] Öppettider för alla restauranger: 10:30–23:00, bordsbokningar möjliga från kl. 16:00.
+- [X] Tvåtimmarsslottar för sittningar
 - [ ] Av- och ombokningar sker via telefon eller på plats i restauranger
-- [ ] Möjlighet att som service kunna boka på annan restaurang om det t ex är fullbokat
+- [X] Möjlighet att som service kunna boka på annan restaurang om det t ex är fullbokat
 eller fel restaurang kontaktats
 - [X] Status på bord: Ledigt, bokat, aktivt, betalt. Betalt och ledigt kan upplevas som samma
 status men är viktiga att ha koll på så att man aktivt säkerställt att bordet är betalt.
@@ -39,10 +39,10 @@ status men är viktiga att ha koll på så att man aktivt säkerställt att bordet är
 - [X] Admin ska logga in separat för att ta bort kunder
 
 ## Inloggning & säkerhet
-- [ ] Krav: snabbt och säkert, ej långsamma inloggningstider
+- [X] Krav: snabbt och säkert, ej långsamma inloggningstider
 - [ ] Tvåfaktorsautentisering önskvärd men inte i första versionen.
-- [ ] Grundläggande säkerhet räcker i början, utbyggbart snarare.
-- [ ] Säkerhet enligt best practice, rimlig nivå utifrån informationsvärdet.
+- [X] Grundläggande säkerhet räcker i början, utbyggbart snarare.
+- [X] Säkerhet enligt best practice, rimlig nivå utifrån informationsvärdet.
 
 ## Statistik & rapportering
 - **Statistikfunktioner**:

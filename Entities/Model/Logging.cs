@@ -8,8 +8,9 @@ namespace Entities.Model
         public int LoggingId { get; set; }
 
         // * -> 1 (många Loggings per Employee)
-        public int EmployeeId { get; set; }
+        public int? EmployeeId { get; set; }
         public Employee Employee { get; set; }
+
         public DateTime DateTime { get; set; }
         public LoggingModule Module { get; set; }
         public required string Event { get; set; }

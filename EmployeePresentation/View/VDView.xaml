@@ -7,7 +7,10 @@
         xmlns:converters="clr-namespace:EmployeePresentation.Converter"
         xmlns:local="clr-namespace:EmployeePresentation.View"
         mc:Ignorable="d"
-        Title="{Binding WindowTitle}" Height="450" Width="800">
+        Title="{Binding WindowTitle}" Height="450" Width="800"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        ResizeMode="NoResize">
     <Window.DataContext>
         <viewmodels:VDViewModel/>
     </Window.DataContext>

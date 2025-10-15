@@ -1,4 +1,4 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.Services;
 using Entities.Model;
@@ -16,6 +16,7 @@ namespace EmployeePresentation.ViewModel
     {
         private readonly DataLoaderService _dataLoaderService;
         private readonly IMessageService _messageService;
+        private readonly MenuItem _menuItem;
         public ObservableCollection<MenuItem> MenuItems { get; set; } = new();
 
         [ObservableProperty]
@@ -23,6 +24,12 @@ namespace EmployeePresentation.ViewModel
 
         public ObservableCollection<MenuItem.MenuItemCategory> Categories { get; }
 
+        [ObservableProperty]
+        private MenuItem _menuItem;
+        
+        [ObservableProperty]
+        private int _quantity;
+        
         [ObservableProperty]
         private string _name = string.Empty;
 
@@ -36,20 +43,23 @@ namespace EmployeePresentation.ViewModel
         private MenuItem.MenuItemCategory _selectedCategory;
 
         [ObservableProperty]
-        private string addOrUpdateButtonText = "Lägg till";
+        private string addOrUpdateButtonText = "LÃ¤gg till";
 
         public MenuItemViewModel()
         {
             _dataLoaderService = new DataLoaderService();
             _messageService = new MessageService();
 
-            // Ladda alla enum-värden till Categories
+            // Ladda alla enum-vÃ¤rden till Categories
             Categories = new ObservableCollection<MenuItem.MenuItemCategory>(Enum.GetValues<MenuItem.MenuItemCategory>()
             );
-
+            
+            Quantity = 0;
+            MenuItem = _menuItem;
             LoadMenuItems();
         }
-
+        
+        #region "Methods"
         private void LoadMenuItems()
         {
             MenuItems.Clear();
@@ -58,19 +68,70 @@ namespace EmployeePresentation.ViewModel
                 MenuItems.Add(item);
             }
         }
+        
+        private void ClearFields()
+        {
+            Name = string.Empty;
+            Price = string.Empty;
+            VAT = string.Empty;
+            SelectedCategory = Categories.FirstOrDefault();
+        }
 
         private bool TryParseDecimal(string text, out decimal value)
         {
             return decimal.TryParse(text, NumberStyles.Number, CultureInfo.CurrentCulture, out value)
                 || decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out value);
         }
+        
+        public MenuItem MenuItem => _menuItem;
+        public int MenuItemId => _menuItem.MenuItemId;
+        public string Name => _menuItem.Name;
+        public decimal Price => _menuItem.Price;
+        public string PriceText => $"{_menuItem.Price:F2} kr";
+        public MenuItem.MenuItemCategory Category => _menuItem.Category;
+        
+        public string CategoryText => Category switch
+        {
+            MenuItem.MenuItemCategory.Middag => "Middag",
+            MenuItem.MenuItemCategory.Lunch => "Lunch",
+            MenuItem.MenuItemCategory.Dryck => "Dryck",
+            _ => "Okänd"
+        };
 
+        public decimal TotalPrice => Price * Quantity;
+        public string TotalPriceText => $"{TotalPrice:F2} kr";
+
+        public bool HasQuantity => Quantity > 0;
+
+        partial void OnQuantityChanged(int value)
+        {
+            OnPropertyChanged(nameof(TotalPrice));
+            OnPropertyChanged(nameof(TotalPriceText));
+            OnPropertyChanged(nameof(HasQuantity));
+            
+            // Meddela att quantity har ändrats
+            QuantityChanged?.Invoke(this, EventArgs.Empty);
+        }
+
+        public void IncrementQuantity()
+        {
+            Quantity++;
+        }
+
+        public void DecrementQuantity()
+        {
+            if (Quantity > 0)
+                Quantity--;
+        }
+        #endregion
+
+        #region "Commands"
         [RelayCommand]
         private void AddOrUpdate()
         {
             if (!TryParseDecimal(Price, out decimal price) || !TryParseDecimal(VAT, out decimal vat))
             {
-                _messageService.ShowErrorMessage("Felaktigt nummerformat! Använd t.ex. 129, 50 eller 129.50");
+                _messageService.ShowErrorMessage("Felaktigt nummerformat! AnvÃ¤nd t.ex. 129, 50 eller 129.50");
                 return;
             }
 
@@ -86,7 +147,7 @@ namespace EmployeePresentation.ViewModel
 
                 _dataLoaderService.AddMenuItem(newItem);
                 MenuItems.Add(newItem);
-                _messageService.ShowSuccessMessage("Ny rätt tillagd!");
+                _messageService.ShowSuccessMessage("Ny rÃ¤tt tillagd!");
             }
             else
             {
@@ -96,8 +157,8 @@ namespace EmployeePresentation.ViewModel
                 SelectedItem.Category = SelectedCategory;
 
                 _dataLoaderService.UpdateMenuItem(SelectedItem);
-                _messageService.ShowSuccessMessage("Rätt uppdaterad!");
-                AddOrUpdateButtonText = "Lägg till";
+                _messageService.ShowSuccessMessage("RÃ¤tt uppdaterad!");
+                AddOrUpdateButtonText = "LÃ¤gg till";
                 SelectedItem = null;
             }
 
@@ -111,7 +172,7 @@ namespace EmployeePresentation.ViewModel
             if (SelectedItem == null) return;
             _dataLoaderService.DeleteMenuItem(SelectedItem);
             MenuItems.Remove(SelectedItem);
-            _messageService.ShowSuccessMessage("Rätt borttagen!");
+            _messageService.ShowSuccessMessage("RÃ¤tt borttagen!");
             ClearFields();
         }
 
@@ -125,15 +186,8 @@ namespace EmployeePresentation.ViewModel
             VAT = SelectedItem.VAT.ToString(CultureInfo.CurrentCulture);
             SelectedCategory = SelectedItem.Category;
 
-            AddOrUpdateButtonText = "Spara ändring";
+            AddOrUpdateButtonText = "Spara Ã¤ndring";
         }
-
-        private void ClearFields()
-        {
-            Name = string.Empty;
-            Price = string.Empty;
-            VAT = string.Empty;
-            SelectedCategory = Categories.FirstOrDefault();
-        }
+        #endregion
     }
 }

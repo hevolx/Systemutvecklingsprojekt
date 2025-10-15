@@ -15,6 +15,12 @@ namespace Entities.Model
         public required decimal Price { get; set; }
         public required decimal VAT { get; set; }
         public MenuItemCategory Category { get; set; }
+        
+        /// <summary>
+        /// Indikerar om menyrättan är arkiverad/inaktiv
+        /// </summary>
+        public bool IsDeleted { get; set; } = false;
+        
         public enum MenuItemCategory
         {
             Middag,

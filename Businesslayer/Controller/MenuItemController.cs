@@ -32,6 +32,11 @@ namespace Businesslayer.Controller
             return _unitOfWork.MenuItems.GetAll(); //Hämtar alla.
         }
 
+        public IEnumerable<MenuItem> GetActiveMenuItems()
+        {
+            return _unitOfWork.MenuItems.GetActiveMenuItems(); //Hämtar endast aktiva (ej borttagna).
+        }
+
         public MenuItem? GetMenuItem(int id)
         {
             return _unitOfWork.MenuItems.Get(id); //Hämtar bara en, efter id (primary key).
@@ -48,8 +53,14 @@ namespace Businesslayer.Controller
         #region DeleteMenuItem / DELETE
         public void DeleteMenuItem(MenuItem item)
         {
-            _unitOfWork.MenuItems.Remove(item); //Raderar item ur databasen.
+            _unitOfWork.MenuItems.Remove(item); //Raderar item ur databasen (HARD DELETE).
             _unitOfWork.Save(); //Sparar ändringar. Item raderad.
+        }
+
+        public void SoftDeleteMenuItem(MenuItem item)
+        {
+            _unitOfWork.MenuItems.SoftDelete(item); //Markerar item som borttagen (SOFT DELETE).
+            _unitOfWork.Save(); //Sparar ändringar. Item arkiverad.
         }
         #endregion
     }

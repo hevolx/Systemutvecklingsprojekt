@@ -22,7 +22,8 @@ namespace Datalayer.Migrations
                     Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Price = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     VAT = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Category = table.Column<int>(type: "int", nullable: false)
+                    Category = table.Column<int>(type: "int", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -74,8 +75,8 @@ namespace Datalayer.Migrations
                     RestaurantId = table.Column<int>(type: "int", nullable: false),
                     FirstName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     LastName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Email = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Email = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -101,8 +102,8 @@ namespace Datalayer.Migrations
                     EmployeeType = table.Column<string>(type: "nvarchar(21)", maxLength: 21, nullable: false),
                     FirstName = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     LastName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Email = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    PhoneNumber = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Email = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -198,7 +199,7 @@ namespace Datalayer.Migrations
                 {
                     LoggingId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    EmployeeId = table.Column<int>(type: "int", nullable: true),
+                    EmployeeId = table.Column<int>(type: "int", nullable: false),
                     DateTime = table.Column<DateTime>(type: "datetime2", nullable: false),
                     Module = table.Column<int>(type: "int", nullable: false),
                     Event = table.Column<string>(type: "nvarchar(max)", nullable: false)
@@ -211,7 +212,7 @@ namespace Datalayer.Migrations
                         column: x => x.EmployeeId,
                         principalTable: "Employees",
                         principalColumn: "EmployeeId",
-                        onDelete: ReferentialAction.SetNull);
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -271,23 +272,23 @@ namespace Datalayer.Migrations
 
             migrationBuilder.InsertData(
                 table: "MenuItems",
-                columns: new[] { "MenuItemId", "Category", "Name", "Price", "VAT" },
+                columns: new[] { "MenuItemId", "Category", "IsDeleted", "Name", "Price", "VAT" },
                 values: new object[,]
                 {
-                    { 1, 0, "Grillad lax med citronpotatis", 179.00m, 12.00m },
-                    { 2, 0, "Renskavsgryta med kantareller", 189.00m, 12.00m },
-                    { 3, 0, "Vegetarisk lasagne", 165.00m, 12.00m },
-                    { 4, 0, "Biff Tartar med pommes", 189.00m, 12.00m },
-                    { 5, 0, "Ryggbiff med pom chatue", 189.00m, 12.00m },
-                    { 6, 1, "Köttbullar med potatismos", 115.00m, 12.00m },
-                    { 7, 1, "Fiskgratäng med dillsås", 115.00m, 12.00m },
-                    { 8, 1, "Ärtsoppa och pannkakor", 115.00m, 12.00m },
-                    { 9, 1, "Fläsk med löksås", 115.00m, 12.00m },
-                    { 10, 1, "Fläskkarré och potatis", 115.00m, 12.00m },
-                    { 11, 2, "Läsk 33cl", 25.00m, 12.00m },
-                    { 12, 2, "Kaffe/te", 20.00m, 12.00m },
-                    { 13, 2, "Husets vin (glas)", 65.00m, 25.00m },
-                    { 14, 2, "Öl (tap)", 55.00m, 25.00m }
+                    { 1, 0, false, "Grillad lax med citronpotatis", 179.00m, 12.00m },
+                    { 2, 0, false, "Renskavsgryta med kantareller", 189.00m, 12.00m },
+                    { 3, 0, false, "Vegetarisk lasagne", 165.00m, 12.00m },
+                    { 4, 0, false, "Biff Tartar med pommes", 189.00m, 12.00m },
+                    { 5, 0, false, "Ryggbiff med pom chatue", 189.00m, 12.00m },
+                    { 6, 1, false, "Köttbullar med potatismos", 115.00m, 12.00m },
+                    { 7, 1, false, "Fiskgratäng med dillsås", 115.00m, 12.00m },
+                    { 8, 1, false, "Ärtsoppa och pannkakor", 115.00m, 12.00m },
+                    { 9, 1, false, "Fläsk med löksås", 115.00m, 12.00m },
+                    { 10, 1, false, "Fläskkarré och potatis", 115.00m, 12.00m },
+                    { 11, 2, false, "Läsk 33cl", 25.00m, 12.00m },
+                    { 12, 2, false, "Kaffe/te", 20.00m, 12.00m },
+                    { 13, 2, false, "Husets vin (glas)", 65.00m, 25.00m },
+                    { 14, 2, false, "Öl (tap)", 55.00m, 25.00m }
                 });
 
             migrationBuilder.InsertData(

@@ -33,7 +33,7 @@ namespace EmployeePresentation.Services
         #region READ
         public IEnumerable<MenuItem> GetMenuItems() 
         {
-            return _menuItemController.GetMenuItems();
+            return _menuItemController.GetActiveMenuItems();
         }
         #endregion
 
@@ -47,7 +47,7 @@ namespace EmployeePresentation.Services
         #region DELETE
         public void DeleteMenuItem(MenuItem item)
         {
-            _menuItemController.DeleteMenuItem(item);
+            _menuItemController.SoftDeleteMenuItem(item);
         }
         #endregion
 

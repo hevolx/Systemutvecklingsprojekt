@@ -10,13 +10,14 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Input;
 
-namespace EmployeePresentation.ViewModel
+namespace EmployeePresentation.ViewModel.AdminViewModels
 {
     public partial class MenuItemViewModel : NavigationViewModel
     {
         private readonly DataLoaderService _dataLoaderService;
         private readonly IMessageService _messageService;
         private readonly MenuItem _menuItem;
+        public event EventHandler? QuantityChanged;
         public ObservableCollection<MenuItem> MenuItems { get; set; } = new();
 
         [ObservableProperty]
@@ -25,16 +26,13 @@ namespace EmployeePresentation.ViewModel
         public ObservableCollection<MenuItem.MenuItemCategory> Categories { get; }
 
         [ObservableProperty]
-        private MenuItem _menuItem;
-        
-        [ObservableProperty]
         private int _quantity;
         
         [ObservableProperty]
-        private string _name = string.Empty;
+        private string _inputName = string.Empty;
 
         [ObservableProperty]
-        private string _price = string.Empty;
+        private string _inputPrice = string.Empty;
 
         [ObservableProperty]
         public string _VAT = string.Empty;
@@ -45,7 +43,7 @@ namespace EmployeePresentation.ViewModel
         [ObservableProperty]
         private string addOrUpdateButtonText = "LÃ¤gg till";
 
-        public MenuItemViewModel()
+        public MenuItemViewModel(MenuItem menuItem)
         {
             _dataLoaderService = new DataLoaderService();
             _messageService = new MessageService();
@@ -55,7 +53,7 @@ namespace EmployeePresentation.ViewModel
             );
             
             Quantity = 0;
-            MenuItem = _menuItem;
+            _menuItem = menuItem;
             LoadMenuItems();
         }
         
@@ -71,8 +69,8 @@ namespace EmployeePresentation.ViewModel
         
         private void ClearFields()
         {
-            Name = string.Empty;
-            Price = string.Empty;
+            InputName = string.Empty;
+            InputPrice = string.Empty;
             VAT = string.Empty;
             SelectedCategory = Categories.FirstOrDefault();
         }
@@ -83,22 +81,30 @@ namespace EmployeePresentation.ViewModel
                 || decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out value);
         }
         
-        public MenuItem MenuItem => _menuItem;
-        public int MenuItemId => _menuItem.MenuItemId;
-        public string Name => _menuItem.Name;
-        public decimal Price => _menuItem.Price;
-        public string PriceText => $"{_menuItem.Price:F2} kr";
         public MenuItem.MenuItemCategory Category => _menuItem.Category;
         
         public string CategoryText => Category switch
         {
-            MenuItem.MenuItemCategory.Middag => "Middag",
-            MenuItem.MenuItemCategory.Lunch => "Lunch",
-            MenuItem.MenuItemCategory.Dryck => "Dryck",
+            Entities.Model.MenuItem.MenuItemCategory.Middag => "Middag",
+            Entities.Model.MenuItem.MenuItemCategory.Lunch => "Lunch",
+            Entities.Model.MenuItem.MenuItemCategory.Dryck => "Dryck",
+            Entities.Model.MenuItem.MenuItemCategory.Alkoholdryck => "Alkoholdryck",
             _ => "Okänd"
         };
 
-        public decimal TotalPrice => Price * Quantity;
+        // Properties för att visa menyobjektets data i OrderDialog
+        public int MenuItemId => _menuItem.MenuItemId;
+        
+        // Namn från det underliggande MenuItem-objektet (används i OrderDialog)
+        public new string Name => _menuItem.Name;
+        
+        // Pris formaterat som text
+        public string PriceText => $"{_menuItem.Price:F2} kr";
+
+        // Totalpris beräknat från MenuItem.Price * Quantity
+        public decimal TotalPrice => _menuItem.Price * Quantity;
+        
+        // Totalpris formaterat som text
         public string TotalPriceText => $"{TotalPrice:F2} kr";
 
         public bool HasQuantity => Quantity > 0;
@@ -129,9 +135,9 @@ namespace EmployeePresentation.ViewModel
         [RelayCommand]
         private void AddOrUpdate()
         {
-            if (!TryParseDecimal(Price, out decimal price) || !TryParseDecimal(VAT, out decimal vat))
+            if (!TryParseDecimal(InputPrice, out decimal price) || !TryParseDecimal(VAT, out decimal vat))
             {
-                _messageService.ShowErrorMessage("Felaktigt nummerformat! AnvÃ¤nd t.ex. 129, 50 eller 129.50");
+                _messageService.ShowErrorMessage("Felaktigt nummerformat! Använd t.ex. 129, 50 eller 129.50");
                 return;
             }
 
@@ -139,7 +145,7 @@ namespace EmployeePresentation.ViewModel
             {
                 var newItem = new MenuItem
                 {
-                    Name = Name,
+                    Name = InputName,
                     Price = price,
                     VAT = vat,
                     Category = SelectedCategory
@@ -147,18 +153,18 @@ namespace EmployeePresentation.ViewModel
 
                 _dataLoaderService.AddMenuItem(newItem);
                 MenuItems.Add(newItem);
-                _messageService.ShowSuccessMessage("Ny rÃ¤tt tillagd!");
+                _messageService.ShowSuccessMessage("Ny rätt tillagd!");
             }
             else
             {
-                SelectedItem.Name = Name;
+                SelectedItem.Name = InputName;
                 SelectedItem.Price = price;
                 SelectedItem.VAT = vat;
                 SelectedItem.Category = SelectedCategory;
 
                 _dataLoaderService.UpdateMenuItem(SelectedItem);
-                _messageService.ShowSuccessMessage("RÃ¤tt uppdaterad!");
-                AddOrUpdateButtonText = "LÃ¤gg till";
+                _messageService.ShowSuccessMessage("Rätt uppdaterad!");
+                AddOrUpdateButtonText = "Lägg till";
                 SelectedItem = null;
             }
 
@@ -172,7 +178,7 @@ namespace EmployeePresentation.ViewModel
             if (SelectedItem == null) return;
             _dataLoaderService.DeleteMenuItem(SelectedItem);
             MenuItems.Remove(SelectedItem);
-            _messageService.ShowSuccessMessage("RÃ¤tt borttagen!");
+            _messageService.ShowSuccessMessage("Rätt borttagen!");
             ClearFields();
         }
 
@@ -181,12 +187,12 @@ namespace EmployeePresentation.ViewModel
         {
             if (SelectedItem == null) return;
 
-            Name = SelectedItem.Name;
-            Price = SelectedItem.Price.ToString(CultureInfo.CurrentCulture);
+            InputName = SelectedItem.Name;
+            InputPrice = SelectedItem.Price.ToString(CultureInfo.CurrentCulture);
             VAT = SelectedItem.VAT.ToString(CultureInfo.CurrentCulture);
             SelectedCategory = SelectedItem.Category;
 
-            AddOrUpdateButtonText = "Spara Ã¤ndring";
+            AddOrUpdateButtonText = "Spara ändring";
         }
         #endregion
     }

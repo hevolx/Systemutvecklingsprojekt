@@ -71,6 +71,17 @@
                     BorderThickness="0"
                     Cursor="Hand"
                     FontSize="14"/>
+            
+            <Button Content="Alkoholdryck" 
+                    Command="{Binding FilterByCategoryCommand}"
+                    CommandParameter="Alkoholdryck"
+                    Background="#9B59B6"
+                    Foreground="White"
+                    Padding="15,8"
+                    Margin="0,0,10,0"
+                    BorderThickness="0"
+                    Cursor="Hand"
+                    FontSize="14"/>
         </StackPanel>
 
         <TextBox Grid.Row="2" 

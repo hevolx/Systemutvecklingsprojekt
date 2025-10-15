@@ -2,10 +2,11 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.Services;
 using EmployeePresentation.View;
+using EmployeePresentation.View.Dialogs;
 using Entities.Model;
 using System.Collections.ObjectModel;
 
-namespace EmployeePresentation.ViewModel
+namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     /// <summary>
     /// ViewModel för TableStatus UserControl - hanterar listan av aktiva bord och bekräftade bokningar
@@ -198,7 +199,7 @@ namespace EmployeePresentation.ViewModel
                 customer);
 
             // Öppna dialogen
-            var dialog = new View.Dialogs.UpdateBookingDialog(dialogViewModel);
+            var dialog = new UpdateBookingDialog(dialogViewModel);
             bool? result = dialog.ShowDialog();
 
             // Om användaren sparat ändringar, uppdatera UI

@@ -3,7 +3,7 @@ using Entities.Model;
 using System.Windows.Media;
 using System.Linq;
 
-namespace EmployeePresentation.ViewModel
+namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     /// <summary>
     /// ViewModel för ett aktivt bord i TableStatus-vyn

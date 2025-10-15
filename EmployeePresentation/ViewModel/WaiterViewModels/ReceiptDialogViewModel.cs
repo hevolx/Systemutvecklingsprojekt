@@ -5,7 +5,7 @@ using Entities.Model;
 using System.Collections.ObjectModel;
 using System.Linq;
 
-namespace EmployeePresentation.ViewModel
+namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     /// <summary>
     /// ViewModel för nota-dialogen som visar alla beställningar och totalsumman

@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:viewmodels="clr-namespace:EmployeePresentation.ViewModel"
+        xmlns:viewmodels="clr-namespace:EmployeePresentation.ViewModel.AdminViewModels"
         xmlns:conv="clr-namespace:EmployeePresentation.Converter"
         mc:Ignorable="d"
         Title="{Binding WindowTitle}" Height="520" Width="900"
@@ -45,6 +45,9 @@
                 <Button Content="Hantera kunder"
                         Height="36" Margin="0,8,0,0"
                         Command="{Binding ShowCustomerMenuCommand}"/>
+                <Button Content="Hantera lokala menyer"
+                        Height="36" Margin="0,8,0,0"
+                        Command="{Binding NavigateToMenuItemViewCommand}"/>
 
             </StackPanel>
         </Border>

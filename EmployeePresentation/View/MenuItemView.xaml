@@ -1,13 +1,13 @@
-﻿<Window x:Class="EmployeePresentation.Views.MenuItemView"
+﻿<Window x:Class="EmployeePresentation.View.MenuItemView"
 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 xmlns:behaviors="clr-namespace:EmployeePresentation.Behaviors"
+xmlns:viewmodels="clr-namespace:EmployeePresentation.ViewModel.AdminViewModels"
 mc:Ignorable="d"
 Title="Menyhantering" Height="480" Width="680"
 WindowStartupLocation="CenterScreen">
-
     <Grid Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -18,10 +18,10 @@ WindowStartupLocation="CenterScreen">
         <!-- FORMULÄR -->
         <StackPanel Orientation="Horizontal" Margin="0 0 0 10">
             <TextBox Width="140" Margin="5"
-                     Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                     Text="{Binding InputName, UpdateSourceTrigger=PropertyChanged}"
                      behaviors:PlaceholderBehavior.PlaceholderText="Namn på rätt"/>
             <TextBox Width="90" Margin="5"
-                     Text="{Binding Price, UpdateSourceTrigger=PropertyChanged}"
+                     Text="{Binding InputPrice, UpdateSourceTrigger=PropertyChanged}"
                      behaviors:PlaceholderBehavior.PlaceholderText="Pris (kr)"/>
             <TextBox Width="90" Margin="5"
                      Text="{Binding VAT, UpdateSourceTrigger=PropertyChanged}"

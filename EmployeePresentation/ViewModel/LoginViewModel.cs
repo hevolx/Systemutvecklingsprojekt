@@ -247,9 +247,6 @@ namespace EmployeePresentation.ViewModel
                 case RestaurantManager:
                     _navigationService.NavigateToRestaurantManagerView();
                     break;
-                case VD:
-                    _navigationService.NavigateToVDView();
-                    break;
                 case Admin:
                     _navigationService.NavigateToAdminView();
                     break;

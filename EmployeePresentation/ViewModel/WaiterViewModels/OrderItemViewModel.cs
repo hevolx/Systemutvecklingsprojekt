@@ -1,6 +1,6 @@
 using Entities.Model;
 
-namespace EmployeePresentation.ViewModel
+namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     /// <summary>
     /// ViewModel för att visa OrderItem i bordsnota

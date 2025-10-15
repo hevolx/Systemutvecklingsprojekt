@@ -2,7 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Entities.Model;
 using System.Windows.Media;
 
-namespace EmployeePresentation.ViewModel
+namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     /// <summary>
     /// ViewModel wrapper för Table med UI-specifika egenskaper
@@ -29,7 +29,7 @@ namespace EmployeePresentation.ViewModel
         // Delegera alla Table-properties
         public int TableId => _table.TableId;
         public int NumberOfSeats => _table.NumberOfSeats;
-        public Entities.Model.Table.TableStatus Status => _table.Status;
+        public Table.TableStatus Status => _table.Status;
         public int TableNumber => _table.TableNumber;
         public int GridRow => _table.GridRow;
         public int GridColumn => _table.GridColumn;
@@ -46,10 +46,10 @@ namespace EmployeePresentation.ViewModel
             false => "Upptagen",
             _ => _table.Status switch
             {
-                Entities.Model.Table.TableStatus.Ledigt => "Ledigt",
-                Entities.Model.Table.TableStatus.Bokat => "Bokat",
-                Entities.Model.Table.TableStatus.Aktivt => "Aktivt",
-                Entities.Model.Table.TableStatus.Betalt => "Betalt",
+                Table.TableStatus.Ledigt => "Ledigt",
+                Table.TableStatus.Bokat => "Bokat",
+                Table.TableStatus.Aktivt => "Aktivt",
+                Table.TableStatus.Betalt => "Betalt",
                 _ => "Okänd"
             }
         };
@@ -61,10 +61,10 @@ namespace EmployeePresentation.ViewModel
             false => new SolidColorBrush(Color.FromRgb(192, 57, 43)),                         // Röd för upptagen
             _ => _table.Status switch                                                        // Annars, visa normal status
             {
-                Entities.Model.Table.TableStatus.Ledigt => new SolidColorBrush(Color.FromRgb(39, 174, 96)), // Grönt
-                Entities.Model.Table.TableStatus.Bokat => new SolidColorBrush(Color.FromRgb(52, 152, 219)), // Blått
-                Entities.Model.Table.TableStatus.Aktivt => new SolidColorBrush(Color.FromRgb(230, 126, 34)), // Orange
-                Entities.Model.Table.TableStatus.Betalt => new SolidColorBrush(Color.FromRgb(149, 165, 166)), // Grått
+                Table.TableStatus.Ledigt => new SolidColorBrush(Color.FromRgb(39, 174, 96)), // Grönt
+                Table.TableStatus.Bokat => new SolidColorBrush(Color.FromRgb(52, 152, 219)), // Blått
+                Table.TableStatus.Aktivt => new SolidColorBrush(Color.FromRgb(230, 126, 34)), // Orange
+                Table.TableStatus.Betalt => new SolidColorBrush(Color.FromRgb(149, 165, 166)), // Grått
                 _ => new SolidColorBrush(Color.FromRgb(127, 140, 141))
             }
         };

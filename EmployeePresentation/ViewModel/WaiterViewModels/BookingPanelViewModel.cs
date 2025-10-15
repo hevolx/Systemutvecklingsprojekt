@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using System.Collections.ObjectModel;
 using System.Windows;
 
-namespace EmployeePresentation.ViewModel
+namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     /// <summary>
     /// ViewModel för BookingPanel UserControl - hanterar bokningslogik
@@ -34,7 +34,7 @@ namespace EmployeePresentation.ViewModel
         private int numberOfGuests = 2;
 
         [ObservableProperty]
-        private TimeSlotViewModel? selectedTimeSlot;
+        private TimeSlotsViewModel? selectedTimeSlot;
 
         [ObservableProperty]
         private bool isLoadingTimeSlots = false;
@@ -86,7 +86,7 @@ namespace EmployeePresentation.ViewModel
 
         public ObservableCollection<Region> AllRegions { get; } = new();
         public ObservableCollection<Restaurant> FilteredRestaurants { get; } = new();
-        public ObservableCollection<TimeSlotViewModel> AvailableTimeSlots { get; } = new();
+        public ObservableCollection<TimeSlotsViewModel> AvailableTimeSlots { get; } = new();
         public ObservableCollection<string> BookingTypes { get; } = new() { "Middag", "Lunch", "Takeaway" };
         public Action<int> RestaurantChanged { get; internal set; }
 
@@ -104,7 +104,7 @@ namespace EmployeePresentation.ViewModel
 
         // Commands och metoder flyttas hit från WaiterWorkspaceViewModel
         [RelayCommand]
-        private void SelectTimeSlot(TimeSlotViewModel? timeSlot)
+        private void SelectTimeSlot(TimeSlotsViewModel? timeSlot)
         {
             if (timeSlot == null)
                 return;
@@ -119,7 +119,7 @@ namespace EmployeePresentation.ViewModel
             }
 
             // Avmarkera alla tidsslots
-            foreach (TimeSlotViewModel slot in AvailableTimeSlots)
+            foreach (TimeSlotsViewModel slot in AvailableTimeSlots)
             {
                 slot.Deselect();
             }
@@ -425,7 +425,7 @@ namespace EmployeePresentation.ViewModel
 
                 foreach (TimeOnly slot in availableSlots)
                 {
-                    TimeSlotViewModel slotViewModel = new TimeSlotViewModel(slot);
+                    TimeSlotsViewModel slotViewModel = new TimeSlotsViewModel(slot);
                     AvailableTimeSlots.Add(slotViewModel);
                 }
             }
@@ -581,7 +581,7 @@ namespace EmployeePresentation.ViewModel
             }
         }
 
-        partial void OnSelectedTimeSlotChanged(TimeSlotViewModel? value)
+        partial void OnSelectedTimeSlotChanged(TimeSlotsViewModel? value)
         {
             // Om en ny tidsslot väljs medan ett bord redan är valt
             if (value != null && SelectedTable != null)

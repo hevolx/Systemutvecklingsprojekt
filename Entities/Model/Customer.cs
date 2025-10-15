@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Entities.Model
 {
@@ -6,7 +7,10 @@ namespace Entities.Model
     {
         [Key]
         public int CustomerId { get; set; }
+
         public Loyalty LoyaltyLevel { get; set; }
+
+
         public enum Loyalty
         {
             Bronze = 0,

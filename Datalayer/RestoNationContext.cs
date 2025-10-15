@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Datalayer
 {
+
     public class RestoNationContext : DbContext
     {
         // Skapar själva tabellerna i databasen
@@ -18,6 +19,16 @@ namespace Datalayer
         public DbSet<Customer> Customers { get; set; }
         public DbSet<RestaurantMenuItem> RestaurantMenuItems { get; set; }
         public DbSet<Employee> Employees { get; set; }
+        
+
+        
+        public RestoNationContext(DbContextOptions<RestoNationContext> options)
+            : base(options)
+        {
+        }
+
+
+
 
         // Skapar en connection till databasen
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -191,8 +202,10 @@ namespace Datalayer
 
             // ------------ Customers ------------
             modelBuilder.Entity<Customer>().HasData(
-                new { CustomerId = 1, FirstName = "Peter", LastName = "Andersson", PhoneNumber = "0702000001", Email = "peter.andersson@example.com", LoyaltyLevel = Customer.Loyalty.Bronze, RestaurantId = 1 },
-                new { CustomerId = 2, FirstName = "Karin", LastName = "Holm", PhoneNumber = "0702000002", Email = "karin.holm@example.com", LoyaltyLevel = Customer.Loyalty.Gold, RestaurantId = 2 }
+                new { CustomerId = 1, FirstName = "Peter", LastName = "Andersson", PhoneNumber = "0702000001", Email = "peter.andersson@example.com", LoyaltyLevel = Entities.Model.Customer.Loyalty.Bronze, RestaurantId = 1 },
+                new { CustomerId = 2, FirstName = "Karin", LastName = "Holm", PhoneNumber = "0702000002", Email = "karin.holm@example.com", LoyaltyLevel = Entities.Model.Customer.Loyalty.Gold, RestaurantId = 2 },
+                new { CustomerId = 3, FirstName = "Elsa", LastName = "Rudmyr", PhoneNumber = "0702000003", Email = "elsa.rudmyr@example.com", LoyaltyLevel = Entities.Model.Customer.Loyalty.Silver, RestaurantId = 1 },
+                new { CustomerId = 4, FirstName = "Malin", LastName = "Carlander", PhoneNumber = "0702000004", Email = "malin.carlander@example.com", LoyaltyLevel = Entities.Model.Customer.Loyalty.Gold, RestaurantId = 2 }
             );
 
             // ------------ Tables ------------

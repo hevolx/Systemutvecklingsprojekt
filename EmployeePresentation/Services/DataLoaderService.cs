@@ -1,4 +1,5 @@
 using Businesslayer;
+using Businesslayer.Controller;
 using Entities.Model;
 using System.Windows;
 
@@ -10,13 +11,45 @@ namespace EmployeePresentation.Services
         public readonly EmployeeController _employeeController;
         public readonly RegionController _regionController;
         public readonly RestaurantController _restaurantController;
+        public readonly MenuItemController _menuItemController; 
         public DataLoaderService()
         {
             _loginController = ControllerLoaderService._loginController;
             _employeeController = ControllerLoaderService._employeeController; 
             _regionController = ControllerLoaderService._regionController;
             _restaurantController = ControllerLoaderService._restaurantController;
+            _menuItemController = new MenuItemController();
         }
+
+        /* CRUD-metoder igen: */
+
+        #region CREATE
+        public void AddMenuItem(MenuItem item)
+        {
+            _menuItemController.AddMenuItem(item);
+        }
+        #endregion
+
+        #region READ
+        public IEnumerable<MenuItem> GetMenuItems() 
+        {
+            return _menuItemController.GetMenuItems();
+        }
+        #endregion
+
+        #region UPDATE
+        public void UpdateMenuItem(MenuItem item)
+        {
+            _menuItemController.UpdateMenuItem(item);
+        }
+        #endregion
+
+        #region DELETE
+        public void DeleteMenuItem(MenuItem item)
+        {
+            _menuItemController.DeleteMenuItem(item);
+        }
+        #endregion
 
         /// <summary>
         /// Lägger till, uppdaterar eller tar bort en entitet i databasen.

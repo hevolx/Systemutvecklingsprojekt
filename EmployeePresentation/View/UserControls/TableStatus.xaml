@@ -10,7 +10,7 @@
         <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
         <local:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVisibilityConverter"/>
     </UserControl.Resources>
-    
+
     <Grid Background="#F5ECD9">
         <TabControl Margin="5">
             <TabControl.Resources>
@@ -20,7 +20,8 @@
                     <Setter Property="Padding" Value="15,8"/>
                 </Style>
             </TabControl.Resources>
-            
+
+            <!-- STAGE 1: Bookings-->
             <TabItem Header="Bokningar">
                 <Grid Background="#F5ECD9">
                     <Grid.RowDefinitions>
@@ -37,188 +38,131 @@
                     </StackPanel>
 
                     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="10,0">
-                        <StackPanel>
-                            <TextBlock Text="Inga bekr&#228;ftade bokningar" 
-                                       FontSize="14" 
-                                       Foreground="#999"
-                                       HorizontalAlignment="Center"
-                                       Margin="20"
-                                       Visibility="{Binding HasNoConfirmedBookings, Converter={StaticResource BoolToVisibilityConverter}}"/>
-                            
+                        <ItemsControl ItemsSource="{Binding ConfirmedBookings}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="White" 
+                                            CornerRadius="8" 
+                                            Margin="10,5" 
+                                            Padding="12"
+                                            BorderBrush="#E0E0E0"
+                                            BorderThickness="1">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="BorderBrush" Value="#3498DB"/>
+                                                        <Setter Property="BorderThickness" Value="2"/>
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
 
-                            <ItemsControl ItemsSource="{Binding ConfirmedBookings}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Background="White" 
-                                                CornerRadius="8" 
-                                                Margin="10,5" 
-                                                Padding="12"
-                                                BorderBrush="#E0E0E0"
-                                                BorderThickness="1">
-                                            <Border.Style>
-                                                <Style TargetType="Border">
-                                                    <Style.Triggers>
-                                                        <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter Property="BorderBrush" Value="#3498DB"/>
-                                                            <Setter Property="BorderThickness" Value="2"/>
-                                                        </Trigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Border.Style>
-                                            
-                                            <Grid>
-                                                <Grid.RowDefinitions>
-                                                    <RowDefinition Height="Auto"/>
-                                                    <RowDefinition Height="Auto"/>
-                                                </Grid.RowDefinitions>
-                                                
-                                                <Button Grid.Row="0"
-                                                        Command="{Binding DataContext.ToggleExpandCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                        CommandParameter="{Binding}"
-                                                        Background="Transparent"
-                                                        BorderThickness="0"
-                                                        Cursor="Hand"
-                                                        Padding="0"
-                                                        HorizontalContentAlignment="Stretch">
-                                                    <Grid>
-                                                        <Grid.RowDefinitions>
-                                                            <RowDefinition Height="Auto"/>
-                                                            <RowDefinition Height="Auto"/>
-                                                        </Grid.RowDefinitions>
-                                                        
-                                                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,5">
-                                                            <TextBlock Text="{Binding TableName}" 
-                                                                       FontSize="14" 
-                                                                       FontWeight="Bold"
-                                                                       Foreground="#2C3E50"
-                                                                       VerticalAlignment="Center"/>
-                                                            
-                                                            <Border Background="{Binding BookingStatusColor}" 
-                                                                    CornerRadius="3" 
-                                                                    Padding="6,2"
-                                                                    Margin="8,0,0,0">
-                                                                <TextBlock Text="{Binding BookingStatusText}" 
-                                                                           Foreground="White"
-                                                                           FontWeight="SemiBold"
-                                                                           FontSize="10"/>
-                                                            </Border>
-                                                            
-                                                            <TextBlock Text="{Binding ArrivalTimeText}" 
-                                                                       FontSize="11" 
-                                                                       Foreground="#666"
-                                                                       VerticalAlignment="Center"
-                                                                       Margin="8,0,0,0"
-                                                                       Visibility="{Binding HasArrivalTime, Converter={StaticResource BoolToVisibilityConverter}}"/>
-                                                        </StackPanel>
-                                                        
-                                                        <StackPanel Grid.Row="1" Orientation="Horizontal">
-                                                            <TextBlock Text="{Binding CustomerName}" 
-                                                                       FontSize="12" 
-                                                                       Foreground="#2C3E50"
-                                                                       FontWeight="SemiBold"/>
-                                                            <TextBlock Text=" &#8226; " 
-                                                                       FontSize="12" 
-                                                                       Foreground="#666"
-                                                                       Margin="4,0"/>
-                                                            <TextBlock Text="{Binding GuestCountText}" 
-                                                                       FontSize="12" 
-                                                                       Foreground="#666"/>
-                                                        </StackPanel>
-                                                    </Grid>
-                                                </Button>
-                                                
-                                                <StackPanel Grid.Row="1" 
-                                                            Margin="0,10,0,0"
-                                                            Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVisibilityConverter}}">
-                                                    
-                                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                                        <TextBlock Text="{Binding LoyaltyPointsText}" 
-                                                                   FontSize="11" 
-                                                                   Foreground="#666"
-                                                                   Margin="0,0,8,0"/>
-                                                        <Border Background="{Binding LoyaltyLevelColor}" 
-                                                                CornerRadius="3" 
-                                                                Padding="4,2">
-                                                            <TextBlock Text="{Binding LoyaltyLevelText}" 
-                                                                       Foreground="White"
-                                                                       FontWeight="SemiBold"
-                                                                       FontSize="10"/>
-                                                        </Border>
-                                                    </StackPanel>
-                                                    
-                                                    <Border Background="#FFF3E0" 
-                                                            CornerRadius="4" 
-                                                            Padding="8"
-                                                            Margin="0,0,0,8"
-                                                            Visibility="{Binding HasSpecialRequests, Converter={StaticResource BoolToVisibilityConverter}}">
-                                                        <StackPanel>
-                                                            <TextBlock Text="Special&#246;nskem&#229;l:" 
-                                                                       FontSize="10" 
-                                                                       FontWeight="Bold"
-                                                                       Foreground="#E65100"
-                                                                       Margin="0,0,0,4"/>
-                                                            <TextBlock Text="{Binding SpecialRequestsText}" 
-                                                                       FontSize="11" 
-                                                                       Foreground="#666"
-                                                                       TextWrapping="Wrap"/>
-                                                        </StackPanel>
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+
+                                            <!-- Minimal View - Always visible, clickable to expand -->
+                                            <local:BookingCardMinimalView/>
+
+                                            <!-- Expanded View - Shows when IsExpanded is true -->
+                                            <StackPanel Grid.Row="1" 
+                                                        Margin="0,10,0,0"
+                                                        Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVisibilityConverter}}">
+
+                                                <!-- STAGE 1: Confirmed Booking -->
+                                                <StackPanel Visibility="{Binding IsStatusConfirmed, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                    <TextBlock Text="{Binding LoyaltyPointsText}" 
+                                                                FontSize="11" 
+                                                                Foreground="#666"
+                                                                Margin="0,0,8,0"/>
+                                                    <Border Background="{Binding LoyaltyLevelColor}" 
+                                                            CornerRadius="3" 
+                                                            Padding="4,2">
+                                                        <TextBlock Text="{Binding LoyaltyLevelText}" 
+                                                                    Foreground="White"
+                                                                    FontWeight="SemiBold"
+                                                                    FontSize="10"/>
                                                     </Border>
-                                                    
-                                                    <Grid Margin="0,8,0,0">
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="*"/>
-                                                            <ColumnDefinition Width="*"/>
-                                                            <ColumnDefinition Width="*"/>
-                                                        </Grid.ColumnDefinitions>
-                                                        
-                                                        <Button Grid.Column="0" 
-                                                                Content="Avboka" 
-                                                                Background="#E74C3C"
-                                                                Foreground="White"
-                                                                FontSize="10"
-                                                                Padding="8,4"
-                                                                Margin="0,0,4,0"
-                                                                BorderThickness="0"
-                                                                Cursor="Hand"
-                                                                Command="{Binding DataContext.CancelBookingCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                                CommandParameter="{Binding}"/>
-                                                        
-                                                        <Button Grid.Column="1" 
-                                                                Content="Uppdatera" 
-                                                                Background="#3498DB"
-                                                                Foreground="White"
-                                                                FontSize="10"
-                                                                Padding="8,4"
-                                                                Margin="2,0"
-                                                                BorderThickness="0"
-                                                                Cursor="Hand"
-                                                                Command="{Binding DataContext.UpdateBookingCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                                CommandParameter="{Binding}"/>
-                                                        
-                                                        <Button Grid.Column="2" 
-                                                                Content="Anl&#228;nt" 
-                                                                Background="#27AE60"
-                                                                Foreground="White"
-                                                                FontSize="10"
-                                                                Padding="8,4"
-                                                                Margin="4,0,0,0"
-                                                                BorderThickness="0"
-                                                                Cursor="Hand"
-                                                                Command="{Binding DataContext.MarkAsArrivedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                                CommandParameter="{Binding}"/>
-                                                    </Grid>
                                                 </StackPanel>
-                                            </Grid>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
+
+                                                <!-- Special Requests -->
+                                                <Border Background="#FFF3E0" 
+                                                        CornerRadius="4" 
+                                                        Padding="8"
+                                                        Margin="0,0,0,8"
+                                                        Visibility="{Binding HasSpecialRequests, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                    <StackPanel>
+                                                        <TextBlock Text="Special&#246;nskem&#229;l:" 
+                                                                    FontSize="10" 
+                                                                    FontWeight="Bold"
+                                                                    Foreground="#E65100"
+                                                                    Margin="0,0,0,4"/>
+                                                        <TextBlock Text="{Binding SpecialRequestsText}" 
+                                                                    FontSize="11" 
+                                                                    Foreground="#666"
+                                                                    TextWrapping="Wrap"/>
+                                                    </StackPanel>
+                                                </Border>
+
+                                                <!-- Buttons for Confirmed Status -->
+                                                <Grid Margin="0,8,0,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <Button Grid.Column="0" 
+                                                            Content="Avboka" 
+                                                            Background="#E74C3C"
+                                                            Foreground="White"
+                                                            FontSize="10"
+                                                            Padding="8,4"
+                                                            Margin="0,0,4,0"
+                                                            BorderThickness="0"
+                                                            Cursor="Hand"
+                                                            Command="{Binding DataContext.CancelBookingCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"/>
+
+                                                    <Button Grid.Column="1" 
+                                                            Content="Uppdatera" 
+                                                            Background="#3498DB"
+                                                            Foreground="White"
+                                                            FontSize="10"
+                                                            Padding="8,4"
+                                                            Margin="2,0"
+                                                            BorderThickness="0"
+                                                            Cursor="Hand"
+                                                            Command="{Binding DataContext.UpdateBookingCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"/>
+
+                                                    <Button Grid.Column="2" 
+                                                            Content="Anl&#228;nt" 
+                                                            Background="#27AE60"
+                                                            Foreground="White"
+                                                            FontSize="10"
+                                                            Padding="8,4"
+                                                            Margin="4,0,0,0"
+                                                            BorderThickness="0"
+                                                            Cursor="Hand"
+                                                            Command="{Binding DataContext.MarkAsArrivedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"/>
+                                                </Grid>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </ScrollViewer>
                 </Grid>
             </TabItem>
-            
-            <TabItem Header="Aktiva bord">
+
+            <!-- STAGE 2: Arrived Status -->
+            <TabItem Header="Anlända bord">
                 <Grid Background="#F5ECD9">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -235,14 +179,6 @@
 
                     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="10,0">
                         <StackPanel>
-                            <TextBlock Text="Inga aktiva bord just nu" 
-                                       FontSize="14" 
-                                       Foreground="#999"
-                                       HorizontalAlignment="Center"
-                                       Margin="20"
-                                       Visibility="{Binding HasNoActiveTables, Converter={StaticResource BoolToVisibilityConverter}}"/>
-                            
-
                             <ItemsControl ItemsSource="{Binding ActiveTables}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
@@ -262,72 +198,28 @@
                                                     </Style.Triggers>
                                                 </Style>
                                             </Border.Style>
-                                            
+
                                             <Grid>
                                                 <Grid.RowDefinitions>
                                                     <RowDefinition Height="Auto"/>
                                                     <RowDefinition Height="Auto"/>
                                                 </Grid.RowDefinitions>
-                                                
-                                                <Button Grid.Row="0"
-                                                        Command="{Binding DataContext.ToggleExpandCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                        CommandParameter="{Binding}"
-                                                        Background="Transparent"
-                                                        BorderThickness="0"
-                                                        Cursor="Hand"
-                                                        Padding="0"
-                                                        HorizontalContentAlignment="Stretch">
-                                                    <Grid>
-                                                        <Grid.RowDefinitions>
-                                                            <RowDefinition Height="Auto"/>
-                                                            <RowDefinition Height="Auto"/>
-                                                        </Grid.RowDefinitions>
-                                                        
-                                                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,5">
-                                                            <TextBlock Text="{Binding TableName}" 
-                                                                       FontSize="14" 
-                                                                       FontWeight="Bold"
-                                                                       Foreground="#2C3E50"
-                                                                       VerticalAlignment="Center"/>
-                                                            
-                                                            <Border Background="{Binding BookingStatusColor}" 
-                                                                    CornerRadius="3" 
-                                                                    Padding="6,2"
-                                                                    Margin="8,0,0,0">
-                                                                <TextBlock Text="{Binding BookingStatusText}" 
-                                                                           Foreground="White"
-                                                                           FontWeight="SemiBold"
-                                                                           FontSize="10"/>
-                                                            </Border>
-                                                        </StackPanel>
-                                                        
-                                                        <StackPanel Grid.Row="1" Orientation="Horizontal">
-                                                            <TextBlock Text="{Binding CustomerName}" 
-                                                                       FontSize="12" 
-                                                                       Foreground="#2C3E50"
-                                                                       FontWeight="SemiBold"/>
-                                                            <TextBlock Text=" &#8226; " 
-                                                                       FontSize="12" 
-                                                                       Foreground="#666"
-                                                                       Margin="4,0"/>
-                                                            <TextBlock Text="{Binding GuestCountText}" 
-                                                                       FontSize="12" 
-                                                                       Foreground="#666"/>
-                                                        </StackPanel>
-                                                    </Grid>
-                                                </Button>
-                                                
+
+                                                <!-- [Bord] [Status] [Ankomst + sittningstid] -->
+                                                <local:BookingCardMinimalView/>
+
+
                                                 <StackPanel Grid.Row="1" 
                                                             Margin="0,10,0,0"
                                                             Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVisibilityConverter}}">
-                                                    
+
                                                     <TextBlock Text="Ingen order &#228;nnu" 
                                                                FontSize="11" 
                                                                Foreground="#999"
                                                                FontStyle="Italic"
                                                                Margin="0,0,0,8"
                                                                Visibility="{Binding HasNoOrders, Converter={StaticResource BoolToVisibilityConverter}}"/>
-                                                    
+
                                                     <Border Background="#E8F5E9" 
                                                             CornerRadius="4" 
                                                             Padding="8"
@@ -339,7 +231,7 @@
                                                                        FontWeight="Bold"
                                                                        Foreground="#2E7D32"
                                                                        Margin="0,0,0,4"/>
-                                                        
+
                                                             <ItemsControl ItemsSource="{Binding OrderItems}">
                                                                 <ItemsControl.ItemTemplate>
                                                                     <DataTemplate>
@@ -349,19 +241,19 @@
                                                                                 <ColumnDefinition Width="*"/>
                                                                                 <ColumnDefinition Width="Auto"/>
                                                                             </Grid.ColumnDefinitions>
-                                                                            
+
                                                                             <TextBlock Grid.Column="0" 
                                                                                        Text="{Binding Quantity}" 
                                                                                        FontSize="10" 
                                                                                        Foreground="#666"
                                                                                        Margin="0,0,5,0"/>
-                                                                            
+
                                                                             <TextBlock Grid.Column="1" 
                                                                                        Text="{Binding ItemName}" 
                                                                                        FontSize="10" 
                                                                                        Foreground="#666"
                                                                                        TextWrapping="Wrap"/>
-                                                                            
+
                                                                             <TextBlock Grid.Column="2" 
                                                                                        Text="{Binding Price, StringFormat='{}{0:F2} kr'}" 
                                                                                        FontSize="10" 
@@ -371,7 +263,7 @@
                                                                     </DataTemplate>
                                                                 </ItemsControl.ItemTemplate>
                                                             </ItemsControl>
-                                                            
+
                                                             <Border BorderBrush="#2E7D32" 
                                                                     BorderThickness="0,1,0,0" 
                                                                     Margin="0,8,0,4"
@@ -384,13 +276,13 @@
                                                             </Border>
                                                         </StackPanel>
                                                     </Border>
-                                                    
+
                                                     <Grid Margin="0,8,0,0">
                                                         <Grid.ColumnDefinitions>
                                                             <ColumnDefinition Width="*"/>
                                                             <ColumnDefinition Width="*"/>
                                                         </Grid.ColumnDefinitions>
-                                                        
+
                                                         <Button Grid.Column="0" 
                                                                 Content="L&#228;gg till p&#229; nota" 
                                                                 Background="#3498DB"
@@ -402,9 +294,9 @@
                                                                 Cursor="Hand"
                                                                 Command="{Binding DataContext.AddToOrderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                                 CommandParameter="{Binding}"/>
-                                                        
+
                                                         <Button Grid.Column="1" 
-                                                                Content="Nota" 
+                                                                Content="Betala" 
                                                                 Background="#27AE60"
                                                                 Foreground="White"
                                                                 FontSize="10"
@@ -415,6 +307,101 @@
                                                                 Command="{Binding DataContext.PayCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                                 CommandParameter="{Binding}"/>
                                                     </Grid>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+
+            <!-- STAGE 3: Paid Tables -->
+            <TabItem Header="Betald">
+                <Grid Background="#F5ECD9">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Margin="20,10">
+                        <TextBlock Text="Bord som har betalat (g&#228;ster sitter kvar)" 
+                                   FontSize="12" 
+                                   Foreground="#666"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,0,0,5"/>
+                    </StackPanel>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="10,0">
+                        <StackPanel>
+                            <TextBlock Text="Inga betalda bord just nu" 
+                                       FontSize="14" 
+                                       Foreground="#999"
+                                       HorizontalAlignment="Center"
+                                       Margin="20"
+                                       Visibility="{Binding HasNoPaidTables, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                            
+                            <ItemsControl ItemsSource="{Binding PaidTables}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="White" 
+                                                CornerRadius="8" 
+                                                Margin="10,5" 
+                                                Padding="12"
+                                                BorderBrush="#E0E0E0"
+                                                BorderThickness="1">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Style.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter Property="BorderBrush" Value="#27AE60"/>
+                                                            <Setter Property="BorderThickness" Value="2"/>
+                                                        </Trigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+
+                                            <Grid>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+
+                                                <!-- Minimal View -->
+                                                <local:BookingCardMinimalView/>
+
+                                                <!-- Expanded View -->
+                                                <StackPanel Grid.Row="1" 
+                                                            Margin="0,10,0,0"
+                                                            Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVisibilityConverter}}">
+
+                                                    <TextBlock Text="✓ Betalning genomförd" 
+                                                               FontSize="12" 
+                                                               Foreground="#27AE60"
+                                                               FontWeight="SemiBold"
+                                                               Margin="0,0,0,8"
+                                                               HorizontalAlignment="Center"/>
+
+                                                    <TextBlock Text="Gästerna sitter fortfarande kvar vid bordet." 
+                                                               FontSize="11" 
+                                                               Foreground="#666"
+                                                               TextAlignment="Center"
+                                                               Margin="0,0,0,12"
+                                                               TextWrapping="Wrap"/>
+
+                                                    <!-- Button för att markera att gästerna har lämnat -->
+                                                    <Button Content="Gäster har lämnat" 
+                                                            Background="#95A5A6"
+                                                            Foreground="White"
+                                                            FontSize="10"
+                                                            Padding="8,4"
+                                                            Margin="0,8,0,0"
+                                                            BorderThickness="0"
+                                                            Cursor="Hand"
+                                                            Command="{Binding DataContext.GuestsLeftCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"/>
                                                 </StackPanel>
                                             </Grid>
                                         </Border>

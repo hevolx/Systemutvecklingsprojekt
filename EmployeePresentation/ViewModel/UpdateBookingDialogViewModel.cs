@@ -229,8 +229,7 @@ namespace EmployeePresentation.ViewModel
                 .Where(b => b.Date == date &&
                            b.BookingId != _originalBooking.BookingId && // Ignorera den nuvarande bokningen
                            (b.Status == Booking.BookingStatus.Bokat ||
-                            b.Status == Booking.BookingStatus.Anlände ||
-                            b.Status == Booking.BookingStatus.Nota))
+                            b.Status == Booking.BookingStatus.Anlände))
                 .ToList();
 
             // Kontrollera varje bokning för konflikt

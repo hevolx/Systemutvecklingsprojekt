@@ -23,7 +23,7 @@ namespace EmployeePresentation.ViewModel
             _table = table;
         }
 
-        // Exponera underliggande objekt med setter för att kunna uppdatera
+        // Exponera underliggande objekt with setter för att kunna uppdatera
         public Booking Booking 
         { 
             get => _booking;
@@ -51,10 +51,9 @@ namespace EmployeePresentation.ViewModel
 
         public string BookingStatusText => _booking.Status switch
         {
-            Booking.BookingStatus.Bokat => "BOKAT",
+            Booking.BookingStatus.Bokat => _booking.Type == Booking.BookingType.Takeaway ? "BEKRÄFTAD" : "BOKAT",
             Booking.BookingStatus.Anlände => "ANLÄNDE",
-            Booking.BookingStatus.Nota => "NOTA",
-            Booking.BookingStatus.Betald => "BETALD",
+            Booking.BookingStatus.Betald => _booking.Type == Booking.BookingType.Takeaway ? "UPPHÄMTAD" : "BETALD",
             Booking.BookingStatus.Avbokad => "AVBOKAD",
             _ => "OKÄND"
         };
@@ -63,8 +62,7 @@ namespace EmployeePresentation.ViewModel
         {
             Booking.BookingStatus.Bokat => new SolidColorBrush(Color.FromRgb(52, 152, 219)),       // Blå
             Booking.BookingStatus.Anlände => new SolidColorBrush(Color.FromRgb(230, 126, 34)),     // Orange
-            Booking.BookingStatus.Nota => new SolidColorBrush(Color.FromRgb(39, 174, 96)),         // Grön
-            Booking.BookingStatus.Betald => new SolidColorBrush(Color.FromRgb(149, 165, 166)),     // Grå
+            Booking.BookingStatus.Betald => new SolidColorBrush(Color.FromRgb(39, 174, 96)),       // Grön
             Booking.BookingStatus.Avbokad => new SolidColorBrush(Color.FromRgb(192, 57, 43)),      // Röd
             _ => new SolidColorBrush(Color.FromRgb(127, 140, 141))
         };
@@ -73,6 +71,17 @@ namespace EmployeePresentation.ViewModel
         {
             get
             {
+                // För takeaway: visa alltid tiden (i alla stadier)
+                if (_booking.Type == Booking.BookingType.Takeaway)
+                {
+                    return _booking.Status switch
+                    {
+                        Booking.BookingStatus.Bokat => $"Upphämtning: {_booking.TimeSlot:HH:mm}",
+                        Booking.BookingStatus.Betald => $"Upphämtad: {_booking.TimeSlot:HH:mm}",
+                        _ => $"Tid: {_booking.TimeSlot:HH:mm}"
+                    };
+                }
+                
                 // För lunch: visa alltid tiden (i alla stadier)
                 if (_booking.Type == Booking.BookingType.Lunch)
                 {
@@ -80,7 +89,7 @@ namespace EmployeePresentation.ViewModel
                     {
                         Booking.BookingStatus.Bokat => $"Ankomst: {_booking.TimeSlot:HH:mm} (1h)",
                         Booking.BookingStatus.Anlände => $"Drop-in: {_booking.TimeSlot:HH:mm} (1h)",
-                        Booking.BookingStatus.Nota => $"Sittning: {_booking.TimeSlot:HH:mm} (1h)",
+                        Booking.BookingStatus.Betald => $"Sittning: {_booking.TimeSlot:HH:mm} (1h)",
                         _ => string.Empty
                     };
                 }
@@ -139,23 +148,35 @@ namespace EmployeePresentation.ViewModel
         public bool IsStatusArrived => _booking.Status == Booking.BookingStatus.Anlände;
 
         /// <summary>
-        /// Hämtar alla obetalda orders för bordet och denna specifika bokning
+        /// Hämtar alla orders för bordet och denna specifika bokning
+        /// För status Betald: Visa alla orders (betalningen är redan genomförd)
+        /// För status Anlände: Visa endast obetalda orders
         /// </summary>
-        private IEnumerable<Order> GetUnpaidOrders()
+        private IEnumerable<Order> GetRelevantOrders()
         {
-            return _table.Orders?.Where(o => !o.IsPaid && o.BookingId == _booking.BookingId) 
-                ?? Enumerable.Empty<Order>();
+            if (_booking.Status == Booking.BookingStatus.Betald)
+            {
+                // För Betald-status: visa alla orders (betalningen är redan genomförd)
+                return _table.Orders?.Where(o => o.BookingId == _booking.BookingId) 
+                    ?? Enumerable.Empty<Order>();
+            }
+            else
+            {
+                // För andra statuser: visa endast obetalda orders
+                return _table.Orders?.Where(o => !o.IsPaid && o.BookingId == _booking.BookingId) 
+                    ?? Enumerable.Empty<Order>();
+            }
         }
 
         /// <summary>
-        /// Totalsumma för alla obetalda orders
+        /// Totalsumma för alla relevanta orders
         /// </summary>
         public decimal TotalOrderAmount
         {
             get
             {
-                var unpaidOrders = GetUnpaidOrders();
-                return unpaidOrders.Sum(o => o.TotalAmount);
+                var relevantOrders = GetRelevantOrders();
+                return relevantOrders.Sum(o => o.TotalAmount);
             }
         }
 
@@ -167,7 +188,7 @@ namespace EmployeePresentation.ViewModel
         /// <summary>
         /// Kontrollerar om bordet har någon order
         /// </summary>
-        public bool HasOrders => GetUnpaidOrders().Any();
+        public bool HasOrders => GetRelevantOrders().Any();
 
         /// <summary>
         /// Kontrollerar om bordet inte har någon order
@@ -175,21 +196,21 @@ namespace EmployeePresentation.ViewModel
         public bool HasNoOrders => !HasOrders;
 
         /// <summary>
-        /// Lista över alla orderitems från alla obetalda orders
+        /// Lista över alla orderitems från alla relevanta orders
         /// </summary>
         public IEnumerable<OrderItemViewModel> OrderItems
         {
             get
             {
-                var unpaidOrders = GetUnpaidOrders();
-                var allOrderItems = unpaidOrders.SelectMany(o => o.OrderItems);
+                var relevantOrders = GetRelevantOrders();
+                var allOrderItems = relevantOrders.SelectMany(o => o.OrderItems);
                 return allOrderItems.Select(oi => new OrderItemViewModel(oi));
             }
         }
 
-        // ============ EXPANDERAD VY - Stadie 3: Nota ============
+        // ============ EXPANDERAD VY - Stadie 3: Betald ============
         
-        public bool IsStatusCompleted => _booking.Status == Booking.BookingStatus.Nota;
+        public bool IsStatusCompleted => _booking.Status == Booking.BookingStatus.Betald;
 
         // ============ METODER ============
 

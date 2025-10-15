@@ -49,26 +49,29 @@ public class Table
         
         // 1. PRIORITET: Aktiv bokning med Anlände-status → Gäster sitter vid bordet
         if (activeBooking?.Status == Booking.BookingStatus.Anlände)
+        {
+            // Om det finns betalda orders → Visa som Betalt (väntar på att gäster ska lämna)
+            if (Orders?.Any(o => o.IsPaid) == true)
+                return TableStatus.Betalt;
+            
+            // Annars är bordet aktivt
             return TableStatus.Aktivt;
+        }
         
-        // 2. PRIORITET: Aktiv bokning med Nota-status → Nota är skapad, väntar på betalning
-        if (activeBooking?.Status == Booking.BookingStatus.Nota)
-            return TableStatus.Betalt;
-        
-        // 3. PRIORITET: Orders (backup om bokningsstatus inte är uppdaterad)
-        // Om det finns obetalda orders → Gäster är aktiva
-        if (Orders?.Any(o => !o.IsPaid) == true)
-            return TableStatus.Aktivt;
-        
+        // 2. PRIORITET: Orders (backup om bokningsstatus inte är uppdaterad)
         // Om det finns betalda orders → Nota är klar
         if (Orders?.Any(o => o.IsPaid) == true)
             return TableStatus.Betalt;
         
-        // 4. PRIORITET: Framtida/väntande bokning (Bokat-status)
+        // Om det finns obetalda orders → Gäster är aktiva
+        if (Orders?.Any(o => !o.IsPaid) == true)
+            return TableStatus.Aktivt;
+        
+        // 3. PRIORITET: Framtida/väntande bokning (Bokat-status)
         if (activeBooking?.Status == Booking.BookingStatus.Bokat)
             return TableStatus.Bokat;
         
-        // 5. Standard: Ledigt
+        // 4. Standard: Ledigt
         return TableStatus.Ledigt;
     }
 

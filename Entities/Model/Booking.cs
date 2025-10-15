@@ -66,10 +66,9 @@ namespace Entities.Model
 
         public enum BookingStatus
         {
-            Bokat,        // Bokningen är bekräftad
-            Anlände,      // Kunden har anlänt
-            Nota,         // Nota är skapad och klar för betalning
-            Betald,       // Betalning är genomförd och sittningen är klar
+            Bokat,        // Bokningen är bekräftad (Stadie 1)
+            Anlände,      // Kunden har anlänt (Stadie 2)
+            Betald,       // Betalning är genomförd och sittningen är klar (Stadie 3)
             Avbokad       // Bokningen är avbokad
         }
     }

@@ -23,7 +23,7 @@ namespace Datalayer
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
              optionsBuilder
-                .UseSqlServer("Server=(localdb)\\mssqllocaldb;Database=RestoNationDB;Trusted_Connection=True;");
+                .UseSqlServer("Server=(localdb)\\mssqllocaldb;Database=RestoNationDB1;Trusted_Connection=True;");
             base.OnConfiguring(optionsBuilder);
         }
 
@@ -140,7 +140,7 @@ namespace Datalayer
                 .HasOne(l => l.Employee)
                 .WithMany(e => e.Loggings)
                 .HasForeignKey(l => l.EmployeeId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .OnDelete(DeleteBehavior.Cascade);
 
             // ------------ Regions ------------
             modelBuilder.Entity<Region>().HasData(

@@ -14,6 +14,26 @@ namespace EmployeePresentation.Services
             return Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
         }
 
+        /// <summary>
+        /// Stänger ett fönster som har en specifik ViewModel som DataContext
+        /// </summary>
+        /// <param name="viewModel">ViewModeln som är kopplad till fönstret</param>
+        public static void CloseWindow(object viewModel)
+        {
+            if (viewModel == null)
+                return;
+
+            // Hitta och stäng fönstret
+            Window? window = Application.Current.Windows
+                .OfType<Window>()
+                .FirstOrDefault(w => w.DataContext == viewModel);
+
+            if (window != null)
+            {
+                window.Close();
+            }
+        }
+
         public void NavigateToWaiterView()
         {
             // Hämta nuvarande aktivt fönster

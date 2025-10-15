@@ -4,13 +4,12 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:viewmodels="clr-namespace:EmployeePresentation.ViewModel"
-        
         xmlns:conv="clr-namespace:EmployeePresentation.Converter"
         mc:Ignorable="d"
-        Title="{Binding WindowTitle}"
-        Height="520" Width="900">
-
-    <!-- ViewModel -->
+        Title="{Binding WindowTitle}" Height="520" Width="900"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        ResizeMode="NoResize">
     <Window.DataContext>
         <viewmodels:AdminViewModel/>
     </Window.DataContext>

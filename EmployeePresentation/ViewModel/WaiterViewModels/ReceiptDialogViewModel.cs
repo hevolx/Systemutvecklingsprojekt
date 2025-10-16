@@ -32,10 +32,29 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         private bool hasError = false;
 
         [ObservableProperty]
+        private bool isSuccessMessage = false;
+
+        [ObservableProperty]
         private bool? dialogResult;
 
         [ObservableProperty]
         private Customer? foundCustomer;
+
+        // Registreringsformulär
+        [ObservableProperty]
+        private bool showRegistrationForm = false;
+
+        [ObservableProperty]
+        private string registrationFirstName = string.Empty;
+
+        [ObservableProperty]
+        private string registrationLastName = string.Empty;
+
+        [ObservableProperty]
+        private string registrationPhoneNumber = string.Empty;
+
+        [ObservableProperty]
+        private string registrationEmail = string.Empty;
 
         public ReceiptDialogViewModel(Table table, Booking booking, CustomerController customerController)
         {
@@ -100,9 +119,33 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         public bool ShowEmailFieldForPoints => IsPayingWithPoints;
 
         /// <summary>
-        /// Visar e-postfält för kort-betalning
+        /// Visar e-postfält för kort-betalning (döljs när registreringsformuläret visas)
         /// </summary>
-        public bool ShowEmailFieldForCard => IsPayingWithCard;
+        public bool ShowEmailFieldForCard => IsPayingWithCard && !ShowRegistrationForm;
+
+        /// <summary>
+        /// Kontrollerar om kunden är registrerad (har telefonnummer, namn och efternamn)
+        /// </summary>
+        public bool IsCustomerRegistered => FoundCustomer != null &&
+                                            !string.IsNullOrWhiteSpace(FoundCustomer.PhoneNumber) &&
+                                            !string.IsNullOrWhiteSpace(FoundCustomer.FirstName) &&
+                                            !string.IsNullOrWhiteSpace(FoundCustomer.LastName);
+
+        /// <summary>
+        /// Meddelande om oregistrerad kund
+        /// </summary>
+        public string UnregisteredCustomerMessage => FoundCustomer != null && !IsCustomerRegistered
+            ? "Kunden måste vara registrerad för att samla poäng"
+            : string.Empty;
+
+        /// <summary>
+        /// Visar "Registrera kund"-knapp
+        /// </summary>
+        public bool ShowRegisterButton => !string.IsNullOrWhiteSpace(EmailAddress) &&
+                                          EmailAddress.Contains("@") &&
+                                          !IsCustomerRegistered &&
+                                          !ShowRegistrationForm &&
+                                          IsPayingWithCard;
 
         /// <summary>
         /// Laddar alla orderitems från bordets obetalda orders för denna specifika bokning
@@ -156,6 +199,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             OnPropertyChanged(nameof(LoyaltyPointsInfo));
             OnPropertyChanged(nameof(HasEnoughPoints));
             OnPropertyChanged(nameof(InsufficientPointsMessage));
+            OnPropertyChanged(nameof(IsCustomerRegistered));
+            OnPropertyChanged(nameof(UnregisteredCustomerMessage));
+            OnPropertyChanged(nameof(ShowRegisterButton));
+            OnPropertyChanged(nameof(ShowEmailFieldForCard));
         }
 
         /// <summary>
@@ -179,6 +226,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             OnPropertyChanged(nameof(IsPayingWithCard));
             OnPropertyChanged(nameof(ShowEmailFieldForPoints));
             OnPropertyChanged(nameof(ShowEmailFieldForCard));
+            OnPropertyChanged(nameof(ShowRegisterButton));
         }
 
         /// <summary>
@@ -193,6 +241,211 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             OnPropertyChanged(nameof(IsPayingWithCard));
             OnPropertyChanged(nameof(ShowEmailFieldForPoints));
             OnPropertyChanged(nameof(ShowEmailFieldForCard));
+            OnPropertyChanged(nameof(ShowRegisterButton));
+        }
+
+        /// <summary>
+        /// Öppnar registreringsformuläret
+        /// </summary>
+        [RelayCommand]
+        private void ShowRegistrationFormCommand()
+        {
+            ShowRegistrationForm = true;
+            RegistrationEmail = EmailAddress;
+            ClearError();
+            OnPropertyChanged(nameof(ShowEmailFieldForCard));
+        }
+
+        /// <summary>
+        /// Avbryter registrering och stänger formuläret
+        /// </summary>
+        [RelayCommand]
+        private void CancelRegistration()
+        {
+            ShowRegistrationForm = false;
+            ClearRegistrationFields();
+            ClearError();
+            OnPropertyChanged(nameof(ShowEmailFieldForCard));
+            OnPropertyChanged(nameof(ShowRegisterButton));
+        }
+
+        /// <summary>
+        /// Registrerar en ny kund (följer Single Responsibility - delegerar till CustomerController)
+        /// </summary>
+        [RelayCommand]
+        private void RegisterCustomer()
+        {
+            ClearError();
+
+            // Validering
+            if (string.IsNullOrWhiteSpace(RegistrationFirstName))
+            {
+                SetError("Förnamn måste anges");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(RegistrationLastName))
+            {
+                SetError("Efternamn måste anges");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(RegistrationPhoneNumber))
+            {
+                SetError("Telefonnummer måste anges");
+                return;
+            }
+
+            if (RegistrationPhoneNumber.Length < 10)
+            {
+                SetError("Telefonnummer måste vara minst 10 siffror");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(RegistrationEmail) || !RegistrationEmail.Contains("@"))
+            {
+                SetError("Giltig e-postadress måste anges");
+                return;
+            }
+
+            // Validera e-postformat
+            if (!IsValidEmail(RegistrationEmail))
+            {
+                SetError("Ogiltig e-postadress (t.ex. namn@example.com)");
+                return;
+            }
+
+            // Kontrollera om kund med telefonnummer redan finns
+            var existingCustomer = _customerController.FindCustomerByPhoneNumber(RegistrationPhoneNumber);
+            if (existingCustomer != null)
+            {
+                SetError("En kund med detta telefonnummer finns redan");
+                return;
+            }
+
+            // Kontrollera om kund med e-post redan finns
+            var existingEmailCustomer = _customerController.FindCustomerByEmail(RegistrationEmail);
+            if (existingEmailCustomer != null)
+            {
+                SetError("En kund med denna e-postadress finns redan");
+                return;
+            }
+
+            try
+            {
+                System.Diagnostics.Debug.WriteLine("=== REGISTER CUSTOMER START ===");
+                System.Diagnostics.Debug.WriteLine($"FirstName: '{RegistrationFirstName}'");
+                System.Diagnostics.Debug.WriteLine($"LastName: '{RegistrationLastName}'");
+                System.Diagnostics.Debug.WriteLine($"PhoneNumber: '{RegistrationPhoneNumber}'");
+                System.Diagnostics.Debug.WriteLine($"Email: '{RegistrationEmail}'");
+                
+                // Skapa ny kund (Information Expert - CustomerController vet hur man skapar kunder)
+                var newCustomer = new Customer
+                {
+                    FirstName = RegistrationFirstName.Trim(),
+                    LastName = RegistrationLastName.Trim(),
+                    PhoneNumber = RegistrationPhoneNumber.Trim(),
+                    Email = RegistrationEmail.Trim(),
+                    RestaurantId = _booking.RestaurantId,
+                    LoyaltyLevel = Customer.Loyalty.Bronze,
+                    IsLoyaltyMember = true
+                };
+
+                System.Diagnostics.Debug.WriteLine("Calling CreateCustomer...");
+                _customerController.CreateCustomer(newCustomer);
+                System.Diagnostics.Debug.WriteLine($"Customer created - CustomerId: {newCustomer.CustomerId}");
+
+                // Skapa en NY CustomerController-instans för att säkerställa fresh data från DB
+                var freshController = new CustomerController();
+                
+                System.Diagnostics.Debug.WriteLine("Looking up customer by email...");
+                // Hämta kunden från databasen med den nya controllern
+                FoundCustomer = freshController.FindCustomerByEmail(RegistrationEmail);
+                System.Diagnostics.Debug.WriteLine($"After FindCustomerByEmail: {(FoundCustomer == null ? "NULL" : $"Found - {FoundCustomer.FullName}")}");
+                
+                // Om kunden inte hittades via e-post, prova telefonnummer
+                if (FoundCustomer == null)
+                {
+                    System.Diagnostics.Debug.WriteLine("Trying FindCustomerByPhoneNumber...");
+                    FoundCustomer = freshController.FindCustomerByPhoneNumber(RegistrationPhoneNumber);
+                    System.Diagnostics.Debug.WriteLine($"After FindCustomerByPhoneNumber: {(FoundCustomer == null ? "NULL" : $"Found - {FoundCustomer.FullName}")}");
+                }
+
+                // Fallback: Använd den nyskapade kunden om databas-sökning misslyckas
+                if (FoundCustomer == null)
+                {
+                    System.Diagnostics.Debug.WriteLine("WARNING: Could not find customer in DB, using newCustomer instance");
+                    FoundCustomer = newCustomer;
+                }
+
+                System.Diagnostics.Debug.WriteLine($"Final FoundCustomer:");
+                System.Diagnostics.Debug.WriteLine($"  - CustomerId: {FoundCustomer.CustomerId}");
+                System.Diagnostics.Debug.WriteLine($"  - Email: {FoundCustomer.Email}");
+                System.Diagnostics.Debug.WriteLine($"  - Phone: {FoundCustomer.PhoneNumber}");
+                System.Diagnostics.Debug.WriteLine($"  - FirstName: {FoundCustomer.FirstName}");
+                System.Diagnostics.Debug.WriteLine($"  - LastName: {FoundCustomer.LastName}");
+                System.Diagnostics.Debug.WriteLine($"  - IsLoyaltyMember: {FoundCustomer.IsLoyaltyMember}");
+
+                // Sätt e-postadressen
+                EmailAddress = RegistrationEmail;
+                
+                // Stäng formuläret
+                ShowRegistrationForm = false;
+                ClearRegistrationFields();
+                
+                // Uppdatera alla displays
+                UpdateLoyaltyDisplay();
+                
+                System.Diagnostics.Debug.WriteLine($"After UpdateLoyaltyDisplay - IsCustomerRegistered: {IsCustomerRegistered}");
+                
+                // Visa bekräftelse (grönt meddelande)
+                SetSuccessMessage("Kund registrerad! 10 poang kommer att laggas till vid betalning.");
+                
+                System.Diagnostics.Debug.WriteLine("=== REGISTER CUSTOMER END - SUCCESS ===");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"=== REGISTER CUSTOMER ERROR ===");
+                System.Diagnostics.Debug.WriteLine($"Error: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"StackTrace: {ex.StackTrace}");
+                SetError($"Kunde inte registrera kund: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Rensar registreringsformulär
+        /// </summary>
+        private void ClearRegistrationFields()
+        {
+            RegistrationFirstName = string.Empty;
+            RegistrationLastName = string.Empty;
+            RegistrationPhoneNumber = string.Empty;
+            RegistrationEmail = string.Empty;
+        }
+
+        /// <summary>
+        /// Validerar att e-postadressen är giltig
+        /// </summary>
+        private bool IsValidEmail(string email)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+                return false;
+
+            // Enkel validering: måste innehålla @ och ha en punkt efter @
+            int atIndex = email.IndexOf('@');
+            if (atIndex <= 0) // @ måste finnas och inte vara först
+                return false;
+
+            // Kontrollera att det finns minst en punkt efter @
+            string domain = email.Substring(atIndex + 1);
+            if (!domain.Contains('.'))
+                return false;
+
+            // Kontrollera att domänen inte börjar eller slutar med en punkt
+            if (domain.StartsWith('.') || domain.EndsWith('.'))
+                return false;
+
+            return true;
         }
 
         /// <summary>
@@ -202,9 +455,16 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         {
             ClearError();
 
+            System.Diagnostics.Debug.WriteLine($"=== VALIDATE PAYMENT ===");
+            System.Diagnostics.Debug.WriteLine($"IsPayingWithPoints: {IsPayingWithPoints}");
+            System.Diagnostics.Debug.WriteLine($"IsPayingWithCard: {IsPayingWithCard}");
+            System.Diagnostics.Debug.WriteLine($"EmailAddress: '{EmailAddress}'");
+
             // Validering för poäng-betalning
             if (IsPayingWithPoints)
             {
+                System.Diagnostics.Debug.WriteLine("Validating POINTS payment...");
+                
                 // Kontrollera att e-postadress är ifylld
                 if (string.IsNullOrWhiteSpace(EmailAddress))
                 {
@@ -212,10 +472,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     return false;
                 }
 
-                // Kontrollera att e-postadressen är giltig (enkel validering)
-                if (!EmailAddress.Contains("@") || !EmailAddress.Contains("."))
+                // Kontrollera att e-postadressen är giltig
+                if (!IsValidEmail(EmailAddress))
                 {
-                    SetError("Ogiltig e-postadress");
+                    SetError("Ogiltig e-postadress (t.ex. namn@example.com)");
                     return false;
                 }
 
@@ -226,14 +486,73 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     return false;
                 }
 
+                // Kontrollera att kunden är registrerad
+                if (!IsCustomerRegistered)
+                {
+                    SetError("Kunden måste vara registrerad för att betala med poäng");
+                    return false;
+                }
+
                 // Kontrollera att kunden har tillräckligt med poäng
                 if (!HasEnoughPoints)
                 {
                     SetError("Kunden har inte tillräckligt med poäng (minst 100 poäng krävs)");
                     return false;
                 }
+
+                System.Diagnostics.Debug.WriteLine("Points payment validation PASSED");
             }
 
+            // Validering för kort-betalning med poängsamling
+            if (IsPayingWithCard)
+            {
+                System.Diagnostics.Debug.WriteLine("Validating CARD payment...");
+                
+                // Om ingen e-postadress angetts, tillåt betalning utan poäng
+                if (string.IsNullOrWhiteSpace(EmailAddress))
+                {
+                    System.Diagnostics.Debug.WriteLine("No email provided - payment allowed without points");
+                    return true;
+                }
+
+                // Kontrollera att e-postadressen är giltig
+                if (!IsValidEmail(EmailAddress))
+                {
+                    SetError("Ogiltig e-postadress (t.ex. namn@example.com)");
+                    return false;
+                }
+
+                System.Diagnostics.Debug.WriteLine($"FoundCustomer before lookup: {(FoundCustomer == null ? "NULL" : "EXISTS")}");
+
+                // Om ingen kund hittades med e-posten, försök söka igen i databasen
+                // Detta hjälper om kunden just registrerades
+                if (FoundCustomer == null)
+                {
+                    System.Diagnostics.Debug.WriteLine("FoundCustomer is NULL - looking up again...");
+                    LookupCustomerByEmail(EmailAddress);
+                    System.Diagnostics.Debug.WriteLine($"After lookup: {(FoundCustomer == null ? "STILL NULL" : "NOW FOUND")}");
+                }
+
+                // Om kunden FORTFARANDE inte hittades, BLOCKERA betalningen
+                if (FoundCustomer == null)
+                {
+                    SetError("Ingen kund med denna e-postadress finns registrerad. Vänligen registrera kunden först för att samla poäng.");
+                    return false;
+                }
+
+                // Om kunden hittades, kontrollera att den är registrerad
+                System.Diagnostics.Debug.WriteLine($"Customer found - IsCustomerRegistered: {IsCustomerRegistered}");
+                
+                if (!IsCustomerRegistered)
+                {
+                    SetError("Endast registrerade kunder kan samla poäng. Vänligen registrera kunden först.");
+                    return false;
+                }
+                
+                System.Diagnostics.Debug.WriteLine("Customer is registered - validation PASSED");
+            }
+
+            System.Diagnostics.Debug.WriteLine("=== VALIDATION COMPLETE - PASSED ===");
             return true;
         }
 
@@ -243,9 +562,40 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [RelayCommand]
         private void Confirm()
         {
-            if (ValidatePayment())
+            try
             {
-                DialogResult = true;
+                // Debug: Logga aktuell status
+                System.Diagnostics.Debug.WriteLine($"=== CONFIRM CLICKED ===");
+                System.Diagnostics.Debug.WriteLine($"PaymentMethod: {PaymentMethod}");
+                System.Diagnostics.Debug.WriteLine($"EmailAddress: {EmailAddress}");
+                System.Diagnostics.Debug.WriteLine($"FoundCustomer: {(FoundCustomer == null ? "NULL" : FoundCustomer.FullName)}");
+                System.Diagnostics.Debug.WriteLine($"IsCustomerRegistered: {IsCustomerRegistered}");
+                
+                if (FoundCustomer != null)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Customer Details:");
+                    System.Diagnostics.Debug.WriteLine($"  - CustomerId: {FoundCustomer.CustomerId}");
+                    System.Diagnostics.Debug.WriteLine($"  - Email: {FoundCustomer.Email}");
+                    System.Diagnostics.Debug.WriteLine($"  - Phone: {FoundCustomer.PhoneNumber}");
+                    System.Diagnostics.Debug.WriteLine($"  - FirstName: {FoundCustomer.FirstName}");
+                    System.Diagnostics.Debug.WriteLine($"  - LastName: {FoundCustomer.LastName}");
+                }
+
+                if (ValidatePayment())
+                {
+                    System.Diagnostics.Debug.WriteLine("Validation passed - setting DialogResult to true");
+                    DialogResult = true;
+                }
+                else
+                {
+                    System.Diagnostics.Debug.WriteLine($"Validation failed - ErrorMessage: {ErrorMessage}");
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"ERROR in Confirm: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"StackTrace: {ex.StackTrace}");
+                SetError($"Ett fel uppstod: {ex.Message}");
             }
         }
 
@@ -262,12 +612,21 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         {
             ErrorMessage = message;
             HasError = true;
+            IsSuccessMessage = false;
+        }
+
+        private void SetSuccessMessage(string message)
+        {
+            ErrorMessage = message;
+            HasError = true;
+            IsSuccessMessage = true;
         }
 
         private void ClearError()
         {
             ErrorMessage = string.Empty;
             HasError = false;
+            IsSuccessMessage = false;
         }
     }
 }

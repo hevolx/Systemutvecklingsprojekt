@@ -792,12 +792,12 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         private bool IsTableAvailableAtTime(Table table, DateOnly date, TimeOnly startTime, TimeOnly endTime)
         {
             // Kontrollera om det finns några bokningar för detta bord vid den tiden
-            // Bokningar med status Bokat, Anlände eller Nota blockerar bordet
+            // Bokningar med status Bokat, Anlände eller Betald blockerar bordet
             var relevantBookings = table.Bookings?
                 .Where(b => b.Date == date &&
                            (b.Status == Booking.BookingStatus.Bokat ||
                             b.Status == Booking.BookingStatus.Anlände ||
-                            b.Status == Booking.BookingStatus.Nota))
+                            b.Status == Booking.BookingStatus.Betald))
                 .ToList();
 
             if (relevantBookings == null || !relevantBookings.Any())
@@ -833,7 +833,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 .Where(b => b.Date == date &&
                            (b.Status == Booking.BookingStatus.Bokat ||
                             b.Status == Booking.BookingStatus.Anlände ||
-                            b.Status == Booking.BookingStatus.Nota))
+                            b.Status == Booking.BookingStatus.Betald))
                 .ToList();
 
             if (relevantBookings == null || !relevantBookings.Any())
@@ -854,7 +854,6 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     return false;
                 }
             }
-
             return true;
         }
     }

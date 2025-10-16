@@ -453,6 +453,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         /// </summary>
         private bool ValidatePayment()
         {
+            // Rensa ALLA tidigare fel först
             ClearError();
 
             System.Diagnostics.Debug.WriteLine($"=== VALIDATE PAYMENT ===");
@@ -501,6 +502,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 }
 
                 System.Diagnostics.Debug.WriteLine("Points payment validation PASSED");
+                ClearError(); // Rensa eventuella gamla fel
             }
 
             // Validering för kort-betalning med poängsamling
@@ -512,6 +514,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 if (string.IsNullOrWhiteSpace(EmailAddress))
                 {
                     System.Diagnostics.Debug.WriteLine("No email provided - payment allowed without points");
+                    ClearError(); // Rensa eventuella gamla fel
                     return true;
                 }
 
@@ -550,6 +553,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 }
                 
                 System.Diagnostics.Debug.WriteLine("Customer is registered - validation PASSED");
+                ClearError(); // Rensa eventuella gamla fel
             }
 
             System.Diagnostics.Debug.WriteLine("=== VALIDATION COMPLETE - PASSED ===");
@@ -564,6 +568,9 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         {
             try
             {
+                // Rensa eventuella success-meddelanden från tidigare åtgärder (t.ex. registrering)
+                ClearError();
+
                 // Debug: Logga aktuell status
                 System.Diagnostics.Debug.WriteLine($"=== CONFIRM CLICKED ===");
                 System.Diagnostics.Debug.WriteLine($"PaymentMethod: {PaymentMethod}");

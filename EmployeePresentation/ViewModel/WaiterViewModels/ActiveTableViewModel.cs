@@ -12,12 +12,12 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
     public partial class ActiveTableViewModel : ObservableObject
     {
         private Booking _booking;
-        private Table _table;
+        private Table? _table;
 
         [ObservableProperty]
         private bool isExpanded;
 
-        public ActiveTableViewModel(Booking booking, Table table)
+        public ActiveTableViewModel(Booking booking, Table? table)
         {
             _booking = booking;
             _table = table;
@@ -34,7 +34,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             }
         }
         
-        public Table Table 
+        public Table? Table 
         { 
             get => _table;
             set
@@ -47,13 +47,15 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
         // ============ MINIMAL VY - Alltid synlig ============
         
-        public string TableName => $"Bord {_table.TableNumber}";
+        public string TableName => _booking.Type == Booking.BookingType.Takeaway 
+            ? "Takeaway" 
+            : $"Bord {_table?.TableNumber ?? 0}";
 
         public string BookingStatusText => _booking.Status switch
         {
             Booking.BookingStatus.Bokat => _booking.Type == Booking.BookingType.Takeaway ? "BEKRÄFTAD" : "BOKAT",
             Booking.BookingStatus.Anlände => "ANLÄNDE",
-            Booking.BookingStatus.Betald => _booking.Type == Booking.BookingType.Takeaway ? "UPPHÄMTAD" : "BETALD",
+            Booking.BookingStatus.Betald => _booking.Type == Booking.BookingType.Takeaway ? "VÄNTAR PÅ UPPHÄMTNING" : "BETALD",
             Booking.BookingStatus.Avbokad => "AVBOKAD",
             _ => "OKÄND"
         };
@@ -71,14 +73,18 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         {
             get
             {
-                // För takeaway: visa alltid tiden (i alla stadier)
+                // För takeaway: visa alltid tiden (i alla stadier) + leveranssätt
                 if (_booking.Type == Booking.BookingType.Takeaway)
                 {
+                    string deliveryText = _booking.Delivery.HasValue 
+                        ? $" ({_booking.Delivery.Value})" 
+                        : "";
+                    
                     return _booking.Status switch
                     {
-                        Booking.BookingStatus.Bokat => $"Upphämtning: {_booking.TimeSlot:HH:mm}",
-                        Booking.BookingStatus.Betald => $"Upphämtad: {_booking.TimeSlot:HH:mm}",
-                        _ => $"Tid: {_booking.TimeSlot:HH:mm}"
+                        Booking.BookingStatus.Bokat => $"Upphämtning: {_booking.TimeSlot:HH:mm}{deliveryText}",
+                        Booking.BookingStatus.Betald => $"Upphämtad: {_booking.TimeSlot:HH:mm}{deliveryText}",
+                        _ => $"Tid: {_booking.TimeSlot:HH:mm}{deliveryText}"
                     };
                 }
                 
@@ -105,7 +111,17 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
         public string CustomerName => _booking.Customer?.FullName ?? "Okänd kund";
 
-        public string GuestCountText => $"{_booking.NumberOfGuests} {(_booking.NumberOfGuests == 1 ? "gäst" : "gäster")}";
+        public string GuestCountText
+        {
+            get
+            {
+                // För takeaway: visa inget gästantal
+                if (_booking.Type == Booking.BookingType.Takeaway)
+                    return string.Empty;
+                    
+                return $"{_booking.NumberOfGuests} {(_booking.NumberOfGuests == 1 ? "gäst" : "gäster")}";
+            }
+        }
 
         // ============ EXPANDERAD VY - Stadie 1: Bokat ============
         
@@ -151,20 +167,37 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         /// Hämtar alla orders för bordet och denna specifika bokning
         /// För status Betald: Visa alla orders (betalningen är redan genomförd)
         /// För status Anlände: Visa endast obetalda orders
+        /// För Takeaway: Hämta orders via bokningen direkt
         /// </summary>
         private IEnumerable<Order> GetRelevantOrders()
         {
             if (_booking.Status == Booking.BookingStatus.Betald)
             {
                 // För Betald-status: visa alla orders (betalningen är redan genomförd)
-                return _table.Orders?.Where(o => o.BookingId == _booking.BookingId) 
-                    ?? Enumerable.Empty<Order>();
+                if (_table != null)
+                {
+                    return _table.Orders?.Where(o => o.BookingId == _booking.BookingId) 
+                        ?? Enumerable.Empty<Order>();
+                }
+                else
+                {
+                    // För Takeaway: hämta orders från bokningen
+                    return _booking.Orders ?? Enumerable.Empty<Order>();
+                }
             }
             else
             {
                 // För andra statuser: visa endast obetalda orders
-                return _table.Orders?.Where(o => !o.IsPaid && o.BookingId == _booking.BookingId) 
-                    ?? Enumerable.Empty<Order>();
+                if (_table != null)
+                {
+                    return _table.Orders?.Where(o => !o.IsPaid && o.BookingId == _booking.BookingId) 
+                        ?? Enumerable.Empty<Order>();
+                }
+                else
+                {
+                    // För Takeaway: hämta obetalda orders från bokningen
+                    return _booking.Orders?.Where(o => !o.IsPaid) ?? Enumerable.Empty<Order>();
+                }
             }
         }
 
@@ -212,6 +245,18 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         
         public bool IsStatusCompleted => _booking.Status == Booking.BookingStatus.Betald;
 
+        public bool IsTakeawayBooking => _booking.Type == Booking.BookingType.Takeaway;
+
+        public bool IsNotTakeawayBooking => _booking.Type != Booking.BookingType.Takeaway;
+
+        /// <summary>
+        /// Kontrollerar om lojalitetsnivån ska visas
+        /// Visas endast när status är Bokat eller Anlände (inte Betald)
+        /// </summary>
+        public bool ShouldShowLoyaltyLevel => 
+            _booking.Status == Booking.BookingStatus.Bokat || 
+            _booking.Status == Booking.BookingStatus.Anlände;
+
         // ============ METODER ============
 
         /// <summary>
@@ -240,6 +285,13 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             OnPropertyChanged(nameof(HasOrders));
             OnPropertyChanged(nameof(HasNoOrders));
             OnPropertyChanged(nameof(OrderItems));
+            
+            // Properties för Takeaway
+            OnPropertyChanged(nameof(IsTakeawayBooking));
+            OnPropertyChanged(nameof(IsNotTakeawayBooking));
+            
+            // Property för att visa/dölja lojalitetsnivå
+            OnPropertyChanged(nameof(ShouldShowLoyaltyLevel));
         }
     }
 }

@@ -129,7 +129,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
             // Skapa sub-ViewModels
             TableStatusViewModel = new TableStatusViewModel(_dataLoaderService);
-            BookingPanelViewModel = new BookingPanelViewModel(_dataLoaderService, _bookingService, _tableMapViewModel, AllTables, TableStatusViewModel, waiter.RestaurantId);
+            BookingPanelViewModel = new BookingPanelViewModel(_dataLoaderService, _bookingService, _tableMapViewModel, AllTables, TableStatusViewModel, waiter.RestaurantId, waiter.EmployeeId);
 
             // Koppla TableStatusViewModel till BookingPanelViewModel för att möjliggöra bordskarta-refresh
             TableStatusViewModel.SetBookingPanelViewModel(BookingPanelViewModel);

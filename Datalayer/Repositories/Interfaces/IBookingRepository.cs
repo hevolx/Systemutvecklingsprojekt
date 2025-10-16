@@ -12,5 +12,6 @@ namespace Datalayer.Repositories.Interfaces
         Booking? GetNoTracking(int bookingId);
         Booking? GetWithCustomer(int bookingId);
         void Update(Booking booking);
+        IEnumerable<Booking> GetBookingsWithRelatedData(int restaurantId, DateOnly date);
     }
 }

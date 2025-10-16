@@ -65,12 +65,20 @@ public class Table
         }
         
         // 3. PRIORITET: Orders (backup om bokningsstatus inte är uppdaterad)
-        // Om det finns betalda orders → Nota är klar
-        if (Orders?.Any(o => o.IsPaid) == true)
+        // Endast kolla orders för aktiva bokningar idag (ej Avslutad/Avbokad)
+        var activeBookingIds = Bookings?
+            .Where(b => b.Date == today && 
+                       b.Status != Booking.BookingStatus.Avbokad && 
+                       b.Status != Booking.BookingStatus.Avslutad)
+            .Select(b => b.BookingId)
+            .ToHashSet();
+        
+        // Om det finns betalda orders för aktiva bokningar → Nota är klar
+        if (Orders?.Any(o => o.IsPaid && activeBookingIds?.Contains(o.BookingId ?? -1) == true) == true)
             return TableStatus.Betalt;
         
-        // Om det finns obetalda orders → Gäster är aktiva
-        if (Orders?.Any(o => !o.IsPaid) == true)
+        // Om det finns obetalda orders för aktiva bokningar → Gäster är aktiva
+        if (Orders?.Any(o => !o.IsPaid && activeBookingIds?.Contains(o.BookingId ?? -1) == true) == true)
             return TableStatus.Aktivt;
         
         // 4. PRIORITET: Framtida/väntande bokning (Bokat-status)

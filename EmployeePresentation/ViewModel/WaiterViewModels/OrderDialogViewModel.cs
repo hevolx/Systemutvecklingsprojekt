@@ -11,11 +11,12 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     /// <summary>
     /// ViewModel för orderdialog där man kan lägga till menuitems till en order
+    /// Hanterar både vanliga bokningar (med bord) och Takeaway-bokningar (utan bord)
     /// </summary>
     public partial class OrderDialogViewModel : ViewModelBase
     {
         private readonly DataLoaderService _dataLoaderService;
-        private readonly int _tableId;
+        private readonly int? _tableId; // Nullable för Takeaway (inget bord)
         private readonly int _employeeId;
         private readonly int? _bookingId;
         private readonly Window _dialogWindow;
@@ -41,7 +42,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [ObservableProperty]
         private bool hasItems = false;
 
-        public OrderDialogViewModel(DataLoaderService dataLoaderService, int tableId, int employeeId, int? bookingId, Window dialogWindow)
+        public OrderDialogViewModel(DataLoaderService dataLoaderService, int? tableId, int employeeId, int? bookingId, Window dialogWindow)
         {
             _dataLoaderService = dataLoaderService;
             _tableId = tableId;
@@ -52,7 +53,9 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             LoadMenuItems();
         }
 
-        public string TableInfo => $"Bord: {_tableId}";
+        public string TableInfo => _tableId.HasValue && _tableId.Value > 0 
+            ? $"Bord: {_tableId.Value}" 
+            : "Takeaway"; // Visa "Takeaway" istället för bordnummer
 
         private void LoadMenuItems()
         {

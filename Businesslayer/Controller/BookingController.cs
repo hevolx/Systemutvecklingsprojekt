@@ -74,15 +74,12 @@ namespace Businesslayer.Controller
 
         /// <summary>
         /// Hämtar alla bokningar för en restaurang på ett specifikt datum (READ)
+        /// Inkluderar alla relaterade entiteter (Customer, Employee, Restaurant, Table, Orders)
         /// </summary>
         public IEnumerable<Booking> GetBookingsByRestaurantAndDate(int restaurantId, DateOnly date)
         {
-            // Använd Find-metoden för att filtrera
-            IEnumerable<Booking> bookings = _unitOfWork.Bookings.Find(
-                b => b.RestaurantId == restaurantId && b.Date == date
-            );
-
-            return bookings;
+            // Använd den nya metoden som inkluderar alla relaterade entiteter
+            return _unitOfWork.Bookings.GetBookingsWithRelatedData(restaurantId, date);
         }
 
         /// <summary>

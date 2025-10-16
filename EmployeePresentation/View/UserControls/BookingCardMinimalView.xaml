@@ -16,7 +16,7 @@
         BorderThickness="0"
         Cursor="Hand"
         Padding="0"
-        HorizontalContentAlignment="Stretch">
+        HorizontalAlignment="Left">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -40,29 +40,34 @@
                            FontWeight="SemiBold"
                            FontSize="10"/>
                 </Border>
-
-                <TextBlock Text="{Binding ArrivalTimeText}"
-                       FontSize="11" 
-                       Foreground="#666"
-                       VerticalAlignment="Center"
-                       Margin="8,0,0,0"
-                       Visibility="{Binding HasArrivalTime, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                <StackPanel Orientation="Horizontal" Margin="8,0,0,0"
+                            Visibility="{Binding ShouldShowLoyaltyLevel, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Border Background="{Binding LoyaltyLevelColor}" 
+                            CornerRadius="3" 
+                            Padding="6,2"
+                            VerticalAlignment="Center">
+                        <TextBlock Text="{Binding LoyaltyLevelText}" 
+                                   Foreground="White"
+                                   FontWeight="SemiBold"
+                                   FontSize="10"/>
+                    </Border>
+                </StackPanel>
             </StackPanel>
 
             <!-- Row 1: Customer Name + Guest Count -->
-            <StackPanel Grid.Row="1" Orientation="Horizontal">
+            <StackPanel Grid.Row="1" Orientation="Vertical">
+                <TextBlock Text="{Binding ArrivalTimeText}"
+                       FontSize="11" 
+                       Foreground="#2C3E50"
+                       FontWeight="Bold"
+                       VerticalAlignment="Center"
+                       Visibility="{Binding HasArrivalTime, Converter={StaticResource BoolToVisibilityConverter}}"/>
                 <TextBlock Text="{Binding CustomerName}" 
                        FontSize="12" 
                        Foreground="#2C3E50"
-                       FontWeight="SemiBold"/>
-                <TextBlock Text=" &#8226; " 
-                       FontSize="12" 
-                       Foreground="#666"
-                       Margin="4,0"/>
-                <TextBlock Text="{Binding GuestCountText}" 
-                       FontSize="12" 
-                       Foreground="#666"/>
+                           FontWeight="DemiBold"/>
             </StackPanel>
+            
         </Grid>
     </Button>
 </UserControl>

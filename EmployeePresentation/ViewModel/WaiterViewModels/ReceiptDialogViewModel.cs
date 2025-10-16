@@ -60,6 +60,57 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         public string TotalAmountText => $"Total: {TotalAmount:F2} kr";
 
         /// <summary>
+        /// Beräknar antalet lojalitetspoäng baserat på bokningstyp och maträtter
+        /// Lunch: 10 poäng per maträtt
+        /// Middag: 15 poäng per maträtt
+        /// Takeaway: 0 poäng (inte implementerat än)
+        /// </summary>
+        public int CalculatedLoyaltyPoints
+        {
+            get
+            {
+                // Räkna antal maträtter (exkludera alla typer av drycker)
+                int foodItemCount = OrderItems
+                    .Where(oi => oi.Category != MenuItem.MenuItemCategory.Dryck && 
+                                 oi.Category != MenuItem.MenuItemCategory.Alkoholdryck)
+                    .Sum(oi => oi.Quantity);
+
+                // Bestäm poäng per maträtt baserat på bokningstyp
+                int pointsPerItem = _booking.Type switch
+                {
+                    Booking.BookingType.Lunch => 10,
+                    Booking.BookingType.Dinner => 15,
+                    Booking.BookingType.Takeaway => 0, // Inte implementerat än
+                    _ => 0
+                };
+
+                return foodItemCount * pointsPerItem;
+            }
+        }
+
+        /// <summary>
+        /// Text som visar beräknade poäng baserat på beställning
+        /// </summary>
+        public string LoyaltyPointsEarnedText
+        {
+            get
+            {
+                int points = CalculatedLoyaltyPoints;
+                if (points == 0)
+                    return string.Empty;
+
+                string bookingType = _booking.Type switch
+                {
+                    Booking.BookingType.Lunch => "lunch",
+                    Booking.BookingType.Dinner => "middag",
+                    _ => ""
+                };
+
+                return $"Tjänar {points} poäng från denna {bookingType}!";
+            }
+        }
+
+        /// <summary>
         /// Kontrollerar om kunden är lojalitetsmedlem (baserat på e-postadressen)
         /// </summary>
         public bool IsLoyaltyMember => FoundCustomer?.IsLoyaltyMember ?? false;
@@ -156,6 +207,8 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             OnPropertyChanged(nameof(LoyaltyPointsInfo));
             OnPropertyChanged(nameof(HasEnoughPoints));
             OnPropertyChanged(nameof(InsufficientPointsMessage));
+            OnPropertyChanged(nameof(CalculatedLoyaltyPoints));
+            OnPropertyChanged(nameof(LoyaltyPointsEarnedText));
         }
 
         /// <summary>

@@ -17,5 +17,6 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         public string ItemName => _orderItem.MenuItem?.Name ?? "Okänt";
         public int Quantity => _orderItem.Quantity;
         public decimal Price => _orderItem.TotalIncVat;
+        public MenuItem.MenuItemCategory Category => _orderItem.MenuItem?.Category ?? MenuItem.MenuItemCategory.Dryck;
     }
 }

@@ -13,6 +13,15 @@
     
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+        
+        <!-- Style for showing element when text is not empty -->
+        <Style x:Key="VisibleWhenNotEmpty" TargetType="FrameworkElement">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding LoyaltyPointsEarnedText}" Value="">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
     </Window.Resources>
     
     <DockPanel Margin="20">
@@ -350,13 +359,16 @@
                                        Foreground="#3498DB"
                                        Margin="0,0,0,10"/>
                             
-                            <Border Background="#E3F2FD" 
+                            <!-- Poang som kommer att tjan as -->
+                            <Border Background="#E8F5E9" 
                                     Padding="10"
                                     CornerRadius="4"
-                                    Margin="0,0,0,10">
-                                <TextBlock Text="Fyll i e-postadress for att samla 10 poang!" 
-                                           FontSize="12" 
-                                           Foreground="#3498DB"
+                                    Margin="0,0,0,10"
+                                    Style="{StaticResource VisibleWhenNotEmpty}">
+                                <TextBlock Text="{Binding LoyaltyPointsEarnedText}" 
+                                           FontSize="13" 
+                                           FontWeight="SemiBold"
+                                           Foreground="#27AE60"
                                            TextWrapping="Wrap"/>
                             </Border>
                             

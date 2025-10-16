@@ -23,6 +23,9 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [ObservableProperty]
         private ObservableCollection<ActiveTableViewModel> activeTables = new();
 
+        [ObservableProperty]
+        private ObservableCollection<ActiveTableViewModel> paidTables = new();
+
         public TableStatusViewModel(DataLoaderService dataLoaderService)
         {
             _dataLoaderService = dataLoaderService;
@@ -46,6 +49,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
         public bool HasNoConfirmedBookings => ConfirmedBookings.Count == 0;
         public bool HasNoActiveTables => ActiveTables.Count == 0;
+        public bool HasNoPaidTables => PaidTables.Count == 0;
 
         /// <summary>
         /// Uppdaterar listan över aktiva bord och bekräftade bokningar baserat på bokningar
@@ -54,6 +58,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         {
             ConfirmedBookings.Clear();
             ActiveTables.Clear();
+            PaidTables.Clear();
             
             // Filtrera bekräftade bokningar
             var confirmedBookings = bookings
@@ -83,8 +88,23 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 }
             }
 
+            // Filtrera betalda bokningar (gäster sitter kvar men har betalat)
+            var paidBookings = bookings
+                .Where(b => b.Status == Booking.BookingStatus.Betald && b.Table != null)
+                .OrderBy(b => b.TimeSlot);
+
+            foreach (var booking in paidBookings)
+            {
+                var table = tables.FirstOrDefault(t => t.TableId == booking.TableId);
+                if (table != null)
+                {
+                    PaidTables.Add(new ActiveTableViewModel(booking, table));
+                }
+            }
+
             OnPropertyChanged(nameof(HasNoConfirmedBookings));
             OnPropertyChanged(nameof(HasNoActiveTables));
+            OnPropertyChanged(nameof(HasNoPaidTables));
         }
 
         /// <summary>
@@ -94,6 +114,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         {
             ConfirmedBookings.Clear();
             ActiveTables.Clear();
+            PaidTables.Clear();
 
             foreach (var tableVm in allTables)
             {
@@ -119,11 +140,22 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     {
                         ActiveTables.Add(new ActiveTableViewModel(booking, tableVm.Table));
                     }
+
+                    var paidBookings = tableVm.Table.Bookings
+                        .Where(b => b.Status == Booking.BookingStatus.Betald
+                                 && b.Date == DateOnly.FromDateTime(DateTime.Today))
+                        .OrderBy(b => b.TimeSlot);
+
+                    foreach (var booking in paidBookings)
+                    {
+                        PaidTables.Add(new ActiveTableViewModel(booking, tableVm.Table));
+                    }
                 }
             }
 
             OnPropertyChanged(nameof(HasNoConfirmedBookings));
             OnPropertyChanged(nameof(HasNoActiveTables));
+            OnPropertyChanged(nameof(HasNoPaidTables));
         }
 
         /// <summary>
@@ -278,7 +310,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Markerar att betalning är genomförd
+        /// Markerar betalning är genomförd
         /// </summary>
         [RelayCommand]
         private async Task Pay(ActiveTableViewModel? activeTable)
@@ -352,20 +384,23 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     // Markera alla orders för denna bokning som betalda
                     _dataLoaderService._orderController.MarkBookingOrdersAsPaid(activeTable.Booking.BookingId);
 
-                    // Uppdatera bokningsstatus till Nota i databasen
+                    // Uppdatera bokningsstatus till Betald i databasen
                     bool statusSuccess = _dataLoaderService._bookingController.UpdateBookingStatus(
                         activeTable.Booking.BookingId, 
-                        Booking.BookingStatus.Nota);
+                        Booking.BookingStatus.Betald);
 
                     if (statusSuccess)
                     {
                         // Uppdatera lokal status
-                        activeTable.Booking.Status = Booking.BookingStatus.Nota;
+                        activeTable.Booking.Status = Booking.BookingStatus.Betald;
                         activeTable.Refresh();
 
-                        // Ta bort från aktiva bord
+                        // Flytta från aktiva bord till betald-fliken
                         ActiveTables.Remove(activeTable);
+                        PaidTables.Add(activeTable);
+                        
                         OnPropertyChanged(nameof(HasNoActiveTables));
+                        OnPropertyChanged(nameof(HasNoPaidTables));
 
                         // Uppdatera bordskartan
                         RefreshTableMap();
@@ -375,7 +410,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Markerar att gästerna har lämnat och stänger bokningen
+        /// Markerar att gästerna har lämnat och stänger bokningen (från Betald-fliken)
         /// </summary>
         [RelayCommand]
         private async Task GuestsLeft(ActiveTableViewModel? activeTable)
@@ -383,22 +418,22 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             if (activeTable == null)
                 return;
 
-            // Uppdatera bokningens status till Betald i databasen
+            // Uppdatera bokningsstatus till Avslutad i databasen
             bool success = _dataLoaderService._bookingController.UpdateBookingStatus(
                 activeTable.Booking.BookingId, 
-                Booking.BookingStatus.Betald);
+                Booking.BookingStatus.Avslutad);
 
             if (success)
             {
                 // Uppdatera lokal status
-                activeTable.Booking.Status = Booking.BookingStatus.Betald;
+                activeTable.Booking.Status = Booking.BookingStatus.Avslutad;
                 activeTable.Refresh();
 
-                // Ta bort bokningen från aktiva bord
-                ActiveTables.Remove(activeTable);
-                OnPropertyChanged(nameof(HasNoActiveTables));
+                // Ta bort från betalda bord - bordet blir nu ledigt
+                PaidTables.Remove(activeTable);
+                OnPropertyChanged(nameof(HasNoPaidTables));
 
-                // Uppdatera bordskartan
+                // Uppdatera bordskartan så att bordet blir tillgängligt
                 RefreshTableMap();
             }
         }

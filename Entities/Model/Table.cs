@@ -45,9 +45,15 @@ public class Table
             b.TimeSlot <= now &&
             now < b.TimeSlot.AddHours(2) &&
             b.Status != Booking.BookingStatus.Avbokad &&
-            b.Status != Booking.BookingStatus.Betald);
+            b.Status != Booking.BookingStatus.Avslutad);
         
-        // 1. PRIORITET: Aktiv bokning med Anlände-status → Gäster sitter vid bordet
+        // 1. PRIORITET: Bokning med Betald-status → Gäster har betalat men sitter kvar
+        if (activeBooking?.Status == Booking.BookingStatus.Betald)
+        {
+            return TableStatus.Betalt;
+        }
+        
+        // 2. PRIORITET: Aktiv bokning med Anlände-status → Gäster sitter vid bordet
         if (activeBooking?.Status == Booking.BookingStatus.Anlände)
         {
             // Om det finns betalda orders → Visa som Betalt (väntar på att gäster ska lämna)
@@ -58,7 +64,7 @@ public class Table
             return TableStatus.Aktivt;
         }
         
-        // 2. PRIORITET: Orders (backup om bokningsstatus inte är uppdaterad)
+        // 3. PRIORITET: Orders (backup om bokningsstatus inte är uppdaterad)
         // Om det finns betalda orders → Nota är klar
         if (Orders?.Any(o => o.IsPaid) == true)
             return TableStatus.Betalt;
@@ -67,11 +73,11 @@ public class Table
         if (Orders?.Any(o => !o.IsPaid) == true)
             return TableStatus.Aktivt;
         
-        // 3. PRIORITET: Framtida/väntande bokning (Bokat-status)
+        // 4. PRIORITET: Framtida/väntande bokning (Bokat-status)
         if (activeBooking?.Status == Booking.BookingStatus.Bokat)
             return TableStatus.Bokat;
         
-        // 4. Standard: Ledigt
+        // 5. Standard: Ledigt
         return TableStatus.Ledigt;
     }
 

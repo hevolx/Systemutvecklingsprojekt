@@ -336,13 +336,6 @@
 
                     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="10,0">
                         <StackPanel>
-                            <TextBlock Text="Inga betalda bord just nu" 
-                                       FontSize="14" 
-                                       Foreground="#999"
-                                       HorizontalAlignment="Center"
-                                       Margin="20"
-                                       Visibility="{Binding HasNoPaidTables, Converter={StaticResource BoolToVisibilityConverter}}"/>
-                            
                             <ItemsControl ItemsSource="{Binding PaidTables}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>

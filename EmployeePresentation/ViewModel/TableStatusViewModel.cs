@@ -417,12 +417,24 @@ namespace EmployeePresentation.ViewModel
             if (activeTable == null)
                 return;
 
-            // Ta bort från betalda bord - bordet blir nu ledigt
-            PaidTables.Remove(activeTable);
-            OnPropertyChanged(nameof(HasNoPaidTables));
+            // Uppdatera bokningsstatus till Avslutad i databasen
+            bool success = _dataLoaderService._bookingController.UpdateBookingStatus(
+                activeTable.Booking.BookingId, 
+                Booking.BookingStatus.Avslutad);
 
-            // Uppdatera bordskartan så att bordet blir tillgängligt
-            RefreshTableMap();
+            if (success)
+            {
+                // Uppdatera lokal status
+                activeTable.Booking.Status = Booking.BookingStatus.Avslutad;
+                activeTable.Refresh();
+
+                // Ta bort från betalda bord - bordet blir nu ledigt
+                PaidTables.Remove(activeTable);
+                OnPropertyChanged(nameof(HasNoPaidTables));
+
+                // Uppdatera bordskartan så att bordet blir tillgängligt
+                RefreshTableMap();
+            }
         }
 
         /// <summary>

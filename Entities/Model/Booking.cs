@@ -69,6 +69,7 @@ namespace Entities.Model
             Bokat,        // Bokningen är bekräftad (Stadie 1)
             Anlände,      // Kunden har anlänt (Stadie 2)
             Betald,       // Betalning är genomförd och sittningen är klar (Stadie 3)
+            Avslutad,     // Bokningen är betald och gäster har lämnat
             Avbokad       // Bokningen är avbokad
         }
     }

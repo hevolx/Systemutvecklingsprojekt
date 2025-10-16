@@ -12,21 +12,20 @@ using System.Windows.Input;
 
 namespace EmployeePresentation.ViewModel.AdminViewModels
 {
+    /// <summary>
+    /// ViewModel för admin-hantering av menyobjekt (CRUD operationer)
+    /// Separerad från OrderMenuItemViewModel för att följa Single Responsibility Principle
+    /// </summary>
     public partial class MenuItemViewModel : NavigationViewModel
     {
         private readonly DataLoaderService _dataLoaderService;
         private readonly IMessageService _messageService;
-        private readonly MenuItem _menuItem;
-        public event EventHandler? QuantityChanged;
         public ObservableCollection<MenuItem> MenuItems { get; set; } = new();
 
         [ObservableProperty]
         private MenuItem? selectedItem;
 
         public ObservableCollection<MenuItem.MenuItemCategory> Categories { get; }
-
-        [ObservableProperty]
-        private int _quantity;
         
         [ObservableProperty]
         private string _inputName = string.Empty;
@@ -43,7 +42,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         [ObservableProperty]
         private string addOrUpdateButtonText = "LÃ¤gg till";
 
-        public MenuItemViewModel(MenuItem menuItem)
+        public MenuItemViewModel()
         {
             _dataLoaderService = new DataLoaderService();
             _messageService = new MessageService();
@@ -52,8 +51,6 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             Categories = new ObservableCollection<MenuItem.MenuItemCategory>(Enum.GetValues<MenuItem.MenuItemCategory>()
             );
             
-            Quantity = 0;
-            _menuItem = menuItem;
             LoadMenuItems();
         }
         
@@ -79,55 +76,6 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         {
             return decimal.TryParse(text, NumberStyles.Number, CultureInfo.CurrentCulture, out value)
                 || decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out value);
-        }
-        
-        public MenuItem.MenuItemCategory Category => _menuItem.Category;
-        
-        public string CategoryText => Category switch
-        {
-            Entities.Model.MenuItem.MenuItemCategory.Middag => "Middag",
-            Entities.Model.MenuItem.MenuItemCategory.Lunch => "Lunch",
-            Entities.Model.MenuItem.MenuItemCategory.Dryck => "Dryck",
-            Entities.Model.MenuItem.MenuItemCategory.Alkoholdryck => "Alkoholdryck",
-            _ => "Okänd"
-        };
-
-        // Properties för att visa menyobjektets data i OrderDialog
-        public int MenuItemId => _menuItem.MenuItemId;
-        
-        // Namn från det underliggande MenuItem-objektet (används i OrderDialog)
-        public new string Name => _menuItem.Name;
-        
-        // Pris formaterat som text
-        public string PriceText => $"{_menuItem.Price:F2} kr";
-
-        // Totalpris beräknat från MenuItem.Price * Quantity
-        public decimal TotalPrice => _menuItem.Price * Quantity;
-        
-        // Totalpris formaterat som text
-        public string TotalPriceText => $"{TotalPrice:F2} kr";
-
-        public bool HasQuantity => Quantity > 0;
-
-        partial void OnQuantityChanged(int value)
-        {
-            OnPropertyChanged(nameof(TotalPrice));
-            OnPropertyChanged(nameof(TotalPriceText));
-            OnPropertyChanged(nameof(HasQuantity));
-            
-            // Meddela att quantity har ändrats
-            QuantityChanged?.Invoke(this, EventArgs.Empty);
-        }
-
-        public void IncrementQuantity()
-        {
-            Quantity++;
-        }
-
-        public void DecrementQuantity()
-        {
-            if (Quantity > 0)
-                Quantity--;
         }
         #endregion
 
@@ -164,7 +112,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 
                 _dataLoaderService.UpdateMenuItem(SelectedItem);
                 _messageService.ShowSuccessMessage("Rätt uppdaterad!");
-                AddOrUpdateButtonText = "Lägg till";
+                AddOrUpdateButtonText = "LÃ¤gg till";
                 SelectedItem = null;
             }
 

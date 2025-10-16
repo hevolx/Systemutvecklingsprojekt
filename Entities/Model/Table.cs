@@ -56,11 +56,15 @@ public class Table
         // 2. PRIORITET: Aktiv bokning med Anlände-status → Gäster sitter vid bordet
         if (activeBooking?.Status == Booking.BookingStatus.Anlände)
         {
-            // Om det finns betalda orders → Visa som Betalt (väntar på att gäster ska lämna)
-            if (Orders?.Any(o => o.IsPaid) == true)
+            // Kolla endast orders för DENNA aktiva bokning
+            var hasUnpaidOrders = Orders?.Any(o => !o.IsPaid && o.BookingId == activeBooking.BookingId) == true;
+            var hasPaidOrders = Orders?.Any(o => o.IsPaid && o.BookingId == activeBooking.BookingId) == true;
+            
+            // Om det finns betalda orders för denna bokning → Visa som Betalt
+            if (hasPaidOrders)
                 return TableStatus.Betalt;
             
-            // Annars är bordet aktivt
+            // Annars är bordet aktivt (oavsett om det finns orders eller inte)
             return TableStatus.Aktivt;
         }
         

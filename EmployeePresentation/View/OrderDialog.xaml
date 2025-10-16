@@ -3,6 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:adminViewModel="clr-namespace:EmployeePresentation.ViewModel.AdminViewModels"
+        xmlns:local="clr-namespace:EmployeePresentation.ViewModel"
         mc:Ignorable="d"
         Title="L&#228;gg till p&#229; nota" 
         Height="700" 

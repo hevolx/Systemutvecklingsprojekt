@@ -1,7 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.Services;
-using EmployeePresentation.ViewModel.AdminViewModels;
 using Entities.Model;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -22,10 +21,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         private readonly Window _dialogWindow;
 
         [ObservableProperty]
-        private ObservableCollection<MenuItemViewModel> menuItems = new();
+        private ObservableCollection<OrderMenuItemViewModel> menuItems = new();
 
         [ObservableProperty]
-        private ObservableCollection<MenuItemViewModel> filteredMenuItems = new();
+        private ObservableCollection<OrderMenuItemViewModel> filteredMenuItems = new();
 
         [ObservableProperty]
         private string searchText = string.Empty;
@@ -64,7 +63,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             MenuItems.Clear();
             foreach (var menuItem in allMenuItems.OrderBy(m => m.Category).ThenBy(m => m.Name))
             {
-                var menuItemVm = new MenuItemViewModel(menuItem);
+                var menuItemVm = new OrderMenuItemViewModel(menuItem);
                 
                 // Prenumerera på QuantityChanged event
                 menuItemVm.QuantityChanged += (sender, args) => UpdateTotals();
@@ -109,13 +108,13 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         [RelayCommand]
-        private void IncrementQuantity(MenuItemViewModel menuItemVm)
+        private void IncrementQuantity(OrderMenuItemViewModel menuItemVm)
         {
             menuItemVm.IncrementQuantity();
         }
 
         [RelayCommand]
-        private void DecrementQuantity(MenuItemViewModel menuItemVm)
+        private void DecrementQuantity(OrderMenuItemViewModel menuItemVm)
         {
             menuItemVm.DecrementQuantity();
         }

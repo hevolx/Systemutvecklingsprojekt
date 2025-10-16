@@ -121,10 +121,13 @@ namespace Datalayer.Repositories
         {
             var ordersQuery = GetOrdersQuery(restaurantId, startDate, endDate);
 
+            var category = isAlcoholic 
+                ? MenuItem.MenuItemCategory.Alkoholdryck 
+                : MenuItem.MenuItemCategory.Dryck;
+
             var menuItemStats = ordersQuery
                 .SelectMany(o => o.OrderItems)
-                .Where(oi => oi.MenuItem.Category == MenuItem.MenuItemCategory.Dryck &&
-                            oi.MenuItem.IsAlcoholic == isAlcoholic)
+                .Where(oi => oi.MenuItem.Category == category)
                 .GroupBy(oi => oi.MenuItem.Name)
                 .Select(g => new { Name = g.Key, Count = g.Sum(oi => oi.Quantity) })
                 .ToList();
@@ -182,10 +185,13 @@ namespace Datalayer.Repositories
         {
             var ordersQuery = GetOrdersQuery(restaurantId, startDate, endDate);
 
+            var category = isAlcoholic 
+                ? MenuItem.MenuItemCategory.Alkoholdryck 
+                : MenuItem.MenuItemCategory.Dryck;
+
             var menuItemStats = ordersQuery
                 .SelectMany(o => o.OrderItems)
-                .Where(oi => oi.MenuItem.Category == MenuItem.MenuItemCategory.Dryck &&
-                            oi.MenuItem.IsAlcoholic == isAlcoholic)
+                .Where(oi => oi.MenuItem.Category == category)
                 .GroupBy(oi => new { oi.MenuItem.Name, oi.MenuItem.Price, oi.MenuItem.VAT })
                 .Select(g => new MenuItemDetailedStatistic
                 {
@@ -262,8 +268,7 @@ namespace Datalayer.Repositories
 
             return ordersQuery
                 .SelectMany(o => o.OrderItems)
-                .Where(oi => oi.MenuItem.Category == MenuItem.MenuItemCategory.Dryck &&
-                            oi.MenuItem.IsAlcoholic)
+                .Where(oi => oi.MenuItem.Category == MenuItem.MenuItemCategory.Alkoholdryck)
                 .GroupBy(oi => DateOnly.FromDateTime(oi.Order.CreatedAt))
                 .Select(g => new
                 {
@@ -280,8 +285,7 @@ namespace Datalayer.Repositories
 
             return ordersQuery
                 .SelectMany(o => o.OrderItems)
-                .Where(oi => oi.MenuItem.Category == MenuItem.MenuItemCategory.Dryck &&
-                            !oi.MenuItem.IsAlcoholic)
+                .Where(oi => oi.MenuItem.Category == MenuItem.MenuItemCategory.Dryck)
                 .GroupBy(oi => DateOnly.FromDateTime(oi.Order.CreatedAt))
                 .Select(g => new
                 {
@@ -401,8 +405,7 @@ namespace Datalayer.Repositories
                            o.CreatedAt >= startDateTime &&
                            o.CreatedAt <= endDateTime)
                 .SelectMany(o => o.OrderItems)
-                .Where(oi => oi.MenuItem.Category == MenuItem.MenuItemCategory.Dryck &&
-                            oi.MenuItem.IsAlcoholic)
+                .Where(oi => oi.MenuItem.Category == MenuItem.MenuItemCategory.Alkoholdryck)
                 .GroupBy(oi => oi.Order.CreatedAt.Hour)
                 .Select(g => new
                 {
@@ -427,8 +430,7 @@ namespace Datalayer.Repositories
                            o.CreatedAt >= startDateTime &&
                            o.CreatedAt <= endDateTime)
                 .SelectMany(o => o.OrderItems)
-                .Where(oi => oi.MenuItem.Category == MenuItem.MenuItemCategory.Dryck &&
-                            !oi.MenuItem.IsAlcoholic)
+                .Where(oi => oi.MenuItem.Category == MenuItem.MenuItemCategory.Dryck)
                 .GroupBy(oi => oi.Order.CreatedAt.Hour)
                 .Select(g => new
                 {

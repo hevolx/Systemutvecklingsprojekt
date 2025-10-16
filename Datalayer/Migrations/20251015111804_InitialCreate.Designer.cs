@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Datalayer.Migrations
 {
     [DbContext(typeof(RestoNationContext))]
-    [Migration("20251007143014_ConfigureMenuItemDecimals")]
-    partial class ConfigureMenuItemDecimals
+    [Migration("20251015111804_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -328,6 +328,9 @@ namespace Datalayer.Migrations
                     b.Property<int>("Category")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -347,6 +350,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 1,
                             Category = 0,
+                            IsDeleted = false,
                             Name = "Grillad lax med citronpotatis",
                             Price = 179.00m,
                             VAT = 12.00m
@@ -355,6 +359,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 2,
                             Category = 0,
+                            IsDeleted = false,
                             Name = "Renskavsgryta med kantareller",
                             Price = 189.00m,
                             VAT = 12.00m
@@ -363,6 +368,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 3,
                             Category = 0,
+                            IsDeleted = false,
                             Name = "Vegetarisk lasagne",
                             Price = 165.00m,
                             VAT = 12.00m
@@ -371,6 +377,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 4,
                             Category = 0,
+                            IsDeleted = false,
                             Name = "Biff Tartar med pommes",
                             Price = 189.00m,
                             VAT = 12.00m
@@ -379,6 +386,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 5,
                             Category = 0,
+                            IsDeleted = false,
                             Name = "Ryggbiff med pom chatue",
                             Price = 189.00m,
                             VAT = 12.00m
@@ -387,6 +395,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 6,
                             Category = 1,
+                            IsDeleted = false,
                             Name = "Köttbullar med potatismos",
                             Price = 115.00m,
                             VAT = 12.00m
@@ -395,6 +404,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 7,
                             Category = 1,
+                            IsDeleted = false,
                             Name = "Fiskgratäng med dillsås",
                             Price = 115.00m,
                             VAT = 12.00m
@@ -403,6 +413,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 8,
                             Category = 1,
+                            IsDeleted = false,
                             Name = "Ärtsoppa och pannkakor",
                             Price = 115.00m,
                             VAT = 12.00m
@@ -411,6 +422,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 9,
                             Category = 1,
+                            IsDeleted = false,
                             Name = "Fläsk med löksås",
                             Price = 115.00m,
                             VAT = 12.00m
@@ -419,6 +431,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 10,
                             Category = 1,
+                            IsDeleted = false,
                             Name = "Fläskkarré och potatis",
                             Price = 115.00m,
                             VAT = 12.00m
@@ -427,6 +440,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 11,
                             Category = 2,
+                            IsDeleted = false,
                             Name = "Läsk 33cl",
                             Price = 25.00m,
                             VAT = 12.00m
@@ -435,6 +449,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 12,
                             Category = 2,
+                            IsDeleted = false,
                             Name = "Kaffe/te",
                             Price = 20.00m,
                             VAT = 12.00m
@@ -443,6 +458,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 13,
                             Category = 2,
+                            IsDeleted = false,
                             Name = "Husets vin (glas)",
                             Price = 65.00m,
                             VAT = 25.00m
@@ -451,6 +467,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 14,
                             Category = 2,
+                            IsDeleted = false,
                             Name = "Öl (tap)",
                             Price = 55.00m,
                             VAT = 25.00m
@@ -866,7 +883,7 @@ namespace Datalayer.Migrations
                     b.HasOne("Entities.Model.Employee", "Employee")
                         .WithMany("Loggings")
                         .HasForeignKey("EmployeeId")
-                        .OnDelete(DeleteBehavior.SetNull)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Employee");

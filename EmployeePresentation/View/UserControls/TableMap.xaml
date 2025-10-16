@@ -5,7 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:EmployeePresentation.View.UserControls"
              xmlns:entities="clr-namespace:Entities.Model;assembly=Entities"
-             xmlns:viewmodels="clr-namespace:EmployeePresentation.ViewModel"
+             xmlns:viewmodels="clr-namespace:EmployeePresentation.ViewModel.WaiterViewModels"
              xmlns:converter="clr-namespace:EmployeePresentation.Converter"
              xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
              mc:Ignorable="d" 

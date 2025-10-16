@@ -1,12 +1,13 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.Services;
+using EmployeePresentation.ViewModel.AdminViewModels;
 using Entities.Model;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
 
-namespace EmployeePresentation.ViewModel
+namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     /// <summary>
     /// ViewModel för orderdialog där man kan lägga till menuitems till en order

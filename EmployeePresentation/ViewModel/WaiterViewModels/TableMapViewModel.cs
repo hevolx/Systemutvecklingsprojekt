@@ -3,7 +3,7 @@ using Entities.Model;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EmployeePresentation.Services;
 
-namespace EmployeePresentation.ViewModel
+namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     public partial class TableMapViewModel : ViewModelBase
     {

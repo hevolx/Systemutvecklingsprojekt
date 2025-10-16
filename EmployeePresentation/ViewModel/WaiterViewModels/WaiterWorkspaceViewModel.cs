@@ -9,7 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using System.Collections.ObjectModel;
 using System.Windows.Threading;
 
-namespace EmployeePresentation.ViewModel
+namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     /// <summary>
     /// ViewModel för servitörens arbetsyta - koordinerar bordskarta, bordslista och betalning
@@ -176,7 +176,7 @@ namespace EmployeePresentation.ViewModel
             if (tableViewModel == null)
             {
                 // Om parametern är en Table, hitta motsvarande TableViewModel
-                if (parameter is Table table)
+                if (parameter is Entities.Model.Table table)
                 {
                     tableViewModel = FindTableViewModelById(table.TableId);
                 }

@@ -5,10 +5,8 @@ using Entities.Model;
 using Entities.Model.Employees;
 using System.Collections.ObjectModel;
 using System.Windows.Controls;
-using System.Windows.Media.Imaging;
-using static CommunityToolkit.Mvvm.ComponentModel.__Internals.__TaskExtensions.TaskAwaitableWithoutEndValidation;
 
-namespace EmployeePresentation.ViewModel
+namespace EmployeePresentation.ViewModel.AdminViewModels
 {
     /// <summary>
     /// Hanterar logiken för inloggning och binder till vyn
@@ -295,6 +293,12 @@ namespace EmployeePresentation.ViewModel
         {
             IsEditVisible = false;
             IsListVisible = true;
+        }
+
+        [RelayCommand]
+        private void NavigateToMenuItemView()
+        {
+            _navigationService.NavigateToMenuItemView();
         }
 
     }

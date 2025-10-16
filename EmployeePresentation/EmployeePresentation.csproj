@@ -17,9 +17,6 @@
     <Compile Update="View\AdminView.xaml.cs">
       <SubType>Code</SubType>
     </Compile>
-    <Compile Update="View\VDView.xaml.cs">
-      <SubType>Code</SubType>
-    </Compile>
     <Compile Update="View\RestaurantManagerView.xaml.cs">
       <SubType>Code</SubType>
     </Compile>

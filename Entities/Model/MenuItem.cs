@@ -17,15 +17,16 @@ namespace Entities.Model
         public MenuItemCategory Category { get; set; }
         
         /// <summary>
-        /// Indikerar om drycken innehåller alkohol (endast för Dryck-kategori)
+        /// Indikerar om menyrättan är arkiverad/inaktiv
         /// </summary>
-        public bool IsAlcoholic { get; set; } = false;
-
+        public bool IsDeleted { get; set; } = false;
+        
         public enum MenuItemCategory
         {
             Middag,
             Lunch,
-            Dryck
+            Dryck,
+            Alkoholdryck
         }
 
         // 1 -> * (MenuItem har många OrderItems)

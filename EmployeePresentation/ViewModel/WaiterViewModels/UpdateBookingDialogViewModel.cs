@@ -5,7 +5,7 @@ using Entities.Model;
 using System.Collections.ObjectModel;
 using System.Windows;
 
-namespace EmployeePresentation.ViewModel
+namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     /// <summary>
     /// ViewModel för UpdateBookingDialog - hanterar redigering av befintlig bokning
@@ -51,7 +51,7 @@ namespace EmployeePresentation.ViewModel
         private TableWithTimeSlotsViewModel? selectedTable;
 
         [ObservableProperty]
-        private TimeSlotViewModel? selectedTimeSlot;
+        private TimeSlotsViewModel? selectedTimeSlot;
 
         [ObservableProperty]
         private bool isLoadingTables = false;
@@ -126,7 +126,7 @@ namespace EmployeePresentation.ViewModel
 
                     foreach (var slot in availableSlots)
                     {
-                        var timeSlotVm = new TimeSlotViewModel(slot);
+                        var timeSlotVm = new TimeSlotsViewModel(slot);
                         
                         // Markera den nuvarande tiden om det är det nuvarande bordet
                         if (tableVm.IsCurrentBooking && slot == _originalBooking.TimeSlot)
@@ -255,7 +255,7 @@ namespace EmployeePresentation.ViewModel
         /// Kommando för att välja en tidslot
         /// </summary>
         [RelayCommand]
-        private void SelectTimeSlot(TimeSlotViewModel? timeSlot)
+        private void SelectTimeSlot(TimeSlotsViewModel? timeSlot)
         {
             if (timeSlot == null)
                 return;

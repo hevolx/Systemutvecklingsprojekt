@@ -5,7 +5,7 @@ using Entities.Model.Employees;
 using EmployeePresentation.Services;
 using OxyPlot;
 
-namespace EmployeePresentation.ViewModel
+namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
 {
     /// <summary>
     /// ViewModel för att hantera statistikdata för bokningar

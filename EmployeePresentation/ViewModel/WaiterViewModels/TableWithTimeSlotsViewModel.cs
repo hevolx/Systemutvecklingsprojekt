@@ -2,7 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Entities.Model;
 using System.Collections.ObjectModel;
 
-namespace EmployeePresentation.ViewModel
+namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     /// <summary>
     /// ViewModel för att representera ett bord med dess tillgängliga tidslots
@@ -14,7 +14,7 @@ namespace EmployeePresentation.ViewModel
         private Table table;
 
         [ObservableProperty]
-        private ObservableCollection<TimeSlotViewModel> availableTimeSlots = new();
+        private ObservableCollection<TimeSlotsViewModel> availableTimeSlots = new();
 
         [ObservableProperty]
         private bool isCurrentBooking = false;

@@ -1,12 +1,11 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Entities.Model;
 using EmployeePresentation.Services;
 using System.Windows.Media.Imaging;
-using Entities.Model.Employees;
 using System.Windows;
+using Entities.Model.Employees;
 
-namespace EmployeePresentation.ViewModel
+namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
 {
     /// <summary>
     /// Hanterar logiken för inloggning och binder till vyn
@@ -139,7 +138,7 @@ namespace EmployeePresentation.ViewModel
         /// Skickar PDF-rapport via email
         /// </summary>
         [RelayCommand]
-        private async Task SendPDFReportAsync()
+        private async Task SendPDFReport()
         {
             try
             {

@@ -23,7 +23,7 @@ namespace Datalayer
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
              optionsBuilder
-                .UseSqlServer("Server=(localdb)\\mssqllocaldb;Database=RestoNationDB2;Trusted_Connection=True;");
+                .UseSqlServer("Server=(localdb)\\mssqllocaldb;Database=RestoNationDB1;Trusted_Connection=True;");
             base.OnConfiguring(optionsBuilder);
         }
 
@@ -247,20 +247,20 @@ namespace Datalayer
             // ------------ MenuItems ------------
             // Dina egenskaper heter (Name, Price, VAT, Type) – inte Category
             modelBuilder.Entity<MenuItem>().HasData(
-                new { MenuItemId = 1, Name = "Grillad lax med citronpotatis", Price = 179.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag, IsAlcoholic = false },
-                new { MenuItemId = 2, Name = "Renskavsgryta med kantareller", Price = 189.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag, IsAlcoholic = false },
-                new { MenuItemId = 3, Name = "Vegetarisk lasagne", Price = 165.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag, IsAlcoholic = false },
-                new { MenuItemId = 4, Name = "Biff Tartar med pommes", Price = 189.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag, IsAlcoholic = false },
-                new { MenuItemId = 5, Name = "Ryggbiff med pom chatue", Price = 189.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag, IsAlcoholic = false },
-                new { MenuItemId = 6, Name = "Köttbullar med potatismos", Price = 115.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Lunch, IsAlcoholic = false },
-                new { MenuItemId = 7, Name = "Fiskgratäng med dillsås", Price = 115.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Lunch, IsAlcoholic = false },
-                new { MenuItemId = 8, Name = "Ärtsoppa och pannkakor", Price = 115.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Lunch, IsAlcoholic = false },
-                new { MenuItemId = 9, Name = "Fläsk med löksås", Price = 115.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Lunch, IsAlcoholic = false },
-                new { MenuItemId = 10, Name = "Fläskkarré och potatis", Price = 115.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Lunch, IsAlcoholic = false },
-                new { MenuItemId = 11, Name = "Läsk 33cl", Price = 25.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Dryck, IsAlcoholic = false },
-                new { MenuItemId = 12, Name = "Kaffe/te", Price = 20.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Dryck, IsAlcoholic = false },
-                new { MenuItemId = 13, Name = "Husets vin (glas)", Price = 65.00m, VAT = 25.00m, Category = MenuItem.MenuItemCategory.Dryck, IsAlcoholic = true },
-                new { MenuItemId = 14, Name = "Öl (tap)", Price = 55.00m, VAT = 25.00m, Category = MenuItem.MenuItemCategory.Dryck, IsAlcoholic = true }
+                new { MenuItemId = 1, Name = "Grillad lax med citronpotatis", Price = 179.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag, IsDeleted = false },
+                new { MenuItemId = 2, Name = "Renskavsgryta med kantareller", Price = 189.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag, IsDeleted = false },
+                new { MenuItemId = 3, Name = "Vegetarisk lasagne", Price = 165.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag, IsDeleted = false },
+                new { MenuItemId = 4, Name = "Biff Tartar med pommes", Price = 189.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag, IsDeleted = false },
+                new { MenuItemId = 5, Name = "Ryggbiff med pom chatue", Price = 189.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag, IsDeleted = false },
+                new { MenuItemId = 6, Name = "Köttbullar med potatismos", Price = 115.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Lunch, IsDeleted = false },
+                new { MenuItemId = 7, Name = "Fiskgratäng med dillsås", Price = 115.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Lunch, IsDeleted = false },
+                new { MenuItemId = 8, Name = "Ärtsoppa och pannkakor", Price = 115.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Lunch, IsDeleted = false },
+                new { MenuItemId = 9, Name = "Fläsk med löksås", Price = 115.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Lunch, IsDeleted = false },
+                new { MenuItemId = 10, Name = "Fläskkarré och potatis", Price = 115.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Lunch, IsDeleted = false },
+                new { MenuItemId = 11, Name = "Läsk 33cl", Price = 25.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Dryck, IsDeleted = false },
+                new { MenuItemId = 12, Name = "Kaffe/te", Price = 20.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Dryck, IsDeleted = false },
+                new { MenuItemId = 13, Name = "Husets vin (glas)", Price = 65.00m, VAT = 25.00m, Category = MenuItem.MenuItemCategory.Alkoholdryck, IsDeleted = false },
+                new { MenuItemId = 14, Name = "Öl (tap)", Price = 55.00m, VAT = 25.00m, Category = MenuItem.MenuItemCategory.Alkoholdryck, IsDeleted = false }
             );
 
             // ------------ RestaurantMenuItems (ny seed data) ------------

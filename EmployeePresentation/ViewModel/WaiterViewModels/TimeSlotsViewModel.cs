@@ -1,12 +1,12 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace EmployeePresentation.ViewModel
+namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     /// <summary>
     /// ViewModel for att representera en tidsslot i bokningssystemet
     /// Foljer MVVM-monstret for att separera presentation fran logik
     /// </summary>
-    public class TimeSlotViewModel : ViewModelBase
+    public class TimeSlotsViewModel : ViewModelBase
     {
         private TimeOnly _timeSlot;
         private string _displayText = string.Empty;
@@ -42,7 +42,7 @@ namespace EmployeePresentation.ViewModel
         /// <summary>
         /// Konstruktor for TimeSlotViewModel
         /// </summary>
-        public TimeSlotViewModel(TimeOnly time)
+        public TimeSlotsViewModel(TimeOnly time)
         {
             _timeSlot = time;
             _displayText = time.ToString("HH:mm"); // Format: "17:00"

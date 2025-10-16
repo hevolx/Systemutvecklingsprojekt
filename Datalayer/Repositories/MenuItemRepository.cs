@@ -14,5 +14,18 @@ namespace Datalayer.Repositories
             : base(context)
         {
         }
+
+        public IEnumerable<MenuItem> GetActiveMenuItems()
+        {
+            return Context.MenuItems
+                .Where(m => !m.IsDeleted)
+                .ToList();
+        }
+
+        public void SoftDelete(MenuItem menuItem)
+        {
+            menuItem.IsDeleted = true;
+            // Entity Framework kommer att tracka denna ändring
+        }
     }
 }

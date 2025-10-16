@@ -6,7 +6,7 @@ using System.Windows.Media.Imaging;
 using Entities.Model.Employees;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace EmployeePresentation.ViewModel
+namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     /// <summary>
     /// Hanterar logiken för inloggning och binder till vyn

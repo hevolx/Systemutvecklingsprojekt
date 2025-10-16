@@ -344,37 +344,25 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 }
                 else if (paymentMethod == "Kort")
                 {
-                    // Betalning med kort - Lägg till 10 poäng om e-postadress är ifylld
+                    // Betalning med kort - Lägg till dynamiska poäng om kunden är registrerad
                     paymentSuccess = true; // Kortbetalning lyckas alltid
 
-                    if (!string.IsNullOrWhiteSpace(emailAddress))
+                    if (!string.IsNullOrWhiteSpace(emailAddress) && payingCustomer != null)
                     {
-                        // Om kunden finns, uppdatera den
-                        if (payingCustomer != null)
-                        {
-                            // Uppdatera kundens e-postadress om den har ändrats
-                            if (string.IsNullOrWhiteSpace(payingCustomer.Email) || 
-                                payingCustomer.Email != emailAddress)
-                            {
-                                _dataLoaderService._customerController.UpdateCustomerEmail(
-                                    payingCustomer.CustomerId, emailAddress);
-                            }
+                        // Beräkna poäng baserat på bokningstyp och maträtter
+                        // Använd en separat ViewModel-instans för att få tillgång till CalculatedLoyaltyPoints
+                        var tempViewModel = new ReceiptDialogViewModel(
+                            activeTable.Table, 
+                            activeTable.Booking, 
+                            _dataLoaderService._customerController);
+                        
+                        int pointsToAdd = tempViewModel.CalculatedLoyaltyPoints;
 
-                            // Lägg till 10 lojalitetspoäng
-                            _dataLoaderService._customerController.AddLoyaltyPoints(
-                                payingCustomer.CustomerId, 10);
-                        }
-                        else
+                        // Lägg till beräknade lojalitetspoäng
+                        if (pointsToAdd > 0)
                         {
-                            // Om ingen kund hittades via e-post, använd bokningens kund
-                            if (activeTable.Booking.Customer != null)
-                            {
-                                _dataLoaderService._customerController.UpdateCustomerEmail(
-                                    activeTable.Booking.Customer.CustomerId, emailAddress);
-                                
-                                _dataLoaderService._customerController.AddLoyaltyPoints(
-                                    activeTable.Booking.Customer.CustomerId, 10);
-                            }
+                            _dataLoaderService._customerController.AddLoyaltyPoints(
+                                payingCustomer.CustomerId, pointsToAdd);
                         }
                     }
                 }

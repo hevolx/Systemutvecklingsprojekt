@@ -209,7 +209,7 @@
 
                                 <WrapPanel Margin="0,0,0,15">
                                     <CheckBox Content="Bokningar" 
-                                             IsChecked="{Binding StatisticsViewModel.ShowBookings}"
+                                             IsChecked="{Binding StatisticsViewModel.ShowBookingsOccupancy}"
                                              Margin="0,0,20,0"
                                              Style="{StaticResource BlueCheckBox}"/>
                                     <CheckBox Content="Bord" 

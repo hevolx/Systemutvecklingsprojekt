@@ -228,8 +228,8 @@ namespace EmployeePresentation.Services
 
         public Dictionary<int, int> GetBookingsPerHour(int restaurantId, DateOnly date)
         {
-            // Bokningar har inte tidsinformation
-            return FillMissingHours(new Dictionary<int, int>());
+            var data = _controller.GetBookingsPerHour(restaurantId, date);
+            return FillMissingHours(data);
         }
 
         public Dictionary<int, int> GetFoodSalesPerHour(int restaurantId, DateOnly date)
@@ -264,14 +264,14 @@ namespace EmployeePresentation.Services
 
         public Dictionary<int, int> GetGuestsPerHour(int restaurantId, DateOnly date)
         {
-            // Bokningar har inte tidsinformation
-            return FillMissingHours(new Dictionary<int, int>());
+            var data = _controller.GetGuestsPerHour(restaurantId, date);
+            return FillMissingHours(data);
         }
 
         public Dictionary<int, int> GetTablesPerHour(int restaurantId, DateOnly date)
         {
-            // Bokningar har inte tidsinformation
-            return FillMissingHours(new Dictionary<int, int>());
+            var data = _controller.GetTablesPerHour(restaurantId, date);
+            return FillMissingHours(data);
         }
 
         // ==================== SERVITÖRSSTATISTIK ====================

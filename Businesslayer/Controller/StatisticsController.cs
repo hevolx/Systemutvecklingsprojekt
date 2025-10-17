@@ -51,6 +51,21 @@ namespace Businesslayer.Controller
             return _unitOfWork.Statistics.GetTablesPerDay(restaurantId, startDate, endDate);
         }
 
+        public Dictionary<int, int> GetBookingsPerHour(int restaurantId, DateOnly date)
+        {
+            return _unitOfWork.Statistics.GetBookingsPerHour(restaurantId, date);
+        }
+
+        public Dictionary<int, int> GetGuestsPerHour(int restaurantId, DateOnly date)
+        {
+            return _unitOfWork.Statistics.GetGuestsPerHour(restaurantId, date);
+        }
+
+        public Dictionary<int, int> GetTablesPerHour(int restaurantId, DateOnly date)
+        {
+            return _unitOfWork.Statistics.GetTablesPerHour(restaurantId, date);
+        }
+
         // ==================== MENYSTATISTIK ====================
 
         public Dictionary<string, int> GetMenuItemsByCategory(

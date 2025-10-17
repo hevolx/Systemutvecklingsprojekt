@@ -17,6 +17,10 @@ namespace Businesslayer.Controller
         Dictionary<DateOnly, int> GetGuestsPerDay(int restaurantId, DateOnly? startDate, DateOnly? endDate);
         Dictionary<DateOnly, int> GetTablesPerDay(int restaurantId, DateOnly? startDate, DateOnly? endDate);
 
+        Dictionary<int, int> GetBookingsPerHour(int restaurantId, DateOnly date);
+        Dictionary<int, int> GetGuestsPerHour(int restaurantId, DateOnly date);
+        Dictionary<int, int> GetTablesPerHour(int restaurantId, DateOnly date);
+
         // ==================== MENYSTATISTIK ====================
         
         Dictionary<string, int> GetMenuItemsByCategory(

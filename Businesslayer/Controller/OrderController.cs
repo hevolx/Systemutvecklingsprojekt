@@ -71,12 +71,13 @@ namespace Businesslayer.Controller
 
         /// <summary>
         /// Skapar en ny order för ett bord och en specifik bokning
+        /// För Takeaway-bokningar (tableId = 0 eller null) sätts TableId till null
         /// </summary>
-        public Order CreateOrder(int tableId, int employeeId, int? bookingId = null)
+        public Order CreateOrder(int? tableId, int employeeId, int? bookingId = null)
         {
             var order = new Order
             {
-                TableId = tableId,
+                TableId = (tableId.HasValue && tableId.Value > 0) ? tableId.Value : null, // Hantera Takeaway (inget bord)
                 EmployeeId = employeeId,
                 BookingId = bookingId,
                 CreatedAt = DateTime.Now,
@@ -125,11 +126,25 @@ namespace Businesslayer.Controller
 
         /// <summary>
         /// Hämtar eller skapar en aktiv (obetald) order för ett bord och bokning
+        /// För Takeaway-bokningar kan tableId vara 0 eller null
         /// </summary>
-        public Order GetOrCreateActiveOrder(int tableId, int employeeId, int? bookingId = null)
+        public Order GetOrCreateActiveOrder(int? tableId, int employeeId, int? bookingId = null)
         {
-            // Försök hitta en obetald order för denna bokning
-            var activeOrder = GetUnpaidOrdersByTable(tableId)
+            // För Takeaway (inget bord): sök efter orders med samma bookingId och TableId = null
+            if (!tableId.HasValue || tableId.Value == 0)
+            {
+                var takeawayOrder = _unitOfWork.Orders
+                    .Find(o => !o.IsPaid && o.BookingId == bookingId && o.TableId == null)
+                    .FirstOrDefault();
+                
+                if (takeawayOrder != null)
+                    return takeawayOrder;
+                
+                return CreateOrder(null, employeeId, bookingId);
+            }
+            
+            // För vanliga bokningar med bord
+            var activeOrder = GetUnpaidOrdersByTable(tableId.Value)
                 .FirstOrDefault(o => o.BookingId == bookingId);
             
             if (activeOrder != null)

@@ -7,10 +7,11 @@ namespace EmployeePresentation.View
 {
     /// <summary>
     /// Interaction logic for OrderDialog.xaml
+    /// För Takeaway-bokningar kan tableId vara 0 eller null
     /// </summary>
     public partial class OrderDialog : Window
     {
-        public OrderDialog(DataLoaderService dataLoaderService, int tableId, int employeeId, int? bookingId = null)
+        public OrderDialog(DataLoaderService dataLoaderService, int? tableId, int employeeId, int? bookingId = null)
         {
             InitializeComponent();
             DataContext = new OrderDialogViewModel(dataLoaderService, tableId, employeeId, bookingId, this);

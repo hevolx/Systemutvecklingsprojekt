@@ -23,7 +23,7 @@ namespace Datalayer
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
              optionsBuilder
-                .UseSqlServer("Server=(localdb)\\mssqllocaldb;Database=RestoNationDB1;Trusted_Connection=True;");
+                .UseSqlServer("Server=(localdb)\\mssqllocaldb;Database=RestoNationDB;Trusted_Connection=True;");
             base.OnConfiguring(optionsBuilder);
         }
 
@@ -101,11 +101,12 @@ namespace Datalayer
                 .HasForeignKey(t => t.RestaurantId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Table -> Orders
+            // Table -> Orders (TableId kan vara null för Takeaway)
             modelBuilder.Entity<Order>()
                 .HasOne(o => o.Table)
                 .WithMany(t => t.Orders)
                 .HasForeignKey(o => o.TableId)
+                .IsRequired(false) // Tillåt null för Takeaway-bokningar
                 .OnDelete(DeleteBehavior.Restrict);
 
             // Employee -> Orders

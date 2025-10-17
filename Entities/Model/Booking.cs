@@ -59,6 +59,7 @@ namespace Entities.Model
 
         public enum DeliveryService
         {
+            Avhämtning,
             Foodora,
             UberEats,
             Wolt

@@ -23,7 +23,7 @@ namespace Datalayer.Migrations
                     Price = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     VAT = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     Category = table.Column<int>(type: "int", nullable: false),
-                    IsAlcoholic = table.Column<bool>(type: "bit", nullable: false)
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -247,7 +247,7 @@ namespace Datalayer.Migrations
                     OrderId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     EmployeeId = table.Column<int>(type: "int", nullable: false),
-                    TableId = table.Column<int>(type: "int", nullable: false),
+                    TableId = table.Column<int>(type: "int", nullable: true),
                     BookingId = table.Column<int>(type: "int", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     ClosedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
@@ -304,7 +304,7 @@ namespace Datalayer.Migrations
 
             migrationBuilder.InsertData(
                 table: "MenuItems",
-                columns: new[] { "MenuItemId", "Category", "IsAlcoholic", "Name", "Price", "VAT" },
+                columns: new[] { "MenuItemId", "Category", "IsDeleted", "Name", "Price", "VAT" },
                 values: new object[,]
                 {
                     { 1, 0, false, "Grillad lax med citronpotatis", 179.00m, 12.00m },
@@ -319,8 +319,8 @@ namespace Datalayer.Migrations
                     { 10, 1, false, "Fläskkarré och potatis", 115.00m, 12.00m },
                     { 11, 2, false, "Läsk 33cl", 25.00m, 12.00m },
                     { 12, 2, false, "Kaffe/te", 20.00m, 12.00m },
-                    { 13, 2, true, "Husets vin (glas)", 65.00m, 25.00m },
-                    { 14, 2, true, "Öl (tap)", 55.00m, 25.00m }
+                    { 13, 3, false, "Husets vin (glas)", 65.00m, 25.00m },
+                    { 14, 3, false, "Öl (tap)", 55.00m, 25.00m }
                 });
 
             migrationBuilder.InsertData(

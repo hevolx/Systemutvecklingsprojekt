@@ -73,10 +73,16 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
         public ObservableCollection<OrderItemViewModel> OrderItems { get; } = new();
 
-        public string TableInfo => $"Bord {_table.TableNumber}";
+        public string TableInfo => _booking.Type == Booking.BookingType.Takeaway 
+            ? "Takeaway" 
+            : $"Bord {_table?.TableNumber ?? 0}";
         public string CustomerName => _booking.Customer?.FullName ?? "Okänd kund";
         public string GuestCount => $"{_booking.NumberOfGuests} {(_booking.NumberOfGuests == 1 ? "gäst" : "gäster")}";
         public string TotalAmountText => $"Total: {TotalAmount:F2} kr";
+        public string DeliveryMethod => _booking.Delivery?.ToString() ?? "Ej valt";
+
+        public bool IsTakeawayBooking => _booking.Type == Booking.BookingType.Takeaway;
+        public bool ShowGuestCount => _booking.Type != Booking.BookingType.Takeaway;
 
         /// <summary>
         /// Beräknar antalet lojalitetspoäng baserat på bokningstyp och maträtter
@@ -99,7 +105,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 {
                     Booking.BookingType.Lunch => 10,
                     Booking.BookingType.Dinner => 15,
-                    Booking.BookingType.Takeaway => 0, // Inte implementerat än
+                    Booking.BookingType.Takeaway => 10, // Takeaway ger 10 poäng
                     _ => 0
                 };
 
@@ -122,6 +128,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 {
                     Booking.BookingType.Lunch => "lunch",
                     Booking.BookingType.Dinner => "middag",
+                    Booking.BookingType.Takeaway => "takeaway",
                     _ => ""
                 };
 
@@ -200,17 +207,30 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
         /// <summary>
         /// Laddar alla orderitems från bordets obetalda orders för denna specifika bokning
+        /// För Takeaway-bokningar hämtas orders från bokningen istället för bordet
         /// </summary>
         private void LoadOrderItems()
         {
             OrderItems.Clear();
             
-            if (_table.Orders == null)
-                return;
+            IEnumerable<Order> unpaidOrders;
 
-            // Filtrera endast på orders som tillhör denna bokning
-            var unpaidOrders = _table.Orders
-                .Where(o => !o.IsPaid && o.BookingId == _booking.BookingId);
+            // För Takeaway: hämta orders från bokningen
+            if (_booking.Type == Booking.BookingType.Takeaway)
+            {
+                unpaidOrders = _booking.Orders?
+                    .Where(o => !o.IsPaid && o.BookingId == _booking.BookingId) 
+                    ?? Enumerable.Empty<Order>();
+            }
+            // För vanliga bokningar: hämta från bordet
+            else
+            {
+                if (_table.Orders == null)
+                    return;
+
+                unpaidOrders = _table.Orders
+                    .Where(o => !o.IsPaid && o.BookingId == _booking.BookingId);
+            }
             
             var allOrderItems = unpaidOrders.SelectMany(o => o.OrderItems);
 

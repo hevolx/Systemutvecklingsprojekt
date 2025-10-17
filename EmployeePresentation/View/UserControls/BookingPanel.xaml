@@ -4,10 +4,36 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:EmployeePresentation.View.UserControls"
+             xmlns:converters="clr-namespace:EmployeePresentation.Converter"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="300">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+        <converters:BooleanToInverseVisibilityConverter x:Key="BoolToInverseVisibilityConverter"/>
+        
+        <!-- Återanvändbar template för kundinformation -->
+        <DataTemplate x:Key="CustomerInfoTemplate">
+            <StackPanel>
+                <TextBlock Text="Telefonnummer *"/>
+                <TextBox Text="{Binding CustomerPhoneNumber, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                <TextBlock Text="Befintlig kund hittad" 
+                           Foreground="#27AE60"
+                           FontWeight="SemiBold"
+                           FontSize="11"
+                           Margin="0,3,0,0"
+                           Visibility="{Binding HasExistingCustomer, Converter={StaticResource BoolToVisibilityConverter}}"/>
+
+                <TextBlock Text="Förnamn *"/>
+                <TextBox Text="{Binding CustomerFirstName, Mode=TwoWay}"/>
+
+                <TextBlock Text="Efternamn *"/>
+                <TextBox Text="{Binding CustomerLastName, Mode=TwoWay}"/>
+
+                <TextBlock Text="Email (för lojalitetspoäng)"/>
+                <TextBox Text="{Binding CustomerEmail, Mode=TwoWay}"/>
+            </StackPanel>
+        </DataTemplate>
     </UserControl.Resources>
     <Grid Background="#F5ECD9">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -30,8 +56,6 @@
 
                         <ComboBox ItemsSource="{Binding BookingTypes}"
                             SelectedItem="{Binding SelectedBookingType, Mode=TwoWay}"
-                            Height="32"
-                            FontSize="12"
                             BorderBrush="#BDC3C7">
                             <ComboBox.ItemTemplate>
                                 <DataTemplate>
@@ -42,8 +66,8 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Datum och gäster -->
-                <Border Background="White" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                <!-- Datum och gäster (endast för Lunch och Middag) -->
+                <Border Background="White" CornerRadius="8" Padding="12" Margin="0,0,0,10" Visibility="{Binding IsTakeawayBooking, Converter={StaticResource BoolToInverseVisibilityConverter}}">
                     <StackPanel>
                         <TextBlock Text="Datum och gäster" 
                             FontSize="14" 
@@ -87,6 +111,44 @@
                         <ComboBox ItemsSource="{Binding FilteredRestaurants}"
                             SelectedItem="{Binding SelectedRestaurant, Mode=TwoWay}"
                             DisplayMemberPath="Name"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Restaurangval för Takeaway (inget datum eller gästantal) -->
+                <Border Background="White" CornerRadius="8" Padding="12" Margin="0,0,0,10" Visibility="{Binding IsTakeawayBooking, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <StackPanel>
+                        <TextBlock Text="Välj restaurang" 
+                            FontSize="14" 
+                            FontWeight="Bold" 
+                            Foreground="#3498DB"
+                            Margin="0,0,0,5"/>
+
+                        <TextBlock Text="Region *"/>
+                        <ComboBox ItemsSource="{Binding AllRegions}"
+                            SelectedItem="{Binding SelectedRegion, Mode=TwoWay}"
+                            DisplayMemberPath="Name"
+                            Margin="0,0,0,10"/>
+
+                        <TextBlock Text="Restaurang *"/>
+                        <ComboBox ItemsSource="{Binding FilteredRestaurants}"
+                            SelectedItem="{Binding SelectedRestaurant, Mode=TwoWay}"
+                            DisplayMemberPath="Name"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Background="White" CornerRadius="8" Padding="12" Margin="0,0,0,10" Visibility="{Binding IsTakeawayBooking, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <StackPanel>
+                        <TextBlock Text="Välj leveranssätt" 
+                        FontSize="14" 
+                        FontWeight="Bold" 
+                        Foreground="#3498DB"
+                            Margin="0,0,0,5"/>
+
+                        <TextBlock Text="Leveranssätt *"
+                            Margin="0,0,0,5"/>
+                        <ComboBox ItemsSource="{Binding DeliveryServices}"
+                            SelectedItem="{Binding SelectedDeliveryService, Mode=TwoWay}"
+                            BorderBrush="#BDC3C7"/>
                     </StackPanel>
                 </Border>
 
@@ -181,30 +243,24 @@
                                 TextAlignment="Center"/>
                         </StackPanel>
 
+                        <!-- Kundinformation för middag -->
                         <StackPanel Visibility="{Binding IsDinnerBooking, Converter={StaticResource BoolToVisibilityConverter}}">
                             <TextBlock Text="KUNDINFORMATION" 
-                                FontSize="14" 
-                                FontWeight="Bold" 
-                                Foreground="#3498DB"
-                                Margin="0,0,0,10"/>
-                            <TextBlock Text="Telefonnummer *"/>
-                            <TextBox Text="{Binding CustomerPhoneNumber, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                                       FontSize="14" 
+                                       FontWeight="Bold" 
+                                       Foreground="#3498DB"
+                                       Margin="0,0,0,10"/>
+                            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource CustomerInfoTemplate}"/>
+                        </StackPanel>
 
-                            <TextBlock Text="Befintlig kund hittad" 
-                                Foreground="#27AE60"
-                                FontWeight="SemiBold"
-                                FontSize="11"
-                                Margin="0,3,0,0"
-                                Visibility="{Binding HasExistingCustomer, Converter={StaticResource BoolToVisibilityConverter}}"/>
-
-                            <TextBlock Text="Förnamn *"/>
-                            <TextBox Text="{Binding CustomerFirstName, Mode=TwoWay}"/>
-
-                            <TextBlock Text="Efternamn *"/>
-                            <TextBox Text="{Binding CustomerLastName, Mode=TwoWay}"/>
-
-                            <TextBlock Text="Email (för lojalitetspoäng)"/>
-                            <TextBox Text="{Binding CustomerEmail, Mode=TwoWay}"/>
+                        <!-- Kundinformation för takeaway -->
+                        <StackPanel Visibility="{Binding IsTakeawayBooking, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <TextBlock Text="KUNDINFORMATION" 
+                                       FontSize="14" 
+                                       FontWeight="Bold" 
+                                       Foreground="#3498DB"
+                                       Margin="0,0,0,10"/>
+                            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource CustomerInfoTemplate}"/>
                         </StackPanel>
 
                         <TextBlock Text="Specialönskemål"/>

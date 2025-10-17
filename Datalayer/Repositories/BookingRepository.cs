@@ -45,5 +45,25 @@ namespace Datalayer.Repositories
 
             Context.Bookings.Update(booking);
         }
+
+        /// <summary>
+        /// Hämtar bokningar för en restaurang och datum med alla relaterade entiteter
+        /// Inkluderar Customer, Employee, Restaurant, Table och Orders för komplett data
+        /// Använder AsNoTracking() för att alltid hämta färsk data från databasen
+        /// </summary>
+        public IEnumerable<Booking> GetBookingsWithRelatedData(int restaurantId, DateOnly date)
+        {
+            return Context.Bookings
+                .AsNoTracking()                     // Hämta färsk data utan EF-cachning
+                .Include(b => b.Customer)           // Inkludera kund
+                .Include(b => b.Employee)           // Inkludera servitör som skapade bokningen
+                .Include(b => b.Restaurant)         // Inkludera restaurang
+                .Include(b => b.Table)              // Inkludera bord
+                .Include(b => b.Orders)             // Inkludera orders
+                    .ThenInclude(o => o.OrderItems) // Inkludera orderitems
+                        .ThenInclude(oi => oi.MenuItem) // Inkludera menyobjekt
+                .Where(b => b.RestaurantId == restaurantId && b.Date == date)
+                .ToList();
+        }
     }
 }

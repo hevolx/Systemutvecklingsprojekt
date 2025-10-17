@@ -60,21 +60,22 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             ActiveTables.Clear();
             PaidTables.Clear();
             
-            // Filtrera bekräftade bokningar
+            // Filtrera bekräftade bokningar (inkluderar Takeaway)
             var confirmedBookings = bookings
-                .Where(b => b.Status == Booking.BookingStatus.Bokat && b.Table != null)
+                .Where(b => b.Status == Booking.BookingStatus.Bokat)
                 .OrderBy(b => b.TimeSlot);
 
             foreach (var booking in confirmedBookings)
             {
-                var table = tables.FirstOrDefault(t => t.TableId == booking.TableId);
-                if (table != null)
-                {
-                    ConfirmedBookings.Add(new ActiveTableViewModel(booking, table));
-                }
+                // För Takeaway (inget bord) eller vanliga bokningar med bord
+                var table = booking.TableId.HasValue 
+                    ? tables.FirstOrDefault(t => t.TableId == booking.TableId) 
+                    : null;
+                    
+                ConfirmedBookings.Add(new ActiveTableViewModel(booking, table));
             }
 
-            // Filtrera anlända bokningar (aktiva bord)
+            // Filtrera anlända bokningar (aktiva bord) - Takeaway hoppar över detta steg
             var arrivedBookings = bookings
                 .Where(b => b.Status == Booking.BookingStatus.Anlände && b.Table != null)
                 .OrderBy(b => b.TimeSlot);
@@ -88,18 +89,18 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 }
             }
 
-            // Filtrera betalda bokningar (gäster sitter kvar men har betalat)
+            // Filtrera betalda bokningar (inkluderar Takeaway)
             var paidBookings = bookings
-                .Where(b => b.Status == Booking.BookingStatus.Betald && b.Table != null)
+                .Where(b => b.Status == Booking.BookingStatus.Betald)
                 .OrderBy(b => b.TimeSlot);
 
             foreach (var booking in paidBookings)
             {
-                var table = tables.FirstOrDefault(t => t.TableId == booking.TableId);
-                if (table != null)
-                {
-                    PaidTables.Add(new ActiveTableViewModel(booking, table));
-                }
+                var table = booking.TableId.HasValue 
+                    ? tables.FirstOrDefault(t => t.TableId == booking.TableId) 
+                    : null;
+                    
+                PaidTables.Add(new ActiveTableViewModel(booking, table));
             }
 
             OnPropertyChanged(nameof(HasNoConfirmedBookings));
@@ -116,6 +117,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             ActiveTables.Clear();
             PaidTables.Clear();
 
+            // Hämta alla bokningar från borden
             foreach (var tableVm in allTables)
             {
                 // Hämta bokningar för varje bord
@@ -150,6 +152,40 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     {
                         PaidTables.Add(new ActiveTableViewModel(booking, tableVm.Table));
                     }
+                }
+            }
+
+            // Hämta också Takeaway-bokningar (de har inget bord)
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            
+            // Hämta restaurantId från första bordet, annars använd BookingPanelViewModel's CurrentRestaurantId
+            int restaurantId = allTables.FirstOrDefault()?.Table.RestaurantId ?? 0;
+            
+            if (restaurantId > 0)
+            {
+                var allBookings = _dataLoaderService._bookingController.GetBookingsByRestaurantAndDate(
+                    restaurantId, 
+                    today);
+
+                // Lägg till Takeaway-bokningar
+                var takeawayConfirmed = allBookings
+                    .Where(b => b.Type == Booking.BookingType.Takeaway 
+                             && b.Status == Booking.BookingStatus.Bokat)
+                    .OrderBy(b => b.TimeSlot);
+
+                foreach (var booking in takeawayConfirmed)
+                {
+                    ConfirmedBookings.Add(new ActiveTableViewModel(booking, null));
+                }
+
+                var takeawayPaid = allBookings
+                    .Where(b => b.Type == Booking.BookingType.Takeaway 
+                             && b.Status == Booking.BookingStatus.Betald)
+                    .OrderBy(b => b.TimeSlot);
+
+                foreach (var booking in takeawayPaid)
+                {
+                    PaidTables.Add(new ActiveTableViewModel(booking, null));
                 }
             }
 
@@ -292,14 +328,18 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
         /// <summary>
         /// Öppnar vy för att lägga till menyobjekt på notan
+        /// För Takeaway-bokningar skickas null istället för tableId
         /// </summary>
         [RelayCommand]
         private void AddToOrder(ActiveTableViewModel? activeTable)
         {
-            if (activeTable == null || activeTable.Table == null)
+            if (activeTable == null)
                 return;
 
-            var dialog = new OrderDialog(_dataLoaderService, activeTable.Table.TableId, _currentEmployeeId, activeTable.Booking.BookingId);
+            // För Takeaway-bokningar: skicka null istället för tableId
+            int? tableId = activeTable.Table?.TableId;
+            
+            var dialog = new OrderDialog(_dataLoaderService, tableId, _currentEmployeeId, activeTable.Booking.BookingId);
             var result = dialog.ShowDialog();
 
             if (result == true)
@@ -318,8 +358,29 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             if (activeTable == null)
                 return;
 
-            // Öppna nota-dialog för att visa kvitto
-            var receiptDialog = new ReceiptDialog(activeTable.Table, activeTable.Booking, _dataLoaderService._customerController);
+            // Hämta bokningen från databasen med alla Orders och OrderItems
+            var bookingWithOrders = _dataLoaderService._bookingController.GetBookingsByRestaurantAndDate(
+                activeTable.Booking.RestaurantId, 
+                activeTable.Booking.Date)
+                .FirstOrDefault(b => b.BookingId == activeTable.Booking.BookingId);
+
+            if (bookingWithOrders == null)
+            {
+                // Fallback till original booking om något gick fel
+                bookingWithOrders = activeTable.Booking;
+            }
+
+            // För Takeaway: skapa ett dummy Table-objekt om det saknas
+            Table tableForDialog = activeTable.Table ?? new Table 
+            { 
+                TableId = 0, 
+                TableNumber = 0,
+                NumberOfSeats = 0,
+                RestaurantId = activeTable.Booking.RestaurantId 
+            };
+
+            // Öppna nota-dialog för att visa kvitto (använd bokningen med Orders)
+            var receiptDialog = new ReceiptDialog(tableForDialog, bookingWithOrders, _dataLoaderService._customerController);
             var result = receiptDialog.ShowDialog();
 
             // Om användaren bekräftar betalningen
@@ -330,6 +391,8 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 string emailAddress = receiptDialog.EmailAddress;
                 Customer? payingCustomer = receiptDialog.FoundCustomer;
 
+                // Leveranssättet finns redan sparat i bokningen (valt vid skapandet)
+                
                 bool paymentSuccess = false;
 
                 // Hantera betalning baserat påvald metod
@@ -422,6 +485,35 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 OnPropertyChanged(nameof(HasNoPaidTables));
 
                 // Uppdatera bordskartan så att bordet blir tillgängligt
+                RefreshTableMap();
+            }
+        }
+
+        /// <summary>
+        /// Markerar att takeaway-ordern har hämtats upp (används för Betald-statusen)
+        /// </summary>
+        [RelayCommand]
+        private async Task TakeawayPickedUp(ActiveTableViewModel? activeTable)
+        {
+            if (activeTable == null || activeTable.Booking.Type != Booking.BookingType.Takeaway)
+                return;
+
+            // Uppdatera bokningsstatus till Avslutad i databasen
+            bool success = _dataLoaderService._bookingController.UpdateBookingStatus(
+                activeTable.Booking.BookingId, 
+                Booking.BookingStatus.Avslutad);
+
+            if (success)
+            {
+                // Uppdatera lokal status
+                activeTable.Booking.Status = Booking.BookingStatus.Avslutad;
+                activeTable.Refresh();
+
+                // Ta bort från betalda bord
+                PaidTables.Remove(activeTable);
+                OnPropertyChanged(nameof(HasNoPaidTables));
+
+                // Ingen bordsuppdatering behövs för takeaway (inget bord involverat)
                 RefreshTableMap();
             }
         }

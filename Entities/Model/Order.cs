@@ -10,11 +10,11 @@ namespace Entities.Model
 
         // * -> 1 (många Orders per Employee)
         public int EmployeeId { get; set; }
-        public Employee Employee { get; set; } = null!;
+        public Employee Employee { get; set; } = null!; // Navigation property laddas via Include()
 
         // * -> 1 (många Orders per Table)
-        public int TableId { get; set; }
-        public Table Table { get; set; } = null!;
+        public int? TableId { get; set; }
+        public Table? Table { get; set; } = null!;
 
         // * -> 1 (många Orders per Booking) - NY RELATION
         public int? BookingId { get; set; }

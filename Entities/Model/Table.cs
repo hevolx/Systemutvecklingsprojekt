@@ -56,21 +56,33 @@ public class Table
         // 2. PRIORITET: Aktiv bokning med Anlände-status → Gäster sitter vid bordet
         if (activeBooking?.Status == Booking.BookingStatus.Anlände)
         {
-            // Om det finns betalda orders → Visa som Betalt (väntar på att gäster ska lämna)
-            if (Orders?.Any(o => o.IsPaid) == true)
+            // Kolla endast orders för DENNA aktiva bokning
+            var hasUnpaidOrders = Orders?.Any(o => !o.IsPaid && o.BookingId == activeBooking.BookingId) == true;
+            var hasPaidOrders = Orders?.Any(o => o.IsPaid && o.BookingId == activeBooking.BookingId) == true;
+            
+            // Om det finns betalda orders för denna bokning → Visa som Betalt
+            if (hasPaidOrders)
                 return TableStatus.Betalt;
             
-            // Annars är bordet aktivt
+            // Annars är bordet aktivt (oavsett om det finns orders eller inte)
             return TableStatus.Aktivt;
         }
         
         // 3. PRIORITET: Orders (backup om bokningsstatus inte är uppdaterad)
-        // Om det finns betalda orders → Nota är klar
-        if (Orders?.Any(o => o.IsPaid) == true)
+        // Endast kolla orders för aktiva bokningar idag (ej Avslutad/Avbokad)
+        var activeBookingIds = Bookings?
+            .Where(b => b.Date == today && 
+                       b.Status != Booking.BookingStatus.Avbokad && 
+                       b.Status != Booking.BookingStatus.Avslutad)
+            .Select(b => b.BookingId)
+            .ToHashSet();
+        
+        // Om det finns betalda orders för aktiva bokningar → Nota är klar
+        if (Orders?.Any(o => o.IsPaid && activeBookingIds?.Contains(o.BookingId ?? -1) == true) == true)
             return TableStatus.Betalt;
         
-        // Om det finns obetalda orders → Gäster är aktiva
-        if (Orders?.Any(o => !o.IsPaid) == true)
+        // Om det finns obetalda orders för aktiva bokningar → Gäster är aktiva
+        if (Orders?.Any(o => !o.IsPaid && activeBookingIds?.Contains(o.BookingId ?? -1) == true) == true)
             return TableStatus.Aktivt;
         
         // 4. PRIORITET: Framtida/väntande bokning (Bokat-status)

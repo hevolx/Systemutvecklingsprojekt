@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Datalayer
 {
-
     public class RestoNationContext : DbContext
     {
         // Skapar själva tabellerna i databasen
@@ -19,22 +18,12 @@ namespace Datalayer
         public DbSet<Customer> Customers { get; set; }
         public DbSet<RestaurantMenuItem> RestaurantMenuItems { get; set; }
         public DbSet<Employee> Employees { get; set; }
-        
-
-        
-        public RestoNationContext(DbContextOptions<RestoNationContext> options)
-            : base(options)
-        {
-        }
-
-
-
 
         // Skapar en connection till databasen
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-             optionsBuilder
-                .UseSqlServer("Server=(localdb)\\mssqllocaldb;Database=RestoNationDB;Trusted_Connection=True;");
+            optionsBuilder
+               .UseSqlServer("Server=(localdb)\\mssqllocaldb;Database=RestoNationDB;Trusted_Connection=True;");
             base.OnConfiguring(optionsBuilder);
         }
 
@@ -83,15 +72,6 @@ namespace Datalayer
                 .WithMany(r => r.Customers)
                 .HasForeignKey(c => c.RestaurantId)
                 .OnDelete(DeleteBehavior.Restrict);
-
-            modelBuilder.Entity<Customer>()
-                .Property(c => c.Email)
-                .IsRequired(); 
-
-            modelBuilder.Entity<Customer>()
-                .HasIndex(c => c.Email)
-                .IsUnique();   
-
 
             // Restaurant -> Bookings
             modelBuilder.Entity<Booking>()
@@ -192,38 +172,81 @@ namespace Datalayer
 
             // ------------ Employees (TPH) ------------
             modelBuilder.Entity<Employee>().HasData(
-                new { 
-                    EmployeeId = 1, FirstName = "Sten", LastName = "Hård", PhoneNumber = "0701000001", Email = "sten.hard@restonation.se", RestaurantId = 1, EmployeeType = "VD", CanManageEmployees = false,
+                new
+                {
+                    EmployeeId = 1,
+                    FirstName = "Sten",
+                    LastName = "Hård",
+                    PhoneNumber = "0701000001",
+                    Email = "sten.hard@restonation.se",
+                    RestaurantId = 1,
+                    EmployeeType = "VD",
+                    CanManageEmployees = false,
                     PasswordSalt = Convert.FromBase64String("t+Il6zeMctlQZ89LxYwtOw=="),
                     PasswordHash = Convert.FromBase64String("PbfTTdUek4fQXhjCfufO5AV4MDalMsiOvbVnEn1FWm4=")
                 },
-                new { 
-                    EmployeeId = 2, FirstName = "Lars", LastName = "Nilsson", PhoneNumber = "0701000002", Email = "lars.nilsson@restonation.se", RestaurantId = 1, EmployeeType = "RestaurantManager", CanManageEmployees = false,
+                new
+                {
+                    EmployeeId = 2,
+                    FirstName = "Lars",
+                    LastName = "Nilsson",
+                    PhoneNumber = "0701000002",
+                    Email = "lars.nilsson@restonation.se",
+                    RestaurantId = 1,
+                    EmployeeType = "RestaurantManager",
+                    CanManageEmployees = false,
                     PasswordSalt = Convert.FromBase64String("oECpZvG2GhEL4pJDbyq3Gg=="),
                     PasswordHash = Convert.FromBase64String("GRkEvlLlolzmVRwo37ChsU7KhyhlrjUmQXhy94pFmbc=")
                 },
-                new { 
-                    EmployeeId = 3, FirstName = "Eva", LastName = "Johansson", PhoneNumber = "0701000003", Email = "eva.johansson@restonation.se", RestaurantId = 1, EmployeeType = "RestaurantManager", CanManageEmployees = false,
+                new
+                {
+                    EmployeeId = 3,
+                    FirstName = "Eva",
+                    LastName = "Johansson",
+                    PhoneNumber = "0701000003",
+                    Email = "eva.johansson@restonation.se",
+                    RestaurantId = 1,
+                    EmployeeType = "RestaurantManager",
+                    CanManageEmployees = false,
                     PasswordSalt = Convert.FromBase64String("Ipim5wnagGBvD5rMPKi/VQ=="),
                     PasswordHash = Convert.FromBase64String("ZKlmWr3YoIW2xIzfTp19d5JEnLnGvTOygYEnY8Kbn6o=")
                 },
-                new { 
-                    EmployeeId = 4, FirstName = "Oskar", LastName = "Lind", PhoneNumber = "0701000004", Email = "oskar.lind@restonation.se", RestaurantId = 1, EmployeeType = "Waiter", CanManageEmployees = false,
+                new
+                {
+                    EmployeeId = 4,
+                    FirstName = "Oskar",
+                    LastName = "Lind",
+                    PhoneNumber = "0701000004",
+                    Email = "oskar.lind@restonation.se",
+                    RestaurantId = 1,
+                    EmployeeType = "Waiter",
+                    CanManageEmployees = false,
                     PasswordSalt = Convert.FromBase64String("In0GqYwXeAuF5/dFKgR2Lg=="),
                     PasswordHash = Convert.FromBase64String("4/yVgccoXa5lDtX+6VbR+LMDSaG5jtVVEPEMdEtVmRA=")
                 },
-                new { 
-                    EmployeeId = 5, FirstName = "Maria", LastName = "Svensson", PhoneNumber = "0701000005", Email = "maria.svensson@restonation.se", RestaurantId = 1, EmployeeType = "Waiter", CanManageEmployees = false,
+                new
+                {
+                    EmployeeId = 5,
+                    FirstName = "Maria",
+                    LastName = "Svensson",
+                    PhoneNumber = "0701000005",
+                    Email = "maria.svensson@restonation.se",
+                    RestaurantId = 1,
+                    EmployeeType = "Waiter",
+                    CanManageEmployees = false,
                     PasswordSalt = Convert.FromBase64String("nRe899hbs9oecgIUxPA4GA=="),
                     PasswordHash = Convert.FromBase64String("2qSs0ILFJ37jGBKKtSGRfPYrpxv1QgLmsWFr6HIvl0k=")
                 },
-                new { 
-                    EmployeeId = 6, FirstName = "Love", LastName = "Holmgren", PhoneNumber = "0723010845", Email = "love@restonation.se", RestaurantId = 2, EmployeeType = "Admin", CanManageEmployees = true,
-                    PasswordSalt = Convert.FromBase64String("BtMtYZY4UrOidpch3dsGzQ=="),
-                    PasswordHash = Convert.FromBase64String("VnlBH58U6MK3cCp5b1d6fRNG5iQKNXbSBUgSoeKEhto="),
-                },               
-                new { 
-                    EmployeeId = 7, FirstName = "Sam", LastName = "Airey", PhoneNumber = "0723290787", Email = "sam@restonation.se", RestaurantId = 2, EmployeeType = "Waiter", CanManageEmployees = false,
+                new
+                {
+                    EmployeeId = 6,
+                    FirstName = "Love",
+                    LastName = "Holmgren",
+                    PhoneNumber = "0723010845",
+                    Email = "love@restonation.se",
+                    RestaurantId = 2,
+                    EmployeeType = "Admin",
+                    CanManageEmployees = true,
                     PasswordSalt = Convert.FromBase64String("BtMtYZY4UrOidpch3dsGzQ=="),
                     PasswordHash = Convert.FromBase64String("VnlBH58U6MK3cCp5b1d6fRNG5iQKNXbSBUgSoeKEhto="),
                 }
@@ -231,29 +254,29 @@ namespace Datalayer
 
             // ------------ Customers ------------
             modelBuilder.Entity<Customer>().HasData(
-                new
-                {
-                    CustomerId = 1,
-                    FirstName = "Drop-in",
-                    LastName = "kund",
-                    PhoneNumber = "0000000000",
-                    Email = (string?)null,
-                    LoyaltyLevel = Customer.Loyalty.None,
-                    RestaurantId = 1,  // Hemmarestaurang
-                    IsLoyaltyMember = false        // Drop-in kunder är inte medlemmar initialt
-                },
-                new
-                {
-                    CustomerId = 2,
-                    FirstName = "Karin",
-                    LastName = "Holm",
-                    PhoneNumber = "0702000002",
-                    Email = "karin.holm@example.com",
-                    LoyaltyLevel = Customer.Loyalty.Gold,
-                    RestaurantId = 2,  // Hemmarestaurang
-                    IsLoyaltyMember = true
-                }
-            );
+            new
+            {
+                CustomerId = 1,
+                FirstName = "Drop-in",
+                LastName = "kund",
+                PhoneNumber = "0000000000",
+                Email = (string?)null,
+                LoyaltyLevel = Customer.Loyalty.None,
+                RestaurantId = 1,  // Hemmarestaurang
+                IsLoyaltyMember = false        // Drop-in kunder är inte medlemmar initialt
+            },
+            new
+            {
+                CustomerId = 2,
+                FirstName = "Karin",
+                LastName = "Holm",
+                PhoneNumber = "0702000002",
+                Email = "karin.holm@example.com",
+                LoyaltyLevel = Customer.Loyalty.Gold,
+                RestaurantId = 2,  // Hemmarestaurang
+                IsLoyaltyMember = true
+            }
+        );
 
             // ------------ Tables ------------
             // OBS: Din enum heter Table.Status – inte Table.TableStatus

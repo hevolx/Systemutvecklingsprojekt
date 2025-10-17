@@ -12,12 +12,12 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 
-namespace EmployeePresentation.Views
+namespace EmployeePresentation.View.UserControls
 {
     /// <summary>
     /// Interaction logic for CustomerRegisterView.xaml
     /// </summary>
-    public partial class CustomerRegisterView : Window
+    public partial class CustomerRegisterView : UserControl
     {
         public CustomerRegisterView()
         {

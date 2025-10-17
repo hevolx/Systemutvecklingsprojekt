@@ -59,9 +59,15 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
         #region "Commands"
         [RelayCommand]
-        private void LogoutCommand()
+        private void LogOut()
         {
             _navigationService.LogOut();
+        }
+
+        [RelayCommand]
+        private void CustomerManagementView()
+        {
+            _navigationService.CustomerManagementView();
         }
         #endregion
     }

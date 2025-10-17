@@ -32,7 +32,7 @@ namespace Datalayer
         // Anropar andra konstruktorn genom "this(new SportsystemContext()"
         // och skapar en ny instans av UnitOfWork med en ny databas.
         public UnitOfWork()
-            : this(new RestoNationContext(new DbContextOptions<RestoNationContext>()))
+            : this(new RestoNationContext())
         {
         }
 

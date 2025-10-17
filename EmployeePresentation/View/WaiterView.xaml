@@ -11,33 +11,35 @@
         WindowStartupLocation="CenterScreen"
         WindowState="Maximized"
         ResizeMode="NoResize"
-        Title="{Binding WindowTitle}" Height="600" Width="1200">
+        Title="{Binding WindowTitle}" Height="700" Width="1200">
 
     
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="50px"/>
+            <RowDefinition Height="80px"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <Grid Grid.Row="0" Background="#0E2B47">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="0.2*"/>
+                <ColumnDefinition Width="0.2*"/>
                 <!-- RestoNation Logga -->
                 <ColumnDefinition Width="*"/>
                 <!-- Välkommen, Anställd -->
+                <ColumnDefinition Width="0.2*"/>
                 <ColumnDefinition Width="0.2*"/>
                 <!-- Utloggning -->
             </Grid.ColumnDefinitions>
 
             <!-- RestoNation Logga -->
-            <Ellipse Width="45" Height="45" HorizontalAlignment="Left" Margin="5,0,0,0">
+            <Ellipse Grid.Column="0" Width="75" Height="75" HorizontalAlignment="Left" Margin="5,0,0,0">
                 <Ellipse.Fill>
                     <ImageBrush ImageSource="/Images/restonation-logo.png" Stretch="UniformToFill"/>
                 </Ellipse.Fill>
             </Ellipse>
-            
+
             <!-- Välkommen meddelande och tid -->
-            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <TextBlock Text="{Binding WindowTitle}" 
                            FontSize="16" 
                            FontWeight="SemiBold"
@@ -61,17 +63,31 @@
                     </StackPanel>
                 </Border>
             </StackPanel>
-            
+
             <!-- Utloggning -->
-            <Border Grid.Column="2" Background="#133B61" Padding="5" Width="100px" Height="40" Margin="0, 0, 10, 0" CornerRadius="10" HorizontalAlignment="Right">
-                <Button Cursor="Hand" Name="LogoutButton" Command="{Binding LogoutCommand}">
+            <Border Grid.Column="4" Background="#133B61" Padding="5" Width="120px" Height="60" Margin="0,0,10,0" CornerRadius="10" HorizontalAlignment="Right">
+                <Button Cursor="Hand" Name="LogoutButton" Command="{Binding LogOutCommand}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <Image Grid.Column="0" Source="/Images/logout-white.png" Width="25" Height="25" Margin="5" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Column="1" Text="Logout" Foreground="White" VerticalAlignment="Top" Margin="0,5,5,5"/>
+                        <TextBlock Grid.Column="1" Text="Logout" Foreground="White" VerticalAlignment="Center" Margin="0,5,5,5"/>
+                    </Grid>
+                </Button>
+            </Border>
+
+            <!-- Utloggning -->
+            <Border Grid.Column="3" Background="#133B61" Padding="5" Width="120px" Height="60" Margin="0,0,10,0" CornerRadius="10" HorizontalAlignment="Right">
+                <Button Cursor="Hand" Name="CustomerManagement" Command="{Binding CustomerManagementViewCommand}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Image Grid.Column="0" Source="/Images/kundregister-white.png" Width="25" Height="25" Margin="5" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="Kundregister" Foreground="White" VerticalAlignment="Center" Margin="0,5,5,5"/>
                     </Grid>
                 </Button>
             </Border>

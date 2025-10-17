@@ -28,7 +28,7 @@ namespace EmployeePresentation.Services
             _employeeController = ControllerLoaderService._employeeController;
             _regionController = ControllerLoaderService._regionController;
             _restaurantController = ControllerLoaderService._restaurantController;
-            _menuItemController = new MenuItemController();
+            _menuItemController = ControllerLoaderService._menuItemController;
             _tableController = ControllerLoaderService._tableController;
             _bookingController = ControllerLoaderService._bookingController;
             _customerController = ControllerLoaderService._customerController;
@@ -61,6 +61,15 @@ namespace EmployeePresentation.Services
         public IEnumerable<Customer> GetAllCustomers()
         {
             return _employeeController.GetAllCustomers();
+        }
+
+        /// <summary>
+        /// Hämtar endast kunder som är lojalitetsmedlemmar (LoyaltyLevel != None)
+        /// Används för att visa kunder i kundregistret (GDPR-kompatibel)
+        /// </summary>
+        public IEnumerable<Customer> GetCustomersWithLoyaltyLevel()
+        {
+            return _customerController.GetCustomersWithLoyaltyLevel();
         }
 
         public void DeleteCustomer(int customerId)

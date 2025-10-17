@@ -12,6 +12,7 @@ namespace EmployeePresentation.Services
         internal static readonly EmployeeController _employeeController;
         internal static readonly RegionController _regionController;
         internal static readonly RestaurantController _restaurantController;
+        internal static readonly MenuItemController _menuItemController;
         internal static readonly TableController _tableController;
         internal static readonly BookingController _bookingController;
         internal static readonly CustomerController _customerController;
@@ -27,6 +28,7 @@ namespace EmployeePresentation.Services
             _bookingController = new BookingController();
             _customerController = new CustomerController();
             _orderController = new OrderController();
+            _menuItemController = new MenuItemController();
         }
     }
 }

@@ -34,10 +34,11 @@ namespace Businesslayer.Controller
 
         /// <summary>
         /// Hämtar en kund baserat på ID (READ)
+        /// Inkluderar Restaurant och Region för dynamisk uppdatering
         /// </summary>
         public Customer? GetCustomer(int customerId)
         {
-            return _unitOfWork.Customers.Get(customerId);
+            return _unitOfWork.Customers.GetCustomerWithRestaurantAndRegion(customerId);
         }
 
         /// <summary>
@@ -50,11 +51,11 @@ namespace Businesslayer.Controller
         }
 
         /// <summary>
-        /// Hämtar alla kunder
+        /// Hämtar alla kunder med Restaurant och Region-information
         /// </summary>
         public IEnumerable<Customer> GetAllCustomers()
         {
-            return _unitOfWork.Customers.GetAll();
+            return _unitOfWork.Customers.GetAllCustomersWithRestaurantAndRegion();
         }
 
         /// <summary>
@@ -67,38 +68,29 @@ namespace Businesslayer.Controller
 
         /// <summary>
         /// Söker efter kund baserat på telefonnummer
+        /// Inkluderar Restaurant och Region
         /// </summary>
         public Customer? FindCustomerByPhoneNumber(string phoneNumber)
         {
-            IEnumerable<Customer> customers = _unitOfWork.Customers.Find(c => c.PhoneNumber == phoneNumber);
-            
-            // Returnera första kunden eller null
-            foreach (Customer customer in customers)
-            {
-                return customer;
-            }
-            
-            return null;
+            return _unitOfWork.Customers.FindCustomerByPhoneNumberWithRestaurantAndRegion(phoneNumber);
         }
 
         /// <summary>
         /// Söker efter kund baserat på e-postadress
+        /// Inkluderar Restaurant och Region
         /// </summary>
         public Customer? FindCustomerByEmail(string email)
         {
-            if (string.IsNullOrWhiteSpace(email))
-                return null;
+            return _unitOfWork.Customers.FindCustomerByEmailWithRestaurantAndRegion(email);
+        }
 
-            IEnumerable<Customer> customers = _unitOfWork.Customers.Find(c => 
-                c.Email != null && c.Email.ToLower() == email.ToLower());
-            
-            // Returnera första kunden eller null
-            foreach (Customer customer in customers)
-            {
-                return customer;
-            }
-            
-            return null;
+        /// <summary>
+        /// Söker efter kunder baserat på telefonnummer eller e-postadress
+        /// Inkluderar Restaurant och Region för alla resultat
+        /// </summary>
+        public IEnumerable<Customer> SearchCustomers(string searchTerm)
+        {
+            return _unitOfWork.Customers.SearchCustomersWithRestaurantAndRegion(searchTerm);
         }
 
         /// <summary>
@@ -156,31 +148,27 @@ namespace Businesslayer.Controller
         }
 
         /// <summary>
-        /// Uppdaterar kundens e-postadress och aktiverar lojalitetsmedlemskap
-        /// </summary>
-        public bool UpdateCustomerEmail(int customerId, string email)
-        {
-            var customer = _unitOfWork.Customers.Get(customerId);
-            if (customer == null)
-                return false;
-
-            customer.Email = email;
-            customer.IsLoyaltyMember = true;
-
-            _unitOfWork.Save();
-            return true;
-        }
-      
-        /// <summary>
         /// Uppdaterar en befintlig kund (UPDATE)
         /// </summary>
         public void UpdateCustomer(Customer? customer)
         {
-            if (customer == null)
-                return;
-
             _unitOfWork.Customers.Update(customer);
             _unitOfWork.Save();
+        }
+
+        public void RemoveCustomer(Customer? selectedCustomer)
+        {
+            _unitOfWork.Customers.Update(selectedCustomer);
+            _unitOfWork.Save();
+        }
+
+        /// <summary>
+        /// Hämtar endast kunder som är lojalitetsmedlemmar (LoyaltyLevel != None)
+        /// Följer GDPR genom att endast visa kunder som aktivt valt att gå med i lojalitetsprogrammet
+        /// </summary>
+        public IEnumerable<Customer> GetCustomersWithLoyaltyLevel()
+        {
+            return _unitOfWork.Customers.GetCustomersWithLoyaltyLevel();
         }
     }
 }

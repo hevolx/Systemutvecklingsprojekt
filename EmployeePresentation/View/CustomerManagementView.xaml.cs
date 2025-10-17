@@ -1,9 +1,10 @@
-﻿using System.Windows.Controls;
-using EmployeePresentation.ViewModel;
+﻿using System.Windows;
+using System.Windows.Controls;
+using EmployeePresentation.ViewModel.WaiterViewModels;
 
-namespace EmployeePresentation.Views
+namespace EmployeePresentation.View
 {
-    public partial class CustomerManagementView : UserControl
+    public partial class CustomerManagementView : Window
     {
         public CustomerManagementView()
         {

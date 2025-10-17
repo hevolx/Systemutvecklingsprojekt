@@ -8,12 +8,28 @@ namespace EmployeePresentation.Converter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            return (bool)value ? Visibility.Visible : Visibility.Collapsed;
+            bool boolValue = (bool)value;
+            
+            // Om parameter är "Inverted", invertera resultatet
+            if (parameter is string parameterString && parameterString == "Inverted")
+            {
+                boolValue = !boolValue;
+            }
+            
+            return boolValue ? Visibility.Visible : Visibility.Collapsed;
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            return (Visibility)value == Visibility.Visible;
+            bool result = (Visibility)value == Visibility.Visible;
+            
+            // Om parameter är "Inverted", invertera resultatet
+            if (parameter is string parameterString && parameterString == "Inverted")
+            {
+                result = !result;
+            }
+            
+            return result;
         }
     }
 }

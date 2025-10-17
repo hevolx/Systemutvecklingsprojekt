@@ -18,7 +18,17 @@ namespace Entities.Model
 
         public int Quantity { get; set; }
 
-        [NotMapped] public decimal TotalExVat => MenuItem.Price * Quantity;
-        [NotMapped] public decimal TotalIncVat => (MenuItem.Price + MenuItem.VAT) * Quantity;
+        /// <summary>
+        /// Totalpris exklusive moms (beräknas från Price som inkluderar moms)
+        /// </summary>
+        [NotMapped] 
+        public decimal TotalExVat => (MenuItem.Price / (1 + (MenuItem.VAT / 100m))) * Quantity;
+
+        /// <summary>
+        /// Totalpris inklusive moms
+        /// Eftersom Price redan inkluderar moms, multiplicerar vi bara med Quantity
+        /// </summary>
+        [NotMapped] 
+        public decimal TotalIncVat => MenuItem.Price * Quantity;
     }
 }

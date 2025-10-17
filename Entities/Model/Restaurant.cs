@@ -17,7 +17,7 @@ namespace Entities.Model
         public ICollection<Table> Tables { get; set; } = new List<Table>();
         public ICollection<Booking> Bookings { get; set; } = new List<Booking>();
         public ICollection<Customer> Customers { get; set; } = new List<Customer>();
-        public required ICollection<RestaurantMenuItem> RestaurantMenuItems { get; set; }
+        public ICollection<RestaurantMenuItem> RestaurantMenuItems { get; set; } = new List<RestaurantMenuItem>();
 
     }
 }

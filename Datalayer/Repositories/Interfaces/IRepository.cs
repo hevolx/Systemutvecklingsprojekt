@@ -30,5 +30,7 @@ namespace Datalayer.Repositories.Interfaces
 
         // Används om man vill ta bort en lista med entiteter
         void RemoveRange(IEnumerable<TEntity> entities);
+
+        //void Update(TEntity entity);
     }
 }

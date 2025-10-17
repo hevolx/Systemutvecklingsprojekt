@@ -222,6 +222,14 @@ namespace EmployeePresentation.ViewModel
                 _messageService.ShowErrorMessage("Fel anställningsnummer eller lösenord.");
                 return;
             }
+            // Uppdatera den inloggade användarens restaurangkontext med den valda restaurangen
+            authenticatedEmployee.RestaurantId = SelectedRestaurant.RestaurantId;
+            authenticatedEmployee.Restaurant = SelectedRestaurant;
+
+            // Uppdatera den inloggade användarens restaurangkontext med den valda restaurangen
+            authenticatedEmployee.RestaurantId = SelectedRestaurant.RestaurantId;
+            authenticatedEmployee.Restaurant = SelectedRestaurant;
+
 
             SessionManagerService.Instance.CurrentUser = authenticatedEmployee;
             _messageService.ShowSuccessMessage($"Inloggad som {authenticatedEmployee.FirstName} {authenticatedEmployee.LastName}");
@@ -238,9 +246,6 @@ namespace EmployeePresentation.ViewModel
                     break;
                 case RestaurantManager:
                     _navigationService.NavigateToRestaurantManagerView();
-                    break;
-                case VD:
-                    _navigationService.NavigateToVDView();
                     break;
                 case Admin:
                     _navigationService.NavigateToAdminView();

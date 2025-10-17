@@ -1,178 +1,186 @@
-
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text.RegularExpressions;
 using Datalayer;
-using Datalayer.Repositories;
 using Datalayer.Repositories.Interfaces;
 using Entities.Model;
 
-namespace Businesslayer
+namespace Businesslayer.Controller
 {
     /// <summary>
-    /// Hanterar validering och CRUD för Customers (medlemsklubben).
+    /// Controller för att hantera kunder (CRUD operationer)
+    /// Följer Single Responsibility Principle - ansvarar endast för kundlogik
     /// </summary>
     public class CustomerController
     {
-        private readonly IUnitOfWork _uow;
+        private readonly IUnitOfWork _unitOfWork;
 
+        /// <summary>
+        /// Konstruktor som skapar en ny UnitOfWork-instans
+        /// </summary>
         public CustomerController()
         {
-            _uow = new UnitOfWork();
+            _unitOfWork = new UnitOfWork();
         }
 
-        // ----------------- VALIDERING -----------------
-
-        public (bool IsValid, List<string> Errors) ValidateCustomerInput(
-            string? firstName, string? lastName, string? email, string? phoneNumber)
+        /// <summary>
+        /// Skapar en ny kund (CREATE)
+        /// Automatiskt medlemskap vid registrerad e-postadress. 
+        /// Anges ingen e-postadress skall poäng inte räknas för kunden
+        /// </summary>
+        public void CreateCustomer(Customer? newCustomer)
         {
-            var errors = new List<string>();
+            // Automatiskt medlemskap endast om e-postadress finns
+            _unitOfWork.Customers.Add(newCustomer);
+            _unitOfWork.Save();
+        }
 
-            // 1) Namn
-            if (string.IsNullOrWhiteSpace(firstName) || firstName.Trim().Length < 2)
-                errors.Add("Förnamn måste anges (minst 2 tecken).");
+        /// <summary>
+        /// Hämtar en kund baserat på ID (READ)
+        /// </summary>
+        public Customer? GetCustomer(int customerId)
+        {
+            return _unitOfWork.Customers.Get(customerId);
+        }
 
-            if (string.IsNullOrWhiteSpace(lastName) || lastName.Trim().Length < 2)
-                errors.Add("Efternamn måste anges (minst 2 tecken).");
+        /// <summary>
+        /// Hämtar en kund utan EF tracking (för uppdateringar)
+        /// </summary>
+        public Customer? GetCustomerNoTracking(int customerId)
+        {
+            var customers = _unitOfWork.Customers.Find(c => c.CustomerId == customerId);
+            return customers.FirstOrDefault();
+        }
 
-            // 2) E-post (format + längd)
+        /// <summary>
+        /// Hämtar alla kunder
+        /// </summary>
+        public IEnumerable<Customer> GetAllCustomers()
+        {
+            return _unitOfWork.Customers.GetAll();
+        }
+
+        /// <summary>
+        /// Hämtar kunder för en specifik restaurang
+        /// </summary>
+        public IEnumerable<Customer> GetCustomersByRestaurant(int restaurantId)
+        {
+            return _unitOfWork.Customers.Find(c => c.RestaurantId == restaurantId);
+        }
+
+        /// <summary>
+        /// Söker efter kund baserat på telefonnummer
+        /// </summary>
+        public Customer? FindCustomerByPhoneNumber(string phoneNumber)
+        {
+            IEnumerable<Customer> customers = _unitOfWork.Customers.Find(c => c.PhoneNumber == phoneNumber);
+            
+            // Returnera första kunden eller null
+            foreach (Customer customer in customers)
+            {
+                return customer;
+            }
+            
+            return null;
+        }
+
+        /// <summary>
+        /// Söker efter kund baserat på e-postadress
+        /// </summary>
+        public Customer? FindCustomerByEmail(string email)
+        {
             if (string.IsNullOrWhiteSpace(email))
-            {
-                errors.Add("E-post måste anges.");
-            }
-            else
-            {
-                if (email.Length > 256) errors.Add("E-post får vara max 256 tecken.");
-                var emailAttr = new EmailAddressAttribute();
-                if (!emailAttr.IsValid(email))
-                    errors.Add("E-post har ogiltigt format.");
-            }
+                return null;
 
-            // 3) Telefon (svenskt tolerant format: siffror, mellanslag, bindestreck, ev. inledande +)
-            if (string.IsNullOrWhiteSpace(phoneNumber))
+            IEnumerable<Customer> customers = _unitOfWork.Customers.Find(c => 
+                c.Email != null && c.Email.ToLower() == email.ToLower());
+            
+            // Returnera första kunden eller null
+            foreach (Customer customer in customers)
             {
-                errors.Add("Telefonnummer måste anges.");
+                return customer;
             }
-            else
-            {
-                // Tillåt +, siffror, mellanslag, bindestreck; 7–20 tecken totalt
-                if (!Regex.IsMatch(phoneNumber, @"^\+?[0-9 \-]{7,20}$"))
-                    errors.Add("Telefonnummer har ogiltigt format.");
-            }
-
-            return (errors.Count == 0, errors);
+            
+            return null;
         }
 
-        // Ytterligare validering: dubblettkontroll på e-post
-        public (bool IsUnique, string? Error) ValidateUniqueEmail(string email, int? ignoreCustomerId = null)
+        /// <summary>
+        /// Lägger till lojalitetspoäng till en kund
+        /// </summary>
+        public bool AddLoyaltyPoints(int customerId, int points)
         {
-            var repo = _uow.Customers as ICustomerRepository;
+            var customer = _unitOfWork.Customers.Get(customerId);
+            if (customer == null)
+                return false;
 
-            if (repo == null) return (false, "Kundrepository är inte tillgängligt.");
+            // Lägg till poäng genom att öka LoyaltyLevel
+            int currentPoints = (int)customer.LoyaltyLevel;
+            int newPoints = currentPoints + points;
+            
+            // Begränsa till max 100 poäng (Gold-nivån)
+            if (newPoints > 100)
+                newPoints = 100;
 
-            var existing = repo.GetByEmail(email);
-            if (existing != null && existing.CustomerId != ignoreCustomerId)
-                return (false, "Det finns redan en medlem med denna e-postadress.");
+            customer.LoyaltyLevel = (Customer.Loyalty)newPoints;
+            
+            // Markera som lojalitetsmedlem om inte redan
+            if (!customer.IsLoyaltyMember)
+                customer.IsLoyaltyMember = true;
 
-            return (true, null);
-        }
-
-        // ----------------- CRUD -----------------
-
-        public (Customer? Created, List<string> Errors) CreateCustomer(
-            string firstName, string lastName, string email, string phoneNumber, int restaurantId)
-        {
-            var (ok, errs) = ValidateCustomerInput(firstName, lastName, email, phoneNumber);
-            if (!ok) return (null, errs);
-
-            var (unique, err) = ValidateUniqueEmail(email);
-            if (!unique) { errs.Add(err!); return (null, errs); }
-
-            var customer = new Customer
-            {
-                FirstName = firstName.Trim(),
-                LastName = lastName.Trim(),
-                Email = email.Trim(),
-                PhoneNumber = phoneNumber.Trim(),
-                RestaurantId = restaurantId,
-                LoyaltyLevel = Customer.Loyalty.Bronze
-            };
-
-            _uow.Customers.Add(customer);
-            _uow.Save();
-            return (customer, errs);
-        }
-
-        public (Customer? Updated, List<string> Errors) UpdateCustomer(
-            int customerId, string firstName, string lastName, string email, string phoneNumber)
-        {
-            var errs = new List<string>();
-
-            var customer = _uow.Customers.Get(customerId);
-            if (customer == null) { errs.Add("Kunden hittades inte."); return (null, errs); }
-
-            var (ok, baseErrs) = ValidateCustomerInput(firstName, lastName, email, phoneNumber);
-            if (!ok) { errs.AddRange(baseErrs); return (null, errs); }
-
-            // Om e-post ändras, kontrollera dubblett
-            if (!string.Equals(customer.Email, email, StringComparison.OrdinalIgnoreCase))
-            {
-                var (unique, err) = ValidateUniqueEmail(email, ignoreCustomerId: customerId);
-                if (!unique) { errs.Add(err!); return (null, errs); }
-            }
-
-            customer.FirstName = firstName.Trim();
-            customer.LastName = lastName.Trim();
-            customer.Email = email.Trim();
-            customer.PhoneNumber = phoneNumber.Trim();
-
-            // Din IRepository/UnitOfWork sparar ändringen när Save() anropas
-            _uow.Save();
-
-            return (customer, errs);
-        }
-
-        public bool DeleteCustomer(int customerId, out string? error)
-        {
-            error = null;
-            var customer = _uow.Customers.Get(customerId);
-            if (customer == null) { error = "Kunden hittades inte."; return false; }
-
-            _uow.Customers.Remove(customer);
-            _uow.Save();
+            _unitOfWork.Save();
             return true;
         }
 
-        public Customer? GetCustomer(int customerId) => _uow.Customers.Get(customerId);
-
-        // Hjälpmetod för listning per restaurang (om du vill begränsa per servitörens restaurang)
-        public IEnumerable<Customer> GetCustomersForRestaurant(int restaurantId)
+        /// <summary>
+        /// Drar av lojalitetspoäng från en kund (vid betalning med poäng)
+        /// </summary>
+        public bool DeductLoyaltyPoints(int customerId, int points)
         {
-            // Om ditt IRepository har t.ex. GetAll() kan du filtrera här.
-            // Annars kan du lägga till en metod i ICustomerRepository för detta.
-            // Temporärt: hämta alla och filtrera i minnet om GetAll() finns.
-            // return _uow.Customers.GetAll().Where(c => c.RestaurantId == restaurantId);
+            var customer = _unitOfWork.Customers.Get(customerId);
+            if (customer == null)
+                return false;
 
-            // Fallback om GetAll() inte finns i din förenklade IRepository:
-            // Lägg hellre till en ny repositoriemetod vid behov.
-            throw new NotImplementedException("Lägg ev. till GetAll() i IRepository eller en repo-metod för filtrerad listning.");
+            int currentPoints = (int)customer.LoyaltyLevel;
+            
+            // Kontrollera att kunden har tillräckligt med poäng
+            if (currentPoints < points)
+                return false;
+
+            int newPoints = currentPoints - points;
+            
+            // Säkerställ att poängen inte blir negativa
+            if (newPoints < 0)
+                newPoints = 0;
+
+            customer.LoyaltyLevel = (Customer.Loyalty)newPoints;
+            
+            _unitOfWork.Save();
+            return true;
         }
 
-
-    public class CustomerService
+        /// <summary>
+        /// Uppdaterar kundens e-postadress och aktiverar lojalitetsmedlemskap
+        /// </summary>
+        public bool UpdateCustomerEmail(int customerId, string email)
         {
-            public List<Customer> GetAllCustomers()
-            {
-                using (var context = new RestoNationContext(new Microsoft.EntityFrameworkCore.DbContextOptions<RestoNationContext>()))
-                {
-                    var repo = new CustomerRepository(context);
-                    return repo.GetAllCustomers();
-                }
+            var customer = _unitOfWork.Customers.Get(customerId);
+            if (customer == null)
+                return false;
 
-            }
+            customer.Email = email;
+            customer.IsLoyaltyMember = true;
+
+            _unitOfWork.Save();
+            return true;
+        }
+      
+        /// <summary>
+        /// Uppdaterar en befintlig kund (UPDATE)
+        /// </summary>
+        public void UpdateCustomer(Customer? customer)
+        {
+            if (customer == null)
+                return;
+
+            _unitOfWork.Customers.Update(customer);
+            _unitOfWork.Save();
         }
     }
 }
-

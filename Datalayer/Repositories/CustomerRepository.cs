@@ -36,7 +36,10 @@ namespace Datalayer.Repositories
             return _context.Customers.ToList();
         }
 
-
+        public void Update(Customer customer)
+        {
+            Context.Customers.Update(customer);
+        }
     }
 }
 

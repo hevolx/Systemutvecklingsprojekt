@@ -9,5 +9,14 @@ namespace Datalayer.Repositories.Interfaces
 {
     public interface IMenuItemRepository : IRepository<MenuItem>
     {
+        /// <summary>
+        /// Hämtar alla aktiva (ej borttagna) menyrätter
+        /// </summary>
+        IEnumerable<MenuItem> GetActiveMenuItems();
+        
+        /// <summary>
+        /// Soft delete - markerar MenuItem som borttagen
+        /// </summary>
+        void SoftDelete(MenuItem menuItem);
     }
 }

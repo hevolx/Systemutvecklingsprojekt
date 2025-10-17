@@ -10,16 +10,17 @@ using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
 using System.Windows.Shapes;
 
-namespace EmployeePresentation.View
+namespace EmployeePresentation.View.UserControls
 {
     /// <summary>
-    /// Interaction logic for WaiterMenuView.xaml
+    /// Interaction logic for BookingCardMinimalView.xaml
     /// </summary>
-    public partial class VDView : Window
+    public partial class BookingCardMinimalView : UserControl
     {
-        public VDView()
+        public BookingCardMinimalView()
         {
             InitializeComponent();
         }

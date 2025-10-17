@@ -3,19 +3,251 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:viewmodels="clr-namespace:EmployeePresentation.ViewModel"
-        xmlns:converters="clr-namespace:EmployeePresentation.Converter"
-        xmlns:local="clr-namespace:EmployeePresentation.View"
+        xmlns:viewmodels="clr-namespace:EmployeePresentation.ViewModel.AdminViewModels"
+        xmlns:conv="clr-namespace:EmployeePresentation.Converter"
         mc:Ignorable="d"
-        Title="{Binding WindowTitle}" Height="450" Width="800">
+        Title="{Binding WindowTitle}" Height="520" Width="900"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        ResizeMode="NoResize">
     <Window.DataContext>
         <viewmodels:AdminViewModel/>
     </Window.DataContext>
 
+    <!-- Converters -->
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </Window.Resources>
 
+    
+
+    <!-- Layout: menu | content | logout -->
     <Grid>
-        <Border Grid.Column="1" Background="#1c2227" Padding="5" Width="120" Height="60" Margin="5" CornerRadius="10" HorizontalAlignment="Left">
-            <Button Cursor="Hand" Name="LogoutButton" Command="{Binding LogoutCommand}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="220"/>
+            <!-- Menu -->
+            <ColumnDefinition/>
+            <!-- Content -->
+            <ColumnDefinition Width="200"/>
+            <!-- Logout -->
+        </Grid.ColumnDefinitions>
+
+        <!-- LEFT: persistent menu -->
+        <Border Grid.Column="0" Margin="12" Padding="12" CornerRadius="8" Background="#0F000000">
+            <StackPanel>
+                <TextBlock Text="Åtgärder" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <Button Content="Lägg till servitör"
+                        Height="36" Margin="0,0,0,8"
+                        Command="{Binding ShowAddCommand}"/>
+                <Button Content="Visa servitörer"
+                        Height="36"
+                        Command="{Binding ShowListCommand}"/>
+                <Button Content="Hantera kunder"
+                        Height="36" Margin="0,8,0,0"
+                        Command="{Binding ShowCustomerMenuCommand}"/>
+                <Button Content="Hantera lokala menyer"
+                        Height="36" Margin="0,8,0,0"
+                        Command="{Binding NavigateToMenuItemViewCommand}"/>
+
+            </StackPanel>
+        </Border>
+
+        <!-- MIDDLE: content area -->
+        <Grid Grid.Column="1" Margin="20">
+
+            <!-- Placeholder when nothing selected -->
+            <Grid>
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Visible"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsAddVisible}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsListVisible}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <TextBlock Text="Välj en åtgärd i menyn"
+                           Opacity="0.6"
+                           FontSize="16"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"/>
+            </Grid>
+
+            <!-- ADD WAITER -->
+            <Grid Visibility="{Binding IsAddVisible, Converter={StaticResource BoolToVis}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="140"/>
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Förnamn:"  Margin="0,0,10,8" VerticalAlignment="Center"/>
+                <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding NewWaiterFirstName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Efternamn:" Margin="0,0,10,8" VerticalAlignment="Center"/>
+                <TextBox   Grid.Row="1" Grid.Column="1" Text="{Binding NewWaiterLastName,  UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="E-post:"   Margin="0,0,10,8" VerticalAlignment="Center"/>
+                <TextBox   Grid.Row="2" Grid.Column="1" Text="{Binding NewWaiterEmail,     UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="Telefon:"  Margin="0,0,10,8" VerticalAlignment="Center"/>
+                <TextBox   Grid.Row="3" Grid.Column="1" Text="{Binding NewWaiterPhone,     UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="Restaurang-Id:" Margin="0,0,10,8" VerticalAlignment="Center"/>
+                <TextBox   Grid.Row="4" Grid.Column="1" Text="{Binding NewWaiterRestaurantId, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+                <TextBlock   Grid.Row="5" Grid.Column="0" Text="Lösenord:" Margin="0,0,10,8" VerticalAlignment="Center"/>
+                <PasswordBox Grid.Row="5" Grid.Column="1" x:Name="PwdBox" Margin="0,0,0,8"/>
+
+                <Button Grid.Row="6" Grid.ColumnSpan="2"
+                        Content="Spara"
+                        Width="160" Height="34" HorizontalAlignment="Left"
+                        Command="{Binding AddWaiterCommand}"
+                        CommandParameter="{Binding ElementName=PwdBox}"/>
+            </Grid>
+
+            <!-- LIST / LOAD & DELETE WAITER -->
+            <Grid Visibility="{Binding IsListVisible, Converter={StaticResource BoolToVis}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition />
+                </Grid.RowDefinitions>
+
+                <!-- Buttons row -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                    <Button Content="Ladda alla"
+                            Width="160" Height="34"
+                            Command="{Binding LoadWaitersCommand}"/>
+                    <Button Content="Ta bort markerad"
+                            Width="160" Height="34" Margin="8,0,0,0"
+                            Command="{Binding DeleteWaiterCommand}"
+                            CommandParameter="{Binding SelectedWaiter}"/>
+                    <Button Content="Redigera markerad"
+                            Command="{Binding EditWaiterCommand}"
+                            Width="160" Height="34" Margin="8,0,0,0"/>
+                            
+                            
+
+                </StackPanel>
+
+                <!-- DataGrid -->
+                <DataGrid Grid.Row="1"
+                          ItemsSource="{Binding Waiters}"
+                          SelectedItem="{Binding SelectedWaiter, Mode=TwoWay}"
+                          SelectionMode="Single"
+                          SelectionUnit="FullRow"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="ID"           Binding="{Binding EmployeeId}" Width="60"/>
+                        <DataGridTextColumn Header="Förnamn"      Binding="{Binding FirstName}"  Width="*"/>
+                        <DataGridTextColumn Header="Efternamn"    Binding="{Binding LastName}"   Width="*"/>
+                        <DataGridTextColumn Header="E-post"       Binding="{Binding Email}"      Width="2*"/>
+                        <DataGridTextColumn Header="Telefon"      Binding="{Binding PhoneNumber}" Width="*"/>
+                        <DataGridTextColumn Header="RestaurangId" Binding="{Binding RestaurantId}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+            <!-- ✅ NEW: EDIT WAITER SECTION -->
+            <Grid Visibility="{Binding IsEditVisible, Converter={StaticResource BoolToVis}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="140"/>
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Förnamn:" Margin="0,0,10,8" VerticalAlignment="Center"/>
+                <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding EditableWaiter.FirstName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+                <TextBlock Grid.Row="1" Grid.Column="0" Text="Efternamn:" Margin="0,0,10,8" VerticalAlignment="Center"/>
+                <TextBox   Grid.Row="1" Grid.Column="1" Text="{Binding EditableWaiter.LastName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="E-post:" Margin="0,0,10,8" VerticalAlignment="Center"/>
+                <TextBox   Grid.Row="2" Grid.Column="1" Text="{Binding EditableWaiter.Email, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+                <TextBlock Grid.Row="3" Grid.Column="0" Text="Telefon:" Margin="0,0,10,8" VerticalAlignment="Center"/>
+                <TextBox   Grid.Row="3" Grid.Column="1" Text="{Binding EditableWaiter.PhoneNumber, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="Restaurang-Id:" Margin="0,0,10,8" VerticalAlignment="Center"/>
+                <TextBox   Grid.Row="4" Grid.Column="1" Text="{Binding EditableWaiter.RestaurantId, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+
+                <StackPanel Grid.Row="5" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,10,0,0">
+                    <Button Content="Spara"
+                            Width="120"
+                            Margin="0,0,10,0"
+                            Command="{Binding SaveEditedWaiterCommand}"/>
+                    <Button Content="Avbryt"
+                            Width="120"
+                            Command="{Binding CancelEditCommand}"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- LIST / DELETE CUSTOMER -->
+            <Grid Visibility="{Binding IsCustomerMenuVisible, Converter={StaticResource BoolToVis}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition />
+                </Grid.RowDefinitions>
+
+                <!-- Buttons row -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                    <Button Content="Visa alla kunder"
+                Width="160" Height="34"
+                Command="{Binding LoadCustomersCommand}"/>
+                    <Button Content="Ta bort markerad"
+                Width="160" Height="34" Margin="8,0,0,0"
+                Command="{Binding DeleteCustomerCommand}"
+                CommandParameter="{Binding SelectedCustomer}"/>
+                </StackPanel>
+
+                <!-- DataGrid -->
+                <DataGrid Grid.Row="1"
+              ItemsSource="{Binding Customers}"
+              SelectedItem="{Binding SelectedCustomer, Mode=TwoWay}"
+              SelectionMode="Single"
+              SelectionUnit="FullRow"
+              AutoGenerateColumns="False"
+              CanUserAddRows="False"
+              IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="ID"         Binding="{Binding CustomerId}" Width="60"/>
+                        <DataGridTextColumn Header="Förnamn"    Binding="{Binding FirstName}"  Width="*"/>
+                        <DataGridTextColumn Header="Efternamn"  Binding="{Binding LastName}"   Width="*"/>
+                        <DataGridTextColumn Header="E-post"     Binding="{Binding Email}"      Width="2*"/>
+                        <DataGridTextColumn Header="Telefon"    Binding="{Binding PhoneNumber}" Width="*"/>
+                        <DataGridTextColumn Header="Lojalitetsnivå" Binding="{Binding Loyalty}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+
+
+        </Grid>
+
+        <!-- RIGHT: logout -->
+        <Border Grid.Column="2" Background="#1c2227" Padding="5" Width="180" Height="80"
+                Margin="10" CornerRadius="10" HorizontalAlignment="Left" VerticalAlignment="Top">
+            <Button Cursor="Hand" Command="{Binding LogoutCommand}"
+                    Background="Transparent" BorderThickness="0">
                 <StackPanel>
                     <Image Source="/Images/logout-white.png" Width="24" Height="24" HorizontalAlignment="Center"/>
                     <TextBlock Text="Logout" Foreground="White" HorizontalAlignment="Center" Margin="0,5,0,0"/>
@@ -24,3 +256,12 @@
         </Border>
     </Grid>
 </Window>
+
+
+
+
+
+
+
+
+

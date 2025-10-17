@@ -1,4 +1,6 @@
-﻿namespace EmployeePresentation.Services
+﻿using System.Windows;
+
+namespace EmployeePresentation.Services
 {
     public interface INavigationService
     {
@@ -7,7 +9,7 @@
         void NavigateToAdminView();
         void NavigateToWaiterView();
         void NavigateToRestaurantManagerView();
-        void NavigateToVDView();
+        void NavigateToMenuItemView();
         void LogOut();
     }
 }

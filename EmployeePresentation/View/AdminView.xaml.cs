@@ -22,6 +22,7 @@ namespace EmployeePresentation.View
         public AdminView()
         {
             InitializeComponent();
+            
         }
     }
 }

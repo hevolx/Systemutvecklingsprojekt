@@ -107,6 +107,13 @@ namespace Datalayer
                 .HasForeignKey(b => b.CustomerId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // Table -> Bookings (nya relationen)
+            modelBuilder.Entity<Booking>()
+                .HasOne(b => b.Table)
+                .WithMany(t => t.Bookings)
+                .HasForeignKey(b => b.TableId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             // Restaurant -> Tables
             modelBuilder.Entity<Table>()
                 .HasOne(t => t.Restaurant)
@@ -114,11 +121,12 @@ namespace Datalayer
                 .HasForeignKey(t => t.RestaurantId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Table -> Orders
+            // Table -> Orders (TableId kan vara null för Takeaway)
             modelBuilder.Entity<Order>()
                 .HasOne(o => o.Table)
                 .WithMany(t => t.Orders)
                 .HasForeignKey(o => o.TableId)
+                .IsRequired(false) // Tillåt null för Takeaway-bokningar
                 .OnDelete(DeleteBehavior.Restrict);
 
             // Employee -> Orders
@@ -158,8 +166,15 @@ namespace Datalayer
             // Logging -> Employee (informativ koppling)
             modelBuilder.Entity<Logging>()
                 .HasOne(l => l.Employee)
-                .WithMany(e => e.Loggings)
+                .WithMany()
                 .HasForeignKey(l => l.EmployeeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Employee -> Bookings (bokningar skapade av anställd)
+            modelBuilder.Entity<Booking>()
+                .HasOne(b => b.Employee)
+                .WithMany(e => e.Bookings)
+                .HasForeignKey(b => b.EmployeeId)
                 .OnDelete(DeleteBehavior.SetNull);
 
             // ------------ Regions ------------
@@ -206,42 +221,67 @@ namespace Datalayer
                     EmployeeId = 6, FirstName = "Love", LastName = "Holmgren", PhoneNumber = "0723010845", Email = "love@restonation.se", RestaurantId = 2, EmployeeType = "Admin", CanManageEmployees = true,
                     PasswordSalt = Convert.FromBase64String("BtMtYZY4UrOidpch3dsGzQ=="),
                     PasswordHash = Convert.FromBase64String("VnlBH58U6MK3cCp5b1d6fRNG5iQKNXbSBUgSoeKEhto="),
+                },               
+                new { 
+                    EmployeeId = 7, FirstName = "Sam", LastName = "Airey", PhoneNumber = "0723290787", Email = "sam@restonation.se", RestaurantId = 2, EmployeeType = "Waiter", CanManageEmployees = false,
+                    PasswordSalt = Convert.FromBase64String("BtMtYZY4UrOidpch3dsGzQ=="),
+                    PasswordHash = Convert.FromBase64String("VnlBH58U6MK3cCp5b1d6fRNG5iQKNXbSBUgSoeKEhto="),
                 }
             );
 
             // ------------ Customers ------------
             modelBuilder.Entity<Customer>().HasData(
-                new { CustomerId = 1, FirstName = "Peter", LastName = "Andersson", PhoneNumber = "0702000001", Email = "peter.andersson@example.com", LoyaltyLevel = Entities.Model.Customer.Loyalty.Bronze, RestaurantId = 1 },
-                new { CustomerId = 2, FirstName = "Karin", LastName = "Holm", PhoneNumber = "0702000002", Email = "karin.holm@example.com", LoyaltyLevel = Entities.Model.Customer.Loyalty.Gold, RestaurantId = 2 },
-                new { CustomerId = 3, FirstName = "Elsa", LastName = "Rudmyr", PhoneNumber = "0702000003", Email = "elsa.rudmyr@example.com", LoyaltyLevel = Entities.Model.Customer.Loyalty.Silver, RestaurantId = 1 },
-                new { CustomerId = 4, FirstName = "Malin", LastName = "Carlander", PhoneNumber = "0702000004", Email = "malin.carlander@example.com", LoyaltyLevel = Entities.Model.Customer.Loyalty.Gold, RestaurantId = 2 }
+                new
+                {
+                    CustomerId = 1,
+                    FirstName = "Drop-in",
+                    LastName = "kund",
+                    PhoneNumber = "0000000000",
+                    Email = (string?)null,
+                    LoyaltyLevel = Customer.Loyalty.None,
+                    RestaurantId = 1,  // Hemmarestaurang
+                    IsLoyaltyMember = false        // Drop-in kunder är inte medlemmar initialt
+                },
+                new
+                {
+                    CustomerId = 2,
+                    FirstName = "Karin",
+                    LastName = "Holm",
+                    PhoneNumber = "0702000002",
+                    Email = "karin.holm@example.com",
+                    LoyaltyLevel = Customer.Loyalty.Gold,
+                    RestaurantId = 2,  // Hemmarestaurang
+                    IsLoyaltyMember = true
+                }
             );
 
             // ------------ Tables ------------
             // OBS: Din enum heter Table.Status – inte Table.TableStatus
             modelBuilder.Entity<Table>().HasData(
-                new { TableId = 1, RestaurantId = 1, NumberOfSeats = 4, Status = Table.TableStatus.Ledigt },
-                new { TableId = 2, RestaurantId = 1, NumberOfSeats = 2, Status = Table.TableStatus.Ledigt },
-                new { TableId = 3, RestaurantId = 2, NumberOfSeats = 6, Status = Table.TableStatus.Aktivt }
+                new { TableId = 1, RestaurantId = 1, NumberOfSeats = 4, GridRow = 0, GridColumn = 0 },
+                new { TableId = 2, RestaurantId = 1, NumberOfSeats = 2, GridRow = 0, GridColumn = 1 },
+                new { TableId = 3, RestaurantId = 1, NumberOfSeats = 6, GridRow = 3, GridColumn = 1 },
+                new { TableId = 4, RestaurantId = 1, NumberOfSeats = 8, GridRow = 1, GridColumn = 2 },
+                new { TableId = 5, RestaurantId = 2, NumberOfSeats = 6, GridRow = 1, GridColumn = 0 }
             );
 
             // ------------ MenuItems ------------
             // Dina egenskaper heter (Name, Price, VAT, Type) – inte Category
             modelBuilder.Entity<MenuItem>().HasData(
-                new { MenuItemId = 1, Name = "Grillad lax med citronpotatis", Price = 179.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag },
-                new { MenuItemId = 2, Name = "Renskavsgryta med kantareller", Price = 189.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag },
-                new { MenuItemId = 3, Name = "Vegetarisk lasagne", Price = 165.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag },
-                new { MenuItemId = 4, Name = "Biff Tartar med pommes", Price = 189.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag },
-                new { MenuItemId = 5, Name = "Ryggbiff med pom chatue", Price = 189.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag },
-                new { MenuItemId = 6, Name = "Köttbullar med potatismos", Price = 115.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Lunch },
-                new { MenuItemId = 7, Name = "Fiskgratäng med dillsås", Price = 115.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Lunch },
-                new { MenuItemId = 8, Name = "Ärtsoppa och pannkakor", Price = 115.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Lunch },
-                new { MenuItemId = 9, Name = "Fläsk med löksås", Price = 115.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Lunch },
-                new { MenuItemId = 10, Name = "Fläskkarré och potatis", Price = 115.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Lunch },
-                new { MenuItemId = 11, Name = "Läsk 33cl", Price = 25.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Dryck },
-                new { MenuItemId = 12, Name = "Kaffe/te", Price = 20.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Dryck },
-                new { MenuItemId = 13, Name = "Husets vin (glas)", Price = 65.00m, VAT = 25.00m, Category = MenuItem.MenuItemCategory.Dryck },
-                new { MenuItemId = 14, Name = "Öl (tap)", Price = 55.00m, VAT = 25.00m, Category = MenuItem.MenuItemCategory.Dryck }
+                new { MenuItemId = 1, Name = "Grillad lax med citronpotatis", Price = 179.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag, IsDeleted = false },
+                new { MenuItemId = 2, Name = "Renskavsgryta med kantareller", Price = 189.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag, IsDeleted = false },
+                new { MenuItemId = 3, Name = "Vegetarisk lasagne", Price = 165.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag, IsDeleted = false },
+                new { MenuItemId = 4, Name = "Biff Tartar med pommes", Price = 189.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag, IsDeleted = false },
+                new { MenuItemId = 5, Name = "Ryggbiff med pom chatue", Price = 189.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Middag, IsDeleted = false },
+                new { MenuItemId = 6, Name = "Köttbullar med potatismos", Price = 115.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Lunch, IsDeleted = false },
+                new { MenuItemId = 7, Name = "Fiskgratäng med dillsås", Price = 115.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Lunch, IsDeleted = false },
+                new { MenuItemId = 8, Name = "Ärtsoppa och pannkakor", Price = 115.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Lunch, IsDeleted = false },
+                new { MenuItemId = 9, Name = "Fläsk med löksås", Price = 115.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Lunch, IsDeleted = false },
+                new { MenuItemId = 10, Name = "Fläskkarré och potatis", Price = 115.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Lunch, IsDeleted = false },
+                new { MenuItemId = 11, Name = "Läsk 33cl", Price = 25.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Dryck, IsDeleted = false },
+                new { MenuItemId = 12, Name = "Kaffe/te", Price = 20.00m, VAT = 12.00m, Category = MenuItem.MenuItemCategory.Dryck, IsDeleted = false },
+                new { MenuItemId = 13, Name = "Husets vin (glas)", Price = 65.00m, VAT = 25.00m, Category = MenuItem.MenuItemCategory.Alkoholdryck, IsDeleted = false },
+                new { MenuItemId = 14, Name = "Öl (tap)", Price = 55.00m, VAT = 25.00m, Category = MenuItem.MenuItemCategory.Alkoholdryck, IsDeleted = false }
             );
 
             // ------------ RestaurantMenuItems (ny seed data) ------------
@@ -263,33 +303,6 @@ namespace Datalayer
                 new { RestaurantMenuItemId = 12, RestaurantId = 3, MenuItemId = 2 },
                 new { RestaurantMenuItemId = 13, RestaurantId = 3, MenuItemId = 9 },
                 new { RestaurantMenuItemId = 14, RestaurantId = 3, MenuItemId = 4 }
-            );
-            // ------------ Orders ------------
-            var orderCreated1 = new DateTime(2025, 01, 01, 12, 00, 00, DateTimeKind.Utc);
-            var orderCreated2 = new DateTime(2025, 01, 01, 12, 10, 00, DateTimeKind.Utc);
-
-            modelBuilder.Entity<Order>().HasData(
-                new { OrderId = 1, EmployeeId = 4, TableId = 1, CreatedAt = orderCreated1, ClosedAt = (DateTime?)null },
-                new { OrderId = 2, EmployeeId = 5, TableId = 2, CreatedAt = orderCreated2, ClosedAt = (DateTime?)null }
-            );
-
-            // ------------ OrderItems ------------
-            modelBuilder.Entity<OrderItem>().HasData(
-                new { OrderItemId = 1, OrderId = 1, MenuItemId = 1, Quantity = 1 },
-                new { OrderItemId = 2, OrderId = 1, MenuItemId = 2, Quantity = 2 },
-                new { OrderItemId = 3, OrderId = 2, MenuItemId = 3, Quantity = 1 }
-            );
-
-            // ------------ Bookings ------------
-            modelBuilder.Entity<Booking>().HasData(
-                new { BookingId = 1, CustomerId = 1, RestaurantId = 2, Date = new DateOnly(2025, 01, 02), NumberOfGuests = 2, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null },
-                new { BookingId = 2, CustomerId = 2, RestaurantId = 1, Date = new DateOnly(2025, 01, 03), NumberOfGuests = 4, Type = Booking.BookingType.Dinner, Delivery = (Booking.DeliveryService?)null }
-            );
-
-            // ------------ Logging ------------
-            modelBuilder.Entity<Logging>().HasData(
-                new { LoggingId = 1, EmployeeId = 4, DateTime = orderCreated1.AddMinutes(5), Module = Logging.LoggingModule.Order, Event = "Skapade Order #1" },
-                new { LoggingId = 2, EmployeeId = 5, DateTime = orderCreated2.AddMinutes(3), Module = Logging.LoggingModule.Booking, Event = "Bekräftade Booking #1" }
             );
         }
     }

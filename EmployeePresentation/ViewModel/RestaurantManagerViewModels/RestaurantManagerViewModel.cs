@@ -135,45 +135,35 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
         }
 
         /// <summary>
-        /// Skickar PDF-rapport via email
+        /// Öppnar dialog för att skicka PDF-rapport via email
         /// </summary>
         [RelayCommand]
-        private async Task SendPDFReport()
+        private void SendPDFReport()
         {
             try
             {
                 if (RestaurantManager == null) return;
 
-                // Generera PDF
-                var pdfBytes = _pdfService.GenerateStatisticsReport(
-                    RestaurantManager,
-                    statisticsViewModel.SelectedFilter,
-                    statisticsViewModel.SelectedMonth?.Year,
-                    statisticsViewModel.SelectedMonth?.Month);
-
-                // Skicka email
+                // Skapa standardvärden för email
                 var period = statisticsViewModel.FilterDescription;
-                var subject = $"Statistikrapport - {RestaurantManager.Restaurant.Name} - {period}";
-                
-                var success = await _emailService.SendStatisticsReportAsync(
-                    "restaurangchef@restonation.se",
-                    pdfBytes,
-                    subject,
-                    RestaurantManager.Restaurant.Name,
-                    period);
+                var defaultSubject = $"Statistikrapport - {RestaurantManager.Restaurant.Name} - {period}";
+                var defaultMessage = $"Hej,\n\nBifogat finns statistikrapporten för {RestaurantManager.Restaurant.Name} för perioden: {period}.\n\nMed vänliga hälsningar,\nRestoNation";
 
-                if (success)
-                {
-                    MessageBox.Show("PDF-rapport skickad till restaurangchef@restonation.se!", "Email skickat", MessageBoxButton.OK, MessageBoxImage.Information);
-                }
-                else
-                {
-                    MessageBox.Show("Kunde inte skicka email. Kontrollera email-inställningar.", "Fel", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
+                // Skapa email-dialog
+                var emailDialog = new EmployeePresentation.View.EmailDialog(
+                    new EmailDialogViewModel(null!, defaultSubject, defaultMessage)
+                );
+
+                // Skapa ViewModel med rätt dialog-referens
+                var viewModel = new EmailDialogViewModel(emailDialog, defaultSubject, defaultMessage);
+                emailDialog.DataContext = viewModel;
+
+                // Visa dialog
+                bool? result = emailDialog.ShowDialog();
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Kunde inte skicka PDF: {ex.Message}", "Fel", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"Kunde inte öppna email-dialog: {ex.Message}", "Fel", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

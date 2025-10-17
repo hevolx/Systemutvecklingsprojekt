@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.View;
 using EmployeePresentation.ViewModel;
+using EmployeePresentation.Views;
 using Entities.Model.Employees;
 using System.Windows;
 using System.Windows.Navigation;
@@ -17,6 +18,17 @@ namespace EmployeePresentation.Services
             return Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
         }
 
+        public void NavigateToCustomerRegisterView()
+        {
+            var currentWindow = GetActiveWindow();
+
+            var customerRegisterView = new CustomerRegisterView
+            {
+                DataContext = new CustomerRegisterViewModel()
+            };
+
+            customerRegisterView.Show();
+        }
         public void NavigateToWaiterView()
         {
             // Hämta nuvarande aktivt fönster

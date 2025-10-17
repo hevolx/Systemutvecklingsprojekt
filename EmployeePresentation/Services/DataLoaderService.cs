@@ -69,8 +69,6 @@ namespace EmployeePresentation.Services
         }
 
 
-
-
         /// <summary>
         /// Hämtar en restaurang med alla dess bord
         /// </summary>

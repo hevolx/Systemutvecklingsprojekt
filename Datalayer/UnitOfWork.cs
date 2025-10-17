@@ -1,5 +1,6 @@
 ﻿using Datalayer.Repositories;
 using Datalayer.Repositories.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace Datalayer
 {
@@ -31,7 +32,7 @@ namespace Datalayer
         // Anropar andra konstruktorn genom "this(new SportsystemContext()"
         // och skapar en ny instans av UnitOfWork med en ny databas.
         public UnitOfWork()
-            : this(new RestoNationContext())
+            : this(new RestoNationContext(new DbContextOptions<RestoNationContext>()))
         {
         }
 

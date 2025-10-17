@@ -28,9 +28,6 @@ namespace Businesslayer.Controller
         public void CreateCustomer(Customer? newCustomer)
         {
             // Automatiskt medlemskap endast om e-postadress finns
-            
-            
-
             _unitOfWork.Customers.Add(newCustomer);
             _unitOfWork.Save();
         }

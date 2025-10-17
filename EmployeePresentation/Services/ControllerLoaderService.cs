@@ -3,8 +3,8 @@ using Businesslayer.Controller;
 namespace EmployeePresentation.Services
 {
     /// <summary>
-    /// Service för att ladda och tillhandahålla controllers
-    /// Följer Singleton pattern för att säkerställa att endast en instans av varje controller finns
+    /// Service fÃ¶r att ladda och tillhandahÃ¥lla controllers
+    /// FÃ¶ljer Singleton pattern fÃ¶r att sÃ¤kerstÃ¤lla att endast en instans av varje controller finns
     /// </summary>
     public static partial class ControllerLoaderService
     {

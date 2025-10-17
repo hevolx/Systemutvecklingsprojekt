@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Datalayer
 {
+
     public class RestoNationContext : DbContext
     {
         // Skapar själva tabellerna i databasen
@@ -18,6 +19,16 @@ namespace Datalayer
         public DbSet<Customer> Customers { get; set; }
         public DbSet<RestaurantMenuItem> RestaurantMenuItems { get; set; }
         public DbSet<Employee> Employees { get; set; }
+        
+
+        
+        public RestoNationContext(DbContextOptions<RestoNationContext> options)
+            : base(options)
+        {
+        }
+
+
+
 
         // Skapar en connection till databasen
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -72,6 +83,15 @@ namespace Datalayer
                 .WithMany(r => r.Customers)
                 .HasForeignKey(c => c.RestaurantId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Customer>()
+                .Property(c => c.Email)
+                .IsRequired(); 
+
+            modelBuilder.Entity<Customer>()
+                .HasIndex(c => c.Email)
+                .IsUnique();   
+
 
             // Restaurant -> Bookings
             modelBuilder.Entity<Booking>()
@@ -211,29 +231,29 @@ namespace Datalayer
 
             // ------------ Customers ------------
             modelBuilder.Entity<Customer>().HasData(
-            new
-            {
-                CustomerId = 1,
-                FirstName = "Drop-in",
-                LastName = "kund",
-                PhoneNumber = "0000000000",
-                Email = (string?)null,
-                LoyaltyLevel = Customer.Loyalty.None,
-                RestaurantId = 1,  // Hemmarestaurang
-                IsLoyaltyMember = false        // Drop-in kunder är inte medlemmar initialt
-            },
-            new
-            {
-                CustomerId = 2,
-                FirstName = "Karin",
-                LastName = "Holm",
-                PhoneNumber = "0702000002",
-                Email = "karin.holm@example.com",
-                LoyaltyLevel = Customer.Loyalty.Gold,
-                RestaurantId = 2,  // Hemmarestaurang
-                IsLoyaltyMember = true
-            }
-        );
+                new
+                {
+                    CustomerId = 1,
+                    FirstName = "Drop-in",
+                    LastName = "kund",
+                    PhoneNumber = "0000000000",
+                    Email = (string?)null,
+                    LoyaltyLevel = Customer.Loyalty.None,
+                    RestaurantId = 1,  // Hemmarestaurang
+                    IsLoyaltyMember = false        // Drop-in kunder är inte medlemmar initialt
+                },
+                new
+                {
+                    CustomerId = 2,
+                    FirstName = "Karin",
+                    LastName = "Holm",
+                    PhoneNumber = "0702000002",
+                    Email = "karin.holm@example.com",
+                    LoyaltyLevel = Customer.Loyalty.Gold,
+                    RestaurantId = 2,  // Hemmarestaurang
+                    IsLoyaltyMember = true
+                }
+            );
 
             // ------------ Tables ------------
             // OBS: Din enum heter Table.Status – inte Table.TableStatus

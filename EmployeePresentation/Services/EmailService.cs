@@ -34,6 +34,51 @@ namespace EmployeePresentation.Services
         }
 
         /// <summary>
+        /// Skickar email med anpassad bifogad fil
+        /// Följer Open/Closed Principle - Utökar funktionalitet utan att ändra befintlig kod
+        /// </summary>
+        public async Task<bool> SendEmailWithAttachmentAsync(
+            string fromEmail, 
+            string toEmail, 
+            string subject, 
+            string body, 
+            byte[] attachmentBytes, 
+            string attachmentFileName)
+        {
+            try
+            {
+                var message = new MimeMessage();
+                message.From.Add(new MailboxAddress("", fromEmail));
+                message.To.Add(new MailboxAddress("", toEmail));
+                message.Subject = subject;
+
+                var builder = new BodyBuilder
+                {
+                    TextBody = body  // Använd TextBody för enkel text
+                };
+
+                // Lägg till PDF-bilaga
+                builder.Attachments.Add(attachmentFileName, attachmentBytes, new ContentType("application", "pdf"));
+
+                message.Body = builder.ToMessageBody();
+
+                using var client = new SmtpClient();
+                await client.ConnectAsync(_smtpServer, _smtpPort, SecureSocketOptions.StartTls);
+                await client.AuthenticateAsync(_senderEmail, _senderPassword);
+                await client.SendAsync(message);
+                await client.DisconnectAsync(true);
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                // Logga felet
+                Console.WriteLine($"Email kunde inte skickas: {ex.Message}");
+                return false;
+            }
+        }
+
+        /// <summary>
         /// Skickar statistikrapport via email med PDF-bilaga
         /// </summary>
         public async Task<bool> SendStatisticsReportAsync(string recipientEmail, byte[] pdfContent, string subject, string restaurantName, string period)

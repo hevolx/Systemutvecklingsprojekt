@@ -122,6 +122,7 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
+        <!-- HEADER -->
         <Border Grid.Row="0" Background="#1c2227" Padding="15">
             <Grid>
                 <TextBlock Text="{Binding WindowTitle}" 
@@ -140,6 +141,7 @@
             </Grid>
         </Border>
 
+        <!-- TIDSFILTER SEKTION -->
         <Border Grid.Row="1" Style="{StaticResource StatCardStyle}" Margin="20,20,20,10">
             <StackPanel>
                 <TextBlock Text="Tidsfilter" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
@@ -167,31 +169,6 @@
                     </StackPanel>
                 </WrapPanel>
 
-                <WrapPanel HorizontalAlignment="Left" Margin="0,15,0,0">
-                    <Button Content="📊 Generera PDF" 
-                           Command="{Binding GeneratePDFReportCommand}"
-                           Style="{StaticResource FilterButtonStyle}"
-                           Background="#27ae60"/>
-                    <Button Content="📧 Skicka PDF via Email" 
-                           Command="{Binding SendPDFReportCommand}"
-                           Style="{StaticResource FilterButtonStyle}"
-                           Background="#e67e22"/>
-                    <Button Content="💾 Exportera CSV (Bokföring)" 
-                           Command="{Binding ExportTransactionsToCSVCommand}"
-                           Style="{StaticResource FilterButtonStyle}"
-                           Background="#9b59b6"/>
-                    <Button Content="⏰ Aktivera Schemaläggning" 
-                           Command="{Binding StartSchedulerCommand}"
-                           Style="{StaticResource FilterButtonStyle}"
-                           Background="#16a085"
-                           Visibility="{Binding IsSchedulerActive, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Inverted}"/>
-                    <Button Content="⏸️ Stoppa Schemaläggning" 
-                           Command="{Binding StopSchedulerCommand}"
-                           Style="{StaticResource FilterButtonStyle}"
-                           Background="#c0392b"
-                           Visibility="{Binding IsSchedulerActive, Converter={StaticResource BooleanToVisibilityConverter}}"/>
-                </WrapPanel>
-
                 <TextBlock Text="{Binding StatisticsViewModel.FilterDescription}" 
                           FontStyle="Italic" 
                           Foreground="Gray"
@@ -199,15 +176,16 @@
             </StackPanel>
         </Border>
 
+        <!-- TABCONTROL MED FLIKAR -->
         <TabControl Grid.Row="2" Margin="20,0,20,20" Background="Transparent" BorderThickness="0">
             <TabControl.Resources>
                 <Style TargetType="TabItem" BasedOn="{StaticResource TabItemStyle}"/>
             </TabControl.Resources>
 
+            <!-- FLIK 1: FÖRSÄLJNINGSÖVERSIKT -->
             <TabItem Header="Forsaljningsoversikt">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,20,0,0">
-
                         <Border Style="{StaticResource StatCardStyle}">
                             <StackPanel>
                                 <TextBlock Text="Total forsaljning (SEK)" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
@@ -216,11 +194,11 @@
                                              Background="White"/>
                             </StackPanel>
                         </Border>
-
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
 
+            <!-- FLIK 2: BELÄGGNING -->
             <TabItem Header="Belaggning">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,20,0,0">
@@ -271,6 +249,7 @@
                 </ScrollViewer>
             </TabItem>
 
+            <!-- FLIK 3: PRODUKTÖVERSIKT -->
             <TabItem Header="Produktoversikt">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="0,20,0,0">
@@ -558,6 +537,156 @@
                                         </DataGridTextColumn>
                                     </DataGrid.Columns>
                                 </DataGrid>
+                            </StackPanel>
+                        </Border>
+
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- NY FLIK 4: RAPPORTER & UTSKICK -->
+            <TabItem Header="Rapporter &amp; Utskick">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,20,0,0">
+                        
+                        <!-- PDF-RAPPORTER SEKTION -->
+                        <Border Style="{StaticResource StatCardStyle}">
+                            <StackPanel>
+                                <TextBlock Text="📊 PDF-rapporter" FontSize="20" FontWeight="Bold" Margin="0,0,0,10" Foreground="#2c3e50"/>
+                                <TextBlock Text="Generera och skicka statistikrapporter i PDF-format baserat på vald tidsperiod." 
+                                          FontSize="14" 
+                                          Foreground="#7f8c8d" 
+                                          TextWrapping="Wrap"
+                                          Margin="0,0,0,20"/>
+                                
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="📊 Generera PDF" 
+                                           Command="{Binding GeneratePDFReportCommand}"
+                                           Style="{StaticResource FilterButtonStyle}"
+                                           Background="#27ae60"
+                                           Width="200"
+                                           Height="50"
+                                           FontSize="16"
+                                           Margin="0,0,15,0">
+                                        <Button.Effect>
+                                            <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.3"/>
+                                        </Button.Effect>
+                                    </Button>
+                                    
+                                    <Button Content="📧 Skicka PDF via Email" 
+                                           Command="{Binding SendPDFReportCommand}"
+                                           Style="{StaticResource FilterButtonStyle}"
+                                           Background="#e67e22"
+                                           Width="220"
+                                           Height="50"
+                                           FontSize="16">
+                                        <Button.Effect>
+                                            <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.3"/>
+                                        </Button.Effect>
+                                    </Button>
+                                </StackPanel>
+                                
+                                <TextBlock Text="💡 Tips: Välj tidsperiod i tidsfilter-sektionen ovan innan du genererar rapporter." 
+                                          FontSize="12" 
+                                          FontStyle="Italic"
+                                          Foreground="#95a5a6"
+                                          Margin="0,15,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- BOKFÖRING SEKTION -->
+                        <Border Style="{StaticResource StatCardStyle}">
+                            <StackPanel>
+                                <TextBlock Text="💾 Bokföringsfiler" FontSize="20" FontWeight="Bold" Margin="0,0,0,10" Foreground="#2c3e50"/>
+                                <TextBlock Text="Exportera dagens transaktioner till CSV-format för bokföringssystem." 
+                                          FontSize="14" 
+                                          Foreground="#7f8c8d" 
+                                          TextWrapping="Wrap"
+                                          Margin="0,0,0,20"/>
+                                
+                                <Button Content="💾 Exportera CSV (Bokföring)" 
+                                       Command="{Binding ExportTransactionsToCSVCommand}"
+                                       Style="{StaticResource FilterButtonStyle}"
+                                       Background="#9b59b6"
+                                       Width="250"
+                                       Height="50"
+                                       FontSize="16"
+                                       HorizontalAlignment="Left">
+                                    <Button.Effect>
+                                        <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.3"/>
+                                    </Button.Effect>
+                                </Button>
+                                
+                                <TextBlock Text="💡 Tips: CSV-filen exporterar alla transaktioner från dagens datum." 
+                                          FontSize="12" 
+                                          FontStyle="Italic"
+                                          Foreground="#95a5a6"
+                                          Margin="0,15,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- AUTOMATISK SCHEMALÄGGNING SEKTION -->
+                        <Border Style="{StaticResource StatCardStyle}">
+                            <StackPanel>
+                                <TextBlock Text="⏰ Automatisk schemaläggning" FontSize="20" FontWeight="Bold" Margin="0,0,0,10" Foreground="#2c3e50"/>
+                                <TextBlock Text="Aktivera automatisk utskick av rapporter vid schemalagda tidpunkter (15:00, 20:00, 23:00)." 
+                                          FontSize="14" 
+                                          Foreground="#7f8c8d" 
+                                          TextWrapping="Wrap"
+                                          Margin="0,0,0,20"/>
+                                
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="⏰ Aktivera Schemaläggning" 
+                                           Command="{Binding StartSchedulerCommand}"
+                                           Style="{StaticResource FilterButtonStyle}"
+                                           Background="#16a085"
+                                           Width="240"
+                                           Height="50"
+                                           FontSize="16"
+                                           Margin="0,0,15,0"
+                                           Visibility="{Binding IsSchedulerActive, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Inverted}">
+                                        <Button.Effect>
+                                            <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.3"/>
+                                        </Button.Effect>
+                                    </Button>
+                                    
+                                    <Button Content="⏸️ Stoppa Schemaläggning" 
+                                           Command="{Binding StopSchedulerCommand}"
+                                           Style="{StaticResource FilterButtonStyle}"
+                                           Background="#c0392b"
+                                           Width="240"
+                                           Height="50"
+                                           FontSize="16"
+                                           Visibility="{Binding IsSchedulerActive, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                        <Button.Effect>
+                                            <DropShadowEffect BlurRadius="8" ShadowDepth="2" Opacity="0.3"/>
+                                        </Button.Effect>
+                                    </Button>
+                                </StackPanel>
+                                
+                                <Border Background="#ecf0f1" 
+                                       CornerRadius="8" 
+                                       Padding="15" 
+                                       Margin="0,20,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="Status:" FontWeight="Bold" FontSize="14" Margin="0,0,0,5"/>
+                                        <TextBlock Text="Aktiv - Rapporter skickas automatiskt" 
+                                                  FontSize="13"
+                                                  Foreground="#27ae60"
+                                                  FontWeight="SemiBold"
+                                                  Visibility="{Binding IsSchedulerActive, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                                        <TextBlock Text="Inaktiv - Ingen automatisk schemaläggning" 
+                                                  FontSize="13"
+                                                  Foreground="#95a5a6"
+                                                  Visibility="{Binding IsSchedulerActive, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Inverted}"/>
+                                    </StackPanel>
+                                </Border>
+                                
+                                <TextBlock Text="💡 Tips: Rapporter skickas automatiskt via email till restaurangchef@restonation.se." 
+                                          FontSize="12" 
+                                          FontStyle="Italic"
+                                          Foreground="#95a5a6"
+                                          Margin="0,15,0,0"/>
                             </StackPanel>
                         </Border>
 

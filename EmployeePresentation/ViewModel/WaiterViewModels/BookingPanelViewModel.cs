@@ -221,21 +221,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     return;
                 }
 
-                // Kontrollera om kund med telefonnummer redan finns
-                var existingCustomer = _dataLoaderService._customerController.FindCustomerByPhoneNumber(CustomerPhoneNumber);
-                if (existingCustomer != null)
-                {
-                    _messageService.ShowErrorMessage("En kund med detta telefonnummer finns redan");
-                    return;
-                }
-
-                // Kontrollera om kund med e-post redan finns
-                var existingEmailCustomer = _dataLoaderService._customerController.FindCustomerByEmail(CustomerEmail);
-                if (existingEmailCustomer != null)
-                {
-                    _messageService.ShowErrorMessage("En kund med denna e-postadress finns redan");
-                    return;
-                }
+                
 
                 if (NumberOfGuests <= 0 && !IsTakeawayBooking)
                 {

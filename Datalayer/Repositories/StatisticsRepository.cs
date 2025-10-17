@@ -85,6 +85,36 @@ namespace Datalayer.Repositories
                 .ToDictionary(x => x.Date, x => x.Count);
         }
 
+        public Dictionary<int, int> GetBookingsPerHour(int restaurantId, DateOnly date)
+        {
+            return _context.Bookings
+                .Where(b => b.RestaurantId == restaurantId && b.Date == date)
+                .GroupBy(b => b.TimeSlot.Hour)
+                .Select(g => new { Hour = g.Key, Count = g.Count() })
+                .OrderBy(x => x.Hour)
+                .ToDictionary(x => x.Hour, x => x.Count);
+        }
+
+        public Dictionary<int, int> GetGuestsPerHour(int restaurantId, DateOnly date)
+        {
+            return _context.Bookings
+                .Where(b => b.RestaurantId == restaurantId && b.Date == date)
+                .GroupBy(b => b.TimeSlot.Hour)
+                .Select(g => new { Hour = g.Key, Count = g.Sum(b => b.NumberOfGuests) })
+                .OrderBy(x => x.Hour)
+                .ToDictionary(x => x.Hour, x => x.Count);
+        }
+
+        public Dictionary<int, int> GetTablesPerHour(int restaurantId, DateOnly date)
+        {
+            return _context.Bookings
+                .Where(b => b.RestaurantId == restaurantId && b.Date == date)
+                .GroupBy(b => b.TimeSlot.Hour)
+                .Select(g => new { Hour = g.Key, Count = g.Count() })
+                .OrderBy(x => x.Hour)
+                .ToDictionary(x => x.Hour, x => x.Count);
+        }
+
         // ==================== MENYSTATISTIK ====================
 
         public Dictionary<string, int> GetMenuItemsByCategory(

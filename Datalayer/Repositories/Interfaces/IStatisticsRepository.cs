@@ -35,6 +35,21 @@ namespace Datalayer.Repositories.Interfaces
         /// </summary>
         Dictionary<DateOnly, int> GetTablesPerDay(int restaurantId, DateOnly? startDate, DateOnly? endDate);
 
+        /// <summary>
+        /// Hämtar antal bokningar per timme för en specifik dag baserat på TimeSlot
+        /// </summary>
+        Dictionary<int, int> GetBookingsPerHour(int restaurantId, DateOnly date);
+
+        /// <summary>
+        /// Hämtar antal gäster per timme för en specifik dag baserat på bokningar
+        /// </summary>
+        Dictionary<int, int> GetGuestsPerHour(int restaurantId, DateOnly date);
+
+        /// <summary>
+        /// Hämtar antal bokade bord per timme för en specifik dag
+        /// </summary>
+        Dictionary<int, int> GetTablesPerHour(int restaurantId, DateOnly date);
+
         // ==================== MENYSTATISTIK ====================
 
         /// <summary>

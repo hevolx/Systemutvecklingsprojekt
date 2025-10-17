@@ -105,6 +105,9 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
         [ObservableProperty]
         private bool showTables = false;
 
+        [ObservableProperty]
+        private bool showBookingsOccupancy = true;
+
         private RestaurantManager? _currentRestaurantManager;
 
         // ==================== CONSTRUCTOR ====================
@@ -340,7 +343,7 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
 
             if (showPerHour)
             {
-                var bookingsData = ShowBookings ? _statisticsService.GetBookingsPerHour(restaurantId, today) : null;
+                var bookingsData = ShowBookingsOccupancy ? _statisticsService.GetBookingsPerHour(restaurantId, today) : null;
                 var tablesData = ShowTables ? _statisticsService.GetTablesPerHour(restaurantId, today) : null;
                 var guestsData = ShowGuests ? _statisticsService.GetGuestsPerHour(restaurantId, today) : null;
 
@@ -348,7 +351,7 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
             }
             else
             {
-                var bookingsData = ShowBookings ? _statisticsService.GetBookingsPerDay(restaurantId, this.selectedFilter, year, month) : null;
+                var bookingsData = ShowBookingsOccupancy ? _statisticsService.GetBookingsPerDay(restaurantId, this.selectedFilter, year, month) : null;
                 var tablesData = ShowTables ? _statisticsService.GetTablesPerDay(restaurantId, this.selectedFilter, year, month) : null;
                 var guestsData = ShowGuests ? _statisticsService.GetGuestsPerDay(restaurantId, this.selectedFilter, year, month) : null;
 
@@ -437,18 +440,11 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
                      e.PropertyName == nameof(ShowDrinkSales))
             {
                 UpdateChart(restaurantId, year, month);
-                UpdateOccupancyChart(restaurantId, year, month);
             }
-            // Uppdatera produktförsäljning
-            else if (e.PropertyName == nameof(ShowFood) ||
-                     e.PropertyName == nameof(ShowAlcoholic) ||
-                     e.PropertyName == nameof(ShowNonAlcoholic))
-            {
-                UpdateProductSalesChart(restaurantId, year, month);
-            }
-            // Uppdatera beläggning för gäster/bord
+            // Uppdatera beläggning för gäster/bord/bokningar
             else if (e.PropertyName == nameof(ShowGuests) ||
-                     e.PropertyName == nameof(ShowTables))
+                     e.PropertyName == nameof(ShowTables) ||
+                     e.PropertyName == nameof(ShowBookingsOccupancy))
             {
                 UpdateOccupancyChart(restaurantId, year, month);
             }

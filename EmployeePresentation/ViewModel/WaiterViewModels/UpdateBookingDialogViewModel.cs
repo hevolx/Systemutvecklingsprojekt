@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.Services;
+using EmployeePresentation.View.UserControls;
 using Entities.Model;
 using System.Collections.ObjectModel;
 using System.Windows;
@@ -297,13 +298,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [RelayCommand]
         private void SaveChanges()
         {
-            // Validering
-            if (string.IsNullOrWhiteSpace(CustomerPhoneNumber))
-            {
-                _messageService.ShowErrorMessage("Telefonnummer måste anges.");
-                return;
-            }
-
+            // Validering - grundläggande fält
             if (string.IsNullOrWhiteSpace(CustomerFirstName))
             {
                 _messageService.ShowErrorMessage("Förnamn måste anges.");
@@ -313,6 +308,39 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             if (string.IsNullOrWhiteSpace(CustomerLastName))
             {
                 _messageService.ShowErrorMessage("Efternamn måste anges.");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(CustomerPhoneNumber))
+            {
+                _messageService.ShowErrorMessage("Telefonnummer måste anges.");
+                return;
+            }
+
+            // Validera e-postformat
+            if (!IsValidEmail(CustomerEmail))
+            {
+                _messageService.ShowErrorMessage("Ogiltig e-postadress (t.ex. namn@example.com)");
+                return;
+            }
+
+            // Kontrollera om NÅGON ANNAN kund med samma telefonnummer redan finns
+            // (ignorera den nuvarande kunden)
+            if (CustomerPhoneNumber != _originalCustomer.PhoneNumber)
+            {
+                var existingCustomer = _dataLoaderService._customerController.FindCustomerByPhoneNumber(CustomerPhoneNumber);
+                if (existingCustomer != null && existingCustomer.CustomerId != _originalCustomer.CustomerId)
+                {
+                    _messageService.ShowErrorMessage("En annan kund med detta telefonnummer finns redan");
+                    return;
+                }
+            }
+
+            // Kontrollera om kund med e-post redan finns
+            var existingEmailCustomer = _dataLoaderService._customerController.FindCustomerByEmail(CustomerEmail);
+            if (existingEmailCustomer != null)
+            {
+                _messageService.ShowErrorMessage("En annan kund med denna e-postadress finns redan");
                 return;
             }
 
@@ -330,7 +358,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
             try
             {
-                // Uppdatera kundinformation
+                // Kontrollera om kundinformation har ändrats
                 bool customerChanged = 
                     _originalCustomer.FirstName != CustomerFirstName ||
                     _originalCustomer.LastName != CustomerLastName ||
@@ -339,34 +367,38 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
                 if (customerChanged)
                 {
-                    // Kontrollera om telefonnumret har ändrats
-                    if (_originalCustomer.PhoneNumber != CustomerPhoneNumber)
-                    {
-                        // Kolla om det finns en annan kund med det nya numret
-                        var existingCustomer = _dataLoaderService._customerController
-                            .FindCustomerByPhoneNumber(CustomerPhoneNumber);
+                    // Spara ursprunglig e-poststatus
+                    bool hadEmailBefore = !string.IsNullOrWhiteSpace(_originalCustomer.Email);
+                    bool hasEmailNow = !string.IsNullOrWhiteSpace(CustomerEmail);
 
-                        if (existingCustomer != null && existingCustomer.CustomerId != _originalCustomer.CustomerId)
-                        {
-                            _messageService.ShowErrorMessage(
-                                "En annan kund har redan detta telefonnummer. " +
-                                "Bokningen kommer att kopplas till den befintliga kunden.");
-                            
-                            // Uppdatera bokningen att peka på den befintliga kunden
-                            _originalBooking.CustomerId = existingCustomer.CustomerId;
-                        }
-                        else
-                        {
-                            // Uppdatera den befintliga kunden
-                            _originalCustomer.PhoneNumber = CustomerPhoneNumber;
-                        }
-                    }
-
-                    // Uppdatera övriga kundfält
+                    // Uppdatera kundfält
                     _originalCustomer.FirstName = CustomerFirstName;
                     _originalCustomer.LastName = CustomerLastName;
+                    _originalCustomer.PhoneNumber = CustomerPhoneNumber;
                     _originalCustomer.Email = string.IsNullOrWhiteSpace(CustomerEmail) ? null : CustomerEmail;
-                    _originalCustomer.IsLoyaltyMember = !string.IsNullOrWhiteSpace(_originalCustomer.Email);
+                    _originalCustomer.IsLoyaltyMember = hasEmailNow;
+
+                    // DYNAMISK UPPDATERING AV LOJALITETSSTATUS
+                    // Om kunden INTE hade e-post tidigare men har det nu ? Uppgradera till Bronze
+                    if (!hadEmailBefore && hasEmailNow)
+                    {
+                        _originalCustomer.LoyaltyLevel = Customer.Loyalty.Bronze;
+                    }
+                    // Om kunden HAR e-post tidigare men tar bort den ? Sätt tillbaka till None
+                    else if (hadEmailBefore && !hasEmailNow)
+                    {
+                        _originalCustomer.LoyaltyLevel = Customer.Loyalty.None;
+                    }
+                    // Om kunden redan hade e-post och fortfarande har det, behåll nuvarande nivå
+                    // men säkerställ att nivån är giltig
+                    else if (hadEmailBefore && hasEmailNow)
+                    {
+                        // Kontrollera att LoyaltyLevel är en giltig enum-värde
+                        if (!Enum.IsDefined(typeof(Customer.Loyalty), _originalCustomer.LoyaltyLevel))
+                        {
+                            _originalCustomer.LoyaltyLevel = Customer.Loyalty.Bronze;
+                        }
+                    }
 
                     // Spara kundändringar
                     _dataLoaderService._customerController.UpdateCustomer(_originalCustomer);
@@ -402,6 +434,33 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         {
             DialogResult = false;
             CloseDialog();
+        }
+
+        /// <summary>
+        /// Validerar att e-postadressen är giltig
+        /// </summary>
+        private bool IsValidEmail(string email)
+        {
+            // En email godkänns som giltig även fast ingen email anges,
+            // detta är för att om man inte anger mejladress så blir man en icke-medlem.
+            if (string.IsNullOrWhiteSpace(email))
+                return true;
+
+            // Enkel validering: måste innehålla @ och ha en punkt efter @
+            int atIndex = email.IndexOf('@');
+            if (atIndex <= 0) // @ måste finnas och inte vara först
+                return false;
+
+            // Kontrollera att det finns minst en punkt efter @
+            string domain = email.Substring(atIndex + 1);
+            if (!domain.Contains('.'))
+                return false;
+
+            // Kontrollera att domänen inte börjar eller slutar med en punkt
+            if (domain.StartsWith('.') || domain.EndsWith('.'))
+                return false;
+
+            return true;
         }
 
         /// <summary>

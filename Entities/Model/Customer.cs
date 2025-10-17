@@ -15,6 +15,7 @@ namespace Entities.Model
         public bool IsLoyaltyMember { get; set; }
         public enum Loyalty
         {
+            None = -1,
             Bronze = 0,
             Silver = 40,
             Gold = 75

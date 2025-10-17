@@ -141,10 +141,11 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
         public string LoyaltyLevelText => _booking.Customer?.LoyaltyLevel switch
         {
+            Customer.Loyalty.None => "INGEN",
             Customer.Loyalty.Bronze => "BRONS",
             Customer.Loyalty.Silver => "SILVER",
             Customer.Loyalty.Gold => "GULD",
-            _ => "INGEN"
+            _ => "INGEN" // Default case för att hantera oväntade värden
         };
 
         public Brush LoyaltyLevelColor => _booking.Customer?.LoyaltyLevel switch

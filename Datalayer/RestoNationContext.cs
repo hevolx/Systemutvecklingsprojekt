@@ -218,7 +218,7 @@ namespace Datalayer
                 LastName = "kund",
                 PhoneNumber = "0000000000",
                 Email = (string?)null,
-                LoyaltyLevel = Customer.Loyalty.Bronze,
+                LoyaltyLevel = Customer.Loyalty.None,
                 RestaurantId = 1,  // Hemmarestaurang
                 IsLoyaltyMember = false        // Drop-in kunder är inte medlemmar initialt
             },

@@ -1,3 +1,4 @@
+using Businesslayer.Controller;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.Services;
@@ -161,7 +162,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [RelayCommand]
         private void CreateBooking()
         {
-            // Validering för lunch - kontrollera att det inte är för sent
+            #region "Validering för lunch - kontrollera att det inte är för sent"
             if (IsLunchBooking)
             {
                 TimeOnly now = TimeOnly.FromDateTime(DateTime.Now);
@@ -173,28 +174,11 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     return;
                 }
             }
+            #endregion
 
-            // Validering för middag
+            #region "Validering för middag"
             if (IsDinnerBooking)
             {
-                if (string.IsNullOrWhiteSpace(CustomerPhoneNumber))
-                {
-                    _messageService.ShowErrorMessage("Telefonnummer måste anges.");
-                    return;
-                }
-
-                if (string.IsNullOrWhiteSpace(CustomerFirstName))
-                {
-                    _messageService.ShowErrorMessage("Förnamn måste anges.");
-                    return;
-                }
-
-                if (string.IsNullOrWhiteSpace(CustomerLastName))
-                {
-                    _messageService.ShowErrorMessage("Efternamn måste anges.");
-                    return;
-                }
-
                 if (SelectedTable == null)
                 {
                     _messageService.ShowErrorMessage("Välj ett bord.");
@@ -207,9 +191,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     return;
                 }
             }
+            #endregion
 
-            // Validering för takeaway
-            if (IsTakeawayBooking)
+            #region "Gemensam validering för (takeaway / middag)"
+            if (IsDinnerBooking || IsTakeawayBooking)
             {
                 if (string.IsNullOrWhiteSpace(CustomerPhoneNumber))
                 {
@@ -228,22 +213,43 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     _messageService.ShowErrorMessage("Efternamn måste anges.");
                     return;
                 }
-                
-                // Inget antal gäster behövs - sätts automatiskt till 1
-            }
 
-            // Gemensam validering
-            if (NumberOfGuests <= 0 && !IsTakeawayBooking)
-            {
-                _messageService.ShowErrorMessage("Antal gäster måste vara minst 1.");
-                return;
-            }
+                // Validera e-postformat
+                if (!IsValidEmail(CustomerEmail))
+                {
+                    _messageService.ShowErrorMessage("Ogiltig e-postadress (t.ex. namn@example.com)");
+                    return;
+                }
 
-            if (SelectedRestaurant == null)
-            {
-                _messageService.ShowErrorMessage("Välj en restaurang.");
-                return;
+                // Kontrollera om kund med telefonnummer redan finns
+                var existingCustomer = _dataLoaderService._customerController.FindCustomerByPhoneNumber(CustomerPhoneNumber);
+                if (existingCustomer != null)
+                {
+                    _messageService.ShowErrorMessage("En kund med detta telefonnummer finns redan");
+                    return;
+                }
+
+                // Kontrollera om kund med e-post redan finns
+                var existingEmailCustomer = _dataLoaderService._customerController.FindCustomerByEmail(CustomerEmail);
+                if (existingEmailCustomer != null)
+                {
+                    _messageService.ShowErrorMessage("En kund med denna e-postadress finns redan");
+                    return;
+                }
+
+                if (NumberOfGuests <= 0 && !IsTakeawayBooking)
+                {
+                    _messageService.ShowErrorMessage("Antal gäster måste vara minst 1.");
+                    return;
+                }
+
+                if (SelectedRestaurant == null)
+                {
+                    _messageService.ShowErrorMessage("Välj en restaurang.");
+                    return;
+                }
             }
+            #endregion
 
             try
             {
@@ -333,19 +339,36 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
                     if (ExistingCustomer == null)
                     {
-                        Customer newCustomer = new Customer
+                        if (emailToUse != null)
                         {
-                            FirstName = CustomerFirstName,
-                            LastName = CustomerLastName,
-                            PhoneNumber = CustomerPhoneNumber,
-                            Email = emailToUse,
-                            RestaurantId = SelectedRestaurant.RestaurantId,
-                            LoyaltyLevel = Customer.Loyalty.Bronze,
-                            IsLoyaltyMember = isLoyaltyMember
-                        };
-
-                        _dataLoaderService._customerController.CreateCustomer(newCustomer);
-                        customerId = newCustomer.CustomerId;
+                            Customer newCustomer = new Customer
+                            {
+                                FirstName = CustomerFirstName,
+                                LastName = CustomerLastName,
+                                PhoneNumber = CustomerPhoneNumber,
+                                Email = emailToUse,
+                                RestaurantId = SelectedRestaurant.RestaurantId,
+                                LoyaltyLevel = Customer.Loyalty.Bronze,
+                                IsLoyaltyMember = isLoyaltyMember
+                            };
+                            _dataLoaderService._customerController.CreateCustomer(newCustomer);
+                            customerId = newCustomer.CustomerId;
+                        } else
+                        {
+                            Customer newCustomer = new Customer
+                            {
+                                FirstName = CustomerFirstName,
+                                LastName = CustomerLastName,
+                                PhoneNumber = CustomerPhoneNumber,
+                                Email = emailToUse,
+                                RestaurantId = SelectedRestaurant.RestaurantId,
+                                LoyaltyLevel = Customer.Loyalty.None,
+                                IsLoyaltyMember = isLoyaltyMember
+                            };
+                            _dataLoaderService._customerController.CreateCustomer(newCustomer);
+                            customerId = newCustomer.CustomerId;
+                        }
+                            
                     }
                     else
                     {
@@ -384,11 +407,11 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 ClearBookingForm();
                 
                 string bookingTypeText = IsLunchBooking 
-                    ? $"Lunch drop-in bokning skapad (kl. {bookingTime:HH:mm}, Bord {assignedTable?.TableNumber ?? tableId})" 
+                    ? $"Lunch drop-in bokning skapad (kl. {bookingTime:HH:mm})" 
                     : IsTakeawayBooking 
                         ? $"Takeaway-bokning skapad (kl. {bookingTime:HH:mm})"
-                        : "Bokning skapad";
-                _messageService.ShowSuccessMessage($"{bookingTypeText}!");
+                        : $"Bokning skapad (kl. {bookingTime:HH:mm})";
+                _messageService.ShowSuccessMessage($"{bookingTypeText}");
             }
             catch (ArgumentException ex)
             {
@@ -449,6 +472,33 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 // Ladda om alla bord och återställ deras status
                 RefreshTablesAfterBooking();
             }
+        }
+
+        /// <summary>
+        /// Validerar att e-postadressen är giltig
+        /// </summary>
+        private bool IsValidEmail(string email)
+        {
+            // En email godkänns som giltig även fast ingen email anges,
+            // detta är för att om man inte anger mejladress så blir man en icke-medlem.
+            if (string.IsNullOrWhiteSpace(email))
+                return true;
+
+            // Enkel validering: måste innehålla @ och ha en punkt efter @
+            int atIndex = email.IndexOf('@');
+            if (atIndex <= 0) // @ måste finnas och inte vara först
+                return false;
+
+            // Kontrollera att det finns minst en punkt efter @
+            string domain = email.Substring(atIndex + 1);
+            if (!domain.Contains('.'))
+                return false;
+
+            // Kontrollera att domänen inte börjar eller slutar med en punkt
+            if (domain.StartsWith('.') || domain.EndsWith('.'))
+                return false;
+
+            return true;
         }
 
         private void LoadAllRegions()

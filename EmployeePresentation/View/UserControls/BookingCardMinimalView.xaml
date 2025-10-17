@@ -40,18 +40,21 @@
                            FontWeight="SemiBold"
                            FontSize="10"/>
                 </Border>
-                <StackPanel Orientation="Horizontal" Margin="8,0,0,0"
-                            Visibility="{Binding ShouldShowLoyaltyLevel, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <Border Background="{Binding LoyaltyLevelColor}" 
-                            CornerRadius="3" 
-                            Padding="6,2"
-                            VerticalAlignment="Center">
-                        <TextBlock Text="{Binding LoyaltyLevelText}" 
-                                   Foreground="White"
-                                   FontWeight="SemiBold"
-                                   FontSize="10"/>
-                    </Border>
-                </StackPanel>
+                <Border Visibility="{Binding ShouldShowLoyaltyLevel, Converter={StaticResource BoolToVisibilityConverter}}"
+                        Background="{Binding LoyaltyLevelColor}" 
+                        CornerRadius="3" 
+                        Padding="6,2"
+                        Margin="8,0,0,0"
+                        VerticalAlignment="Center">
+                    <TextBlock Text="{Binding LoyaltyLevelText}" 
+                                Foreground="White"
+                                FontWeight="SemiBold"
+                                FontSize="10"/>
+                </Border>
+                <TextBlock Text="{Binding GuestCountText}"
+                           Foreground="#666"
+                           FontSize="12"
+                           Margin="8,0,0,0"/>
             </StackPanel>
 
             <!-- Row 1: Customer Name + Guest Count -->

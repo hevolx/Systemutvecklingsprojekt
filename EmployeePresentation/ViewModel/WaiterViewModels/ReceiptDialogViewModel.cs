@@ -20,6 +20,15 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         private decimal totalAmount;
 
         [ObservableProperty]
+        private decimal tipPercentage = 0; // Vald dricks i procent
+
+        [ObservableProperty]
+        private decimal tipAmount = 0; // Beräknat dricks-belopp
+
+        [ObservableProperty]
+        private decimal orderSubtotal = 0; // Ursprungligt belopp (utan dricks)
+
+        [ObservableProperty]
         private string paymentMethod = "Kort"; // Standard: Betala med kort
 
         [ObservableProperty]
@@ -79,6 +88,9 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         public string CustomerName => _booking.Customer?.FullName ?? "Okänd kund";
         public string GuestCount => $"{_booking.NumberOfGuests} {(_booking.NumberOfGuests == 1 ? "gäst" : "gäster")}";
         public string TotalAmountText => $"Total: {TotalAmount:F2} kr";
+        public string OrderSubtotalText => $"Delsumma: {orderSubtotal:F2} kr";
+        public string TipAmountText => tipAmount > 0 ? $"Dricks ({tipPercentage}%): {tipAmount:F2} kr" : string.Empty;
+        public bool HasTip => tipAmount > 0;
         public string DeliveryMethod => _booking.Delivery?.ToString() ?? "Ej valt";
 
         public bool IsTakeawayBooking => _booking.Type == Booking.BookingType.Takeaway;
@@ -239,8 +251,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 OrderItems.Add(new OrderItemViewModel(orderItem));
             }
 
-            TotalAmount = unpaidOrders.Sum(o => o.TotalAmount);
+            orderSubtotal = unpaidOrders.Sum(o => o.TotalAmount);
+            TotalAmount = orderSubtotal; // Initialt utan dricks
             OnPropertyChanged(nameof(TotalAmountText));
+            OnPropertyChanged(nameof(OrderSubtotalText));
         }
 
         /// <summary>
@@ -315,6 +329,42 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             OnPropertyChanged(nameof(ShowEmailFieldForPoints));
             OnPropertyChanged(nameof(ShowEmailFieldForCard));
             OnPropertyChanged(nameof(ShowRegisterButton));
+        }
+
+        /// <summary>
+        /// Väljer dricks i procent och beräknar totalsumma
+        /// </summary>
+        [RelayCommand]
+        private void SelectTipPercentage(string percentage)
+        {
+            if (decimal.TryParse(percentage, out decimal tipPercent))
+            {
+                tipPercentage = tipPercent;
+                CalculateTotalWithTip();
+            }
+        }
+
+        /// <summary>
+        /// Tar bort dricks
+        /// </summary>
+        [RelayCommand]
+        private void SelectNoTip()
+        {
+            tipPercentage = 0;
+            CalculateTotalWithTip();
+        }
+
+        /// <summary>
+        /// Beräknar totalsumman inklusive dricks
+        /// </summary>
+        private void CalculateTotalWithTip()
+        {
+            tipAmount = orderSubtotal * (tipPercentage / 100);
+            TotalAmount = orderSubtotal + tipAmount;
+            
+            OnPropertyChanged(nameof(TipAmountText));
+            OnPropertyChanged(nameof(TotalAmountText));
+            OnPropertyChanged(nameof(HasTip));
         }
 
         /// <summary>

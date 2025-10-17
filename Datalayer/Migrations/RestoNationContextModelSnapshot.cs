@@ -134,6 +134,26 @@ namespace Datalayer.Migrations
                             LoyaltyLevel = 75,
                             PhoneNumber = "0702000002",
                             RestaurantId = 2
+                        },
+                        new
+                        {
+                            CustomerId = 3,
+                            Email = "elsa.rudmyr@example.com",
+                            FirstName = "Elsa",
+                            LastName = "Rudmyr",
+                            LoyaltyLevel = 40,
+                            PhoneNumber = "0702000003",
+                            RestaurantId = 1
+                        },
+                        new
+                        {
+                            CustomerId = 4,
+                            Email = "malin.carlander@example.com",
+                            FirstName = "Malin",
+                            LastName = "Carlander",
+                            LoyaltyLevel = 75,
+                            PhoneNumber = "0702000004",
+                            RestaurantId = 2
                         });
                 });
 
@@ -295,7 +315,7 @@ namespace Datalayer.Migrations
                     b.Property<DateTime>("DateTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("EmployeeId")
+                    b.Property<int>("EmployeeId")
                         .HasColumnType("int");
 
                     b.Property<int?>("EmployeeId1")

@@ -9,21 +9,25 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.9">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Businesslayer\Businesslayer.csproj" />
     <ProjectReference Include="..\Entities\Entities.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Update="View\AdminView.xaml.cs">
-      <SubType>Code</SubType>
-    </Compile>
-    <Compile Update="View\RestaurantManagerView.xaml.cs">
-      <SubType>Code</SubType>
-    </Compile>
 	<Resource Include="Images\logout-white.png">
 		<CopyToOutputDirectory>Never</CopyToOutputDirectory>
 	</Resource>
 	<Resource Include="Images\restonation-logo.png">
+		<CopyToOutputDirectory>Never</CopyToOutputDirectory>
+	</Resource>
+	<Resource Include="Images\kundregister-white.png">
 		<CopyToOutputDirectory>Never</CopyToOutputDirectory>
 	</Resource>
   </ItemGroup>

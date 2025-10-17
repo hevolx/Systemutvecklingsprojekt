@@ -13,13 +13,6 @@ namespace EmployeePresentation.View.Dialogs
         {
             InitializeComponent();
             DataContext = viewModel;
-
-            // Lyssna på RequestClose-eventet för att stänga dialogen
-            viewModel.RequestClose += () => 
-            {
-                DialogResult = viewModel.DialogResult;
-                Close();
-            };
         }
     }
 }

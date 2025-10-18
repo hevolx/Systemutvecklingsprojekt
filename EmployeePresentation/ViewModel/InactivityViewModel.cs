@@ -1,0 +1,183 @@
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using EmployeePresentation.Services;
+using System;
+using System.Windows.Threading;
+
+namespace EmployeePresentation.ViewModel
+{
+    /// <summary>
+    /// Bas-ViewModel för alla autentiserade vyer (Waiter, Admin, RestaurantManager, etc.)
+    /// Innehåller gemensam funktionalitet som inaktivitets-övervakning och utloggning
+    /// </summary>
+    public abstract partial class InactivityViewModel : NavigationViewModel, IDisposable
+    {
+        #region Services
+        protected readonly IMessageService _messageService;
+        private readonly InactivityService _inactivityService;
+        private DispatcherTimer? _statusUpdateTimer;
+        #endregion
+
+        #region Inactivity Properties
+
+        /// <summary>
+        /// Status-text för inaktivitets-timer
+        /// Exempel: "Aktiv session ✓" eller "⚠️ INAKTIV - Utloggning om 0:25"
+        /// </summary>
+        [ObservableProperty]
+        private string inactivityStatus = string.Empty;
+
+        /// <summary>
+        /// Anger om varnings-banner ska visas (de sista 30 sekunderna)
+        /// </summary>
+        [ObservableProperty]
+        private bool showInactivityWarning;
+
+        #endregion
+
+        #region Constructor
+
+        /// <summary>
+        /// Konstruktor för BaseAuthenticatedViewModel
+        /// Startar automatiskt inaktivitets-övervakning
+        /// </summary>
+        protected InactivityViewModel()
+        {
+            _messageService = new MessageService();
+            
+            // Skapa inaktivitets-service (2 minuter timeout, 10 sekunders grace period)
+            _inactivityService = new InactivityService(
+                inactivityTimeout: TimeSpan.FromMinutes(2),
+                gracePeriod: TimeSpan.FromSeconds(10)
+            );
+            
+            // Starta inaktivitets-övervakning automatiskt
+            StartInactivityMonitoring();
+        }
+
+        #endregion
+
+        #region Inactivity Monitoring
+
+        /// <summary>
+        /// Startar övervakning av användarinaktivitet
+        /// Anropas automatiskt i konstruktorn
+        /// </summary>
+        private void StartInactivityMonitoring()
+        {
+            _inactivityService.Start(OnInactivityTimeout);
+            
+            // Uppdatera status-text varje sekund
+            _statusUpdateTimer = new DispatcherTimer
+            {
+                Interval = TimeSpan.FromSeconds(1)
+            };
+            _statusUpdateTimer.Tick += (s, e) => UpdateInactivityStatus();
+            _statusUpdateTimer.Start();
+        }
+
+        /// <summary>
+        /// Uppdaterar inaktivitets-statustext baserat på användarens aktivitet
+        /// </summary>
+        private void UpdateInactivityStatus()
+        {
+            if (!_inactivityService.IsEnabled)
+            {
+                InactivityStatus = string.Empty;
+                ShowInactivityWarning = false;
+                return;
+            }
+
+            var inactiveDuration = _inactivityService.InactiveDuration;
+            
+            if (!inactiveDuration.HasValue)
+            {
+                // Användaren är aktiv (inom grace period)
+                InactivityStatus = "Aktiv session ✓";
+                ShowInactivityWarning = false;
+                return;
+            }
+
+            // Användaren är inaktiv - visa återstående tid
+            var timeLeft = _inactivityService.TimeUntilTimeout;
+
+            if (timeLeft.HasValue)
+            {
+                if (timeLeft.Value.TotalSeconds <= 30)
+                {
+                    // Visa varning de sista 30 sekunderna
+                    ShowInactivityWarning = true;
+                    InactivityStatus = $"⚠️ INAKTIV - Utloggning om {timeLeft.Value:mm\\:ss}";
+                }
+                else
+                {
+                    // Normal inaktivitetsstatus (ingen varning ännu)
+                    ShowInactivityWarning = false;
+                    InactivityStatus = $"Inaktiv i {timeLeft.Value:mm\\:ss}";
+                }
+            }
+        }
+
+        /// <summary>
+        /// Anropas när inaktivitets-timeout uppnås (efter 2 minuter)
+        /// Kan override:as av child-klasser för anpassad logik före utloggning
+        /// </summary>
+        protected virtual void OnInactivityTimeout()
+        {
+            LogOut();
+        }
+
+        /// <summary>
+        /// Återställer inaktivitets-timern manuellt
+        /// Används av "Jag är här!"-knappen
+        /// </summary>
+        [RelayCommand]
+        private void ResetInactivityTimer()
+        {
+            _inactivityService.ResetTimer();
+            ShowInactivityWarning = false;
+        }
+
+        #endregion
+
+        #region Logout
+
+        /// <summary>
+        /// Loggar ut användaren och stoppar inaktivitets-övervakning
+        /// Override:as vanligtvis av child-klasser för cleanup
+        /// </summary>
+        [RelayCommand]
+        protected virtual void LogOut()
+        {
+            // Stoppa inaktivitets-övervakning
+            StopInactivityMonitoring();
+            
+            // Navigera till login
+            _navigationService.LogOut();
+        }
+
+        /// <summary>
+        /// Stoppar inaktivitets-övervakning
+        /// </summary>
+        private void StopInactivityMonitoring()
+        {
+            _inactivityService?.Stop();
+            _statusUpdateTimer?.Stop();
+        }
+
+        #endregion
+
+        #region Dispose
+
+        /// <summary>
+        /// Rensar upp resurser när ViewModel förstörs
+        /// </summary>
+        public virtual void Dispose()
+        {
+            StopInactivityMonitoring();
+            _inactivityService?.Dispose();
+        }
+
+        #endregion
+    }
+}

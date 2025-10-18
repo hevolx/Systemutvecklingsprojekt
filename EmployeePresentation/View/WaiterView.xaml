@@ -18,6 +18,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="80px"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="auto"/>
         </Grid.RowDefinitions>
         <Grid Grid.Row="0" Background="#0E2B47">
             <Grid.ColumnDefinitions>
@@ -64,6 +65,21 @@
                 </Border>
             </StackPanel>
 
+           
+            <!-- Kundregister -->
+            <Border Grid.Column="3" Background="#133B61" Padding="5" Width="120px" Height="60" Margin="0,0,10,0" CornerRadius="10" HorizontalAlignment="Right">
+                <Button Cursor="Hand" Name="CustomerManagement" Command="{Binding CustomerManagementViewCommand}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Image Grid.Column="0" Source="/Images/kundregister-white.png" Width="25" Height="25" Margin="5" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="Kundregister" Foreground="White" VerticalAlignment="Center" Margin="0,5,5,5"/>
+                    </Grid>
+                </Button>
+            </Border>
+
             <!-- Utloggning -->
             <Border Grid.Column="4" Background="#133B61" Padding="5" Width="120px" Height="60" Margin="0,0,10,0" CornerRadius="10" HorizontalAlignment="Right">
                 <Button Cursor="Hand" Name="LogoutButton" Command="{Binding LogOutCommand}">
@@ -77,21 +93,8 @@
                     </Grid>
                 </Button>
             </Border>
-
-            <!-- Utloggning -->
-            <Border Grid.Column="3" Background="#133B61" Padding="5" Width="120px" Height="60" Margin="0,0,10,0" CornerRadius="10" HorizontalAlignment="Right">
-                <Button Cursor="Hand" Name="CustomerManagement" Command="{Binding CustomerManagementViewCommand}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <Image Grid.Column="0" Source="/Images/kundregister-white.png" Width="25" Height="25" Margin="5" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Column="1" Text="Kundregister" Foreground="White" VerticalAlignment="Center" Margin="0,5,5,5"/>
-                    </Grid>
-                </Button>
-            </Border>
         </Grid>
-        <usctrl:WaiterWorkspaceTemplate DataContext="{Binding WorkspaceViewModel}" Grid.Row="1"/>
+        <usctrl:WaiterWorkspaceTemplate Grid.Row="1" DataContext="{Binding WorkspaceViewModel}"/>
+        <usctrl:InactivityView Grid.Row="2"/>
     </Grid>
 </Window>

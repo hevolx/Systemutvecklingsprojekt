@@ -13,7 +13,7 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
     /// 
 
     // ViewModelBase är en klass som ärver från ObservableObject och implementerar INotifyPropertyChanged
-    public partial class RestaurantManagerViewModel : NavigationViewModel
+    public partial class RestaurantManagerViewModel : InactivityViewModel
 
     {
         #region "Controller"

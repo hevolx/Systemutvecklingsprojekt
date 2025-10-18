@@ -7,6 +7,7 @@
         xmlns:converters="clr-namespace:EmployeePresentation.Converter"
         xmlns:oxy="http://oxyplot.org/wpf"
         xmlns:local="clr-namespace:EmployeePresentation.View"
+        xmlns:usctrl="clr-namespace:EmployeePresentation.View.UserControls"
         mc:Ignorable="d"
         Title="{Binding WindowTitle}" Height="800" Width="1400"
         WindowState="Maximized">
@@ -120,6 +121,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <!-- HEADER -->
@@ -696,5 +698,6 @@
 
         </TabControl>
 
+        <usctrl:InactivityView Grid.Row="3"/>
     </Grid>
 </Window>

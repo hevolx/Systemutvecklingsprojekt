@@ -306,7 +306,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                             IsLoyaltyMember = isLoyaltyMember
                         };
 
-                        _dataLoaderService._customerController.CreateCustomer(newCustomer);
+                        _dataLoaderService.CreateCustomer(newCustomer); // Använder LoggingHelper
                         customerId = newCustomer.CustomerId;
                     }
                     else
@@ -337,7 +337,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                                 LoyaltyLevel = Customer.Loyalty.Bronze,
                                 IsLoyaltyMember = isLoyaltyMember
                             };
-                            _dataLoaderService._customerController.CreateCustomer(newCustomer);
+                            _dataLoaderService.CreateCustomer(newCustomer); // Använder LoggingHelper
                             customerId = newCustomer.CustomerId;
                         } else
                         {
@@ -351,7 +351,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                                 LoyaltyLevel = Customer.Loyalty.None,
                                 IsLoyaltyMember = isLoyaltyMember
                             };
-                            _dataLoaderService._customerController.CreateCustomer(newCustomer);
+                            _dataLoaderService.CreateCustomer(newCustomer); // Använder LoggingHelper
                             customerId = newCustomer.CustomerId;
                         }
                             
@@ -384,7 +384,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 };
 
                 // Lägg till bokningen via BookingController
-                _dataLoaderService._bookingController.AddBooking(newBooking);
+                _dataLoaderService.AddBooking(newBooking); // Använder LoggingHelper
 
                 // Notifiera genom IBookingService
                 _bookingService.NotifyBookingCreated(newBooking);

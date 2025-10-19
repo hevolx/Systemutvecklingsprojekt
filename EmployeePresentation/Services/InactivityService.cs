@@ -1,4 +1,5 @@
 using System;
+using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 
@@ -11,7 +12,7 @@ namespace EmployeePresentation.Services
     /// </summary>
     public class InactivityService : IDisposable
     {
-        private readonly DispatcherTimer _checkTimer;
+        private DispatcherTimer? _checkTimer;
         private readonly TimeSpan _inactivityTimeout;
         private readonly TimeSpan _gracePeriod;
         private DateTime _lastActivity;
@@ -97,10 +98,37 @@ namespace EmployeePresentation.Services
         /// </summary>
         public void Stop()
         {
-            _checkTimer.Stop();
-            InputManager.Current.PreProcessInput -= OnActivity;
-            _inactivityStartTime = null;
+            if (!IsEnabled)
+                return; // Redan stoppad
+
             IsEnabled = false;
+
+            // Stoppa och förstör timer HELT
+            if (_checkTimer != null)
+            {
+                if (_checkTimer.IsEnabled)
+                {
+                    _checkTimer.Stop();
+                }
+                _checkTimer.Tick -= CheckInactivity;
+                _checkTimer = null; // VIKTIGT: Sätt till null för att förhindra ytterligare användning
+            }
+
+            // Avregistrera input events
+            try
+            {
+                if (InputManager.Current != null)
+                {
+                    InputManager.Current.PreProcessInput -= OnActivity;
+                }
+            }
+            catch
+            {
+                // InputManager kan redan vara disposed vid applikations-shutdown
+            }
+
+            _inactivityStartTime = null;
+            _onInactivityTimeout = null; // Ta bort referens till callback
         }
 
         /// <summary>
@@ -139,6 +167,34 @@ namespace EmployeePresentation.Services
         /// </summary>
         private void CheckInactivity(object? sender, EventArgs e)
         {
+            // FÖRSTA CHECK: Om timer är null, avsluta omedelbart (redan disposed)
+            if (_checkTimer == null)
+                return;
+
+            // ANDRA CHECK: Upptäck om vi körs i WpfSurface.exe (Visual Studio Designer)
+            // Detta förhindrar zombie-processer under debugging
+            var currentProcess = System.Diagnostics.Process.GetCurrentProcess();
+            if (currentProcess.ProcessName.Contains("WpfSurface", StringComparison.OrdinalIgnoreCase))
+            {
+                System.Diagnostics.Debug.WriteLine("?? InactivityService detekterade WpfSurface.exe - Stoppar timer för att förhindra zombie-process");
+                Stop();
+                return;
+            }
+
+            // Säkerhetscheck - om service inte är enabled, stoppa
+            if (!IsEnabled)
+            {
+                Stop();
+                return;
+            }
+
+            // Extra säkerhetscheck - om Application håller på att stängas, stoppa
+            if (Application.Current == null || Application.Current.Dispatcher.HasShutdownStarted)
+            {
+                Stop();
+                return;
+            }
+
             // Kolla om användaren har varit inaktiv längre än grace period
             if (IsUserInactive)
             {
@@ -152,8 +208,24 @@ namespace EmployeePresentation.Services
                 var inactiveDuration = DateTime.Now - _inactivityStartTime.Value;
                 if (inactiveDuration >= _inactivityTimeout)
                 {
+                    // VIKTIGT: Spara callback INNAN vi stoppar (Stop() nollställer den)
+                    var callback = _onInactivityTimeout;
                     Stop();
-                    _onInactivityTimeout?.Invoke();
+                    
+                    // Extra säkerhet: Anropa INTE callback om vi körs i Designer-process
+                    // (Detta är en redundant check, men säkrare)
+                    if (currentProcess.ProcessName.Contains("WpfSurface", StringComparison.OrdinalIgnoreCase))
+                    {
+                        System.Diagnostics.Debug.WriteLine("?? Timeout nåddes men ignoreras - körs i WpfSurface.exe (Designer-process)");
+                        return;
+                    }
+                    
+                    // Anropa callback EFTER att ha stoppat timern
+                    // Men bara om Application fortfarande finns
+                    if (Application.Current != null && !Application.Current.Dispatcher.HasShutdownStarted)
+                    {
+                        callback?.Invoke();
+                    }
                 }
             }
             else
@@ -165,11 +237,48 @@ namespace EmployeePresentation.Services
 
         /// <summary>
         /// Rensar upp resurser
+        /// VIKTIGT: Måste helt förstöra timern för att förhindra zombie-processer
         /// </summary>
         public void Dispose()
         {
-            Stop();
-            _checkTimer.Tick -= CheckInactivity;
+            // Stoppa service
+            IsEnabled = false;
+
+            // KRITISK: Stoppa och förstör timer HELT
+            if (_checkTimer != null)
+            {
+                // Stoppa timer om den körs
+                if (_checkTimer.IsEnabled)
+                {
+                    _checkTimer.Stop();
+                }
+
+                // Avregistrera event handler
+                _checkTimer.Tick -= CheckInactivity;
+
+                // VIKTIGT: Sätt till null för att släppa referensen
+                _checkTimer = null;
+            }
+
+            // Avregistrera input events
+            try
+            {
+                if (InputManager.Current != null)
+                {
+                    InputManager.Current.PreProcessInput -= OnActivity;
+                }
+            }
+            catch
+            {
+                // InputManager kan redan vara disposed
+            }
+
+            // Nollställ alla callbacks och referenser
+            _onInactivityTimeout = null;
+            _inactivityStartTime = null;
+
+            // Förhindra finalizer
+            GC.SuppressFinalize(this);
         }
     }
 }

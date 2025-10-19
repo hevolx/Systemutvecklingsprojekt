@@ -81,7 +81,8 @@ namespace EmployeePresentation.ViewModel
         /// </summary>
         private void UpdateInactivityStatus()
         {
-            if (!_inactivityService.IsEnabled)
+            // Lägg till null-check för att undvika exceptions efter Dispose
+            if (_inactivityService == null || !_inactivityService.IsEnabled)
             {
                 InactivityStatus = string.Empty;
                 ShowInactivityWarning = false;
@@ -149,20 +150,9 @@ namespace EmployeePresentation.ViewModel
         [RelayCommand]
         protected virtual void LogOut()
         {
-            // Stoppa inaktivitets-övervakning
-            StopInactivityMonitoring();
-            
             // Navigera till login
+            // NavigationService.LogOut() kommer anropa Dispose() på alla ViewModels
             _navigationService.LogOut();
-        }
-
-        /// <summary>
-        /// Stoppar inaktivitets-övervakning
-        /// </summary>
-        private void StopInactivityMonitoring()
-        {
-            _inactivityService?.Stop();
-            _statusUpdateTimer?.Stop();
         }
 
         #endregion
@@ -171,11 +161,23 @@ namespace EmployeePresentation.ViewModel
 
         /// <summary>
         /// Rensar upp resurser när ViewModel förstörs
+        /// Anropas automatiskt av NavigationService när fönster stängs
         /// </summary>
         public virtual void Dispose()
         {
-            StopInactivityMonitoring();
+            // Stoppa och avregistrera status-update timer
+            if (_statusUpdateTimer != null)
+            {
+                _statusUpdateTimer.Stop();
+                _statusUpdateTimer = null;
+            }
+
+            // Stoppa och dispose inactivity service
+            _inactivityService?.Stop();
             _inactivityService?.Dispose();
+
+            // Förhindra finalizer från att köras
+            GC.SuppressFinalize(this);
         }
 
         #endregion

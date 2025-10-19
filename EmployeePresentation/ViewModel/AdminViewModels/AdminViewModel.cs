@@ -39,30 +39,6 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         [ObservableProperty] private string? newWaiterPhone;
         [ObservableProperty] private int newWaiterRestaurantId;
 
-        
-
-        [RelayCommand]
-        private void ShowAdd()
-        {
-            IsAddVisible = true;
-            IsListVisible = false;
-        }
-
-        [RelayCommand]
-        private void ShowList()
-        {
-            IsAddVisible = false;
-            IsListVisible = true;
-        }
-
-        // optional: hide everything (back to just menu)
-        [RelayCommand]
-        private void ShowMenu()
-        {
-            IsAddVisible = false;
-            IsListVisible = false;
-        }
-
         [ObservableProperty] private bool isAddVisible;
         [ObservableProperty] private bool isListVisible;
         [ObservableProperty] private bool isEditVisible;
@@ -75,6 +51,42 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         [ObservableProperty] private Customer selectedCustomer;
 
         [ObservableProperty] private bool isCustomerMenuVisible;
+
+        // Logging
+        [ObservableProperty] private bool isLoggingVisible;
+        private LoggingViewModel? _loggingViewModel;
+        public LoggingViewModel? LoggingViewModel
+        {
+            get => _loggingViewModel;
+            set => SetProperty(ref _loggingViewModel, value);
+        }
+
+        
+
+        [RelayCommand]
+        private void ShowAdd()
+        {
+            IsAddVisible = true;
+            IsListVisible = false;
+            IsLoggingVisible = false;
+        }
+
+        [RelayCommand]
+        private void ShowList()
+        {
+            IsAddVisible = false;
+            IsListVisible = true;
+            IsLoggingVisible = false;
+        }
+
+        // optional: hide everything (back to just menu)
+        [RelayCommand]
+        private void ShowMenu()
+        {
+            IsAddVisible = false;
+            IsListVisible = false;
+            IsLoggingVisible = false;
+        }
 
         // Update CanExecute when selection changes
         partial void OnSelectedWaiterChanged(Waiter? value)
@@ -89,6 +101,26 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             IsAddVisible = false;
             IsListVisible = false;
             IsEditVisible = false;
+            IsLoggingVisible = false;
+        }
+
+        [RelayCommand]
+        private void ShowLogging()
+        {
+            IsLoggingVisible = true;
+            IsCustomerMenuVisible = false;
+            IsAddVisible = false;
+            IsListVisible = false;
+            IsEditVisible = false;
+
+            // Initiera LoggingViewModel om det inte finns
+            if (LoggingViewModel == null)
+            {
+                LoggingViewModel = new LoggingViewModel();
+            }
+
+            // Ladda loggar automatiskt
+            LoggingViewModel.ApplyFiltersCommand.Execute(null);
         }
 
         [RelayCommand]
@@ -110,7 +142,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 
             try
             {
-                _dataLoaderService.DeleteCustomer(SelectedCustomer.CustomerId);
+                _dataLoaderService.DeleteCustomer(SelectedCustomer.CustomerId); // Använder LoggingHelper
                 Customers.Remove(SelectedCustomer);
                 _messageService.ShowSuccessMessage("Kunden togs bort.");
             }
@@ -184,7 +216,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
                     RestaurantId = NewWaiterRestaurantId
                 };
 
-                _dataLoaderService.AddWaiter(waiter, password);
+                _dataLoaderService.AddWaiter(waiter, password); // Använder LoggingHelper automatiskt
 
                 _messageService.ShowSuccessMessage("Servitör skapades. Klart!");
 
@@ -224,7 +256,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 
             try
             {
-                _dataLoaderService.DeleteWaiter(w.EmployeeId);   // BL/UoW does Save();
+                _dataLoaderService.DeleteWaiter(w.EmployeeId); // Använder LoggingHelper
                 Waiters.Remove(w);                               // update UI
                 SelectedWaiter = null;                           // clear selection
                 _messageService.ShowSuccessMessage("Servitören togs bort.");
@@ -272,7 +304,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
                     return;
                 }
 
-                _dataLoaderService.UpdateWaiter(EditableWaiter);
+                _dataLoaderService.UpdateWaiter(EditableWaiter); // Använder LoggingHelper
                 _messageService.ShowSuccessMessage("Servitören uppdaterades.");
 
                 // Refresh list after save

@@ -11,6 +11,7 @@ namespace Businesslayer.Controller
     public class CustomerController
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly LoggingController _loggingController;
 
         /// <summary>
         /// Konstruktor som skapar en ny UnitOfWork-instans
@@ -18,6 +19,7 @@ namespace Businesslayer.Controller
         public CustomerController()
         {
             _unitOfWork = new UnitOfWork();
+            _loggingController = new LoggingController();
         }
 
         /// <summary>
@@ -25,11 +27,19 @@ namespace Businesslayer.Controller
         /// Automatiskt medlemskap vid registrerad e-postadress. 
         /// Anges ingen e-postadress skall poäng inte räknas för kunden
         /// </summary>
-        public void CreateCustomer(Customer? newCustomer)
+        /// <param name="newCustomer">Kunden som ska skapas</param>
+        /// <param name="employeeId">ID för anställd som skapar kunden (obligatorisk för spårbarhet)</param>
+        public void CreateCustomer(Customer? newCustomer, int employeeId)
         {
             // Automatiskt medlemskap endast om e-postadress finns
             _unitOfWork.Customers.Add(newCustomer);
             _unitOfWork.Save();
+
+            // Logga händelsen med anställdnamn
+            var employee = _unitOfWork.Employees.Get(employeeId);
+            string logMessage = $"Kund '{newCustomer?.FirstName} {newCustomer?.LastName}' (ID: {newCustomer?.CustomerId}) skapad av {employee?.FirstName} {employee?.LastName}";
+            
+            _loggingController.SaveLog(employeeId, Logging.LoggingModule.Customer, logMessage);
         }
 
         /// <summary>
@@ -150,16 +160,35 @@ namespace Businesslayer.Controller
         /// <summary>
         /// Uppdaterar en befintlig kund (UPDATE)
         /// </summary>
-        public void UpdateCustomer(Customer? customer)
+        /// <param name="customer">Kunden som ska uppdateras</param>
+        /// <param name="employeeId">ID för anställd som uppdaterar kunden (obligatorisk för spårbarhet)</param>
+        public void UpdateCustomer(Customer? customer, int employeeId)
         {
             _unitOfWork.Customers.Update(customer);
             _unitOfWork.Save();
+
+            // Logga händelsen med anställdnamn
+            var employee = _unitOfWork.Employees.Get(employeeId);
+            string logMessage = $"Kund '{customer?.FirstName} {customer?.LastName}' (ID: {customer?.CustomerId}) uppdaterad av {employee?.FirstName} {employee?.LastName}";
+            
+            _loggingController.SaveLog(employeeId, Logging.LoggingModule.Customer, logMessage);
         }
 
-        public void RemoveCustomer(Customer? selectedCustomer)
+        /// <summary>
+        /// Tar bort en kund
+        /// </summary>
+        /// <param name="selectedCustomer">Kunden som ska tas bort</param>
+        /// <param name="employeeId">ID för anställd som tar bort kunden (obligatorisk för spårbarhet)</param>
+        public void RemoveCustomer(Customer? selectedCustomer, int employeeId)
         {
             _unitOfWork.Customers.Update(selectedCustomer);
             _unitOfWork.Save();
+
+            // Logga händelsen med anställdnamn
+            var employee = _unitOfWork.Employees.Get(employeeId);
+            string logMessage = $"Kund '{selectedCustomer?.FirstName} {selectedCustomer?.LastName}' (ID: {selectedCustomer?.CustomerId}) borttagen av {employee?.FirstName} {employee?.LastName}";
+            
+            _loggingController.SaveLog(employeeId, Logging.LoggingModule.Customer, logMessage);
         }
 
         /// <summary>

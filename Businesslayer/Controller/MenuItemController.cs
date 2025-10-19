@@ -11,18 +11,26 @@ namespace Businesslayer.Controller
     public class MenuItemController
     {
         private readonly IUnitOfWork _unitOfWork; //Ny instans.
+        private readonly LoggingController _loggingController;
+        
         public MenuItemController()
         {
             _unitOfWork = new UnitOfWork(); //Ny instans.
+            _loggingController = new LoggingController();
         }
 
         /* CRUD-operationer */
 
         #region AddMenuItem / CREATE
-        public void AddMenuItem (MenuItem item)
+        public void AddMenuItem (MenuItem item, int employeeId)
         {
             _unitOfWork.MenuItems.Add(item); //Lägger till ny item i databasen.
             _unitOfWork.Save(); //Sparar ändringar. Ny item tillagd.
+
+            // Logga händelsen
+            var employee = _unitOfWork.Employees.Get(employeeId);
+            string logMessage = $"Menyobjekt '{item.Name}' (ID: {item.MenuItemId}) skapat av {employee?.FirstName} {employee?.LastName}";
+            _loggingController.SaveLog(employeeId, Logging.LoggingModule.MenuItem, logMessage);
         }
         #endregion
 
@@ -44,23 +52,56 @@ namespace Businesslayer.Controller
         #endregion
 
         #region UpdateMenuItem / UPDATE
-        public void UpdateMenuItem(MenuItem item)
+        public void UpdateMenuItem(MenuItem item, int? employeeId)
         {
             _unitOfWork.Save(); //Sparar bara ändringar.
+
+            // Logga händelsen
+            string logMessage = $"Menyobjekt '{item.Name}' (ID: {item.MenuItemId}) uppdaterat";
+            if (employeeId.HasValue)
+            {
+                var employee = _unitOfWork.Employees.Get(employeeId.Value);
+                if (employee != null)
+                    logMessage += $" av {employee.FirstName} {employee.LastName}";
+            }
+            _loggingController.SaveLog(employeeId, Logging.LoggingModule.MenuItem, logMessage);
         }
         #endregion
 
         #region DeleteMenuItem / DELETE
-        public void DeleteMenuItem(MenuItem item)
+        public void DeleteMenuItem(MenuItem item, int? employeeId = null)
         {
+            string itemName = item.Name;
+            int itemId = item.MenuItemId;
+            
             _unitOfWork.MenuItems.Remove(item); //Raderar item ur databasen (HARD DELETE).
             _unitOfWork.Save(); //Sparar ändringar. Item raderad.
+
+            // Logga händelsen
+            string logMessage = $"Menyobjekt '{itemName}' (ID: {itemId}) permanent borttaget";
+            if (employeeId.HasValue)
+            {
+                var employee = _unitOfWork.Employees.Get(employeeId.Value);
+                if (employee != null)
+                    logMessage += $" av {employee.FirstName} {employee.LastName}";
+            }
+            _loggingController.SaveLog(employeeId, Logging.LoggingModule.MenuItem, logMessage);
         }
 
-        public void SoftDeleteMenuItem(MenuItem item)
+        public void SoftDeleteMenuItem(MenuItem item, int? employeeId = null)
         {
             _unitOfWork.MenuItems.SoftDelete(item); //Markerar item som borttagen (SOFT DELETE).
             _unitOfWork.Save(); //Sparar ändringar. Item arkiverad.
+
+            // Logga händelsen
+            string logMessage = $"Menyobjekt '{item.Name}' (ID: {item.MenuItemId}) arkiverat (soft delete)";
+            if (employeeId.HasValue)
+            {
+                var employee = _unitOfWork.Employees.Get(employeeId.Value);
+                if (employee != null)
+                    logMessage += $" av {employee.FirstName} {employee.LastName}";
+            }
+            _loggingController.SaveLog(employeeId, Logging.LoggingModule.MenuItem, logMessage);
         }
         #endregion
     }

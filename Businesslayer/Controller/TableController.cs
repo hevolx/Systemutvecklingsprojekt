@@ -47,10 +47,21 @@ namespace Businesslayer.Controller
         /// <summary>
         /// Uppdaterar bordpositioner och sparar till databasen
         /// </summary>
-        public void UpdateTablePositions(IEnumerable<Table> tables)
+        public void UpdateTablePositions(IEnumerable<Table> tables, int? employeeId)
         {
             _unitOfWork.Tables.UpdateTablePositions(tables);
             _unitOfWork.Save();
+
+            // Logga händelsen
+            int tableCount = tables.Count();
+            string logMessage = $"{tableCount} bord uppdaterade med nya positioner";
+            if (employeeId.HasValue)
+            {
+                var employee = _unitOfWork.Employees.Get(employeeId.Value);
+                if (employee != null)
+                    logMessage += $" av {employee.FirstName} {employee.LastName}";
+            }
+            _unitOfWork.Loggings.SaveLog(employeeId, Logging.LoggingModule.Table, logMessage);
         }
 
         /// <summary>

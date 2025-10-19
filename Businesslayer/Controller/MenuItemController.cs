@@ -10,13 +10,11 @@ namespace Businesslayer.Controller
 {
     public class MenuItemController
     {
-        private readonly IUnitOfWork _unitOfWork; //Ny instans.
-        private readonly LoggingController _loggingController;
+        private readonly IUnitOfWork _unitOfWork; 
         
         public MenuItemController()
         {
             _unitOfWork = new UnitOfWork(); //Ny instans.
-            _loggingController = new LoggingController();
         }
 
         /* CRUD-operationer */
@@ -30,7 +28,7 @@ namespace Businesslayer.Controller
             // Logga händelsen
             var employee = _unitOfWork.Employees.Get(employeeId);
             string logMessage = $"Menyobjekt '{item.Name}' (ID: {item.MenuItemId}) skapat av {employee?.FirstName} {employee?.LastName}";
-            _loggingController.SaveLog(employeeId, Logging.LoggingModule.MenuItem, logMessage);
+            _unitOfWork.Loggings.SaveLog(employeeId, Logging.LoggingModule.MenuItem, logMessage);
         }
         #endregion
 
@@ -64,7 +62,7 @@ namespace Businesslayer.Controller
                 if (employee != null)
                     logMessage += $" av {employee.FirstName} {employee.LastName}";
             }
-            _loggingController.SaveLog(employeeId, Logging.LoggingModule.MenuItem, logMessage);
+            _unitOfWork.Loggings.SaveLog(employeeId, Logging.LoggingModule.MenuItem, logMessage);
         }
         #endregion
 
@@ -85,7 +83,7 @@ namespace Businesslayer.Controller
                 if (employee != null)
                     logMessage += $" av {employee.FirstName} {employee.LastName}";
             }
-            _loggingController.SaveLog(employeeId, Logging.LoggingModule.MenuItem, logMessage);
+            _unitOfWork.Loggings.SaveLog(employeeId, Logging.LoggingModule.MenuItem, logMessage);
         }
 
         public void SoftDeleteMenuItem(MenuItem item, int? employeeId = null)
@@ -101,7 +99,7 @@ namespace Businesslayer.Controller
                 if (employee != null)
                     logMessage += $" av {employee.FirstName} {employee.LastName}";
             }
-            _loggingController.SaveLog(employeeId, Logging.LoggingModule.MenuItem, logMessage);
+            _unitOfWork.Loggings.SaveLog(employeeId, Logging.LoggingModule.MenuItem, logMessage);
         }
         #endregion
     }

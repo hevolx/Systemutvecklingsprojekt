@@ -12,7 +12,6 @@ namespace Businesslayer.Controller
     public class EmployeeController
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly LoggingController _loggingController;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="EmployeeController"/> class.
@@ -20,7 +19,6 @@ namespace Businesslayer.Controller
         public EmployeeController()
         {
             _unitOfWork = new UnitOfWork();
-            _loggingController = new LoggingController();
         }
 
         public Employee GetEmployeeStandardRestaurant(int employeeId)
@@ -44,7 +42,7 @@ namespace Businesslayer.Controller
             // Logga händelsen
             var employee = _unitOfWork.Employees.Get(createdByEmployeeId);
             string logMessage = $"Servitör '{waiter.FirstName} {waiter.LastName}' (ID: {waiter.EmployeeId}) skapad av {employee?.FirstName} {employee?.LastName}";
-            _loggingController.SaveLog(createdByEmployeeId, Logging.LoggingModule.Employee, logMessage);
+            _unitOfWork.Loggings.SaveLog(createdByEmployeeId, Logging.LoggingModule.Employee, logMessage);
         }
 
         public IEnumerable<Waiter> GetAllWaiters()
@@ -67,7 +65,7 @@ namespace Businesslayer.Controller
             // Logga händelsen
             var employee = _unitOfWork.Employees.Get(deletedByEmployeeId);
             string logMessage = $"Servitör '{waiterName}' (ID: {employeeId}) borttagen av {employee?.FirstName} {employee?.LastName}";
-            _loggingController.SaveLog(deletedByEmployeeId, Logging.LoggingModule.Employee, logMessage);
+            _unitOfWork.Loggings.SaveLog(deletedByEmployeeId, Logging.LoggingModule.Employee, logMessage);
         }
 
         public void UpdateWaiter(Waiter waiter, int updatedByEmployeeId)
@@ -81,35 +79,14 @@ namespace Businesslayer.Controller
             // Logga händelsen
             var employee = _unitOfWork.Employees.Get(updatedByEmployeeId);
             string logMessage = $"Servitör '{waiter.FirstName} {waiter.LastName}' (ID: {waiter.EmployeeId}) uppdaterad av {employee?.FirstName} {employee?.LastName}";
-            _loggingController.SaveLog(updatedByEmployeeId, Logging.LoggingModule.Employee, logMessage);
+            _unitOfWork.Loggings.SaveLog(updatedByEmployeeId, Logging.LoggingModule.Employee, logMessage);
         }
 
         public IEnumerable<Customer> GetAllCustomers()
         {
             return _unitOfWork.Customers.GetAll().ToList();
         }
-
-
-
-
-        // Tar bort reladerade bokningar innan kunden tas bort
-        /*public void DeleteCustomer(int customerId)
-        {
-            var customer = _unitOfWork.Customers.Get(customerId);
-            if (customer == null) return;
-
-            // Delete all related bookings first
-            var bookings = _unitOfWork.Bookings.GetAll().Where(b => b.CustomerId == customerId).ToList();
-            foreach (var booking in bookings)
-            {
-                _unitOfWork.Bookings.Remove(booking);
-            }
-
-            _unitOfWork.Customers.Remove(customer);
-            _unitOfWork.Save();
-        }*/
-        
-        // Tar inte bort kunden om den har bokningar kopplade till sig
+    
         public void DeleteCustomer(int customerId, int deletedByEmployeeId)
         {
             var customer = _unitOfWork.Customers.Get(customerId);
@@ -129,7 +106,7 @@ namespace Businesslayer.Controller
             // Logga händelsen
             var employee = _unitOfWork.Employees.Get(deletedByEmployeeId);
             string logMessage = $"Kund '{customerName}' (ID: {customerId}) borttagen av {employee?.FirstName} {employee?.LastName}";
-            _loggingController.SaveLog(deletedByEmployeeId, Logging.LoggingModule.Customer, logMessage);
+            _unitOfWork.Loggings.SaveLog(deletedByEmployeeId, Logging.LoggingModule.Customer, logMessage);
         }
 
     }

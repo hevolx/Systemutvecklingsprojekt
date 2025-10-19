@@ -36,7 +36,6 @@ namespace Entities.Model
             Customer,
             Order,
             Booking,
-            Table,
             MenuItem
         }
     }

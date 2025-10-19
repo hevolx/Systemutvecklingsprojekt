@@ -11,7 +11,6 @@ namespace Businesslayer.Controller
     public class CustomerController
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly LoggingController _loggingController;
 
         /// <summary>
         /// Konstruktor som skapar en ny UnitOfWork-instans
@@ -19,7 +18,6 @@ namespace Businesslayer.Controller
         public CustomerController()
         {
             _unitOfWork = new UnitOfWork();
-            _loggingController = new LoggingController();
         }
 
         /// <summary>
@@ -39,7 +37,7 @@ namespace Businesslayer.Controller
             var employee = _unitOfWork.Employees.Get(employeeId);
             string logMessage = $"Kund '{newCustomer?.FirstName} {newCustomer?.LastName}' (ID: {newCustomer?.CustomerId}) skapad av {employee?.FirstName} {employee?.LastName}";
             
-            _loggingController.SaveLog(employeeId, Logging.LoggingModule.Customer, logMessage);
+            _unitOfWork.Loggings.SaveLog(employeeId, Logging.LoggingModule.Customer, logMessage);
         }
 
         /// <summary>
@@ -171,7 +169,7 @@ namespace Businesslayer.Controller
             var employee = _unitOfWork.Employees.Get(employeeId);
             string logMessage = $"Kund '{customer?.FirstName} {customer?.LastName}' (ID: {customer?.CustomerId}) uppdaterad av {employee?.FirstName} {employee?.LastName}";
             
-            _loggingController.SaveLog(employeeId, Logging.LoggingModule.Customer, logMessage);
+            _unitOfWork.Loggings.SaveLog(employeeId, Logging.LoggingModule.Customer, logMessage);
         }
 
         /// <summary>
@@ -188,7 +186,7 @@ namespace Businesslayer.Controller
             var employee = _unitOfWork.Employees.Get(employeeId);
             string logMessage = $"Kund '{selectedCustomer?.FirstName} {selectedCustomer?.LastName}' (ID: {selectedCustomer?.CustomerId}) borttagen av {employee?.FirstName} {employee?.LastName}";
             
-            _loggingController.SaveLog(employeeId, Logging.LoggingModule.Customer, logMessage);
+            _unitOfWork.Loggings.SaveLog(employeeId, Logging.LoggingModule.Customer, logMessage);
         }
 
         /// <summary>

@@ -12,7 +12,6 @@ namespace Businesslayer.Controller
     public class BookingController
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly LoggingController _loggingController;
 
         /// <summary>
         /// Max antal månader framåt i tiden som bokning kan göras
@@ -26,7 +25,6 @@ namespace Businesslayer.Controller
         public BookingController()
         {
             _unitOfWork = new UnitOfWork();
-            _loggingController = new LoggingController();
         }
 
         public void AddBooking(Booking? booking, int employeeId)
@@ -40,7 +38,7 @@ namespace Businesslayer.Controller
             var customer = _unitOfWork.Customers.Get(booking.CustomerId);
             var employee = _unitOfWork.Employees.Get(employeeId);
             string logMessage = $"Bokning (ID: {booking.BookingId}) skapad för kund '{customer?.FirstName} {customer?.LastName}' den {booking.Date} kl {booking.TimeSlot} av {employee?.FirstName} {employee?.LastName}";
-            _loggingController.SaveLog(employeeId, Logging.LoggingModule.Booking, logMessage);
+            _unitOfWork.Loggings.SaveLog(employeeId, Logging.LoggingModule.Booking, logMessage);
         }
 
         public void UpdateBooking(Booking? updateBooking, int employeeId)
@@ -52,7 +50,7 @@ namespace Businesslayer.Controller
             var customer = _unitOfWork.Customers.Get(updateBooking.CustomerId);
             var employee = _unitOfWork.Employees.Get(employeeId);
             string logMessage = $"Bokning (ID: {updateBooking.BookingId}) uppdaterad för kund '{customer?.FirstName} {customer?.LastName}' av {employee?.FirstName} {employee?.LastName}";
-            _loggingController.SaveLog(employeeId, Logging.LoggingModule.Booking, logMessage);
+            _unitOfWork.Loggings.SaveLog(employeeId, Logging.LoggingModule.Booking, logMessage);
         }
 
         public void RemoveBooking(Booking? booking, int employeeId)
@@ -66,7 +64,7 @@ namespace Businesslayer.Controller
             // Logga händelsen
             var employee = _unitOfWork.Employees.Get(employeeId);
             string logMessage = $"Bokning (ID: {booking.BookingId}) borttagen för kund {customerInfo} av {employee?.FirstName} {employee?.LastName}";
-            _loggingController.SaveLog(employeeId, Logging.LoggingModule.Booking, logMessage);
+            _unitOfWork.Loggings.SaveLog(employeeId, Logging.LoggingModule.Booking, logMessage);
         }
 
         /// <summary>

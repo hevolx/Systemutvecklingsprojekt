@@ -14,7 +14,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
     /// 
 
     // ViewModelBase är en klass som ärver från ObservableObject och implementerar INotifyPropertyChanged
-    public partial class AdminViewModel : NavigationViewModel
+    public partial class AdminViewModel : InactivityViewModel
 
     {
         public ObservableCollection<Waiter> Waiters { get; } = new();

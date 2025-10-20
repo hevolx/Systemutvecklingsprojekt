@@ -8,6 +8,7 @@ using EmployeePresentation.ViewModel.WaiterViewModels;
 using EmployeePresentation.ViewModel.AdminViewModels;
 using EmployeePresentation.ViewModel.RestaurantManagerViewModels;
 using EmployeePresentation.View.UserControls;
+using System.Linq;
 
 namespace EmployeePresentation.Services
 {
@@ -155,19 +156,32 @@ namespace EmployeePresentation.Services
         }
         public void LogOut()
         {
-            var currentWindow = GetActiveWindow();
+            // Nollställ användarsession
             SessionManagerService.Instance.CurrentUser = null;
+            
+            // Öppna LoginView
             LoginView loginView = new LoginView();
             loginView.Show();
-            if (currentWindow is not null)
+            
+            // Stäng ALLA andra fönster (även inaktiva)
+            // Lista alla fönster först för att undvika modifikation under iteration
+            var windowsToClose = Application.Current?.Windows
+                .OfType<Window>()
+                .Where(w => w != loginView)  // Behåll endast LoginView
+                .ToList();
+            
+            if (windowsToClose != null)
             {
-                try
+                foreach (var window in windowsToClose)
                 {
-                    CloseCurrentWindow(currentWindow);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Ett fel uppstod vid stängning av fönster: {ex.Message}");
+                    try
+                    {
+                        window.Close();
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show($"Ett fel uppstod vid stängning av fönster: {ex.Message}");
+                    }
                 }
             }
         }

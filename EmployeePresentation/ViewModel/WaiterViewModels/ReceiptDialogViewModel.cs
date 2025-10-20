@@ -475,7 +475,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 };
 
                 System.Diagnostics.Debug.WriteLine("Calling CreateCustomer...");
-                _customerController.CreateCustomer(newCustomer);
+                _customerController.CreateCustomer(newCustomer, EmployeePresentation.Helpers.LoggingHelper.GetCurrentEmployeeId());
                 System.Diagnostics.Debug.WriteLine($"Customer created - CustomerId: {newCustomer.CustomerId}");
 
                 // Skapa en NY CustomerController-instans för att säkerställa fresh data från DB

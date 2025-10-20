@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Datalayer.Migrations
 {
     [DbContext(typeof(RestoNationContext))]
-    [Migration("20251013113256_SeedMoreCustomers")]
-    partial class SeedMoreCustomers
+    [Migration("20251018134137_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -42,11 +42,26 @@ namespace Datalayer.Migrations
                     b.Property<int?>("Delivery")
                         .HasColumnType("int");
 
+                    b.Property<int?>("EmployeeId")
+                        .HasColumnType("int");
+
                     b.Property<int>("NumberOfGuests")
                         .HasColumnType("int");
 
                     b.Property<int>("RestaurantId")
                         .HasColumnType("int");
+
+                    b.Property<string>("SpecialRequests")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TableId")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("TimeSlot")
+                        .HasColumnType("time");
 
                     b.Property<int>("Type")
                         .HasColumnType("int");
@@ -55,29 +70,13 @@ namespace Datalayer.Migrations
 
                     b.HasIndex("CustomerId");
 
+                    b.HasIndex("EmployeeId");
+
                     b.HasIndex("RestaurantId");
 
-                    b.ToTable("Bookings");
+                    b.HasIndex("TableId");
 
-                    b.HasData(
-                        new
-                        {
-                            BookingId = 1,
-                            CustomerId = 1,
-                            Date = new DateOnly(2025, 1, 2),
-                            NumberOfGuests = 2,
-                            RestaurantId = 2,
-                            Type = 0
-                        },
-                        new
-                        {
-                            BookingId = 2,
-                            CustomerId = 2,
-                            Date = new DateOnly(2025, 1, 3),
-                            NumberOfGuests = 4,
-                            RestaurantId = 1,
-                            Type = 0
-                        });
+                    b.ToTable("Bookings");
                 });
 
             modelBuilder.Entity("Entities.Model.Customer", b =>
@@ -94,6 +93,9 @@ namespace Datalayer.Migrations
                     b.Property<string>("FirstName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsLoyaltyMember")
+                        .HasColumnType("bit");
 
                     b.Property<string>("LastName")
                         .IsRequired()
@@ -118,11 +120,11 @@ namespace Datalayer.Migrations
                         new
                         {
                             CustomerId = 1,
-                            Email = "peter.andersson@example.com",
-                            FirstName = "Peter",
-                            LastName = "Andersson",
-                            LoyaltyLevel = 0,
-                            PhoneNumber = "0702000001",
+                            FirstName = "Drop-in",
+                            IsLoyaltyMember = false,
+                            LastName = "kund",
+                            LoyaltyLevel = -1,
+                            PhoneNumber = "0000000000",
                             RestaurantId = 1
                         },
                         new
@@ -130,29 +132,10 @@ namespace Datalayer.Migrations
                             CustomerId = 2,
                             Email = "karin.holm@example.com",
                             FirstName = "Karin",
+                            IsLoyaltyMember = true,
                             LastName = "Holm",
                             LoyaltyLevel = 75,
                             PhoneNumber = "0702000002",
-                            RestaurantId = 2
-                        },
-                        new
-                        {
-                            CustomerId = 3,
-                            Email = "elsa.rudmyr@example.com",
-                            FirstName = "Elsa",
-                            LastName = "Rudmyr",
-                            LoyaltyLevel = 40,
-                            PhoneNumber = "0702000003",
-                            RestaurantId = 1
-                        },
-                        new
-                        {
-                            CustomerId = 4,
-                            Email = "malin.carlander@example.com",
-                            FirstName = "Malin",
-                            LastName = "Carlander",
-                            LoyaltyLevel = 75,
-                            PhoneNumber = "0702000004",
                             RestaurantId = 2
                         });
                 });
@@ -302,7 +285,10 @@ namespace Datalayer.Migrations
                     b.Property<DateTime>("DateTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("EmployeeId")
+                    b.Property<int?>("EmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("EmployeeId1")
                         .HasColumnType("int");
 
                     b.Property<string>("Event")
@@ -316,25 +302,9 @@ namespace Datalayer.Migrations
 
                     b.HasIndex("EmployeeId");
 
-                    b.ToTable("Loggings");
+                    b.HasIndex("EmployeeId1");
 
-                    b.HasData(
-                        new
-                        {
-                            LoggingId = 1,
-                            DateTime = new DateTime(2025, 1, 1, 12, 5, 0, 0, DateTimeKind.Utc),
-                            EmployeeId = 4,
-                            Event = "Skapade Order #1",
-                            Module = 2
-                        },
-                        new
-                        {
-                            LoggingId = 2,
-                            DateTime = new DateTime(2025, 1, 1, 12, 13, 0, 0, DateTimeKind.Utc),
-                            EmployeeId = 5,
-                            Event = "Bekräftade Booking #1",
-                            Module = 3
-                        });
+                    b.ToTable("Loggings");
                 });
 
             modelBuilder.Entity("Entities.Model.MenuItem", b =>
@@ -347,6 +317,9 @@ namespace Datalayer.Migrations
 
                     b.Property<int>("Category")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -367,6 +340,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 1,
                             Category = 0,
+                            IsDeleted = false,
                             Name = "Grillad lax med citronpotatis",
                             Price = 179.00m,
                             VAT = 12.00m
@@ -375,6 +349,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 2,
                             Category = 0,
+                            IsDeleted = false,
                             Name = "Renskavsgryta med kantareller",
                             Price = 189.00m,
                             VAT = 12.00m
@@ -383,6 +358,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 3,
                             Category = 0,
+                            IsDeleted = false,
                             Name = "Vegetarisk lasagne",
                             Price = 165.00m,
                             VAT = 12.00m
@@ -391,6 +367,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 4,
                             Category = 0,
+                            IsDeleted = false,
                             Name = "Biff Tartar med pommes",
                             Price = 189.00m,
                             VAT = 12.00m
@@ -399,6 +376,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 5,
                             Category = 0,
+                            IsDeleted = false,
                             Name = "Ryggbiff med pom chatue",
                             Price = 189.00m,
                             VAT = 12.00m
@@ -407,6 +385,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 6,
                             Category = 1,
+                            IsDeleted = false,
                             Name = "Köttbullar med potatismos",
                             Price = 115.00m,
                             VAT = 12.00m
@@ -415,6 +394,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 7,
                             Category = 1,
+                            IsDeleted = false,
                             Name = "Fiskgratäng med dillsås",
                             Price = 115.00m,
                             VAT = 12.00m
@@ -423,6 +403,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 8,
                             Category = 1,
+                            IsDeleted = false,
                             Name = "Ärtsoppa och pannkakor",
                             Price = 115.00m,
                             VAT = 12.00m
@@ -431,6 +412,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 9,
                             Category = 1,
+                            IsDeleted = false,
                             Name = "Fläsk med löksås",
                             Price = 115.00m,
                             VAT = 12.00m
@@ -439,6 +421,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 10,
                             Category = 1,
+                            IsDeleted = false,
                             Name = "Fläskkarré och potatis",
                             Price = 115.00m,
                             VAT = 12.00m
@@ -447,6 +430,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 11,
                             Category = 2,
+                            IsDeleted = false,
                             Name = "Läsk 33cl",
                             Price = 25.00m,
                             VAT = 12.00m
@@ -455,6 +439,7 @@ namespace Datalayer.Migrations
                         {
                             MenuItemId = 12,
                             Category = 2,
+                            IsDeleted = false,
                             Name = "Kaffe/te",
                             Price = 20.00m,
                             VAT = 12.00m
@@ -462,7 +447,8 @@ namespace Datalayer.Migrations
                         new
                         {
                             MenuItemId = 13,
-                            Category = 2,
+                            Category = 3,
+                            IsDeleted = false,
                             Name = "Husets vin (glas)",
                             Price = 65.00m,
                             VAT = 25.00m
@@ -470,7 +456,8 @@ namespace Datalayer.Migrations
                         new
                         {
                             MenuItemId = 14,
-                            Category = 2,
+                            Category = 3,
+                            IsDeleted = false,
                             Name = "Öl (tap)",
                             Price = 55.00m,
                             VAT = 25.00m
@@ -485,6 +472,9 @@ namespace Datalayer.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OrderId"));
 
+                    b.Property<int?>("BookingId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("ClosedAt")
                         .HasColumnType("datetime2");
 
@@ -494,32 +484,21 @@ namespace Datalayer.Migrations
                     b.Property<int>("EmployeeId")
                         .HasColumnType("int");
 
-                    b.Property<int>("TableId")
+                    b.Property<bool>("IsPaid")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("TableId")
                         .HasColumnType("int");
 
                     b.HasKey("OrderId");
+
+                    b.HasIndex("BookingId");
 
                     b.HasIndex("EmployeeId");
 
                     b.HasIndex("TableId");
 
                     b.ToTable("Orders");
-
-                    b.HasData(
-                        new
-                        {
-                            OrderId = 1,
-                            CreatedAt = new DateTime(2025, 1, 1, 12, 0, 0, 0, DateTimeKind.Utc),
-                            EmployeeId = 4,
-                            TableId = 1
-                        },
-                        new
-                        {
-                            OrderId = 2,
-                            CreatedAt = new DateTime(2025, 1, 1, 12, 10, 0, 0, DateTimeKind.Utc),
-                            EmployeeId = 5,
-                            TableId = 2
-                        });
                 });
 
             modelBuilder.Entity("Entities.Model.OrderItem", b =>
@@ -546,29 +525,6 @@ namespace Datalayer.Migrations
                     b.HasIndex("OrderId");
 
                     b.ToTable("OrderItems");
-
-                    b.HasData(
-                        new
-                        {
-                            OrderItemId = 1,
-                            MenuItemId = 1,
-                            OrderId = 1,
-                            Quantity = 1
-                        },
-                        new
-                        {
-                            OrderItemId = 2,
-                            MenuItemId = 2,
-                            OrderId = 1,
-                            Quantity = 2
-                        },
-                        new
-                        {
-                            OrderItemId = 3,
-                            MenuItemId = 3,
-                            OrderId = 2,
-                            Quantity = 1
-                        });
                 });
 
             modelBuilder.Entity("Entities.Model.Region", b =>
@@ -773,13 +729,16 @@ namespace Datalayer.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TableId"));
 
+                    b.Property<int>("GridColumn")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GridRow")
+                        .HasColumnType("int");
+
                     b.Property<int>("NumberOfSeats")
                         .HasColumnType("int");
 
                     b.Property<int>("RestaurantId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Status")
                         .HasColumnType("int");
 
                     b.HasKey("TableId");
@@ -792,23 +751,42 @@ namespace Datalayer.Migrations
                         new
                         {
                             TableId = 1,
+                            GridColumn = 0,
+                            GridRow = 0,
                             NumberOfSeats = 4,
-                            RestaurantId = 1,
-                            Status = 0
+                            RestaurantId = 1
                         },
                         new
                         {
                             TableId = 2,
+                            GridColumn = 1,
+                            GridRow = 0,
                             NumberOfSeats = 2,
-                            RestaurantId = 1,
-                            Status = 0
+                            RestaurantId = 1
                         },
                         new
                         {
                             TableId = 3,
+                            GridColumn = 1,
+                            GridRow = 3,
                             NumberOfSeats = 6,
-                            RestaurantId = 2,
-                            Status = 2
+                            RestaurantId = 1
+                        },
+                        new
+                        {
+                            TableId = 4,
+                            GridColumn = 2,
+                            GridRow = 1,
+                            NumberOfSeats = 8,
+                            RestaurantId = 1
+                        },
+                        new
+                        {
+                            TableId = 5,
+                            GridColumn = 0,
+                            GridRow = 1,
+                            NumberOfSeats = 6,
+                            RestaurantId = 2
                         });
                 });
 
@@ -848,15 +826,29 @@ namespace Datalayer.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Entities.Model.Employee", "Employee")
+                        .WithMany("Bookings")
+                        .HasForeignKey("EmployeeId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Entities.Model.Restaurant", "Restaurant")
                         .WithMany("Bookings")
                         .HasForeignKey("RestaurantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Entities.Model.Table", "Table")
+                        .WithMany("Bookings")
+                        .HasForeignKey("TableId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Customer");
 
+                    b.Navigation("Employee");
+
                     b.Navigation("Restaurant");
+
+                    b.Navigation("Table");
                 });
 
             modelBuilder.Entity("Entities.Model.Customer", b =>
@@ -884,16 +876,23 @@ namespace Datalayer.Migrations
             modelBuilder.Entity("Entities.Model.Logging", b =>
                 {
                     b.HasOne("Entities.Model.Employee", "Employee")
-                        .WithMany("Loggings")
+                        .WithMany()
                         .HasForeignKey("EmployeeId")
-                        .OnDelete(DeleteBehavior.SetNull)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Entities.Model.Employee", null)
+                        .WithMany("Loggings")
+                        .HasForeignKey("EmployeeId1");
 
                     b.Navigation("Employee");
                 });
 
             modelBuilder.Entity("Entities.Model.Order", b =>
                 {
+                    b.HasOne("Entities.Model.Booking", "Booking")
+                        .WithMany("Orders")
+                        .HasForeignKey("BookingId");
+
                     b.HasOne("Entities.Model.Employee", "Employee")
                         .WithMany()
                         .HasForeignKey("EmployeeId")
@@ -903,8 +902,9 @@ namespace Datalayer.Migrations
                     b.HasOne("Entities.Model.Table", "Table")
                         .WithMany("Orders")
                         .HasForeignKey("TableId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Booking");
 
                     b.Navigation("Employee");
 
@@ -971,6 +971,11 @@ namespace Datalayer.Migrations
                     b.Navigation("Restaurant");
                 });
 
+            modelBuilder.Entity("Entities.Model.Booking", b =>
+                {
+                    b.Navigation("Orders");
+                });
+
             modelBuilder.Entity("Entities.Model.Customer", b =>
                 {
                     b.Navigation("Bookings");
@@ -978,6 +983,8 @@ namespace Datalayer.Migrations
 
             modelBuilder.Entity("Entities.Model.Employee", b =>
                 {
+                    b.Navigation("Bookings");
+
                     b.Navigation("Loggings");
                 });
 
@@ -1011,6 +1018,8 @@ namespace Datalayer.Migrations
 
             modelBuilder.Entity("Entities.Model.Table", b =>
                 {
+                    b.Navigation("Bookings");
+
                     b.Navigation("Orders");
                 });
 #pragma warning restore 612, 618

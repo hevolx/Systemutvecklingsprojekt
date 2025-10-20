@@ -159,16 +159,36 @@ namespace EmployeePresentation.Services
             // Nollställ användarsession
             SessionManagerService.Instance.CurrentUser = null;
             
+            // Hämta alla fönster som ska stängas (FÖRE vi stänger dem)
+            var windowsToClose = Application.Current?.Windows
+                .OfType<Window>()
+                .Where(w => w.GetType() != typeof(LoginView))  // Exkludera LoginView (om den redan finns)
+                .ToList();
+            
+            // VIKTIGT: Dispose alla ViewModels INNAN fönster stängs
+            if (windowsToClose != null)
+            {
+                foreach (var window in windowsToClose)
+                {
+                    try
+                    {
+                        // Dispose ViewModel omedelbart (stoppar timers)
+                        if (window.DataContext is IDisposable disposableViewModel)
+                        {
+                            disposableViewModel.Dispose();
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"Error disposing ViewModel during logout: {ex.Message}");
+                    }
+                }
+            }
+
             // Öppna LoginView
             LoginView loginView = new LoginView();
             loginView.Show();
             
-            // Stäng ALLA andra fönster (även inaktiva)
-            // Lista alla fönster först för att undvika modifikation under iteration
-            var windowsToClose = Application.Current?.Windows
-                .OfType<Window>()
-                .Where(w => w != loginView)  // Behåll endast LoginView
-                .ToList();
             
             if (windowsToClose != null)
             {
@@ -180,6 +200,7 @@ namespace EmployeePresentation.Services
                     }
                     catch (Exception ex)
                     {
+                        System.Diagnostics.Debug.WriteLine($"Error closing window during logout: {ex.Message}");
                         MessageBox.Show($"Ett fel uppstod vid stängning av fönster: {ex.Message}");
                     }
                 }

@@ -73,7 +73,7 @@ namespace Businesslayer.Controller
         /// Skapar en ny order för ett bord och en specifik bokning
         /// För Takeaway-bokningar (tableId = 0 eller null) sätts TableId till null
         /// </summary>
-        public Order CreateOrder(int? tableId, int employeeId, int? bookingId = null)
+        public Order CreateOrder(int? tableId, int employeeId, int? bookingId)
         {
             var order = new Order
             {
@@ -86,6 +86,14 @@ namespace Businesslayer.Controller
 
             _unitOfWork.Orders.Add(order);
             _unitOfWork.Save();
+
+            // Logga händelsen
+            var employee = _unitOfWork.Employees.Get(employeeId);
+            string tableInfo = tableId.HasValue && tableId.Value > 0 ? $"Bord {tableId}" : "Takeaway";
+            string logMessage = $"Order (ID: {order.OrderId}) skapad för {tableInfo}";
+            if (employee != null)
+                logMessage += $" av {employee.FirstName} {employee.LastName}";
+            _unitOfWork.Loggings.SaveLog(employeeId, Logging.LoggingModule.Order, logMessage);
             
             return order;
         }
@@ -96,15 +104,11 @@ namespace Businesslayer.Controller
         public void AddOrderItem(int orderId, int menuItemId, int quantity)
         {
             var order = _unitOfWork.Orders.Get(orderId);
-            if (order == null)
-                throw new ArgumentException($"Order with ID {orderId} not found");
-
+            
             var menuItem = _unitOfWork.MenuItems.Get(menuItemId);
-            if (menuItem == null)
-                throw new ArgumentException($"MenuItem with ID {menuItemId} not found");
 
             // Kontrollera om orderitem redan finns, isåfall öka quantity
-            var existingItem = order.OrderItems.FirstOrDefault(oi => oi.MenuItemId == menuItemId);
+            OrderItem? existingItem = order.OrderItems.FirstOrDefault(oi => oi.MenuItemId == menuItemId);
             if (existingItem != null)
             {
                 existingItem.Quantity += quantity;
@@ -164,7 +168,9 @@ namespace Businesslayer.Controller
         /// <summary>
         /// Markerar en order som betald
         /// </summary>
-        public bool MarkOrderAsPaid(int orderId)
+        /// <param name="orderId">ID för ordern som ska markeras som betald</param>
+        /// <param name="employeeId">ID för anställd som markerar ordern som betald (obligatorisk för spårbarhet)</param>
+        public bool MarkOrderAsPaid(int orderId, int employeeId)
         {
             var order = _unitOfWork.Orders.Get(orderId);
             if (order == null)
@@ -173,6 +179,11 @@ namespace Businesslayer.Controller
             order.IsPaid = true;
             order.ClosedAt = DateTime.Now;
             _unitOfWork.Save();
+
+            // Logga händelsen
+            var employee = _unitOfWork.Employees.Get(employeeId);
+            string logMessage = $"Order (ID: {orderId}) markerad som betald av {employee?.FirstName} {employee?.LastName}";
+            _unitOfWork.Loggings.SaveLog(employeeId, Logging.LoggingModule.Order, logMessage);
             
             return true;
         }

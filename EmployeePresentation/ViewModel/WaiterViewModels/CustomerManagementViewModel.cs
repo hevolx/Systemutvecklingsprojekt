@@ -344,7 +344,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     IsLoyaltyMember = isLoyaltyMember,
                 };
 
-                _dataLoaderService._customerController.CreateCustomer(newCustomer);
+                _dataLoaderService.CreateCustomer(newCustomer); // Använder LoggingHelper
                 
                 // Ladda om kundlistan för att visa den nya kunden
                 RefreshCustomerList();
@@ -448,7 +448,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 _originalCustomer.IsLoyaltyMember = isLoyaltyMember;
 
                 // Spara kundändringar
-                _dataLoaderService._customerController.UpdateCustomer(_originalCustomer);
+                _dataLoaderService.UpdateCustomer(_originalCustomer); // Använder LoggingHelper
 
                 // Ladda om kundlistan för att visa uppdaterade data
                 RefreshCustomerList();
@@ -492,7 +492,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 SelectedCustomer.LoyaltyLevel = Customer.Loyalty.None;
 
                 // Uppdatera kunden med anonymiserad data
-                _dataLoaderService._customerController.RemoveCustomer(SelectedCustomer);
+                _dataLoaderService.RemoveCustomer(SelectedCustomer); // Använder LoggingHelper
 
                 // Ladda om kundlistan
                 RefreshCustomerList();

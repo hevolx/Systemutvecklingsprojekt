@@ -403,7 +403,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     }
 
                     // Spara kundändringar
-                    _dataLoaderService._customerController.UpdateCustomer(_originalCustomer);
+                    _dataLoaderService.UpdateCustomer(_originalCustomer); // Använder LoggingHelper
                 }
 
                 // Uppdatera bokningsinformation
@@ -414,7 +414,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 _originalBooking.SpecialRequests = string.IsNullOrWhiteSpace(SpecialRequests) ? null : SpecialRequests;
 
                 // Spara bokningen via controller
-                _dataLoaderService._bookingController.UpdateBooking(_originalBooking);
+                _dataLoaderService.UpdateBooking(_originalBooking); // Använder LoggingHelper
 
                 DialogResult = true;
                 _messageService.ShowSuccessMessage("Bokningen har uppdaterats!");

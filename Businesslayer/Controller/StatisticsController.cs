@@ -19,11 +19,6 @@ namespace Businesslayer.Controller
             _unitOfWork = new UnitOfWork();
         }
 
-        public StatisticsController(IUnitOfWork unitOfWork)
-        {
-            _unitOfWork = unitOfWork;
-        }
-
         // ==================== BOKNINGSSTATISTIK ====================
 
         public int GetTotalBookings(int restaurantId, DateOnly? startDate, DateOnly? endDate)

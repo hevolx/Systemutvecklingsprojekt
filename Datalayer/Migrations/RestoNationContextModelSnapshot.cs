@@ -120,7 +120,7 @@ namespace Datalayer.Migrations
                             FirstName = "Drop-in",
                             IsLoyaltyMember = false,
                             LastName = "kund",
-                            LoyaltyLevel = 0,
+                            LoyaltyLevel = -1,
                             PhoneNumber = "0000000000",
                             RestaurantId = 1
                         },
@@ -133,26 +133,6 @@ namespace Datalayer.Migrations
                             LastName = "Holm",
                             LoyaltyLevel = 75,
                             PhoneNumber = "0702000002",
-                            RestaurantId = 2
-                        },
-                        new
-                        {
-                            CustomerId = 3,
-                            Email = "elsa.rudmyr@example.com",
-                            FirstName = "Elsa",
-                            LastName = "Rudmyr",
-                            LoyaltyLevel = 40,
-                            PhoneNumber = "0702000003",
-                            RestaurantId = 1
-                        },
-                        new
-                        {
-                            CustomerId = 4,
-                            Email = "malin.carlander@example.com",
-                            FirstName = "Malin",
-                            LastName = "Carlander",
-                            LoyaltyLevel = 75,
-                            PhoneNumber = "0702000004",
                             RestaurantId = 2
                         });
                 });
@@ -288,19 +268,6 @@ namespace Datalayer.Migrations
                             PasswordSalt = new byte[] { 6, 211, 45, 97, 150, 56, 82, 179, 162, 118, 151, 33, 221, 219, 6, 205 },
                             PhoneNumber = "0723010845",
                             RestaurantId = 2
-                        },
-                        new
-                        {
-                            EmployeeId = 7,
-                            CanManageEmployees = false,
-                            Email = "sam@restonation.se",
-                            EmployeeType = "Waiter",
-                            FirstName = "Sam",
-                            LastName = "Airey",
-                            PasswordHash = new byte[] { 86, 121, 65, 31, 159, 20, 232, 194, 183, 112, 42, 121, 111, 87, 122, 125, 19, 70, 230, 36, 10, 53, 118, 210, 5, 72, 18, 161, 226, 132, 134, 218 },
-                            PasswordSalt = new byte[] { 6, 211, 45, 97, 150, 56, 82, 179, 162, 118, 151, 33, 221, 219, 6, 205 },
-                            PhoneNumber = "0723290787",
-                            RestaurantId = 2
                         });
                 });
 
@@ -315,7 +282,7 @@ namespace Datalayer.Migrations
                     b.Property<DateTime>("DateTime")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("EmployeeId")
+                    b.Property<int?>("EmployeeId")
                         .HasColumnType("int");
 
                     b.Property<int?>("EmployeeId1")

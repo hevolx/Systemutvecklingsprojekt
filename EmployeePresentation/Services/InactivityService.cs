@@ -1,4 +1,5 @@
 using System;
+using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 
@@ -110,7 +111,6 @@ namespace EmployeePresentation.Services
                     _checkTimer.Stop();
                 }
                 _checkTimer.Tick -= CheckInactivity;
-                _checkTimer = null; // VIKTIGT: Sätt till null för att förhindra ytterligare användning
             }
 
             // Avregistrera input events
@@ -257,9 +257,6 @@ namespace EmployeePresentation.Services
 
                 // Avregistrera event handler
                 _checkTimer.Tick -= CheckInactivity;
-
-                // VIKTIGT: Sätt till null för att släppa referensen
-                _checkTimer = null;
             }
 
             // Avregistrera input events

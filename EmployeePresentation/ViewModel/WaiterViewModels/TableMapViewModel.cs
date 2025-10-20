@@ -52,17 +52,8 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             // Kolla om borden behöver få positioner tilldelade
             bool needsPositioning = _dataLoaderService.TablesNeedPositioning(allTables);
 
-            if (needsPositioning)
-            {
-                AssignTablePositions(allTables);
-                // Spara positionerna till databasen
-                _dataLoaderService.SaveTablePositions(allTables);
-            }
-            else
-            {
-                // Om positionerna redan finns, tilldela bara TableNumber baserat på GridPosition
-                AssignTableNumbers(allTables);
-            }
+            // Om positionerna redan finns, tilldela bara TableNumber baserat på GridPosition
+            AssignTableNumbers(allTables);
 
             // Lägg till borden i ObservableCollection
             foreach (var table in allTables)

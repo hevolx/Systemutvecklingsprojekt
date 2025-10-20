@@ -304,20 +304,5 @@ namespace EmployeePresentation.Services
         }
         #endregion
 
-        /// <summary>
-        /// Sparar bordpositioner till databasen med explicit employeeId
-        /// </summary>
-        public void SaveTablePositions(IEnumerable<Table> tables, int employeeId)
-        {
-            _tableController.UpdateTablePositions(tables, employeeId);
-        }
-
-        /// <summary>
-        /// Sparar bordpositioner till databasen (använder inloggad användare automatiskt)
-        /// </summary>
-        public void SaveTablePositions(IEnumerable<Table> tables)
-        {
-            _tableController.UpdateTablePositions(tables, LoggingHelper.GetCurrentEmployeeId());
-        }
     }
 }

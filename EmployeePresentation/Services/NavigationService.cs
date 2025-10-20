@@ -189,12 +189,6 @@ namespace EmployeePresentation.Services
             LoginView loginView = new LoginView();
             loginView.Show();
             
-            // Stäng ALLA andra fönster (även inaktiva)
-            // Lista alla fönster först för att undvika modifikation under iteration
-            var windowsToClose = Application.Current?.Windows
-                .OfType<Window>()
-                .Where(w => w != loginView)  // Behåll endast LoginView
-                .ToList();
             
             if (windowsToClose != null)
             {

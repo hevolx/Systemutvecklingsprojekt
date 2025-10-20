@@ -189,7 +189,13 @@ namespace EmployeePresentation.Services
             LoginView loginView = new LoginView();
             loginView.Show();
             
-            // Stäng alla andra fönster EFTER dispose
+            // Stäng ALLA andra fönster (även inaktiva)
+            // Lista alla fönster först för att undvika modifikation under iteration
+            var windowsToClose = Application.Current?.Windows
+                .OfType<Window>()
+                .Where(w => w != loginView)  // Behåll endast LoginView
+                .ToList();
+            
             if (windowsToClose != null)
             {
                 foreach (var window in windowsToClose)
@@ -201,6 +207,7 @@ namespace EmployeePresentation.Services
                     catch (Exception ex)
                     {
                         System.Diagnostics.Debug.WriteLine($"Error closing window during logout: {ex.Message}");
+                        MessageBox.Show($"Ett fel uppstod vid stängning av fönster: {ex.Message}");
                     }
                 }
             }

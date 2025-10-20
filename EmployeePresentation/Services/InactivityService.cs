@@ -1,38 +1,37 @@
 using System;
-using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 
 namespace EmployeePresentation.Services
 {
     /// <summary>
-    /// Service för att övervaka användaraktivitet och automatiskt logga ut vid inaktivitet
-    /// Timern pausas när användaren är aktiv och räknar endast ned under inaktivitet
-    /// Följer Single Responsibility Principle - hanterar endast inaktivitetslogik
+    /// Service fÃ¶r att Ã¶vervaka anvÃ¤ndaraktivitet och automatiskt logga ut vid inaktivitet
+    /// Timern pausas nÃ¤r anvÃ¤ndaren Ã¤r aktiv och rÃ¤knar endast ned under inaktivitet
+    /// FÃ¶ljer Single Responsibility Principle - hanterar endast inaktivitetslogik
     /// </summary>
     public class InactivityService : IDisposable
     {
-        private DispatcherTimer? _checkTimer;
+        private readonly DispatcherTimer _checkTimer;
         private readonly TimeSpan _inactivityTimeout;
         private readonly TimeSpan _gracePeriod;
         private DateTime _lastActivity;
         private DateTime? _inactivityStartTime;
         private Action? _onInactivityTimeout;
 
-        private const int CHECK_INTERVAL_SECONDS = 1; // Kollar varje sekund för noggrannhet
+        private const int CHECK_INTERVAL_SECONDS = 1; // Kollar varje sekund fÃ¶r noggrannhet
 
         /// <summary>
-        /// Anger om tjänsten är aktiverad
+        /// Anger om tjÃ¤nsten Ã¤r aktiverad
         /// </summary>
         public bool IsEnabled { get; private set; }
 
         /// <summary>
-        /// Anger om användaren är inaktiv (grace period har passerats)
+        /// Anger om anvÃ¤ndaren Ã¤r inaktiv (grace period har passerats)
         /// </summary>
         public bool IsUserInactive => (DateTime.Now - _lastActivity).TotalSeconds > _gracePeriod.TotalSeconds;
 
         /// <summary>
-        /// Tid sedan inaktivitet började (null om användaren är aktiv)
+        /// Tid sedan inaktivitet bÃ¶rjade (null om anvÃ¤ndaren Ã¤r aktiv)
         /// </summary>
         public TimeSpan? InactiveDuration => 
             _inactivityStartTime.HasValue 
@@ -40,7 +39,7 @@ namespace EmployeePresentation.Services
                 : null;
 
         /// <summary>
-        /// Tid kvar innan automatisk utloggning (null om användaren är aktiv)
+        /// Tid kvar innan automatisk utloggning (null om anvÃ¤ndaren Ã¤r aktiv)
         /// </summary>
         public TimeSpan? TimeUntilTimeout
         {
@@ -59,7 +58,7 @@ namespace EmployeePresentation.Services
         /// Skapar en ny InactivityService
         /// </summary>
         /// <param name="inactivityTimeout">Tid innan timeout (standard: 2 minuter)</param>
-        /// <param name="gracePeriod">Tid innan användaren räknas som inaktiv (standard: 10 sekunder)</param>
+        /// <param name="gracePeriod">Tid innan anvÃ¤ndaren rÃ¤knas som inaktiv (standard: 10 sekunder)</param>
         public InactivityService(TimeSpan? inactivityTimeout = null, TimeSpan? gracePeriod = null)
         {
             _inactivityTimeout = inactivityTimeout ?? TimeSpan.FromMinutes(2);
@@ -76,7 +75,7 @@ namespace EmployeePresentation.Services
         }
 
         /// <summary>
-        /// Startar övervakning av inaktivitet
+        /// Startar Ã¶vervakning av inaktivitet
         /// </summary>
         /// <param name="onTimeout">Callback som anropas vid timeout</param>
         public void Start(Action onTimeout)
@@ -85,7 +84,7 @@ namespace EmployeePresentation.Services
             _lastActivity = DateTime.Now;
             _inactivityStartTime = null;
             
-            // Lyssna på input-events
+            // Lyssna pÃ¥ input-events
             InputManager.Current.PreProcessInput += OnActivity;
             
             // Starta timer
@@ -94,7 +93,7 @@ namespace EmployeePresentation.Services
         }
 
         /// <summary>
-        /// Stoppar övervakning
+        /// Stoppar Ã¶vervakning
         /// </summary>
         public void Stop()
         {
@@ -103,7 +102,7 @@ namespace EmployeePresentation.Services
 
             IsEnabled = false;
 
-            // Stoppa och förstör timer HELT
+            // Stoppa och fÃ¶rstÃ¶r timer HELT
             if (_checkTimer != null)
             {
                 if (_checkTimer.IsEnabled)
@@ -111,7 +110,7 @@ namespace EmployeePresentation.Services
                     _checkTimer.Stop();
                 }
                 _checkTimer.Tick -= CheckInactivity;
-                _checkTimer = null; // VIKTIGT: Sätt till null för att förhindra ytterligare användning
+                _checkTimer = null; // VIKTIGT: SÃ¤tt till null fÃ¶r att fÃ¶rhindra ytterligare anvÃ¤ndning
             }
 
             // Avregistrera input events
@@ -126,13 +125,14 @@ namespace EmployeePresentation.Services
             {
                 // InputManager kan redan vara disposed vid applikations-shutdown
             }
-
+            _checkTimer.Stop();
+            InputManager.Current.PreProcessInput -= OnActivity;
             _inactivityStartTime = null;
-            _onInactivityTimeout = null; // Ta bort referens till callback
+            IsEnabled = false;
         }
 
         /// <summary>
-        /// Återställer inaktivitets-timern manuellt (används vid "Jag är här!"-knapp)
+        /// Ã…terstÃ¤ller inaktivitets-timern manuellt (anvÃ¤nds vid "Jag Ã¤r hÃ¤r!"-knapp)
         /// </summary>
         public void ResetTimer()
         {
@@ -141,20 +141,20 @@ namespace EmployeePresentation.Services
         }
 
         /// <summary>
-        /// Anropas vid användaraktivitet (mus, tangentbord, touch)
+        /// Anropas vid anvÃ¤ndaraktivitet (mus, tangentbord, touch)
         /// </summary>
         private void OnActivity(object sender, PreProcessInputEventArgs e)
         {
             var inputEventArgs = e.StagingItem.Input;
 
-            // Uppdatera endast för mus- och tangentbords-events
+            // Uppdatera endast fÃ¶r mus- och tangentbords-events
             if (inputEventArgs is MouseEventArgs || 
                 inputEventArgs is KeyboardEventArgs || 
                 inputEventArgs is TouchEventArgs)
             {
                 _lastActivity = DateTime.Now;
                 
-                // Om användaren var inaktiv men nu är aktiv igen, återställ inaktivitets-start
+                // Om anvÃ¤ndaren var inaktiv men nu Ã¤r aktiv igen, Ã¥terstÃ¤ll inaktivitets-start
                 if (_inactivityStartTime.HasValue)
                 {
                     _inactivityStartTime = null;
@@ -167,56 +167,56 @@ namespace EmployeePresentation.Services
         /// </summary>
         private void CheckInactivity(object? sender, EventArgs e)
         {
-            // FÖRSTA CHECK: Om timer är null, avsluta omedelbart (redan disposed)
+            // FÃ–RSTA CHECK: Om timer Ã¤r null, avsluta omedelbart (redan disposed)
             if (_checkTimer == null)
                 return;
 
-            // ANDRA CHECK: Upptäck om vi körs i WpfSurface.exe (Visual Studio Designer)
-            // Detta förhindrar zombie-processer under debugging
+            // ANDRA CHECK: UpptÃ¤ck om vi kÃ¶rs i WpfSurface.exe (Visual Studio Designer)
+            // Detta fÃ¶rhindrar zombie-processer under debugging
             var currentProcess = System.Diagnostics.Process.GetCurrentProcess();
             if (currentProcess.ProcessName.Contains("WpfSurface", StringComparison.OrdinalIgnoreCase))
             {
-                System.Diagnostics.Debug.WriteLine("?? InactivityService detekterade WpfSurface.exe - Stoppar timer för att förhindra zombie-process");
+                System.Diagnostics.Debug.WriteLine("?? InactivityService detekterade WpfSurface.exe - Stoppar timer fÃ¶r att fÃ¶rhindra zombie-process");
                 Stop();
                 return;
             }
 
-            // Säkerhetscheck - om service inte är enabled, stoppa
+            // SÃ¤kerhetscheck - om service inte Ã¤r enabled, stoppa
             if (!IsEnabled)
             {
                 Stop();
                 return;
             }
 
-            // Extra säkerhetscheck - om Application håller på att stängas, stoppa
+            // Extra sÃ¤kerhetscheck - om Application hÃ¥ller pÃ¥ att stÃ¤ngas, stoppa
             if (Application.Current == null || Application.Current.Dispatcher.HasShutdownStarted)
             {
                 Stop();
                 return;
             }
 
-            // Kolla om användaren har varit inaktiv längre än grace period
+            // Kolla om anvÃ¤ndaren har varit inaktiv lÃ¤ngre Ã¤n grace period
             if (IsUserInactive)
             {
-                // Om detta är första gången användaren är inaktiv, starta nedräkningen
+                // Om detta Ã¤r fÃ¶rsta gÃ¥ngen anvÃ¤ndaren Ã¤r inaktiv, starta nedrÃ¤kningen
                 if (!_inactivityStartTime.HasValue)
                 {
                     _inactivityStartTime = DateTime.Now;
                 }
 
-                // Kolla om timeout har uppnåtts
+                // Kolla om timeout har uppnÃ¥tts
                 var inactiveDuration = DateTime.Now - _inactivityStartTime.Value;
                 if (inactiveDuration >= _inactivityTimeout)
                 {
-                    // VIKTIGT: Spara callback INNAN vi stoppar (Stop() nollställer den)
+                    // VIKTIGT: Spara callback INNAN vi stoppar (Stop() nollstÃ¤ller den)
                     var callback = _onInactivityTimeout;
                     Stop();
                     
-                    // Extra säkerhet: Anropa INTE callback om vi körs i Designer-process
-                    // (Detta är en redundant check, men säkrare)
+                    // Extra sÃ¤kerhet: Anropa INTE callback om vi kÃ¶rs i Designer-process
+                    // (Detta Ã¤r en redundant check, men sÃ¤krare)
                     if (currentProcess.ProcessName.Contains("WpfSurface", StringComparison.OrdinalIgnoreCase))
                     {
-                        System.Diagnostics.Debug.WriteLine("?? Timeout nåddes men ignoreras - körs i WpfSurface.exe (Designer-process)");
+                        System.Diagnostics.Debug.WriteLine("?? Timeout nÃ¥ddes men ignoreras - kÃ¶rs i WpfSurface.exe (Designer-process)");
                         return;
                     }
                     
@@ -226,28 +226,30 @@ namespace EmployeePresentation.Services
                     {
                         callback?.Invoke();
                     }
+                    Stop();
+                    _onInactivityTimeout?.Invoke();
                 }
             }
             else
             {
-                // Användaren är aktiv, se till att inaktivitets-start är null
+                // AnvÃ¤ndaren Ã¤r aktiv, se till att inaktivitets-start Ã¤r null
                 _inactivityStartTime = null;
             }
         }
 
         /// <summary>
         /// Rensar upp resurser
-        /// VIKTIGT: Måste helt förstöra timern för att förhindra zombie-processer
+        /// VIKTIGT: MÃ¥ste helt fÃ¶rstÃ¶ra timern fÃ¶r att fÃ¶rhindra zombie-processer
         /// </summary>
         public void Dispose()
         {
             // Stoppa service
             IsEnabled = false;
 
-            // KRITISK: Stoppa och förstör timer HELT
+            // KRITISK: Stoppa och fÃ¶rstÃ¶r timer HELT
             if (_checkTimer != null)
             {
-                // Stoppa timer om den körs
+                // Stoppa timer om den kÃ¶rs
                 if (_checkTimer.IsEnabled)
                 {
                     _checkTimer.Stop();
@@ -256,7 +258,7 @@ namespace EmployeePresentation.Services
                 // Avregistrera event handler
                 _checkTimer.Tick -= CheckInactivity;
 
-                // VIKTIGT: Sätt till null för att släppa referensen
+                // VIKTIGT: SÃ¤tt till null fÃ¶r att slÃ¤ppa referensen
                 _checkTimer = null;
             }
 
@@ -273,12 +275,12 @@ namespace EmployeePresentation.Services
                 // InputManager kan redan vara disposed
             }
 
-            // Nollställ alla callbacks och referenser
+            // NollstÃ¤ll alla callbacks och referenser
             _onInactivityTimeout = null;
             _inactivityStartTime = null;
 
-            // Förhindra finalizer
+            // FÃ¶rhindra finalizer
             GC.SuppressFinalize(this);
-        }
+       }
     }
 }

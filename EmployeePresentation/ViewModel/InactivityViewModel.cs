@@ -155,6 +155,15 @@ namespace EmployeePresentation.ViewModel
             _navigationService.LogOut();
         }
 
+        /// <summary>
+        /// Stoppar inaktivitets-övervakning
+        /// </summary>
+        private void StopInactivityMonitoring()
+        {
+            _inactivityService?.Stop();
+            _statusUpdateTimer?.Stop();
+        }
+
         #endregion
 
         #region Dispose
@@ -179,7 +188,6 @@ namespace EmployeePresentation.ViewModel
             // Förhindra finalizer från att köras
             GC.SuppressFinalize(this);
         }
-
         #endregion
     }
 }

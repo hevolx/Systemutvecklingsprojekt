@@ -304,5 +304,10 @@ namespace EmployeePresentation.Services
         }
         #endregion
 
+        public IEnumerable<Booking> LoadCompletedBookings()
+        {
+            return _employeeController.GetCompletedBookings();
+        }
+
     }
 }

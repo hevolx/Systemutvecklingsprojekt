@@ -61,7 +61,10 @@
                         Command="{Binding ShowLoggingCommand}"
                         Background="#102c48"
                         Foreground="White"/>
-
+                <Button Content="Visa bokningar"
+                        Height="36"
+                        Margin="0,8,0,0"
+                        Command="{Binding ShowCompletedBookingsCommand}"/>
             </StackPanel>
         </Border>
 
@@ -357,6 +360,22 @@
                         <DataGridTextColumn Header="Personal" Binding="{Binding EmployeeName}" Width="150"/>
                         <DataGridTextColumn Header="Modul" Binding="{Binding ModuleName}" Width="100"/>
                         <DataGridTextColumn Header="Händelse" Binding="{Binding Event}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+
+            <Grid Visibility="{Binding IsCompletedBookingsVisible, Converter={StaticResource BoolToVis}}">
+                <DataGrid ItemsSource="{Binding CompletedBookings}" 
+              SelectedItem="{Binding SelectedBooking, Mode=TwoWay}"
+              AutoGenerateColumns="False"
+              CanUserAddRows="False"
+              IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="ID" Binding="{Binding BookingId}" Width="60"/>
+                        <DataGridTextColumn Header="Datum" Binding="{Binding Date}" Width="*"/>
+                        <DataGridTextColumn Header="Tid" Binding="{Binding TimeSlot}" Width="*"/>
+                        <DataGridTextColumn Header="Kund" Binding="{Binding Customer.FullName}" Width="2*"/>
+                        <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="*"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </Grid>

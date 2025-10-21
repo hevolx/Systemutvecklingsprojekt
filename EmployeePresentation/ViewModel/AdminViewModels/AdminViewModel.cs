@@ -18,6 +18,8 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 
     {
         public ObservableCollection<Waiter> Waiters { get; } = new();
+        
+
 
         #region "Controller"
         private readonly IMessageService _messageService;
@@ -42,9 +44,20 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         [ObservableProperty] private bool isAddVisible;
         [ObservableProperty] private bool isListVisible;
         [ObservableProperty] private bool isEditVisible;
+        [ObservableProperty] private bool isCompletedBookingsVisible;  //Kunna se genomförda bokningar
 
         [ObservableProperty] private Waiter? selectedWaiter;
         [ObservableProperty] private Waiter? editableWaiter;
+
+
+        #region Booking Management
+        [ObservableProperty] private ObservableCollection<Booking> completedBookings = new();
+        [ObservableProperty] private Booking? selectedBooking;     // selektera bokning i listan
+        #endregion
+
+
+
+
 
         // Kunder
         [ObservableProperty] private ObservableCollection<Customer> customers = new();
@@ -332,6 +345,33 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         {
             _navigationService.NavigateToMenuItemView();
         }
+
+
+
+        [RelayCommand]
+        private void ShowCompletedBookings()
+        {
+            // Hide other sections
+            IsAddVisible = false;
+            IsListVisible = false;
+            IsCustomerMenuVisible = false;
+            IsLoggingVisible = false;
+
+            // Show completed bookings view
+            IsCompletedBookingsVisible = true;
+
+            // Load data
+            LoadCompletedBookings();
+        }
+
+        #region Commands - Data Actions
+        [RelayCommand]
+        private void LoadCompletedBookings()
+        {
+            var bookings = _dataLoaderService.LoadCompletedBookings();
+            CompletedBookings = new ObservableCollection<Booking>(bookings);
+        }
+        #endregion
 
     }
 }

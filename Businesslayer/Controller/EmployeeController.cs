@@ -108,6 +108,11 @@ namespace Businesslayer.Controller
             string logMessage = $"Kund '{customerName}' (ID: {customerId}) borttagen av {employee?.FirstName} {employee?.LastName}";
             _unitOfWork.Loggings.SaveLog(deletedByEmployeeId, Logging.LoggingModule.Customer, logMessage);
         }
-        // test for push
+
+        public IEnumerable<Booking> GetCompletedBookings()
+        {
+            return _unitOfWork.Bookings.GetCompletedBookings();
+        }
+
     }
 }

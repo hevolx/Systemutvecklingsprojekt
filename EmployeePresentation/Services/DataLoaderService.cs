@@ -21,6 +21,8 @@ namespace EmployeePresentation.Services
         public readonly BookingController _bookingController;
         public readonly CustomerController _customerController;
         public readonly OrderController _orderController;
+        public readonly RestaurantMenuItemController _restaurantMenuItemController;
+
 
         public DataLoaderService()
         {
@@ -33,6 +35,7 @@ namespace EmployeePresentation.Services
             _bookingController = ControllerLoaderService._bookingController;
             _customerController = ControllerLoaderService._customerController;
             _orderController = ControllerLoaderService._orderController;
+            _restaurantMenuItemController = new RestaurantMenuItemController();
         }
 
         public void AddWaiter(Waiter waiter, string plainPassword)
@@ -124,6 +127,31 @@ namespace EmployeePresentation.Services
             _menuItemController.SoftDeleteMenuItem(item);
         }
         #endregion
+
+        #region Restaurangspecifika menyer
+
+        public IEnumerable<RestaurantMenuItem> GetMenuForRestaurant(int restaurantId)
+        {
+            return _restaurantMenuItemController.GetMenuForRestaurant(restaurantId);
+        }
+
+        public void AddRestaurantMenuItem(RestaurantMenuItem item)
+        {
+            _restaurantMenuItemController.AddRestaurantMenuItem(item);
+        }
+
+        public void UpdateRestaurantMenuItem(RestaurantMenuItem item)
+        {
+            _restaurantMenuItemController.UpdateRestaurantMenuItem(item);
+        }
+
+        public void DeleteRestaurantMenuItem(RestaurantMenuItem item)
+        {
+            _restaurantMenuItemController.DeleteRestaurantMenuItem(item);
+        }
+
+        #endregion
+
 
         /// <summary>
         /// Sparar bordpositioner till databasen

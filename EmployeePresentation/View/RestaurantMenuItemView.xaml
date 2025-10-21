@@ -1,0 +1,53 @@
+﻿<Window x:Class="EmployeePresentation.Views.RestaurantMenuItemView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Restaurangmeny" Height="450" Width="650"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Formulär -->
+        <StackPanel Orientation="Horizontal" Margin="0 0 0 10">
+            <TextBox Width="200" Margin="5"
+                     Text="{Binding LocalDescription, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                     ToolTip="Beskrivning"/>
+
+            <TextBox Width="100" Margin="5"
+                     Text="{Binding LocalPrice, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                     ToolTip="Pris"/>
+
+            <CheckBox Content="Tillgänglig" Margin="5"
+                      IsChecked="{Binding IsAvailable, Mode=TwoWay}"/>
+
+            <Button Content="Spara" Width="80" Margin="5"
+                    Click="Save_Click"/>
+        </StackPanel>
+
+        <!-- Lista -->
+        <DataGrid Grid.Row="1"
+                  ItemsSource="{Binding RestaurantMenuItems}"
+                  SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                  AutoGenerateColumns="False"
+                  Margin="0,0,0,10">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Id" Binding="{Binding RestaurantMenuItemId}" Width="50"/>
+                <DataGridTextColumn Header="Beskrivning" Binding="{Binding LocalDescription}" Width="*"/>
+                <DataGridTextColumn Header="Pris" Binding="{Binding LocalPrice}" Width="100"/>
+                <DataGridCheckBoxColumn Header="Tillgänglig" Binding="{Binding IsAvailable}" Width="100"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Åtgärdsknappar -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Radera vald" Width="120" Margin="5" Click="Delete_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

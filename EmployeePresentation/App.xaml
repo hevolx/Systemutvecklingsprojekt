@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:EmployeePresentation"
              xmlns:converters="clr-namespace:EmployeePresentation.Converter"
-             StartupUri="View/LoginView.xaml">
+             StartupUri="View/RestaurantMenuItemView.xaml">
     <Application.Resources>
         <!-- Converters -->
         <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>

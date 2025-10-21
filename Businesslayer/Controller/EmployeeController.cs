@@ -1,4 +1,5 @@
-﻿using Datalayer;
+﻿using Businesslayer.Controller.Interfaces;
+using Datalayer;
 using Entities.Model;
 using Entities.Model.Employees;
 using System.Runtime.InteropServices;
@@ -9,7 +10,7 @@ namespace Businesslayer.Controller
     /// <summary>
     /// Controller for handling login operations.
     /// </summary>
-    public class EmployeeController
+    public class EmployeeController : IEmployeeController
     {
         private readonly IUnitOfWork _unitOfWork;
 
@@ -108,6 +109,5 @@ namespace Businesslayer.Controller
             string logMessage = $"Kund '{customerName}' (ID: {customerId}) borttagen av {employee?.FirstName} {employee?.LastName}";
             _unitOfWork.Loggings.SaveLog(deletedByEmployeeId, Logging.LoggingModule.Customer, logMessage);
         }
-
     }
 }

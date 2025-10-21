@@ -4,6 +4,7 @@ using Entities.Model;
 using EmployeePresentation.Services;
 using Entities.Model.Employees;
 using Microsoft.Extensions.DependencyInjection;
+using EmployeePresentation.Services.Interfaces;
 
 namespace EmployeePresentation.ViewModel.WaiterViewModels
 {

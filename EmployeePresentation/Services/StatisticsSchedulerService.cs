@@ -1,3 +1,4 @@
+using EmployeePresentation.Services.Interfaces;
 using Entities.Model.Employees;
 using System.Timers;
 
@@ -7,7 +8,7 @@ namespace EmployeePresentation.Services
     /// Service för att schemalägga automatisk generering och utskick av statistikrapporter
     /// Följer Single Responsibility - Ansvarar endast för schemaläggning
     /// </summary>
-    public class StatisticsSchedulerService : IDisposable
+    public class StatisticsSchedulerService : IStatisticsSchedulerService, IDisposable
     {
         private readonly List<System.Timers.Timer> _timers = new();
         private readonly StatisticsPDFService _pdfService;

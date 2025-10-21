@@ -2,8 +2,8 @@ using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using Entities.Model.Employees;
-using EmployeePresentation.Services;
 using System.IO;
+using EmployeePresentation.Services.Interfaces;
 
 namespace EmployeePresentation.Services
 {
@@ -11,7 +11,7 @@ namespace EmployeePresentation.Services
     /// Service för att generera PDF-rapporter med statistik
     /// Följer Single Responsibility - Ansvarar endast för PDF-generering
     /// </summary>
-    public class StatisticsPDFService
+    public class StatisticsPDFService : IStatisticsPDFService
     {
         private readonly IStatisticsService _statisticsService;
 
@@ -36,7 +36,7 @@ namespace EmployeePresentation.Services
         {
             var restaurantId = restaurantManager.Restaurant.RestaurantId;
             var restaurantName = restaurantManager.Restaurant.Name;
-            
+
             var document = Document.Create(container =>
             {
                 container.Page(page =>
@@ -57,7 +57,7 @@ namespace EmployeePresentation.Services
                     });
                 });
             });
-
+            document.GeneratePdfAndShow();
             return document.GeneratePdf();
         }
 

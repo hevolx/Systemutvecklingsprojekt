@@ -1,6 +1,6 @@
 ﻿using System.Windows;
 
-namespace EmployeePresentation.Services
+namespace EmployeePresentation.Services.Interfaces
 {
     public interface INavigationService
     {

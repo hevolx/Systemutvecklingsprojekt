@@ -1,6 +1,6 @@
 using Datalayer.Repositories.Interfaces;
 
-namespace EmployeePresentation.Services
+namespace EmployeePresentation.Services.Interfaces
 {
     /// <summary>
     /// Interface för statistiktjänsten som hanterar bokningsstatistik

@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.Services;
+using EmployeePresentation.Services.Interfaces;
 using Entities.Model;
 using Entities.Model.Employees;
 using System.Collections.ObjectModel;

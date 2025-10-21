@@ -7,6 +7,7 @@ using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using EmployeePresentation.Services;
+using EmployeePresentation.Services.Interfaces;
 
 namespace EmployeePresentation
 {
@@ -27,6 +28,7 @@ namespace EmployeePresentation
                     services.AddSingleton<IBookingService, BookingService>();
                     services.AddSingleton<DataLoaderService>();
                     services.AddSingleton<MessageService>();
+
                 })
                 .Build();
 

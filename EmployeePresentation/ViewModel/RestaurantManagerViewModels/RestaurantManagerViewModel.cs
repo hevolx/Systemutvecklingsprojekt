@@ -4,6 +4,7 @@ using EmployeePresentation.Services;
 using System.Windows.Media.Imaging;
 using System.Windows;
 using Entities.Model.Employees;
+using EmployeePresentation.Services.Interfaces;
 
 namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
 {
@@ -126,7 +127,8 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
                     statisticsViewModel.SelectedMonth?.Year,
                     statisticsViewModel.SelectedMonth?.Month);
 
-                MessageBox.Show($"PDF-rapport sparad!\n\nFilen sparades på:\n{filePath}", "PDF skapad", MessageBoxButton.OK, MessageBoxImage.Information);
+                //MessageBox.Show($"PDF-rapport sparad!\n\nFilen sparades på:\n{filePath}", "PDF skapad", MessageBoxButton.OK, MessageBoxImage.Information);
+                System.Diagnostics.Process.Start(filePath);
             }
             catch (Exception ex)
             {

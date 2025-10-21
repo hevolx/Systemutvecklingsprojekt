@@ -1,5 +1,7 @@
 using Businesslayer.Controller;
+using Businesslayer.Controller.Interfaces;
 using Datalayer.Repositories.Interfaces;
+using EmployeePresentation.Services.Interfaces;
 using Entities.Model;
 
 namespace EmployeePresentation.Services

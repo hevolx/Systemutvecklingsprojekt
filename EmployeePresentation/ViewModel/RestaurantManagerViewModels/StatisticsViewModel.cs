@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using Entities.Model.Employees;
 using EmployeePresentation.Services;
 using OxyPlot;
+using EmployeePresentation.Services.Interfaces;
 
 namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
 {

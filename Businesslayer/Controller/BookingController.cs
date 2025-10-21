@@ -1,3 +1,4 @@
+using Businesslayer.Controller.Interfaces;
 using Datalayer;
 using Datalayer.Repositories.Interfaces;
 using Entities.Model;
@@ -9,7 +10,7 @@ namespace Businesslayer.Controller
     /// Controller för att hantera bokningar (CRUD operationer)
     /// Följer Single Responsibility Principle - ansvarar endast för bokningslogik
     /// </summary>
-    public class BookingController
+    public class BookingController : IBookingController
     {
         private readonly IUnitOfWork _unitOfWork;
 

@@ -1,4 +1,5 @@
-﻿using Datalayer;
+﻿using Businesslayer.Controller.Interfaces;
+using Datalayer;
 using Entities.Model;
 using System;
 using System.Collections.Generic;
@@ -13,7 +14,7 @@ namespace Businesslayer.Controller
     /// <summary>
     /// Controller for handling login operations.
     /// </summary>
-    public class OrderController
+    public class OrderController : IOrderController
     {
         private readonly IUnitOfWork _unitOfWork;
 

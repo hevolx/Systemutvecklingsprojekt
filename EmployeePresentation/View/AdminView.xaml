@@ -127,8 +127,14 @@
                 <TextBlock Grid.Row="3" Grid.Column="0" Text="Telefon:"  Margin="0,0,10,8" VerticalAlignment="Center"/>
                 <TextBox   Grid.Row="3" Grid.Column="1" Text="{Binding NewWaiterPhone,     UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
 
-                <TextBlock Grid.Row="4" Grid.Column="0" Text="Restaurang-Id:" Margin="0,0,10,8" VerticalAlignment="Center"/>
-                <TextBox   Grid.Row="4" Grid.Column="1" Text="{Binding NewWaiterRestaurantId, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="Restaurang:" Margin="0,0,10,8" VerticalAlignment="Center"/>
+                <ComboBox Grid.Row="4" Grid.Column="1"
+                  ItemsSource="{Binding Restaurants}"
+                  SelectedValue="{Binding NewWaiterRestaurantId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                  DisplayMemberPath="Name"
+                  SelectedValuePath="RestaurantId"
+                Margin="0,0,0,8"/>
+
 
                 <TextBlock   Grid.Row="5" Grid.Column="0" Text="Lösenord:" Margin="0,0,10,8" VerticalAlignment="Center"/>
                 <PasswordBox Grid.Row="5" Grid.Column="1" x:Name="PwdBox" Margin="0,0,0,8"/>

@@ -309,5 +309,12 @@ namespace EmployeePresentation.Services
             return _employeeController.GetCompletedBookings();
         }
 
+        public IEnumerable<Restaurant> LoadAllRestaurants()
+        {
+            return _employeeController.GetAllRestaurants();
+        }
+
+
+
     }
 }

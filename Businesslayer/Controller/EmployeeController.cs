@@ -114,5 +114,10 @@ namespace Businesslayer.Controller
             return _unitOfWork.Bookings.GetCompletedBookings();
         }
 
+        public IEnumerable<Restaurant> GetAllRestaurants()
+        {
+            return _unitOfWork.Restaurants.GetAll();
+        }
+
     }
 }

@@ -55,7 +55,17 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         [ObservableProperty] private Booking? selectedBooking;     // selektera bokning i listan
         #endregion
 
-
+        // Hämtar restauranger för dropdown i new waiter
+        private ObservableCollection<Restaurant> _restaurants;
+        public ObservableCollection<Restaurant> Restaurants
+        {
+            get => _restaurants;
+            set
+            {
+                _restaurants = value;
+                OnPropertyChanged(nameof(Restaurants));
+            }
+        }
 
 
 
@@ -189,10 +199,13 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             {
                 WindowTitle = $"Välkommen {Admin.FullName} till din adminvy";
             }
+            // Ladda upp restauranger för när admin loggar in
+            LoadRestaurants();
+
         }
         #endregion
 
-        
+
 
         #region "Commands"
         [RelayCommand]
@@ -372,6 +385,14 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             CompletedBookings = new ObservableCollection<Booking>(bookings);
         }
         #endregion
+
+        private void LoadRestaurants()
+        {
+            var restaurants = _dataLoaderService.LoadAllRestaurants();
+            Restaurants = new ObservableCollection<Restaurant>(restaurants);
+        }
+
+        
 
     }
 }

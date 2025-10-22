@@ -84,14 +84,17 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             set => SetProperty(ref _loggingViewModel, value);
         }
 
-        
+
 
         [RelayCommand]
         private void ShowAdd()
         {
             IsAddVisible = true;
             IsListVisible = false;
+            IsEditVisible = false;
+            IsCustomerMenuVisible = false;
             IsLoggingVisible = false;
+            IsCompletedBookingsVisible = false;
         }
 
         [RelayCommand]
@@ -99,8 +102,38 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         {
             IsAddVisible = false;
             IsListVisible = true;
+            IsEditVisible = false;
+            IsCustomerMenuVisible = false;
             IsLoggingVisible = false;
+            IsCompletedBookingsVisible = false;
         }
+
+        [RelayCommand]
+        private void ShowEdit()
+        {
+            if (SelectedWaiter is null)
+                return;
+
+            EditableWaiter = new Waiter
+            {
+                EmployeeId = SelectedWaiter.EmployeeId,
+                FirstName = SelectedWaiter.FirstName,
+                LastName = SelectedWaiter.LastName,
+                Email = SelectedWaiter.Email,
+                PhoneNumber = SelectedWaiter.PhoneNumber,
+                RestaurantId = SelectedWaiter.RestaurantId
+            };
+
+            IsEditVisible = true;
+            IsAddVisible = false;
+            IsListVisible = false;
+            IsCustomerMenuVisible = false;
+            IsLoggingVisible = false;
+            IsCompletedBookingsVisible = false;
+        }
+
+
+
 
         // optional: hide everything (back to just menu)
         [RelayCommand]
@@ -125,6 +158,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             IsListVisible = false;
             IsEditVisible = false;
             IsLoggingVisible = false;
+            IsCompletedBookingsVisible = false;
         }
 
         [RelayCommand]
@@ -135,14 +169,12 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             IsAddVisible = false;
             IsListVisible = false;
             IsEditVisible = false;
+            IsCompletedBookingsVisible = false;
 
             // Initiera LoggingViewModel om det inte finns
             if (LoggingViewModel == null)
-            {
                 LoggingViewModel = new LoggingViewModel();
-            }
 
-            // Ladda loggar automatiskt
             LoggingViewModel.ApplyFiltersCommand.Execute(null);
         }
 
@@ -361,13 +393,16 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 
 
 
+       
+
         [RelayCommand]
         private void ShowCompletedBookings()
         {
-            // Hide other sections
+            IsCompletedBookingsVisible = true;
+            IsCustomerMenuVisible = false;
             IsAddVisible = false;
             IsListVisible = false;
-            IsCustomerMenuVisible = false;
+            IsEditVisible = false;
             IsLoggingVisible = false;
 
             // Show completed bookings view

@@ -16,9 +16,9 @@ namespace Businesslayer.Controller
         /// <summary>
         /// Konstruktor som skapar en ny UnitOfWork-instans
         /// </summary>
-        public CustomerController()
+        public CustomerController(IUnitOfWork unitOfWork)
         {
-            _unitOfWork = new UnitOfWork();
+            _unitOfWork = unitOfWork;
         }
 
         /// <summary>

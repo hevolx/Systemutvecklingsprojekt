@@ -15,7 +15,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
     /// </summary>
     public partial class BookingPanelViewModel : ViewModelBase
     {
-        private readonly DataLoaderService _dataLoaderService;
+        private readonly IDataLoaderService _dataLoaderService;
         private readonly IBookingService _bookingService;
         private readonly MessageService _messageService;
         private readonly TableMapViewModel _tableMapViewModel;
@@ -106,7 +106,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         };
         public Action<int> RestaurantChanged { get; internal set; }
 
-        public BookingPanelViewModel(DataLoaderService dataLoaderService, IBookingService bookingService, TableMapViewModel tableMapViewModel, ObservableCollection<TableViewModel> allTables, TableStatusViewModel tableStatusViewModel, int restaurantId, int employeeId)
+        public BookingPanelViewModel(IDataLoaderService dataLoaderService, IBookingService bookingService, TableMapViewModel tableMapViewModel, ObservableCollection<TableViewModel> allTables, TableStatusViewModel tableStatusViewModel, int restaurantId, int employeeId)
         {
             _dataLoaderService = dataLoaderService;
             _bookingService = bookingService;
@@ -269,7 +269,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     bookingTime = TimeOnly.FromDateTime(DateTime.Now); // Nuvarande tid
 
                     // Hitta automatiskt ett ledigt bord
-                    Table? availableTable = _dataLoaderService._bookingController.FindAvailableTableForLunch(
+                    Table? availableTable = _dataLoaderService.FindAvailableTableForLunch(
                         SelectedRestaurant.RestaurantId,
                         bookingDate,
                         bookingTime,
@@ -492,7 +492,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         {
             try
             {
-                IEnumerable<Region> regions = _dataLoaderService._regionController.GetAllRegions();
+                IEnumerable<Region> regions = _dataLoaderService.GetAllRegions();
                 
                 AllRegions.Clear();
                 foreach (Region region in regions)
@@ -511,7 +511,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         {
             try
             {
-                IEnumerable<Restaurant> restaurants = _dataLoaderService._restaurantController.GetRestaurantsWithinRegion(regionId);
+                IEnumerable<Restaurant> restaurants = _dataLoaderService.GetRestaurantsWithinRegion(regionId);
                 
                 FilteredRestaurants.Clear();
                 foreach (var restaurant in restaurants)
@@ -538,8 +538,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             {
                 DateOnly bookingDate = DateOnly.FromDateTime(SelectedDate);
 
-                IEnumerable<TimeOnly> availableSlots = _dataLoaderService._bookingController
-                    .GetAvailableTimeSlots(SelectedRestaurant.RestaurantId, bookingDate, NumberOfGuests);
+                IEnumerable<TimeOnly> availableSlots = _dataLoaderService.GetAvailableTimeSlots(SelectedRestaurant.RestaurantId, bookingDate, NumberOfGuests);
 
                 foreach (TimeOnly slot in availableSlots)
                 {
@@ -632,7 +631,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 return;
             }
 
-            Customer? customer = _dataLoaderService._customerController.FindCustomerByPhoneNumber(value);
+            Customer? customer = _dataLoaderService.FindCustomerByPhoneNumber(value);
             
             if (customer != null)
             {
@@ -794,7 +793,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             try
             {
                 // Ladda alla regioner
-                var regionList = _dataLoaderService._regionController.GetAllRegions();
+                var regionList = _dataLoaderService.GetAllRegions();
                 AllRegions.Clear();
                 foreach (var region in regionList)
                 {
@@ -802,7 +801,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 }
 
                 // Ladda alla restauranger initialt
-                var restaurantList = _dataLoaderService._restaurantController.GetRestaurantsWithinRegion(null);
+                var restaurantList = _dataLoaderService.GetRestaurantsWithinRegion(null);
                 FilteredRestaurants.Clear();
                 foreach (var restaurant in restaurantList)
                 {

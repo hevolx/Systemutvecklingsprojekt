@@ -15,15 +15,20 @@ namespace EmployeePresentation.Services
             MessageBox.Show(message, "Error", MessageBoxButton.OK, MessageBoxImage.Error);
         }
 
-        public void ShowInfoMessage(string message)
+        public void ShowWarningMessage(string message, string title)
         {
-            MessageBox.Show(message, "Information", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+
+        public void ShowInformationMessage(string message, string title)
+        {
+            MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         public MessageBoxResult ShowMultipleChoiceMessage(string message)
         {
             return MessageBox.Show(message, "Inactive", MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.OK);
         }
-        
+
     }
 }

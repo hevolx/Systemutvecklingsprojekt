@@ -13,7 +13,7 @@ namespace Businesslayer.Controller.Interfaces
 
         decimal CalculateTotalAmount(IEnumerable<Order> orders);
 
-        bool HasOrders(int tableId);
+        bool CheckIfTableHasOrders(int tableId);
 
         IEnumerable<Order> GetOrdersByTable(int tableId);
 

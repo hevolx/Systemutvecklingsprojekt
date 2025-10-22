@@ -3,6 +3,7 @@ using Businesslayer.Controller;
 using Entities.Model;
 using System.Windows;
 using EmployeePresentation.ViewModel.WaiterViewModels;
+using EmployeePresentation.Services.Interfaces;
 
 namespace EmployeePresentation.View
 {
@@ -11,12 +12,13 @@ namespace EmployeePresentation.View
     /// </summary>
     public partial class ReceiptDialog : Window
     {
+        private readonly IDataLoaderService _dataLoaderService;
         private readonly ReceiptDialogViewModel _viewModel;
 
-        public ReceiptDialog(Table table, Booking booking, CustomerController customerController)
+        public ReceiptDialog()
         {
             InitializeComponent();
-            _viewModel = new ReceiptDialogViewModel(table, booking, customerController);
+            _viewModel = new ReceiptDialogViewModel(_dataLoaderService);
             DataContext = _viewModel;
         }
 

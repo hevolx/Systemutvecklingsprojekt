@@ -11,7 +11,7 @@ namespace Businesslayer.Controller.Interfaces
     {
         void AddMenuItem(MenuItem item, int employeeId);
 
-        IEnumerable<MenuItem> GetMenuItems();
+        IEnumerable<MenuItem> GetAllMenuItems();
 
         IEnumerable<MenuItem> GetActiveMenuItems();
         

@@ -15,7 +15,7 @@ namespace EmployeePresentation.ViewModel
     {
         #region Services
         protected readonly IMessageService _messageService;
-        private readonly InactivityService _inactivityService;
+        protected readonly IInactivityService _inactivityService;
         private DispatcherTimer? _statusUpdateTimer;
         #endregion
 
@@ -39,18 +39,20 @@ namespace EmployeePresentation.ViewModel
         #region Constructor
 
         /// <summary>
-        /// Konstruktor för BaseAuthenticatedViewModel
+        /// Konstruktor för InactivityViewModel
         /// Startar automatiskt inaktivitets-övervakning
         /// </summary>
-        protected InactivityViewModel()
+        /// <param name="navigationService">Navigation service (injected via DI)</param>
+        /// <param name="messageService">Message service (injected via DI)</param>
+        /// <param name="inactivityService">Inactivity service (injected via DI)</param>
+        protected InactivityViewModel(
+            INavigationService navigationService,
+            IMessageService messageService,
+            IInactivityService inactivityService)
+            : base(navigationService)
         {
-            _messageService = new MessageService();
-            
-            // Skapa inaktivitets-service (2 minuter timeout, 10 sekunders grace period)
-            _inactivityService = new InactivityService(
-                inactivityTimeout: TimeSpan.FromMinutes(2),
-                gracePeriod: TimeSpan.FromSeconds(10)
-            );
+            _messageService = messageService ?? throw new ArgumentNullException(nameof(messageService));
+            _inactivityService = inactivityService ?? throw new ArgumentNullException(nameof(inactivityService));
             
             // Starta inaktivitets-övervakning automatiskt
             StartInactivityMonitoring();

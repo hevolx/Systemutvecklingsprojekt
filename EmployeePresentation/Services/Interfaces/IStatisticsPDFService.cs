@@ -1,10 +1,12 @@
 ﻿using Entities.Model.Employees;
+using EmployeePresentation.Helpers;
 using QuestPDF.Infrastructure;
-using System.IO;
-using System.Windows;
 
 namespace EmployeePresentation.Services.Interfaces
 {
+    /// <summary>
+    /// Service för att generera PDF-rapporter med statistik
+    /// </summary>
     public interface IStatisticsPDFService
     {
         /// <summary>
@@ -16,25 +18,5 @@ namespace EmployeePresentation.Services.Interfaces
         /// Sparar PDF till disk och returnerar sökvägen
         /// </summary>
         string SavePDFReport(RestaurantManager restaurantManager, TimeFilter filter, int? year = null, int? month = null);
-
-        // ==================== PRIVATA HJÄLPMETODER ====================
-
-        void ComposeHeader(IContainer container, string restaurantName, TimeFilter filter, int? year, int? month);
-
-        void ComposeContent(IContainer container, int restaurantId, TimeFilter filter, int? year, int? month);
-
-        void ComposeBookingStatistics(IContainer container, int restaurantId, TimeFilter filter, int? year, int? month);
-
-        void ComposeProductSales(IContainer container, int restaurantId, TimeFilter filter, int? year, int? month);
-
-        void ComposeSalesOverview(IContainer container, int restaurantId, TimeFilter filter, int? year, int? month);
-
-        void ComposeWaiterStatistics(IContainer container, int restaurantId, TimeFilter filter, int? year, int? month);
-       
-        string GetFilterDescription(TimeFilter filter, int? year, int? month);
-       
-        string GetFilterName(TimeFilter filter, int? year, int? month);
-
-        string GetMonthName(int month);
     }
 }

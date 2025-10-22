@@ -14,9 +14,9 @@ namespace Businesslayer.Controller
     {
         private readonly IUnitOfWork _unitOfWork;
 
-        public StatisticsController()
+        public StatisticsController(IUnitOfWork unitOfWork)
         {
-            _unitOfWork = new UnitOfWork();
+            _unitOfWork = unitOfWork;
         }
 
         // ==================== BOKNINGSSTATISTIK ====================

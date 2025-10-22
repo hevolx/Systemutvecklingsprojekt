@@ -4,12 +4,12 @@ using System.Windows;
 
 namespace EmployeePresentation.Services.Interfaces
 {
-    public interface IStatisticsSchedulerService
+    public interface IStatisticsSchedulerService : IDisposable
     {
         /// <summary>
         /// Startar schemaläggaren för en specifik restaurangchef
         /// </summary>
-        void StartScheduler(RestaurantManager restaurantManager);
+         void StartScheduler(RestaurantManager restaurantManager);
 
         /// <summary>
         /// Stoppar alla schemalagda timers
@@ -20,14 +20,5 @@ namespace EmployeePresentation.Services.Interfaces
         /// Skickar rapport manuellt (för testning)
         /// </summary>
         Task<bool> SendReportNowAsync(RestaurantManager restaurantManager);
-        
-        void SetupTimer(TimeOnly scheduledTime);
-       
-        Task<bool> GenerateAndSendReportAsync(RestaurantManager restaurantManager);
-       
-        DateTime CalculateNextRunTime(TimeOnly scheduledTime);
-
-        void Dispose();
-        
     }
 }

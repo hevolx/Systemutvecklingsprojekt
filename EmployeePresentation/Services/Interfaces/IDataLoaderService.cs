@@ -3,193 +3,205 @@ using Entities.Model;
 using Entities.Model.Employees;
 using System.Security;
 using System.Windows;
+using Datalayer.Repositories.Interfaces;
 
 namespace EmployeePresentation.Services.Interfaces
 {
-    public interface IDataLoaderService
-    {
-        /// <summary>
-		/// Lägger till servitör med explicit employeeId
-		/// </summary>
+	public interface IDataLoaderService
+	{
+		#region Waiter
+
 		void AddWaiter(Waiter waiter, string plainPassword, int createdByEmployeeId);
+		void AddWaiter(Waiter waiter, string plainPassword);
+		IEnumerable<Waiter> GetAllWaiters();
+		void DeleteWaiter(int employeeId, int deletedByEmployeeId);
+		void DeleteWaiter(int employeeId);
+		void UpdateWaiter(Waiter waiter, int updatedByEmployeeId);
+		void UpdateWaiter(Waiter waiter);
 
-        /// <summary>
-        /// Lägger till servitör (använder inloggad användare automatiskt)
-        /// </summary>
-        void AddWaiter(Waiter waiter, string plainPassword);
+		#endregion
 
-        IEnumerable<Waiter> GetAllWaiters();
+		#region Employee
 
-        /// <summary>
-        /// Tar bort servitör med explicit employeeId
-        /// </summary>
-        void DeleteWaiter(int employeeId, int deletedByEmployeeId);
+		Employee? GetEmployeeStandardRestaurant(int employeeId);
+		Employee? AuthenticateUser(int employeeId, SecureString securePassword);
 
-        /// <summary>
-        /// Tar bort servitör (använder inloggad användare automatiskt)
-        /// </summary>
-        void DeleteWaiter(int employeeId);
+		#endregion
 
-        /// <summary>
-        /// Uppdaterar servitör med explicit employeeId
-        /// </summary>
-        void UpdateWaiter(Waiter waiter, int updatedByEmployeeId);
+		#region Customer
 
-        /// <summary>
-        /// Uppdaterar servitör (använder inloggad användare automatiskt)
-        /// </summary>
-        void UpdateWaiter(Waiter waiter);
+		IEnumerable<Customer> GetAllCustomers();
+		IEnumerable<Customer> GetCustomersWithLoyaltyLevel();
+		Customer? GetCustomerNoTracking(int customerId);
+		Customer? FindCustomerByPhoneNumber(string phoneNumber);
+		Customer? FindCustomerByEmail(string email);
+		IEnumerable<Customer> SearchCustomers(string searchText);
+		void CreateCustomer(Customer customer, int employeeId);
+		void CreateCustomer(Customer customer);
+		void UpdateCustomer(Customer customer, int employeeId);
+		void UpdateCustomer(Customer customer);
+		void RemoveCustomer(Customer customer, int employeeId);
+		void RemoveCustomer(Customer customer);
+		void DeleteCustomer(int customerId, int deletedByEmployeeId);
+		void DeleteCustomer(int customerId);
+		void AddLoyaltyPoints(int customerId, int pointsToAdd);
+		bool DeductLoyaltyPoints(int customerId, int points);
 
-        IEnumerable<Customer> GetAllCustomers();
+		#endregion
 
-        /// <summary>
-        /// Hämtar endast kunder som är lojalitetsmedlemmar (LoyaltyLevel != None)
-        /// Används för att visa kunder i kundregistret (GDPR-kompatibel)
-        /// </summary>
-        IEnumerable<Customer> GetCustomersWithLoyaltyLevel();
+		#region Booking
 
-        /// <summary>
-        /// Skapar kund med explicit employeeId
-        /// </summary>
-        void CreateCustomer(Customer customer, int employeeId);
+		Dictionary<int, int> GetBookingsPerEmployee(int restaurantId, DateOnly? startDate, DateOnly? endDate);
+		Booking GetBookingNoTracking(int bookingId);
+		Booking GetBookingWithCustomer(int bookingId);
+		IEnumerable<Booking> GetBookingsByRestaurantAndDate(int restaurantId, DateOnly today);
+		Table? FindAvailableTableForLunch(int restaurantId, DateOnly date, TimeOnly timeSlot, int numberOfGuests);
+		IEnumerable<TimeOnly> GetAvailableTimeSlots(int restaurantId, DateOnly date, int numberOfGuests);
+		void AddBooking(Booking booking, int employeeId);
+		void AddBooking(Booking booking);
+		void UpdateBooking(Booking booking, int employeeId);
+		void UpdateBooking(Booking booking);
+		bool UpdateBookingStatus(int bookingId, Booking.BookingStatus avbokad);
+		void MarkBookingOrdersAsPaid(int bookingId);
 
-        /// <summary>
-        /// Skapar kund (använder inloggad användare automatiskt)
-        /// </summary>
-        void CreateCustomer(Customer customer);
+		#endregion
 
-        /// <summary>
-        /// Uppdaterar kund med explicit employeeId
-        /// </summary>
-        void UpdateCustomer(Customer customer, int employeeId);
+		#region Table
 
-        /// <summary>
-        /// Uppdaterar kund (använder inloggad användare automatiskt)
-        /// </summary>
-        void UpdateCustomer(Customer customer);
+		IEnumerable<Table> GetTablesForRestaurant(int restaurantId);
+		IEnumerable<Table> GetTablesByRestaurantId(int restaurantId);
+		bool TablesNeedPositioning(IEnumerable<Table> tables);
+		bool CheckIfTableHasOrders(int tableId);
 
-        /// <summary>
-        /// Tar bort kund med explicit employeeId
-        /// </summary>
-        void RemoveCustomer(Customer customer, int employeeId);
-        
-        /// <summary>
-        /// Tar bort kund (använder inloggad användare automatiskt)
-        /// </summary>
-        void RemoveCustomer(Customer customer);
+		#endregion
 
-        /// <summary>
-        /// Tar bort kund med explicit employeeId
-        /// </summary>
-        void DeleteCustomer(int customerId, int deletedByEmployeeId);
-            
-        /// <summary>
-        /// Tar bort kund (använder inloggad användare automatiskt)
-        /// </summary>
-        void DeleteCustomer(int customerId);
+		#region Restaurant
 
-        /// <summary>
-        /// Lägger till bokning med explicit employeeId
-        /// </summary>
-        void AddBooking(Booking booking, int employeeId);
+		Restaurant? GetRestaurantWithTables(int restaurantId);
+		IEnumerable<Restaurant> GetRestaurantsWithinRegion(int? regionId);
 
-        /// <summary>
-        /// Lägger till bokning (använder inloggad användare automatiskt)
-        /// </summary>
-        void AddBooking(Booking booking);
+		#endregion
 
-        /// <summary>
-        /// Uppdaterar bokning med explicit employeeId
-        /// </summary>
-        void UpdateBooking(Booking booking, int employeeId);
+		#region Region
 
-        /// <summary>
-        /// Uppdaterar bokning (använder inloggad användare automatiskt)
-        /// </summary>
-        void UpdateBooking(Booking booking);
+		IEnumerable<Region> GetAllRegions();
 
-        /// <summary>
-        /// Hämtar en restaurang med alla dess bord
-        /// </summary>
-        Restaurant? GetRestaurantWithTables(int restaurantId);
+		#endregion
 
-        /// <summary>
-        /// Hämtar alla bord för en restaurang
-        /// </summary>
-        IEnumerable<Table> GetTablesForRestaurant(int restaurantId);
+		#region MenuItem
 
-        /// <summary>
-        /// Kontrollerar om borden behöver få positioner tilldelade
-        /// </summary>
-        bool TablesNeedPositioning(IEnumerable<Table> tables);
+		IEnumerable<MenuItem> GetAllMenuItems();
+		IEnumerable<MenuItem> GetMenuItems();
+		void AddMenuItem(MenuItem item, int employeeId);
+		void AddMenuItem(MenuItem item);
+		void UpdateMenuItem(MenuItem item, int employeeId);
+		void UpdateMenuItem(MenuItem item);
+		void DeleteMenuItem(MenuItem item, int employeeId);
+		void DeleteMenuItem(MenuItem item);
 
-        /* CRUD-metoder igen: */
+		#endregion
 
-        /// <summary>
-        /// Lägger till menyobjekt med explicit employeeId
-        /// </summary>
-        void AddMenuItem(MenuItem item, int employeeId);
+		#region Order
 
-        /// <summary>
-        /// Lägger till menyobjekt (använder inloggad användare automatiskt)
-        /// </summary>
-        void AddMenuItem(MenuItem item);
+		Order GetOrCreateActiveOrder(int? tableId, int employeeId, int? bookingId);
+		void AddOrderItem(int orderId, int menuItemId, int quantity);
+		IEnumerable<Order> GetUnpaidOrdersByTable(int tableId);
+		decimal CalculateTotalAmount(IEnumerable<Order> unpaidOrders);
 
-        IEnumerable<MenuItem> GetMenuItems();
+		#endregion
 
-        /// <summary>
-        /// Uppdaterar menyobjekt med explicit employeeId
-        /// </summary>
-        void UpdateMenuItem(MenuItem item, int employeeId);
+		#region Statistics - Bokningsstatistik
 
-        /// <summary>
-        /// Uppdaterar menyobjekt (använder inloggad användare automatiskt)
-        /// </summary>
-        void UpdateMenuItem(MenuItem item);
+		int GetTotalBookings(int restaurantId, DateOnly? startDate, DateOnly? endDate);
+		Dictionary<DateOnly, int> GetBookingsPerDay(int restaurantId, DateOnly? startDate, DateOnly? endDate);
+		Dictionary<DateOnly, int> GetGuestsPerDay(int restaurantId, DateOnly? startDate, DateOnly? endDate);
+		Dictionary<DateOnly, int> GetTablesPerDay(int restaurantId, DateOnly? startDate, DateOnly? endDate);
+		Dictionary<int, int> GetBookingsPerHour(int restaurantId, DateOnly date);
+		Dictionary<int, int> GetGuestsPerHour(int restaurantId, DateOnly date);
+		Dictionary<int, int> GetTablesPerHour(int restaurantId, DateOnly date);
 
-        /// <summary>
-        /// Tar bort menyobjekt (soft delete) med explicit employeeId
-        /// </summary>
-        void DeleteMenuItem(MenuItem item, int employeeId);
+		#endregion
 
-        /// <summary>
-        /// Tar bort menyobjekt (soft delete) - använder inloggad användare automatiskt
-        /// </summary>
-        void DeleteMenuItem(MenuItem item);
+		#region Statistics - Menystatistik
 
-        /// <summary>
-        /// Hittar ett ledigt bord för lunchbokning
-        /// </summary>
-        Table? FindAvailableTableForLunch(int restaurantId, DateOnly date, TimeOnly timeSlot, int numberOfGuests);
+		Dictionary<string, int> GetMenuItemsByCategory(
+			int restaurantId,
+			MenuItem.MenuItemCategory category,
+			DateOnly? startDate,
+			DateOnly? endDate,
+			int count,
+			bool top);
 
-        /// <summary>
-        /// Hämtar alla regioner
-        /// </summary>
-        IEnumerable<Region> GetAllRegions();
+		Dictionary<string, int> GetDrinkItemsByAlcoholType(
+			int restaurantId,
+			bool isAlcoholic,
+			DateOnly? startDate,
+			DateOnly? endDate,
+			int count,
+			bool top);
 
-        /// <summary>
-        /// Hämtar restauranger inom en region
-        /// </summary>
-        IEnumerable<Restaurant> GetRestaurantsWithinRegion(int? regionId);
+		List<MenuItemDetailedStatistic> GetDetailedMenuItemsByCategory(
+			int restaurantId,
+			MenuItem.MenuItemCategory category,
+			DateOnly? startDate,
+			DateOnly? endDate,
+			int count,
+			bool top);
 
-        /// <summary>
-        /// Hämtar tillgängliga tidslots för en restaurang
-        /// </summary>
-        IEnumerable<TimeOnly> GetAvailableTimeSlots(int restaurantId, DateOnly date, int numberOfGuests);
+		List<MenuItemDetailedStatistic> GetDetailedDrinkItemsByAlcoholType(
+			int restaurantId,
+			bool isAlcoholic,
+			DateOnly? startDate,
+			DateOnly? endDate,
+			int count,
+			bool top);
 
-        /// <summary>
-        /// Söker efter kund baserat på telefonnummer
-        /// </summary>
-        Customer? FindCustomerByPhoneNumber(string phoneNumber);
+		#endregion
 
-        /// <summary>
-        /// Hämtar en anställd med standardrestaurang
-        /// </summary>
-        Employee? GetEmployeeStandardRestaurant(int employeeId);
+		#region Statistics - Försäljning per dag
 
-        /// <summary>
-        /// Autentiserar en användare med SecureString password
-        /// </summary>
-        Employee? AuthenticateUser(int employeeId, SecureString securePassword);
-    }
+		Dictionary<DateOnly, int> GetMenuItemSalesPerDay(
+			int restaurantId,
+			DateOnly? startDate,
+			DateOnly? endDate,
+			params MenuItem.MenuItemCategory[] categories);
+
+		Dictionary<DateOnly, decimal> GetTotalSalesAmountPerDay(int restaurantId, DateOnly? startDate, DateOnly? endDate);
+		Dictionary<DateOnly, decimal> GetFoodSalesAmountPerDay(int restaurantId, DateOnly? startDate, DateOnly? endDate);
+		Dictionary<DateOnly, decimal> GetAlcoholicDrinkSalesAmountPerDay(int restaurantId, DateOnly? startDate, DateOnly? endDate);
+		Dictionary<DateOnly, decimal> GetNonAlcoholicDrinkSalesAmountPerDay(int restaurantId, DateOnly? startDate, DateOnly? endDate);
+
+		#endregion
+
+		#region Statistics - Försäljning per timme
+
+		Dictionary<int, decimal> GetTotalSalesAmountPerHour(int restaurantId, DateOnly date);
+		Dictionary<int, int> GetFoodSalesPerHour(int restaurantId, DateOnly date);
+		Dictionary<int, int> GetDrinkSalesPerHour(int restaurantId, DateOnly date);
+		Dictionary<int, decimal> GetFoodSalesAmountPerHour(int restaurantId, DateOnly date);
+		Dictionary<int, decimal> GetAlcoholicDrinkSalesAmountPerHour(int restaurantId, DateOnly date);
+		Dictionary<int, decimal> GetNonAlcoholicDrinkSalesAmountPerHour(int restaurantId, DateOnly date);
+
+		#endregion
+
+		#region Statistics - Servitörsstatistik
+
+		Dictionary<string, decimal> GetSalesPerWaiter(int restaurantId, DateOnly? startDate, DateOnly? endDate);
+
+		#endregion
+
+		#region Logging
+
+		/// <summary>
+		/// Hämtar alla loggar från systemet
+		/// </summary>
+		List<Logging> GetAllLogs();
+
+		/// <summary>
+		/// Hämtar filtrerade loggar baserat på datum, modul och anställd
+		/// </summary>
+		List<Logging> GetLogsFiltered(DateTime? startDate, DateTime? endDate, Logging.LoggingModule? module, int? employeeId);
+
+		#endregion
+	}
 }

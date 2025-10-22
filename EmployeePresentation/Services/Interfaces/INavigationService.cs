@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using Entities.Model;
+using System.Windows;
 
 namespace EmployeePresentation.Services.Interfaces
 {
@@ -10,9 +11,11 @@ namespace EmployeePresentation.Services.Interfaces
         void NavigateToWaiterView();
         void NavigateToRestaurantManagerView();
         void NavigateToMenuItemView();
-
         void CloseCurrentWindow(Window currentWindow);
+        void CloseCurrentWindow();
         void LogOut();
-        void CustomerManagementView();
+        void NavigateToCustomerManagementView();
+        void NavigateToEmailView();
+        bool NavigateToUpdateBookingView(Booking booking, Customer customer);
     }
 }

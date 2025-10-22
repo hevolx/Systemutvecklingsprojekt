@@ -17,9 +17,9 @@ namespace Businesslayer.Controller
         /// <summary>
         /// Initializes a new instance of the <see cref="RestaurantController"/> class.
         /// </summary>
-        public RestaurantController()
+        public RestaurantController(IUnitOfWork unitOfWork)
         {
-            _unitOfWork = new UnitOfWork();
+            _unitOfWork = unitOfWork;
         }
 
         /// <summary>

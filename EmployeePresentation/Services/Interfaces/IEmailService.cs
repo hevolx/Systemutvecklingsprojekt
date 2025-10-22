@@ -10,7 +10,13 @@ namespace EmployeePresentation.Services.Interfaces
         /// Skickar email med anpassad bifogad fil
         /// Följer Open/Closed Principle - Utökar funktionalitet utan att ändra befintlig kod
         /// </summary>
-        Task<bool> SendEmailWithAttachmentAsync();
+        Task<bool> SendEmailWithAttachmentAsync(
+            string fromEmail, 
+            string toEmail, 
+            string subject, 
+            string body, 
+            byte[] attachmentBytes, 
+            string attachmentFileName);
 
         /// <summary>
         /// Skickar statistikrapport via email med PDF-bilaga
@@ -21,7 +27,5 @@ namespace EmployeePresentation.Services.Interfaces
         /// Skickar CSV-bokföringsfil via email
         /// </summary>
         Task<bool> SendTransactionFileAsync(string recipientEmail, string csvContent, string fileName);
-
-        string CreateEmailBody(string restaurantName, string period);
     }
 }

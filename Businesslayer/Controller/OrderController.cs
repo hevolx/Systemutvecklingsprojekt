@@ -21,9 +21,9 @@ namespace Businesslayer.Controller
         /// <summary>
         /// Initializes a new instance of the <see cref="OrderController"/> class.
         /// </summary>
-        public OrderController()
+        public OrderController(IUnitOfWork unitOfWork)
         {
-            _unitOfWork = new UnitOfWork();
+            _unitOfWork = unitOfWork;
         }
 
         /// <summary>
@@ -46,7 +46,7 @@ namespace Businesslayer.Controller
         /// <summary>
         /// Kontrollerar om det finns några orders för ett bord
         /// </summary>
-        public bool HasOrders(int tableId)
+        public bool CheckIfTableHasOrders(int tableId)
         {
             return _unitOfWork.Orders.HasOrders(tableId);
         }

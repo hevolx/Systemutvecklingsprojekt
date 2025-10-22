@@ -6,7 +6,8 @@ namespace EmployeePresentation.Services.Interfaces
     {
         void ShowSuccessMessage(string message);
         void ShowErrorMessage(string message);
-        void ShowInfoMessage(string message);
+        void ShowWarningMessage(string message, string title);
+        void ShowInformationMessage(string message, string title);
 
         MessageBoxResult ShowMultipleChoiceMessage(string message);
     }

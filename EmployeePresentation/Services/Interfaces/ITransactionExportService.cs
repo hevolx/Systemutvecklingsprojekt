@@ -16,12 +16,5 @@ namespace EmployeePresentation.Services.Interfaces
         /// Sparar bokföringsfil till disk
         /// </summary>
         string SaveTransactionFile(int restaurantId, string content, string format);
-
-
-        /// <summary>
-        /// Hämtar alla transaktioner för en specifik dag
-        /// </summary>
-        List<TransactionRecord> GetTodayTransactions(int restaurantId, DateOnly date);
-        
     }
 }

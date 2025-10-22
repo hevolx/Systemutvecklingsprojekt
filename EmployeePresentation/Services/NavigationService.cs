@@ -1,211 +1,316 @@
-﻿using CommunityToolkit.Mvvm.Input;
+﻿using Businesslayer.Controller.Interfaces;
+using CommunityToolkit.Mvvm.Input;
+using EmployeePresentation.Services.Interfaces;
 using EmployeePresentation.View;
+using EmployeePresentation.View.UserControls;
 using EmployeePresentation.ViewModel;
-using Entities.Model.Employees;
-using System.Windows;
-using System.Windows.Navigation;
-using EmployeePresentation.ViewModel.WaiterViewModels;
 using EmployeePresentation.ViewModel.AdminViewModels;
 using EmployeePresentation.ViewModel.RestaurantManagerViewModels;
-using EmployeePresentation.View.UserControls;
+using EmployeePresentation.ViewModel.WaiterViewModels;
+using Entities.Model;
+using Entities.Model.Employees;
+using Microsoft.Extensions.DependencyInjection;
 using System.Linq;
-using EmployeePresentation.Services.Interfaces;
+using System.Windows;
+using System.Windows.Navigation;
 
 namespace EmployeePresentation.Services
 {
-    public class NavigationService : INavigationService
-    {
-        private static Window? GetActiveWindow()
-        {
-            return Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
-        }
+	public class NavigationService : INavigationService
+	{
+		private readonly IDataLoaderService _dataLoaderService;
+		private readonly IMessageService _messageService;
+		private readonly IBookingService _bookingService;
 
-        public void CustomerManagementView()
-        {
-            var currentWindow = GetActiveWindow();
-            var customerManagementView = new CustomerManagementView
-            {
-                DataContext = new CustomerManagementViewModel()
-            };
+		public NavigationService(
+			IDataLoaderService dataLoaderService,
+			IMessageService messageService,
+			IBookingService bookingService)
+		{
+			_dataLoaderService = dataLoaderService;
+			_messageService = messageService;
+			_bookingService = bookingService;
+		}
 
-            customerManagementView.Show();
-        }
+		private static Window? GetActiveWindow()
+		{
+			return Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
+		}
+
+		public void NavigateToCustomerManagementView()
+		{
+			var currentWindow = GetActiveWindow();
+			
+			var customerManagementViewModel = new CustomerManagementViewModel(
+				this,
+				_dataLoaderService,
+				_messageService);
+
+			var customerManagementView = new CustomerManagementView
+			{
+				DataContext = customerManagementViewModel
+			};
+
+			customerManagementView.Show();
+		}
+
         public void NavigateToWaiterView()
-        {
+		{
+			var currentWindow = GetActiveWindow();
+			Waiter? waiter = SessionManagerService.Instance.CurrentUser as Waiter;
+
+			if (waiter is not null)
+			{
+				try
+				{
+					// Hämta IInactivityService från DI-containern (Transient - ny instans)
+					var inactivityService = App.ServiceProvider.GetRequiredService<IInactivityService>();
+
+					var waiterViewModel = new WaiterViewModel(
+						this,
+						_messageService,
+						inactivityService,
+						_dataLoaderService,
+						_bookingService,
+						waiter);
+
+					var waiterView = new WaiterView
+					{
+						DataContext = waiterViewModel
+					};
+
+					waiterView.Show();
+				} 
+				catch (Exception ex)
+				{
+					MessageBox.Show($"Ett fel uppstod vid inloggning till servitörsvyn: {ex.Message}");
+					return;
+				}
+			}
+
+			if (currentWindow is not null)
+			{
+				try
+				{
+					CloseCurrentWindow(currentWindow);
+				}
+				catch (Exception ex)
+				{
+					MessageBox.Show($"Ett fel uppstod vid stängning av fönster: {ex.Message}");
+				}
+			}
+		}
+
+		public void NavigateToAdminView()
+		{
+			var currentWindow = GetActiveWindow();
+			Admin? admin = SessionManagerService.Instance.CurrentUser as Admin;
+
+			if (admin is not null)
+			{
+				try
+				{
+					// Hämta IInactivityService från DI-containern (Transient - ny instans)
+					var inactivityService = App.ServiceProvider.GetRequiredService<IInactivityService>();
+
+					var adminViewModel = new AdminViewModel(
+						this,
+						_messageService,
+						inactivityService,
+						_dataLoaderService,
+						admin);
+
+					var adminView = new AdminView
+					{
+						DataContext = adminViewModel
+					};
+
+					adminView.Show();
+				}
+				catch (Exception ex)
+				{
+					MessageBox.Show($"Ett fel uppstod vid inloggning till adminvyn: {ex.Message}");
+					return;
+				}
+			}
+
+			if (currentWindow is not null)
+			{
+				try
+				{
+					CloseCurrentWindow(currentWindow);
+				}
+				catch (Exception ex)
+				{
+					MessageBox.Show($"Ett fel uppstod vid stängning av fönster: {ex.Message}");
+				}
+			}
+		}
+
+		public void NavigateToMenuItemView()
+		{
+			var currentWindow = GetActiveWindow();
+			
+			// Skapa MenuItemViewModel med injicerade services
+			var menuItemViewModel = new MenuItemViewModel(
+				this,
+				_dataLoaderService,
+				_messageService);
+			
+			var menuItemView = new MenuItemView(menuItemViewModel)
+			{
+				DataContext = menuItemViewModel
+			};
+			menuItemView.Show();
+
+			if (currentWindow is not null)
+			{
+				try
+				{
+					CloseCurrentWindow(currentWindow);
+				}
+				catch (Exception ex)
+				{
+					MessageBox.Show($"Ett fel uppstod vid stängning av fönster: {ex.Message}");
+				}
+			}
+		}
+
+		public void NavigateToRestaurantManagerView()
+		{
+			var currentWindow = GetActiveWindow();
+			RestaurantManager? restaurantManager = SessionManagerService.Instance.CurrentUser as RestaurantManager;
+
+			if (restaurantManager is not null)
+			{
+				try
+				{
+					// Hämta IInactivityService från DI-containern (Transient - ny instans)
+					var inactivityService = App.ServiceProvider.GetRequiredService<IInactivityService>();
+
+					var restaurantManagerViewModel = new RestaurantManagerViewModel(
+						this,
+						_messageService,
+						inactivityService,
+						_dataLoaderService,
+						restaurantManager);
+
+					var restaurantManagerView = new RestaurantManagerView
+					{
+						DataContext = restaurantManagerViewModel
+					};
+					restaurantManagerView.Show();
+				}
+				catch (Exception ex)
+				{
+					MessageBox.Show($"Ett fel uppstod vid inloggning till restaurangchefsvyn: {ex.Message}");
+					return;
+				}
+			}
+
+			if (currentWindow is not null)
+			{
+				try
+				{
+					CloseCurrentWindow(currentWindow);
+				}
+				catch (Exception ex)
+				{
+					MessageBox.Show($"Ett fel uppstod vid stängning av fönster: {ex.Message}");
+				}
+			}
+		}
+        public void NavigateToEmailView()
+		{
             var currentWindow = GetActiveWindow();
-            Waiter? waiter = SessionManagerService.Instance.CurrentUser as Waiter;
 
-            // Skapa ny vy om användaren är en servitör och inte null
-            if (waiter is not null)
-            {
-                try
-                {
-                    var waiterView = new WaiterView
-                    {
-                        DataContext = new WaiterViewModel(waiter)
-                    };
+            var emailViewModel = new EmailViewModel(this, _messageService);
 
-                    // Visa nya vyn
-                    waiterView.Show();
-                } catch (Exception ex)
-                {
-                    MessageBox.Show($"Ett fel uppstod vid inloggning till servitörsvyn: {ex.Message}");
-                    return;
-                }
-            }
-            if (currentWindow is not null)
-            {
-                try
-                {
-                    CloseCurrentWindow(currentWindow);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Ett fel uppstod vid stängning av fönster: {ex.Message}");
-                }
-            }
+			var emailView = new EmailView
+			{
+				DataContext = emailViewModel
+			};
+
+            emailView.Show();
         }
 
-        public void NavigateToAdminView()
+        /// <summary>
+        /// Opens the Update Booking dialog for editing a booking
+        /// </summary>
+        public bool NavigateToUpdateBookingView(Booking booking, Customer customer)
         {
-            var currentWindow = GetActiveWindow();
-            Admin? admin = SessionManagerService.Instance.CurrentUser as Admin;
 
-            if (admin is not null)
-            {
-                try
-                {
-                    var adminView = new AdminView
-                    {
-                        DataContext = new AdminViewModel(admin)
-                    };
-
-                    adminView.Show();
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Ett fel uppstod vid inloggning till adminvyn: {ex.Message}");
-                    return;
-                }
-            }
-            if (currentWindow is not null)
-            {
-                try
-                {
-                    CloseCurrentWindow(currentWindow);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Ett fel uppstod vid stängning av fönster: {ex.Message}");
-                }
-            }
-        }
-        public void NavigateToMenuItemView()
-        {
             var currentWindow = GetActiveWindow();
-            var menuItemView = new MenuItemView();
-            menuItemView.Show();
-            if (currentWindow is not null)
-            {
-                try
-                {
-                    CloseCurrentWindow(currentWindow);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Ett fel uppstod vid stängning av fönster: {ex.Message}");
-                }
-            }
-        }
-        public void NavigateToRestaurantManagerView()
-        {
-            var currentWindow = GetActiveWindow();
-            RestaurantManager? restaurantManager = SessionManagerService.Instance.CurrentUser as RestaurantManager;
 
-            if (restaurantManager is not null)
+            var updateBookingViewModel = new UpdateBookingViewModel(this, _dataLoaderService, _messageService, booking, customer);
+
+            var updateBookingView = new UpdateBookingView(updateBookingViewModel)
             {
-                try
-                {
-                    var restaurantManagerView = new RestaurantManagerView
-                    {
-                        DataContext = new RestaurantManagerViewModel(restaurantManager)
-                    };
-                    restaurantManagerView.Show();
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Ett fel uppstod vid inloggning till restaurangchefsvyn: {ex.Message}");
-                    return;
-                }
-            }
-            if (currentWindow is not null)
-            {
-                try
-                {
-                    CloseCurrentWindow(currentWindow);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Ett fel uppstod vid stängning av fönster: {ex.Message}");
-                }
-            }
+				DataContext = updateBookingViewModel
+            };
+            updateBookingView.Show();
+
+			bool result = true;
+
+            return result;
         }
-      
+
         public void CloseCurrentWindow(Window currentWindow)
-        {
-            currentWindow.Close();
-        }
-        public void LogOut()
-        {
-            // Nollställ användarsession
-            SessionManagerService.Instance.CurrentUser = null;
-            
-            // Hämta alla fönster som ska stängas (FÖRE vi stänger dem)
-            var windowsToClose = Application.Current?.Windows
-                .OfType<Window>()
-                .Where(w => w.GetType() != typeof(LoginView))  // Exkludera LoginView (om den redan finns)
-                .ToList();
-            
-            // VIKTIGT: Dispose alla ViewModels INNAN fönster stängs
-            if (windowsToClose != null)
-            {
-                foreach (var window in windowsToClose)
-                {
-                    try
-                    {
-                        // Dispose ViewModel omedelbart (stoppar timers)
-                        if (window.DataContext is IDisposable disposableViewModel)
-                        {
-                            disposableViewModel.Dispose();
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        System.Diagnostics.Debug.WriteLine($"Error disposing ViewModel during logout: {ex.Message}");
-                    }
-                }
-            }
+		{
+			currentWindow.Close();
+		}
 
-            // Öppna LoginView
-            LoginView loginView = new LoginView();
-            loginView.Show();
-            
-            
-            if (windowsToClose != null)
-            {
-                foreach (var window in windowsToClose)
-                {
-                    try
-                    {
-                        window.Close();
-                    }
-                    catch (Exception ex)
-                    {
-                        System.Diagnostics.Debug.WriteLine($"Error closing window during logout: {ex.Message}");
-                        MessageBox.Show($"Ett fel uppstod vid stängning av fönster: {ex.Message}");
-                    }
-                }
-            }
+        public void CloseCurrentWindow()
+        {
+            var currentWindow = GetActiveWindow();
+			CloseCurrentWindow(currentWindow);
         }
-    }
+
+        public void LogOut()
+		{
+			SessionManagerService.Instance.CurrentUser = null;
+			
+			var windowsToClose = Application.Current?.Windows
+				.OfType<Window>()
+				.Where(w => w.GetType() != typeof(LoginView))
+				.ToList();
+			
+			if (windowsToClose != null)
+			{
+				foreach (var window in windowsToClose)
+				{
+					try
+					{
+						if (window.DataContext is IDisposable disposableViewModel)
+						{
+							disposableViewModel.Dispose();
+						}
+					}
+					catch (Exception ex)
+					{
+						System.Diagnostics.Debug.WriteLine($"Error disposing ViewModel during logout: {ex.Message}");
+					}
+				}
+			}
+
+			LoginView loginView = new LoginView();
+			loginView.Show();
+			
+			if (windowsToClose != null)
+			{
+				foreach (var window in windowsToClose)
+				{
+					try
+					{
+						window.Close();
+					}
+					catch (Exception ex)
+					{
+						System.Diagnostics.Debug.WriteLine($"Error closing window during logout: {ex.Message}");
+						MessageBox.Show($"Ett fel uppstod vid stängning av fönster: {ex.Message}");
+					}
+				}
+			}
+		}
+	}
 }

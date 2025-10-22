@@ -1,8 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using EmployeePresentation.Services;
+using EmployeePresentation.Services.Interfaces;
 using EmployeePresentation.View;
-using EmployeePresentation.View.Dialogs;
 using Entities.Model;
 using System.Collections.ObjectModel;
 
@@ -11,9 +10,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
     /// <summary>
     /// ViewModel för TableStatus UserControl - hanterar listan av aktiva bord och bekräftade bokningar
     /// </summary>
-    public partial class TableStatusViewModel : ViewModelBase
+    public partial class TableStatusViewModel : NavigationViewModel
     {
-        private readonly DataLoaderService _dataLoaderService;
+        private readonly IDataLoaderService _dataLoaderService;
+        private readonly INavigationService _navigationService;
         private BookingPanelViewModel? _bookingPanelViewModel;
         private int _currentEmployeeId;
 
@@ -26,9 +26,11 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [ObservableProperty]
         private ObservableCollection<ActiveTableViewModel> paidTables = new();
 
-        public TableStatusViewModel(DataLoaderService dataLoaderService)
+        public TableStatusViewModel(IDataLoaderService dataLoaderService, INavigationService navigationService)
+            : base (navigationService)
         {
             _dataLoaderService = dataLoaderService;
+            _navigationService = navigationService;
         }
 
         /// <summary>
@@ -163,7 +165,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             
             if (restaurantId > 0)
             {
-                var allBookings = _dataLoaderService._bookingController.GetBookingsByRestaurantAndDate(
+                var allBookings = _dataLoaderService.GetBookingsByRestaurantAndDate(
                     restaurantId, 
                     today);
 
@@ -216,7 +218,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 return;
 
             // Uppdatera bokningens status till Avbokad i databasen
-            bool success = _dataLoaderService._bookingController.UpdateBookingStatus(
+            bool success = _dataLoaderService.UpdateBookingStatus(
                 activeTable.Booking.BookingId, 
                 Booking.BookingStatus.Avbokad);
 
@@ -245,7 +247,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 return;
 
             // Hämta bokningen utan tracking för att undvika EF-konflikter
-            var booking = _dataLoaderService._bookingController.GetBookingNoTracking(activeTable.Booking.BookingId);
+            var booking = _dataLoaderService.GetBookingNoTracking(activeTable.Booking.BookingId);
             if (booking == null)
             {
                 // Visa felmeddelande om bokningen inte hittas
@@ -253,28 +255,21 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             }
 
             // Hämta kunden utan tracking för att undvika EF-konflikter
-            var customer = _dataLoaderService._customerController.GetCustomerNoTracking(booking.CustomerId);
+            var customer = _dataLoaderService.GetCustomerNoTracking(booking.CustomerId);
             if (customer == null)
             {
                 // Visa felmeddelande om kunden inte hittas
                 return;
             }
 
-            // Skapa ViewModel för dialogen
-            var dialogViewModel = new UpdateBookingDialogViewModel(
-                _dataLoaderService,
-                booking,
-                customer);
-
-            // Öppna dialogen
-            var dialog = new UpdateBookingDialog(dialogViewModel);
-            bool? result = dialog.ShowDialog();
+            // Öppna dialogen via navigation service
+            bool result = _navigationService.NavigateToUpdateBookingView(booking, customer);
 
             // Om användaren sparat ändringar, uppdatera UI
             if (result == true)
             {
                 // Hämta den uppdaterade bokningen från databasen MED Customer och Table
-                var updatedBooking = _dataLoaderService._bookingController.GetBookingWithCustomer(activeTable.Booking.BookingId);
+                var updatedBooking = _dataLoaderService.GetBookingWithCustomer(activeTable.Booking.BookingId);
                 
                 if (updatedBooking != null)
                 {
@@ -304,9 +299,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 return;
 
             // Uppdatera bokningsstatus till Anlände i databasen
-            bool success = _dataLoaderService._bookingController.UpdateBookingStatus(
-                activeTable.Booking.BookingId, 
-                Booking.BookingStatus.Anlände);
+            bool success = _dataLoaderService.UpdateBookingStatus(activeTable.Booking.BookingId, Booking.BookingStatus.Anlände);
 
             if (success)
             {
@@ -359,7 +352,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 return;
 
             // Hämta bokningen från databasen med alla Orders och OrderItems
-            var bookingWithOrders = _dataLoaderService._bookingController.GetBookingsByRestaurantAndDate(
+            var bookingWithOrders = _dataLoaderService.GetBookingsByRestaurantAndDate(
                 activeTable.Booking.RestaurantId, 
                 activeTable.Booking.Date)
                 .FirstOrDefault(b => b.BookingId == activeTable.Booking.BookingId);
@@ -380,7 +373,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             };
 
             // Öppna nota-dialog för att visa kvitto (använd bokningen med Orders)
-            var receiptDialog = new ReceiptDialog(tableForDialog, bookingWithOrders, _dataLoaderService._customerController);
+            var receiptDialog = new ReceiptDialog();
             var result = receiptDialog.ShowDialog();
 
             // Om användaren bekräftar betalningen
@@ -401,8 +394,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     // Betalning med poäng - Dra av 100 poäng från kunden (baserat på e-post)
                     if (payingCustomer != null)
                     {
-                        paymentSuccess = _dataLoaderService._customerController.DeductLoyaltyPoints(
-                            payingCustomer.CustomerId, 100);
+                        paymentSuccess = _dataLoaderService.DeductLoyaltyPoints(payingCustomer.CustomerId, 100);
                     }
                 }
                 else if (paymentMethod == "Kort")
@@ -414,18 +406,14 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     {
                         // Beräkna poäng baserat på bokningstyp och maträtter
                         // Använd en separat ViewModel-instans för att få tillgång till CalculatedLoyaltyPoints
-                        var tempViewModel = new ReceiptDialogViewModel(
-                            activeTable.Table, 
-                            activeTable.Booking, 
-                            _dataLoaderService._customerController);
+                        var tempViewModel = new ReceiptDialogViewModel(_dataLoaderService);
                         
                         int pointsToAdd = tempViewModel.CalculatedLoyaltyPoints;
 
                         // Lägg till beräknade lojalitetspoäng
                         if (pointsToAdd > 0)
                         {
-                            _dataLoaderService._customerController.AddLoyaltyPoints(
-                                payingCustomer.CustomerId, pointsToAdd);
+                            _dataLoaderService.AddLoyaltyPoints(payingCustomer.CustomerId, pointsToAdd);
                         }
                     }
                 }
@@ -433,12 +421,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 if (paymentSuccess)
                 {
                     // Markera alla orders för denna bokning som betalda
-                    _dataLoaderService._orderController.MarkBookingOrdersAsPaid(activeTable.Booking.BookingId);
+                    _dataLoaderService.MarkBookingOrdersAsPaid(activeTable.Booking.BookingId);
 
                     // Uppdatera bokningsstatus till Betald i databasen
-                    bool statusSuccess = _dataLoaderService._bookingController.UpdateBookingStatus(
-                        activeTable.Booking.BookingId, 
-                        Booking.BookingStatus.Betald);
+                    bool statusSuccess = _dataLoaderService.UpdateBookingStatus(activeTable.Booking.BookingId, Booking.BookingStatus.Betald);
 
                     if (statusSuccess)
                     {
@@ -470,9 +456,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 return;
 
             // Uppdatera bokningsstatus till Avslutad i databasen
-            bool success = _dataLoaderService._bookingController.UpdateBookingStatus(
-                activeTable.Booking.BookingId, 
-                Booking.BookingStatus.Avslutad);
+            bool success = _dataLoaderService.UpdateBookingStatus(activeTable.Booking.BookingId, Booking.BookingStatus.Avslutad);
 
             if (success)
             {
@@ -499,9 +483,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 return;
 
             // Uppdatera bokningsstatus till Avslutad i databasen
-            bool success = _dataLoaderService._bookingController.UpdateBookingStatus(
-                activeTable.Booking.BookingId, 
-                Booking.BookingStatus.Avslutad);
+            bool success = _dataLoaderService.UpdateBookingStatus(activeTable.Booking.BookingId, Booking.BookingStatus.Avslutad);
 
             if (success)
             {

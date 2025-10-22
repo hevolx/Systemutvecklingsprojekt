@@ -16,9 +16,9 @@ namespace Businesslayer.Controller
         /// <summary>
         /// Initializes a new instance of the <see cref="TableController"/> class.
         /// </summary>
-        public TableController()
+        public TableController(IUnitOfWork unitOfWork)
         {
-            _unitOfWork = new UnitOfWork();
+            _unitOfWork = unitOfWork;
         }
 
         /// <summary>

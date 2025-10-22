@@ -25,11 +25,7 @@ namespace Businesslayer.Controller.Interfaces
 
         IEnumerable<Booking> GetBookingsByRestaurantAndDate(int restaurantId, DateOnly date);
 
-        Table? FindAvailableTable(int restaurantId, DateOnly date, TimeOnly timeSlot, int numberOfGuests);
-
         Table? FindAvailableTableForLunch(int restaurantId, DateOnly date, TimeOnly timeSlot, int numberOfGuests);
-
-        bool IsTableAvailable(int tableId, DateOnly date, TimeOnly startTime, TimeOnly endTime);
 
         IEnumerable<TimeOnly> GetAvailableTimeSlots(int restaurantId, DateOnly date, int numberOfGuests);
 

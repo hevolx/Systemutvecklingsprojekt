@@ -8,6 +8,9 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using EmployeePresentation.ViewModel;
+using Microsoft.Extensions.DependencyInjection;
+
 
 namespace EmployeePresentation.View
 {
@@ -19,6 +22,9 @@ namespace EmployeePresentation.View
         public LoginView()
         {
             InitializeComponent();
+
+            // Hämta LoginViewModel från DI-containern
+            DataContext = App.ServiceProvider.GetRequiredService<LoginViewModel>();
         }
         private void PasswordBox_PasswordChanged(object sender, RoutedEventArgs e)
         {

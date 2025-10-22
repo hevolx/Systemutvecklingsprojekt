@@ -1,31 +1,28 @@
+using EmployeePresentation.Services.Interfaces;
+using Entities.Model.Employees;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
-using Entities.Model.Employees;
+using EmployeePresentation.Helpers;
 using System.IO;
-using EmployeePresentation.Services.Interfaces;
+using System.Linq;
+using Entities.Model;
+using Datalayer.Repositories.Interfaces;
 
 namespace EmployeePresentation.Services
 {
     /// <summary>
     /// Service för att generera PDF-rapporter med statistik
     /// Följer Single Responsibility - Ansvarar endast för PDF-generering
+    /// Använder korrekt arkitektur: StatisticsPDFService ? IDataLoaderService ? IStatisticsController ? StatisticsRepository
     /// </summary>
     public class StatisticsPDFService : IStatisticsPDFService
     {
-        private readonly IStatisticsService _statisticsService;
+        private readonly IDataLoaderService _dataLoaderService;
 
-        public StatisticsPDFService()
+        public StatisticsPDFService(IDataLoaderService dataLoaderService)
         {
-            _statisticsService = new StatisticsService();
-            
-            // Konfigurera QuestPDF-licens (Community-licens för icke-kommersiellt bruk)
-            QuestPDF.Settings.License = LicenseType.Community;
-        }
-
-        public StatisticsPDFService(IStatisticsService statisticsService)
-        {
-            _statisticsService = statisticsService;
+            _dataLoaderService = dataLoaderService;
             QuestPDF.Settings.License = LicenseType.Community;
         }
 
@@ -129,163 +126,205 @@ namespace EmployeePresentation.Services
 
         private void ComposeBookingStatistics(IContainer container, int restaurantId, TimeFilter filter, int? year, int? month)
         {
-            var totalBookings = _statisticsService.GetTotalBookingsForRestaurant(restaurantId, filter, year, month);
-            var bookingsPerStaff = _statisticsService.GetBookingsPerStaff(restaurantId, filter, year, month);
+			// Konvertera TimeFilter till DateOnly range
+			var dateRange = TimeFilterHelper.GetDateRangeFromFilter(filter, year, month);
+			
+			var totalBookings = _dataLoaderService.GetTotalBookings(restaurantId, dateRange.StartDate, dateRange.EndDate);
+			var bookingsPerEmployee = _dataLoaderService.GetBookingsPerEmployee(restaurantId, dateRange.StartDate, dateRange.EndDate);
+			
+			// Konvertera EmployeeId till FullName
+			var bookingsPerStaff = new Dictionary<string, int>();
+			foreach (var kvp in bookingsPerEmployee)
+			{
+				var employee = _dataLoaderService.GetEmployeeStandardRestaurant(kvp.Key);
+				if (employee != null)
+				{
+					bookingsPerStaff[employee.FullName] = kvp.Value;
+				}
+			}
 
-            container.Column(column =>
-            {
-                column.Item().Text("Bokningsstatistik").FontSize(16).Bold().FontColor(Colors.Blue.Medium);
-                column.Item().PaddingTop(10).Text($"Totalt antal bokningar: {totalBookings}").Bold();
+			container.Column(column =>
+			{
+				column.Item().Text("Bokningsstatistik").FontSize(16).Bold().FontColor(Colors.Blue.Medium);
+				column.Item().PaddingTop(10).Text($"Totalt antal bokningar: {totalBookings}").Bold();
 
-                if (bookingsPerStaff.Any())
-                {
-                    column.Item().PaddingTop(10).Table(table =>
-                    {
-                        table.ColumnsDefinition(columns =>
-                        {
-                            columns.RelativeColumn(3);
-                            columns.RelativeColumn(1);
-                        });
+				if (bookingsPerStaff.Any())
+				{
+					column.Item().PaddingTop(10).Table(table =>
+					{
+						table.ColumnsDefinition(columns =>
+						{
+							columns.RelativeColumn(3);
+							columns.RelativeColumn(1);
+						});
 
-                        // Header
-                        table.Header(header =>
-                        {
-                            header.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text("Personal").Bold();
-                            header.Cell().Background(Colors.Grey.Lighten3).Padding(5).AlignRight().Text("Antal bokningar").Bold();
-                        });
+						// Header
+						table.Header(header =>
+						{
+							header.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text("Personal").Bold();
+							header.Cell().Background(Colors.Grey.Lighten3).Padding(5).AlignRight().Text("Antal bokningar").Bold();
+						});
 
-                        // Rows
-                        foreach (var staff in bookingsPerStaff.Take(10))
-                        {
-                            table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(staff.Key);
-                            table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text(staff.Value.ToString());
-                        }
-                    });
-                }
-            });
-        }
+						// Rows
+						foreach (var staff in bookingsPerStaff.OrderByDescending(x => x.Value).Take(10))
+						{
+							table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(staff.Key);
+							table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text(staff.Value.ToString());
+						}
+					});
+				}
+			});
+		}
 
         private void ComposeProductSales(IContainer container, int restaurantId, TimeFilter filter, int? year, int? month)
-        {
-            var topFood = _statisticsService.GetDetailedTopFoodItems(restaurantId, filter, year, month, 5);
-            var topAlcoholic = _statisticsService.GetDetailedTopAlcoholicDrinkItems(restaurantId, filter, year, month, 5);
-            var topNonAlcoholic = _statisticsService.GetDetailedTopNonAlcoholicDrinkItems(restaurantId, filter, year, month, 5);
+		{
+			// Konvertera TimeFilter till DateOnly range
+			var dateRange = TimeFilterHelper.GetDateRangeFromFilter(filter, year, month);
+			
+			// Hämta top food items (kombinera Middag och Lunch)
+			var topFoodMiddag = _dataLoaderService.GetDetailedMenuItemsByCategory(
+				restaurantId, MenuItem.MenuItemCategory.Middag, 
+				dateRange.StartDate, dateRange.EndDate, 5, true);
+			var topFoodLunch = _dataLoaderService.GetDetailedMenuItemsByCategory(
+				restaurantId, MenuItem.MenuItemCategory.Lunch, 
+				dateRange.StartDate, dateRange.EndDate, 5, true);
+			
+			var topFood = topFoodMiddag.Concat(topFoodLunch)
+				.GroupBy(x => x.ItemName)
+				.Select(g => new MenuItemDetailedStatistic
+				{
+					ItemName = g.Key,
+					SoldCount = g.Sum(x => x.SoldCount),
+					PricePerUnit = g.First().PricePerUnit,
+					VATPerUnit = g.First().VATPerUnit
+				})
+				.OrderByDescending(x => x.SoldCount)
+				.Take(5)
+				.ToList();
+			
+			var topAlcoholic = _dataLoaderService.GetDetailedDrinkItemsByAlcoholType(
+				restaurantId, true, dateRange.StartDate, dateRange.EndDate, 5, true);
+			var topNonAlcoholic = _dataLoaderService.GetDetailedDrinkItemsByAlcoholType(
+				restaurantId, false, dateRange.StartDate, dateRange.EndDate, 5, true);
 
-            container.Column(column =>
-            {
-                column.Item().PageBreak();
-                column.Item().Text("Produktförsäljning").FontSize(16).Bold().FontColor(Colors.Blue.Medium);
+			container.Column(column =>
+			{
+				column.Item().PageBreak();
+				column.Item().Text("Produktförsäljning").FontSize(16).Bold().FontColor(Colors.Blue.Medium);
 
-                // Mat
-                if (topFood.Any())
-                {
-                    column.Item().PaddingTop(15).Text("Mest sålda maträtter").FontSize(14).SemiBold();
-                    column.Item().PaddingTop(5).Table(table =>
-                    {
-                        table.ColumnsDefinition(columns =>
-                        {
-                            columns.RelativeColumn(3);
-                            columns.RelativeColumn(1);
-                            columns.RelativeColumn(1);
-                            columns.RelativeColumn(1);
-                            columns.RelativeColumn(1);
-                        });
+				// Mat
+				if (topFood.Any())
+				{
+					column.Item().PaddingTop(15).Text("Mest sålda maträtter").FontSize(14).SemiBold();
+					column.Item().PaddingTop(5).Table(table =>
+					{
+						table.ColumnsDefinition(columns =>
+						{
+							columns.RelativeColumn(3);
+							columns.RelativeColumn(1);
+							columns.RelativeColumn(1);
+							columns.RelativeColumn(1);
+							columns.RelativeColumn(1);
+						});
 
-                        table.Header(header =>
-                        {
-                            header.Cell().Background(Colors.Green.Lighten3).Padding(5).Text("Maträtt").Bold();
-                            header.Cell().Background(Colors.Green.Lighten3).Padding(5).AlignRight().Text("Antal").Bold();
-                            header.Cell().Background(Colors.Green.Lighten3).Padding(5).AlignRight().Text("Pris/st").Bold();
-                            header.Cell().Background(Colors.Green.Lighten3).Padding(5).AlignRight().Text("Total").Bold();
-                            header.Cell().Background(Colors.Green.Lighten3).Padding(5).AlignRight().Text("Moms").Bold();
-                        });
+						table.Header(header =>
+						{
+							header.Cell().Background(Colors.Green.Lighten3).Padding(5).Text("Maträtt").Bold();
+							header.Cell().Background(Colors.Green.Lighten3).Padding(5).AlignRight().Text("Antal").Bold();
+							header.Cell().Background(Colors.Green.Lighten3).Padding(5).AlignRight().Text("Pris/st").Bold();
+							header.Cell().Background(Colors.Green.Lighten3).Padding(5).AlignRight().Text("Total").Bold();
+							header.Cell().Background(Colors.Green.Lighten3).Padding(5).AlignRight().Text("Moms").Bold();
+						});
 
-                        foreach (var item in topFood)
-                        {
-                            table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(item.ItemName);
-                            table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text(item.SoldCount.ToString());
-                            table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text($"{item.PricePerUnit:F2} kr");
-                            table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text($"{item.SoldCount * item.PricePerUnit:F2} kr").Bold();
-                            table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text($"{item.SoldCount * item.VATPerUnit:F2} kr");
-                        }
-                    });
-                }
+						foreach (var item in topFood)
+						{
+							table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(item.ItemName);
+							table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text(item.SoldCount.ToString());
+							table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text($"{item.PricePerUnit:F2} kr");
+							table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text($"{item.SoldCount * item.PricePerUnit:F2} kr").Bold();
+							table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text($"{item.SoldCount * item.VATPerUnit:F2} kr");
+						}
+					});
+				}
 
-                // Alkoholdrycker
-                if (topAlcoholic.Any())
-                {
-                    column.Item().PaddingTop(15).Text("Mest sålda alkoholdrycker").FontSize(14).SemiBold();
-                    column.Item().PaddingTop(5).Table(table =>
-                    {
-                        table.ColumnsDefinition(columns =>
-                        {
-                            columns.RelativeColumn(3);
-                            columns.RelativeColumn(1);
-                            columns.RelativeColumn(1);
-                            columns.RelativeColumn(1);
-                            columns.RelativeColumn(1);
-                        });
+				// Alkoholdrycker
+				if (topAlcoholic.Any())
+				{
+					column.Item().PaddingTop(15).Text("Mest sålda alkoholdrycker").FontSize(14).SemiBold();
+					column.Item().PaddingTop(5).Table(table =>
+					{
+						table.ColumnsDefinition(columns =>
+						{
+							columns.RelativeColumn(3);
+							columns.RelativeColumn(1);
+							columns.RelativeColumn(1);
+							columns.RelativeColumn(1);
+							columns.RelativeColumn(1);
+						});
 
-                        table.Header(header =>
-                        {
-                            header.Cell().Background(Colors.Red.Lighten3).Padding(5).Text("Dryck").Bold();
-                            header.Cell().Background(Colors.Red.Lighten3).Padding(5).AlignRight().Text("Antal").Bold();
-                            header.Cell().Background(Colors.Red.Lighten3).Padding(5).AlignRight().Text("Pris/st").Bold();
-                            header.Cell().Background(Colors.Red.Lighten3).Padding(5).AlignRight().Text("Total").Bold();
-                            header.Cell().Background(Colors.Red.Lighten3).Padding(5).AlignRight().Text("Moms").Bold();
-                        });
+						table.Header(header =>
+						{
+							header.Cell().Background(Colors.Red.Lighten3).Padding(5).Text("Dryck").Bold();
+							header.Cell().Background(Colors.Red.Lighten3).Padding(5).AlignRight().Text("Antal").Bold();
+							header.Cell().Background(Colors.Red.Lighten3).Padding(5).AlignRight().Text("Pris/st").Bold();
+							header.Cell().Background(Colors.Red.Lighten3).Padding(5).AlignRight().Text("Total").Bold();
+							header.Cell().Background(Colors.Red.Lighten3).Padding(5).AlignRight().Text("Moms").Bold();
+						});
 
-                        foreach (var item in topAlcoholic)
-                        {
-                            table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(item.ItemName);
-                            table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text(item.SoldCount.ToString());
-                            table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text($"{item.PricePerUnit:F2} kr");
-                            table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text($"{item.SoldCount * item.PricePerUnit:F2} kr").Bold();
-                            table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text($"{item.SoldCount * item.VATPerUnit:F2} kr");
-                        }
-                    });
-                }
+						foreach (var item in topAlcoholic)
+						{
+							table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(item.ItemName);
+							table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text(item.SoldCount.ToString());
+							table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text($"{item.PricePerUnit:F2} kr");
+							table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text($"{item.SoldCount * item.PricePerUnit:F2} kr").Bold();
+							table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text($"{item.SoldCount * item.VATPerUnit:F2} kr");
+						}
+					});
+				}
 
-                // Alkoholfria drycker
-                if (topNonAlcoholic.Any())
-                {
-                    column.Item().PaddingTop(15).Text("Mest sålda alkoholfria drycker").FontSize(14).SemiBold();
-                    column.Item().PaddingTop(5).Table(table =>
-                    {
-                        table.ColumnsDefinition(columns =>
-                        {
-                            columns.RelativeColumn(3);
-                            columns.RelativeColumn(1);
-                            columns.RelativeColumn(1);
-                            columns.RelativeColumn(1);
-                            columns.RelativeColumn(1);
-                        });
+				// Alkoholfria drycker
+				if (topNonAlcoholic.Any())
+				{
+					column.Item().PaddingTop(15).Text("Mest sålda alkoholfria drycker").FontSize(14).SemiBold();
+					column.Item().PaddingTop(5).Table(table =>
+					{
+						table.ColumnsDefinition(columns =>
+						{
+							columns.RelativeColumn(3);
+							columns.RelativeColumn(1);
+							columns.RelativeColumn(1);
+							columns.RelativeColumn(1);
+							columns.RelativeColumn(1);
+						});
 
-                        table.Header(header =>
-                        {
-                            header.Cell().Background(Colors.Blue.Lighten3).Padding(5).Text("Dryck").Bold();
-                            header.Cell().Background(Colors.Blue.Lighten3).Padding(5).AlignRight().Text("Antal").Bold();
-                            header.Cell().Background(Colors.Blue.Lighten3).Padding(5).AlignRight().Text("Pris/st").Bold();
-                            header.Cell().Background(Colors.Blue.Lighten3).Padding(5).AlignRight().Text("Total").Bold();
-                            header.Cell().Background(Colors.Blue.Lighten3).Padding(5).AlignRight().Text("Moms").Bold();
-                        });
+						table.Header(header =>
+						{
+							header.Cell().Background(Colors.Blue.Lighten3).Padding(5).Text("Dryck").Bold();
+							header.Cell().Background(Colors.Blue.Lighten3).Padding(5).AlignRight().Text("Antal").Bold();
+							header.Cell().Background(Colors.Blue.Lighten3).Padding(5).AlignRight().Text("Pris/st").Bold();
+							header.Cell().Background(Colors.Blue.Lighten3).Padding(5).AlignRight().Text("Total").Bold();
+							header.Cell().Background(Colors.Blue.Lighten3).Padding(5).AlignRight().Text("Moms").Bold();
+						});
 
-                        foreach (var item in topNonAlcoholic)
-                        {
-                            table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(item.ItemName);
-                            table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text(item.SoldCount.ToString());
-                            table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text($"{item.PricePerUnit:F2} kr");
-                            table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text($"{item.SoldCount * item.PricePerUnit:F2} kr").Bold();
-                            table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text($"{item.SoldCount * item.VATPerUnit:F2} kr");
-                        }
-                    });
-                }
-            });
-        }
+						foreach (var item in topNonAlcoholic)
+						{
+							table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(item.ItemName);
+							table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text(item.SoldCount.ToString());
+							table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text($"{item.PricePerUnit:F2} kr");
+							table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text($"{item.SoldCount * item.PricePerUnit:F2} kr").Bold();
+							table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text($"{item.SoldCount * item.VATPerUnit:F2} kr");
+						}
+					});
+				}
+			});
+		}
 
         private void ComposeSalesOverview(IContainer container, int restaurantId, TimeFilter filter, int? year, int? month)
         {
-            var salesPerDay = _statisticsService.GetTotalSalesAmountPerDay(restaurantId, filter, year, month);
+            // Konvertera TimeFilter till DateOnly range
+            var dateRange = TimeFilterHelper.GetDateRangeFromFilter(filter, year, month);
+            
+            var salesPerDay = _dataLoaderService.GetTotalSalesAmountPerDay(restaurantId, dateRange.StartDate, dateRange.EndDate);
             var totalSales = salesPerDay.Values.Sum();
 
             container.Column(column =>
@@ -325,37 +364,40 @@ namespace EmployeePresentation.Services
 
         private void ComposeWaiterStatistics(IContainer container, int restaurantId, TimeFilter filter, int? year, int? month)
         {
-            var waiterSales = _statisticsService.GetSalesPerWaiter(restaurantId, filter, year, month);
+			// Konvertera TimeFilter till DateOnly range
+			var dateRange = TimeFilterHelper.GetDateRangeFromFilter(filter, year, month);
+			
+			var waiterSales = _dataLoaderService.GetSalesPerWaiter(restaurantId, dateRange.StartDate, dateRange.EndDate);
 
-            if (!waiterSales.Any()) return;
+			if (!waiterSales.Any()) return;
 
-            container.Column(column =>
-            {
-                column.Item().PageBreak();
-                column.Item().Text("Försäljning per servitör").FontSize(16).Bold().FontColor(Colors.Blue.Medium);
+			container.Column(column =>
+			{
+				column.Item().PageBreak();
+				column.Item().Text("Försäljning per servitör").FontSize(16).Bold().FontColor(Colors.Blue.Medium);
 
-                column.Item().PaddingTop(10).Table(table =>
-                {
-                    table.ColumnsDefinition(columns =>
-                    {
-                        columns.RelativeColumn(3);
-                        columns.RelativeColumn(2);
-                    });
+				column.Item().PaddingTop(10).Table(table =>
+				{
+					table.ColumnsDefinition(columns =>
+					{
+						columns.RelativeColumn(3);
+						columns.RelativeColumn(2);
+					});
 
-                    table.Header(header =>
-                    {
-                        header.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text("Servitör").Bold();
-                        header.Cell().Background(Colors.Grey.Lighten3).Padding(5).AlignRight().Text("Total försäljning (SEK)").Bold();
-                    });
+					table.Header(header =>
+					{
+						header.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text("Servitör").Bold();
+						header.Cell().Background(Colors.Grey.Lighten3).Padding(5).AlignRight().Text("Total försäljning (SEK)").Bold();
+					});
 
-                    foreach (var waiter in waiterSales)
-                    {
-                        table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(waiter.Key);
-                        table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text($"{waiter.Value:N2} kr").Bold();
-                    }
-                });
-            });
-        }
+					foreach (var waiter in waiterSales)
+					{
+						table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(waiter.Key);
+						table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text($"{waiter.Value:N2} kr").Bold();
+					}
+				});
+			});
+		}
 
         private string GetFilterDescription(TimeFilter filter, int? year, int? month)
         {

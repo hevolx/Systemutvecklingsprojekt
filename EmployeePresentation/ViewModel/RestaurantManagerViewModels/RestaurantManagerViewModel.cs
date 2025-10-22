@@ -1,225 +1,213 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using EmployeePresentation.Services;
-using System.Windows.Media.Imaging;
-using System.Windows;
 using Entities.Model.Employees;
+using EmployeePresentation.Services;
 using EmployeePresentation.Services.Interfaces;
+using EmployeePresentation.ViewModel.RestaurantManagerViewModels;
+using System;
+using System.Windows;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
 {
-    /// <summary>
-    /// Hanterar logiken för inloggning och binder till vyn
-    /// </summary>
-    /// 
+	/// <summary>
+	/// Hanterar logiken för restaurangchefsvyn
+	/// Ärver från InactivityViewModel för inaktivitets-övervakning
+	/// </summary>
+	public partial class RestaurantManagerViewModel : InactivityViewModel
+	{
+		#region "Services"
+		private readonly IDataLoaderService _dataLoaderService;
+		private readonly ITransactionExportService _transactionExportService;
+		private readonly IStatisticsPDFService _pdfService;
+		private readonly IEmailService _emailService;
+		private readonly IStatisticsSchedulerService _schedulerService;
+		#endregion
 
-    // ViewModelBase är en klass som ärver från ObservableObject och implementerar INotifyPropertyChanged
-    public partial class RestaurantManagerViewModel : InactivityViewModel
+		#region "Properties"
+		[ObservableProperty]
+		private string windowTitle = string.Empty;
 
-    {
-        #region "Controller"
-        private readonly IMessageService _messageService;
-        private readonly DataLoaderService _dataLoaderService;
-        private readonly TransactionExportService _transactionExportService;
-        private readonly StatisticsPDFService _pdfService;
-        private readonly EmailService _emailService;
-        private readonly StatisticsSchedulerService _schedulerService;
-        #endregion
+		[ObservableProperty]
+		private RestaurantManager? restaurantManager;
 
-        #region "Properties"
-        [ObservableProperty]
-        private string windowTitle = string.Empty;
+		[ObservableProperty]
+		private StatisticsViewModel statisticsViewModel;
 
-        [ObservableProperty]
-        private RestaurantManager? restaurantManager;
+		[ObservableProperty]
+		private bool isSchedulerActive;
+		#endregion
 
-        [ObservableProperty]
-        private StatisticsViewModel statisticsViewModel = new StatisticsViewModel();
+		#region "Constructor"
+		public RestaurantManagerViewModel(
+			INavigationService navigationService,
+			IMessageService messageService,
+			IInactivityService inactivityService,
+			IDataLoaderService dataLoaderService,
+			RestaurantManager? restaurantManager)
+			: base(navigationService, messageService, inactivityService)
+		{
+			_dataLoaderService = dataLoaderService;
+			
+			// Hämta övriga services från DI-containern
+			_transactionExportService = App.ServiceProvider.GetRequiredService<ITransactionExportService>();
+			_pdfService = App.ServiceProvider.GetRequiredService<IStatisticsPDFService>();
+			_emailService = App.ServiceProvider.GetRequiredService<IEmailService>();
+			_schedulerService = App.ServiceProvider.GetRequiredService<IStatisticsSchedulerService>();
+			
+			// Skapa StatisticsViewModel med injicerade services
+			var chartBuilder = App.ServiceProvider.GetRequiredService<IChartBuilderService>();
+			statisticsViewModel = new StatisticsViewModel(navigationService, dataLoaderService, chartBuilder);
 
-        [ObservableProperty]
-        private bool isSchedulerActive;
-        #endregion
+			RestaurantManager = restaurantManager;
+			if (RestaurantManager != null)
+			{
+				WindowTitle = $"Välkommen restaurangchef, {RestaurantManager?.FullName} till din restaurangd {RestaurantManager?.Restaurant.Name}";
+				LoadStatistics();
+			}
+		}
+		#endregion
 
-        #region "Constructor"
-        public RestaurantManagerViewModel()
-        {
-            // Services
-            _messageService = new MessageService();
-            _dataLoaderService = new DataLoaderService();
-            _transactionExportService = new TransactionExportService();
-            _pdfService = new StatisticsPDFService();
-            _emailService = new EmailService();
-            _schedulerService = new StatisticsSchedulerService(_pdfService, _emailService);
-        }
+		#region "Commands"
+		[RelayCommand]
+		private void LogoutCommand()
+		{
+			if (IsSchedulerActive)
+			{
+				_schedulerService.StopScheduler();
+				IsSchedulerActive = false;
+			}
+			
+			_navigationService.LogOut();
+		}
 
-        public RestaurantManagerViewModel(RestaurantManager? restaurantManager)
-           : this()
-        {
-            RestaurantManager = restaurantManager;
-            if (RestaurantManager != null)
-            {
-                WindowTitle = $"Välkommen restaurangchef, {RestaurantManager?.FullName} till din restaurangd {RestaurantManager?.Restaurant.Name}";
-                LoadStatistics();
-                
-                // Starta automatisk schemaläggning (valfritt - kan aktiveras manuellt)
-                // StartScheduler();
-            }
-        }
-        #endregion
+		[RelayCommand]
+		private void LoadStatistics()
+		{
+			if (RestaurantManager != null)
+			{
+				StatisticsViewModel.LoadStatistics(RestaurantManager);
+			}
+		}
 
-        #region "Commands"
-        [RelayCommand]
-        private void LogoutCommand()
-        {
-            // Stoppa schemaläggare vid utloggning
-            if (IsSchedulerActive)
-            {
-                _schedulerService.StopScheduler();
-                IsSchedulerActive = false;
-            }
-            
-            _navigationService.LogOut();
-        }
+		/// <summary>
+		/// Exporterar dagens transaktioner till CSV-fil
+		/// </summary>
+		[RelayCommand]
+		private void ExportTransactionsToCSV()
+		{
+			try
+			{
+				if (RestaurantManager?.Restaurant == null) return;
 
-        [RelayCommand]
-        private void LoadStatistics()
-        {
-            if (RestaurantManager != null)
-            {
-                this.statisticsViewModel.LoadStatistics(RestaurantManager);
-            }
-        }
+				var csvContent = _transactionExportService.ExportTodayTransactionsToCSV(RestaurantManager.Restaurant.RestaurantId);
+				var filePath = _transactionExportService.SaveTransactionFile(RestaurantManager.Restaurant.RestaurantId, csvContent, "csv");
 
-        /// <summary>
-        /// Exporterar dagens transaktioner till CSV-fil
-        /// </summary>
-        [RelayCommand]
-        private void ExportTransactionsToCSV()
-        {
-            try
-            {
-                if (RestaurantManager?.Restaurant == null) return;
+				_messageService.ShowInformationMessage($"Bokföringsfil sparad!\n\nFilen sparades på:\n{filePath}", "Bokföring exporterad");
+			}
+			catch (Exception ex)
+			{
+                _messageService.ShowWarningMessage($"Kunde inte exportera transaktioner: {ex.Message}", "Fel");
+			}
+		}
 
-                var csvContent = _transactionExportService.ExportTodayTransactionsToCSV(RestaurantManager.Restaurant.RestaurantId);
-                var filePath = _transactionExportService.SaveTransactionFile(RestaurantManager.Restaurant.RestaurantId, csvContent, "csv");
+		/// <summary>
+		/// Genererar och sparar PDF-rapport med aktuell statistik
+		/// </summary>
+		[RelayCommand]
+		private void GeneratePDFReport()
+		{
+			try
+			{
+				if (RestaurantManager == null) return;
 
-                MessageBox.Show($"Bokföringsfil sparad!\n\nFilen sparades på:\n{filePath}", "Bokföring exporterad", MessageBoxButton.OK, MessageBoxImage.Information);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Kunde inte exportera transaktioner: {ex.Message}", "Fel", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-        }
+				var filePath = _pdfService.SavePDFReport(
+					RestaurantManager,
+					StatisticsViewModel.SelectedFilter,
+					StatisticsViewModel.SelectedMonth?.Year,
+					StatisticsViewModel.SelectedMonth?.Month);
 
-        /// <summary>
-        /// Genererar och sparar PDF-rapport med aktuell statistik
-        /// </summary>
-        [RelayCommand]
-        private void GeneratePDFReport()
-        {
-            try
-            {
-                if (RestaurantManager == null) return;
+				System.Diagnostics.Process.Start(filePath);
+			}
+			catch (Exception ex)
+			{
+                _messageService.ShowWarningMessage($"Kunde inte generera PDF: {ex.Message}", "Fel");
+			}
+		}
 
-                var filePath = _pdfService.SavePDFReport(
-                    RestaurantManager,
-                    statisticsViewModel.SelectedFilter,
-                    statisticsViewModel.SelectedMonth?.Year,
-                    statisticsViewModel.SelectedMonth?.Month);
+		/// <summary>
+		/// Öppnar dialog för att skicka PDF-rapport via email
+		/// </summary>
+		[RelayCommand]
+		private void SendPDFReport()
+		{
+			try
+			{
+				if (RestaurantManager == null) return;
 
-                //MessageBox.Show($"PDF-rapport sparad!\n\nFilen sparades på:\n{filePath}", "PDF skapad", MessageBoxButton.OK, MessageBoxImage.Information);
-                System.Diagnostics.Process.Start(filePath);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Kunde inte generera PDF: {ex.Message}", "Fel", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-        }
+				var period = StatisticsViewModel.FilterDescription;
+				var defaultSubject = $"Statistikrapport - {RestaurantManager.Restaurant.Name} - {period}";
+				var defaultMessage = $"Hej,\n\nBifogat finns statistikrapporten för {RestaurantManager.Restaurant.Name} för perioden: {period}.\n\nMed vänliga hälsningar,\nRestoNation";
 
-        /// <summary>
-        /// Öppnar dialog för att skicka PDF-rapport via email
-        /// </summary>
-        [RelayCommand]
-        private void SendPDFReport()
-        {
-            try
-            {
-                if (RestaurantManager == null) return;
+				_navigationService.NavigateToEmailView();
+			}
+			catch (Exception ex)
+			{
+				_messageService.ShowWarningMessage($"Kunde inte öppna email-dialog: {ex.Message}", "Fel");
+			}
+		}
 
-                // Skapa standardvärden för email
-                var period = statisticsViewModel.FilterDescription;
-                var defaultSubject = $"Statistikrapport - {RestaurantManager.Restaurant.Name} - {period}";
-                var defaultMessage = $"Hej,\n\nBifogat finns statistikrapporten för {RestaurantManager.Restaurant.Name} för perioden: {period}.\n\nMed vänliga hälsningar,\nRestoNation";
+		/// <summary>
+		/// Startar automatisk schemaläggning av rapporter (15:00, 20:00, 23:00)
+		/// </summary>
+		[RelayCommand]
+		private void StartScheduler()
+		{
+			try
+			{
+				if (RestaurantManager == null) return;
 
-                // Skapa email-dialog
-                var emailDialog = new EmployeePresentation.View.EmailDialog(
-                    new EmailDialogViewModel(null!, defaultSubject, defaultMessage)
-                );
+				if (!IsSchedulerActive)
+				{
+					_schedulerService.StartScheduler(RestaurantManager);
+					IsSchedulerActive = true;
+                    _messageService.ShowInformationMessage("Automatisk schemaläggning aktiverad!\n\nRapporter skickas automatiskt kl. 15:00, 20:00 och 23:00.", "Schemaläggning startad");
+				}
+				else
+				{
+                    _messageService.ShowInformationMessage("Schemaläggning är redan aktiv.", "Info");
+				}
+			}
+			catch (Exception ex)
+			{
+                _messageService.ShowInformationMessage($"Kunde inte starta schemaläggning: {ex.Message}", "Fel");
+			}
+		}
 
-                // Skapa ViewModel med rätt dialog-referens
-                var viewModel = new EmailDialogViewModel(emailDialog, defaultSubject, defaultMessage);
-                emailDialog.DataContext = viewModel;
-
-                // Visa dialog
-                bool? result = emailDialog.ShowDialog();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Kunde inte öppna email-dialog: {ex.Message}", "Fel", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-        }
-
-        /// <summary>
-        /// Startar automatisk schemaläggning av rapporter (15:00, 20:00, 23:00)
-        /// </summary>
-        [RelayCommand]
-        private void StartScheduler()
-        {
-            try
-            {
-                if (RestaurantManager == null) return;
-
-                if (!IsSchedulerActive)
-                {
-                    _schedulerService.StartScheduler(RestaurantManager);
-                    IsSchedulerActive = true;
-                    MessageBox.Show("Automatisk schemaläggning aktiverad!\n\nRapporter skickas automatiskt kl. 15:00, 20:00 och 23:00.", "Schemaläggning startad", MessageBoxButton.OK, MessageBoxImage.Information);
-                }
-                else
-                {
-                    MessageBox.Show("Schemaläggning är redan aktiv.", "Info", MessageBoxButton.OK, MessageBoxImage.Information);
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Kunde inte starta schemaläggning: {ex.Message}", "Fel", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-        }
-
-        /// <summary>
-        /// Stoppar automatisk schemaläggning
-        /// </summary>
-        [RelayCommand]
-        private void StopScheduler()
-        {
-            try
-            {
-                if (IsSchedulerActive)
-                {
-                    _schedulerService.StopScheduler();
-                    IsSchedulerActive = false;
-                    MessageBox.Show("Automatisk schemaläggning stoppad.", "Schemaläggning stoppad", MessageBoxButton.OK, MessageBoxImage.Information);
-                }
-                else
-                {
-                    MessageBox.Show("Schemaläggning är inte aktiv.", "Info", MessageBoxButton.OK, MessageBoxImage.Information);
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Kunde inte stoppa schemaläggning: {ex.Message}", "Fel", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-        }
-        #endregion
-    }
+		/// <summary>
+		/// Stoppar automatisk schemaläggning
+		/// </summary>
+		[RelayCommand]
+		private void StopScheduler()
+		{
+			try
+			{
+				if (IsSchedulerActive)
+				{
+					_schedulerService.StopScheduler();
+					IsSchedulerActive = false;
+                    _messageService.ShowInformationMessage("Automatisk schemaläggning stoppad.", "Schemaläggning stoppad");
+				}
+				else
+				{
+                    _messageService.ShowInformationMessage("Schemaläggning är inte aktiv.", "Info");
+				}
+			}
+			catch (Exception ex)
+			{
+                _messageService.ShowWarningMessage($"Kunde inte stoppa schemaläggning: {ex.Message}", "Fel");
+			}
+		}
+		#endregion
+	}
 }

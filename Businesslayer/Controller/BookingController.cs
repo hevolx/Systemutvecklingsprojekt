@@ -23,9 +23,9 @@ namespace Businesslayer.Controller
         /// Konstruktor som skapar en ny UnitOfWork-instans
         /// Följer Dependency Inversion Principle - beror på abstraktioner (interfaces)
         /// </summary>
-        public BookingController()
+        public BookingController(IUnitOfWork unitOfWork)
         {
-            _unitOfWork = new UnitOfWork();
+            _unitOfWork = unitOfWork;
         }
 
         public void AddBooking(Booking? booking, int employeeId)

@@ -9,18 +9,19 @@ using Entities.Model.Employees;
 using Microsoft.Extensions.DependencyInjection;
 using System.Collections.ObjectModel;
 using System.Windows.Threading;
+using static CommunityToolkit.Mvvm.ComponentModel.__Internals.__TaskExtensions.TaskAwaitableWithoutEndValidation;
 
 namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     /// <summary>
     /// ViewModel för servitörens arbetsyta - koordinerar bordskarta, bordslista och betalning
     /// </summary>
-    public partial class WaiterWorkspaceViewModel : ViewModelBase
+    public partial class WaiterWorkspaceViewModel : NavigationViewModel
     {
-        private readonly DataLoaderService _dataLoaderService;
-        private readonly TableMapViewModel _tableMapViewModel;
+        private readonly IDataLoaderService _dataLoaderService;
         private readonly IBookingService _bookingService;
-        private readonly MessageService _messageService;
+        private readonly IMessageService _messageService;
+        private readonly INavigationService _navigationService;
 
         [ObservableProperty]
         private int currentRestaurantId;
@@ -117,11 +118,15 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [ObservableProperty]
         private BookingPanelViewModel? bookingPanelViewModel;
 
-        public WaiterWorkspaceViewModel(DataLoaderService dataLoaderService, Waiter waiter, IBookingService bookingService)
+        [ObservableProperty]
+        private TableMapViewModel? tableMapViewModel;
+
+        public WaiterWorkspaceViewModel(IDataLoaderService dataLoaderService, IBookingService bookingService, INavigationService navigationService, Waiter waiter)
+            : base (navigationService)
         {
             _dataLoaderService = dataLoaderService;
-            _tableMapViewModel = new TableMapViewModel(dataLoaderService);
             _bookingService = bookingService;
+            _navigationService = navigationService;
             _messageService = new MessageService();
             
             // Starta en timer för att uppdatera tiden varje minut
@@ -129,8 +134,9 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
 
             // Skapa sub-ViewModels
-            TableStatusViewModel = new TableStatusViewModel(_dataLoaderService);
-            BookingPanelViewModel = new BookingPanelViewModel(_dataLoaderService, _bookingService, _tableMapViewModel, AllTables, TableStatusViewModel, waiter.RestaurantId, waiter.EmployeeId);
+            TableMapViewModel = new TableMapViewModel(dataLoaderService);
+            TableStatusViewModel = new TableStatusViewModel(_dataLoaderService, _navigationService);
+            BookingPanelViewModel = new BookingPanelViewModel(_dataLoaderService, _bookingService, TableMapViewModel, AllTables, TableStatusViewModel, waiter.RestaurantId, waiter.EmployeeId);
 
             // Koppla TableStatusViewModel till BookingPanelViewModel för att möjliggöra bordskarta-refresh
             TableStatusViewModel.SetBookingPanelViewModel(BookingPanelViewModel);
@@ -143,7 +149,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
             // Ladda initial data för servitörens restaurang
             CurrentRestaurantId = waiter.RestaurantId;
-            CurrentRestaurant = _dataLoaderService._restaurantController.GetRestaurantWithTables(waiter.RestaurantId);
+            CurrentRestaurant = _dataLoaderService.GetRestaurantWithTables(waiter.RestaurantId);
             BookingPanelViewModel.LoadRestaurant(CurrentRestaurantId);
 
             // Prenumerera på BookingCreated event från IBookingService
@@ -177,7 +183,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             if (tableViewModel == null)
             {
                 // Om parametern är en Table, hitta motsvarande TableViewModel
-                if (parameter is Entities.Model.Table table)
+                if (parameter is Table table)
                 {
                     tableViewModel = FindTableViewModelById(table.TableId);
                 }
@@ -280,7 +286,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             }
 
             // Använd OrderController för att kontrollera om det finns orders
-            bool hasOrders = _dataLoaderService._orderController.HasOrders(SelectedTable.TableId);
+            bool hasOrders = _dataLoaderService.CheckIfTableHasOrders(SelectedTable.TableId);
             
             if (!hasOrders)
             {
@@ -295,7 +301,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
             // Ladda OrderItems via OrderController
             OrderItems.Clear();
-            IEnumerable<Order> unpaidOrders = _dataLoaderService._orderController.GetUnpaidOrdersByTable(SelectedTable.TableId);
+            IEnumerable<Order> unpaidOrders = _dataLoaderService.GetUnpaidOrdersByTable(SelectedTable.TableId);
 
             foreach (Order order in unpaidOrders)
             {
@@ -306,7 +312,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             }
 
             // Beräkna totalsumma via OrderController
-            TotalAmount = _dataLoaderService._orderController.CalculateTotalAmount(unpaidOrders);
+            TotalAmount = _dataLoaderService.CalculateTotalAmount(unpaidOrders);
 
             CanPay = TotalAmount > 0 && SelectedTable.Status == Table.TableStatus.Aktivt;
         }
@@ -346,358 +352,14 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         private void UpdateBookingsToCompleted(int tableId)
         {
             DateOnly today = DateOnly.FromDateTime(DateTime.Today);
-            var bookingsToComplete = _dataLoaderService._bookingController.GetBookingsByRestaurantAndDate(CurrentRestaurantId, today)
+            var bookingsToComplete = _dataLoaderService.GetBookingsByRestaurantAndDate(CurrentRestaurantId, today)
                 .Where(b => b.TableId == tableId && b.Status == Booking.BookingStatus.Bokat);
 
             foreach (var booking in bookingsToComplete)
             {
-                _dataLoaderService._bookingController.UpdateBookingStatus(booking.BookingId, Booking.BookingStatus.Betald);
+                _dataLoaderService.UpdateBookingStatus(booking.BookingId, Booking.BookingStatus.Betald);
             }
         }
-
-        #region "Tidsslot och bokningslogik"
-
-        // /// <summary>
-        // /// Laddar alla regioner
-        // /// </summary>
-        // private void LoadAllRegions()
-        // {
-        //     try
-        //     {
-        //         IEnumerable<Region> regions = _dataLoaderService._regionController.GetAllRegions();
-
-        //         AllRegions.Clear();
-        //         foreach (Region region in regions)
-        //         {
-        //             AllRegions.Add(region);
-        //         }
-        //     }
-        //     catch (Exception ex)
-        //     {
-        //         _messageService.ShowErrorMessage($"Kunde inte ladda regioner: {ex.Message}");
-        //     }
-        // }
-
-        // /// <summary>
-        // /// Laddar restauranger för en specifik region
-        // /// </summary>
-        // private void LoadRestaurantsForRegion(int regionId)
-        // {
-        //     try
-        //     {
-        //         IEnumerable<Restaurant> restaurants = _dataLoaderService._restaurantController.GetRestaurantsWithinRegion(regionId);
-
-        //         FilteredRestaurants.Clear();
-        //         foreach (var restaurant in restaurants)
-        //         {
-        //             FilteredRestaurants.Add(restaurant);
-        //         }
-        //     }
-        //     catch (Exception ex)
-        //     {
-        //         _messageService.ShowErrorMessage($"Kunde inte ladda restauranger: {ex.Message}");
-        //     }
-        // }
-
-        // /// <summary>
-        // /// Laddar tillgängliga tidsslots för valt datum och antal gäster
-        // /// </summary>
-        // private void LoadAvailableTimeSlots()
-        // {
-        //     if (SelectedRestaurant == null)
-        //         return;
-
-        //     IsLoadingTimeSlots = true;
-        //     AvailableTimeSlots.Clear();
-        //     SelectedTimeSlot = null;
-
-        //     try
-        //     {
-        //         DateOnly bookingDate = DateOnly.FromDateTime(SelectedDate);
-
-        //         IEnumerable<TimeOnly> availableSlots = _dataLoaderService._bookingController
-        //             .GetAvailableTimeSlots(SelectedRestaurant.RestaurantId, bookingDate, NumberOfGuests);
-
-        //         foreach (TimeOnly slot in availableSlots)
-        //         {
-        //             TimeSlotViewModel slotViewModel = new TimeSlotViewModel(slot);
-        //             AvailableTimeSlots.Add(slotViewModel);
-        //         }
-        //     }
-        //     catch (Exception ex)
-        //     {
-        //         _messageService.ShowErrorMessage($"Kunde inte ladda lediga tider: {ex.Message}");
-        //     }
-        //     finally
-        //     {
-        //         IsLoadingTimeSlots = false;
-        //     }
-        // }
-
-        // /// <summary>
-        // /// Filtrerar bord baserat på vald tidsslot
-        // /// </summary>
-        // private void FilterTablesByTimeSlot()
-        // {
-        //     if (SelectedTimeSlot == null || SelectedRestaurant == null)
-        //     {
-        //         RefreshAllTables();
-        //         return;
-        //     }
-
-        //     DateOnly bookingDate = DateOnly.FromDateTime(SelectedDate);
-        //     TimeOnly bookingTime = SelectedTimeSlot.TimeSlot;
-        //     TimeOnly endTime = bookingTime.AddHours(2);
-
-        //     // Hämta alla bord för restaurangen
-        //     var allTables = _dataLoaderService.GetTablesForRestaurant(SelectedRestaurant.RestaurantId).ToList();
-
-        //     AllTables.Clear();
-        //     foreach (var table in allTables)
-        //     {
-        //         // Kontrollera om bordet är tillgängligt under den valda tiden
-        //         bool isAvailable = IsTableAvailableAtTime(table, bookingDate, bookingTime, endTime);
-
-        //         // Kontrollera också om bordet har rätt antal platser
-        //         if (isAvailable && table.NumberOfSeats >= NumberOfGuests)
-        //         {
-        //             AllTables.Add(new TableViewModel(table));
-        //         }
-        //     }
-        // }
-
-        // /// <summary>
-        // /// Kontrollerar om ett bord är tillgängligt vid en viss tid
-        // /// </summary>
-        // private bool IsTableAvailableAtTime(Table table, DateOnly date, TimeOnly startTime, TimeOnly endTime)
-        // {
-        //     // Kontrollera om det finns några bokningar för detta bord vid den tiden
-        //     var conflictingBookings = table.Bookings?
-        //         .Where(b => b.Date == date && 
-        //                    b.Status == Booking.BookingStatus.Bekräftad &&
-        //                    !(b.TimeSlot.AddHours(2) <= startTime || b.TimeSlot >= endTime))
-        //         .ToList();
-
-        //     return conflictingBookings == null || !conflictingBookings.Any();
-        // }
-
-        // /// <summary>
-        // /// Command för att välja en tidsslot
-        // /// </summary>
-        // [RelayCommand]
-        // private void SelectTimeSlot(TimeSlotViewModel? timeSlot)
-        // {
-        //     if (timeSlot == null)
-        //         return;
-
-        //     // Om samma tidsslot väljs igen, avmarkera den
-        //     if (timeSlot == SelectedTimeSlot)
-        //     {
-        //         timeSlot.Deselect();
-        //         SelectedTimeSlot = null;
-        //         ShowBookingPanel = false;
-        //         return;
-        //     }
-
-        //     // Avmarkera alla tidsslots
-        //     foreach (TimeSlotViewModel slot in AvailableTimeSlots)
-        //     {
-        //         slot.Deselect();
-        //     }
-
-        //     // Markera den valda
-        //     timeSlot.Select();
-        //     SelectedTimeSlot = timeSlot;
-
-        //     // Filtrera borden baserat påvald tidsslot
-        //     FilterTablesByTimeSlot();
-
-        //     // Dölj bokningspanelen om den är öppen
-        //     ShowBookingPanel = false;
-        // }
-
-        // /// <summary>
-        // /// Command för att skapa bokningen efter att bord valts
-        // /// </summary>
-        // [RelayCommand]
-        // private void CreateBooking()
-        // {
-        //     // Validering
-        //     if (string.IsNullOrWhiteSpace(CustomerPhoneNumber))
-        //     {
-        //         _messageService.ShowErrorMessage("Telefonnummer måste anges.");
-        //         return;
-        //     }
-
-        //     if (string.IsNullOrWhiteSpace(CustomerFirstName))
-        //     {
-        //         _messageService.ShowErrorMessage("Förnamn måste anges.");
-        //         return;
-        //     }
-
-        //     if (string.IsNullOrWhiteSpace(CustomerLastName))
-        //     {
-        //         _messageService.ShowErrorMessage("Efternamn måste anges.");
-        //     }
-
-        //     if (NumberOfGuests <= 0)
-        //     {
-        //         _messageService.ShowErrorMessage("Antal gäster måste vara minst 1.");
-        //         return;
-        //     }
-
-        //     if (SelectedRestaurant == null)
-        //     {
-        //         _messageService.ShowErrorMessage("Välj en restaurang.");
-        //         return;
-        //     }
-
-        //     if (SelectedTimeSlot == null)
-        //     {
-        //         _messageService.ShowErrorMessage("Välj en tidsslot.");
-        //         return;
-        //     }
-
-        //     if (SelectedTable == null)
-        //     {
-        //         _messageService.ShowErrorMessage("Välj ett bord.");
-        //         return;
-        //     }
-
-        //     try
-        //     {
-        //         int customerId;
-        //         string? emailToUse = string.IsNullOrWhiteSpace(CustomerEmail) ? null : CustomerEmail;
-
-        //         // Om kunden inte finns, skapa en ny
-        //         if (ExistingCustomer == null)
-        //         {
-        //             Customer newCustomer = _dataLoaderService._customerController.CreateCustomer(
-        //                 CustomerFirstName,
-        //                 CustomerLastName,
-        //                 CustomerPhoneNumber,
-        //                 emailToUse,
-        //                 SelectedRestaurant.RestaurantId,
-        //                 SelectedRestaurant.RestaurantId
-        //             );
-        //             customerId = newCustomer.CustomerId;
-        //         }
-        //         else
-        //         {
-        //             customerId = ExistingCustomer.CustomerId;
-        //         }
-
-        //         // Skapa bokningen
-        //         DateOnly bookingDate = DateOnly.FromDateTime(SelectedDate);
-        //         TimeOnly bookingTime = SelectedTimeSlot.TimeSlot;
-
-        //         string? specialRequestsToUse = string.IsNullOrWhiteSpace(SpecialRequests) ? null : SpecialRequests;
-
-        //         Booking? booking = _dataLoaderService._bookingController.CreateBooking(
-        //             customerId,
-        //             SelectedRestaurant.RestaurantId,
-        //             bookingDate,
-        //             bookingTime,
-        //             NumberOfGuests,
-        //             specialRequestsToUse
-        //         );
-
-        //         if (booking == null)
-        //         {
-        //             _messageService.ShowErrorMessage("Kunde inte skapa bokningen. Inget ledigt bord hittades.");
-        //             return;
-        //         }
-
-        //         // Notifiera genom IBookingService
-        //         _bookingService.NotifyBookingCreated(booking);
-
-        //         // Uppdatera status för det valda bordet (triggar CalculateStatus)
-        //         if (SelectedTable != null)
-        //         {
-        //             SelectedTable.Refresh();
-        //         }
-
-        //         // Uppdatera hela listan om nödvändigt
-        //         RefreshAllTables();
-        //         RefreshActiveTables();
-
-        //         // Rensa formuläret
-        //         ClearBookingForm();
-
-        //         _messageService.ShowSuccessMessage("Bokning skapad!");
-        //     }
-        //     catch (ArgumentException ex)
-        //     {
-        //         _messageService.ShowErrorMessage(ex.Message);
-        //     }
-        //     catch (Exception ex)
-        //     {
-        //         _messageService.ShowErrorMessage($"Ett fel uppstod: {ex.Message}");
-        //     }
-        // }
-
-        // /// <summary>
-        // /// Rensar bokningsformuläret
-        // /// </summary>
-        // private void ClearBookingForm()
-        // {
-        //     CustomerFirstName = string.Empty;
-        //     CustomerLastName = string.Empty;
-        //     CustomerPhoneNumber = string.Empty;
-        //     CustomerEmail = string.Empty;
-        //     SpecialRequests = string.Empty;
-        //     HasExistingCustomer = false;
-        //     ExistingCustomer = null;
-        //     ShowBookingPanel = false;
-        //     SelectedTable = null;
-
-        //     // Avmarkera tidsslot
-        //     if (SelectedTimeSlot != null)
-        //     {
-        //         SelectedTimeSlot.Deselect();
-        //         SelectedTimeSlot = null;
-        //     }
-
-        //     // Ladda om alla bord
-        //     RefreshAllTables();
-        // }
-
-        // /// <summary>
-        // /// Command för att avbryta bokningen
-        // /// </summary>
-        // [RelayCommand]
-        // private void CancelBooking()
-        // {
-        //     ClearBookingForm();
-        // }
-
-        // // Partial methods för property changes
-        // partial void OnCustomerPhoneNumberChanged(string value)
-        // {
-        //     if (string.IsNullOrWhiteSpace(value) || value.Length < 10)
-        //     {
-        //         HasExistingCustomer = false;
-        //         ExistingCustomer = null;
-        //         return;
-        //     }
-
-        //     Customer? customer = _dataLoaderService._customerController.FindCustomerByPhoneNumber(value);
-
-        //     if (customer != null)
-        //     {
-        //         ExistingCustomer = customer;
-        //         HasExistingCustomer = true;
-        //         CustomerFirstName = customer.FirstName;
-        //         CustomerLastName = customer.LastName;
-        //         CustomerEmail = customer.Email ?? string.Empty;
-        //     }
-        //     else
-        //     {
-        //         HasExistingCustomer = false;
-        //         ExistingCustomer = null;
-        //     }
-        // }
-        #endregion
 
         private void OnRestaurantChanged(int restaurantId)
         {

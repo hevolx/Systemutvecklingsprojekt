@@ -8,9 +8,9 @@ namespace Businesslayer.Controller
     {
         private readonly IUnitOfWork _unitOfWork;
 
-        public LoggingController()
+        public LoggingController(IUnitOfWork unitOfWork)
         {
-            _unitOfWork = new UnitOfWork();
+            _unitOfWork = unitOfWork;
         }
 
         /// <summary>

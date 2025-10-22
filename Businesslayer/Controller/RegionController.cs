@@ -17,9 +17,9 @@ namespace Businesslayer.Controller
         /// <summary>
         /// Initializes a new instance of the <see cref="RegionController"/> class.
         /// </summary>
-        public RegionController()
+        public RegionController(IUnitOfWork unitOfWork)
         {
-            _unitOfWork = new UnitOfWork();
+            _unitOfWork = unitOfWork;
         }
 
         public IEnumerable<Region> GetAllRegions()

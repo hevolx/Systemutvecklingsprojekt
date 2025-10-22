@@ -13,9 +13,9 @@ namespace Businesslayer.Controller
     {
         private readonly IUnitOfWork _unitOfWork; 
         
-        public MenuItemController()
+        public MenuItemController(IUnitOfWork unitOfWork)
         {
-            _unitOfWork = new UnitOfWork(); //Ny instans.
+            _unitOfWork = unitOfWork;
         }
 
         /* CRUD-operationer */
@@ -34,7 +34,7 @@ namespace Businesslayer.Controller
         #endregion
 
         #region GetMenuItem / READ
-        public IEnumerable<MenuItem> GetMenuItems() //IEnumerable = lista 
+        public IEnumerable<MenuItem> GetAllMenuItems() //IEnumerable = lista 
         {
             return _unitOfWork.MenuItems.GetAll(); //Hämtar alla.
         }

@@ -4,6 +4,8 @@ using Businesslayer.Controller;
 using Entities.Model;
 using System.Collections.ObjectModel;
 using System.Linq;
+using EmployeePresentation.Services.Interfaces;
+using EmployeePresentation.Helpers;
 
 namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
@@ -12,9 +14,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
     /// </summary>
     public partial class ReceiptDialogViewModel : ObservableObject
     {
-        private readonly Table _table;
-        private readonly Booking _booking;
-        private readonly CustomerController _customerController;
+        private readonly IDataLoaderService _dataLoaderService;
 
         [ObservableProperty]
         private decimal totalAmount;
@@ -47,6 +47,12 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         private bool? dialogResult;
 
         [ObservableProperty]
+        private Table? table;
+
+        [ObservableProperty]
+        private Booking? booking;
+
+        [ObservableProperty]
         private Customer? foundCustomer;
 
         // Registreringsformulär
@@ -65,36 +71,34 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [ObservableProperty]
         private string registrationEmail = string.Empty;
 
-        public ReceiptDialogViewModel(Table table, Booking booking, CustomerController customerController)
+        public ReceiptDialogViewModel(IDataLoaderService dataLoaderService)
         {
-            _table = table;
-            _booking = booking;
-            _customerController = customerController;
+            _dataLoaderService = dataLoaderService;
             LoadOrderItems();
             
             // Förfyll e-postadress om kunden har en
-            if (!string.IsNullOrWhiteSpace(_booking.Customer?.Email))
+            if (!string.IsNullOrWhiteSpace(Booking.Customer?.Email))
             {
-                EmailAddress = _booking.Customer.Email;
-                LookupCustomerByEmail(_booking.Customer.Email);
+                EmailAddress = Booking.Customer.Email;
+                LookupCustomerByEmail(Booking.Customer.Email);
             }
         }
 
         public ObservableCollection<OrderItemViewModel> OrderItems { get; } = new();
 
-        public string TableInfo => _booking.Type == Booking.BookingType.Takeaway 
+        public string TableInfo => Booking.Type == Booking.BookingType.Takeaway 
             ? "Takeaway" 
-            : $"Bord {_table?.TableNumber ?? 0}";
-        public string CustomerName => _booking.Customer?.FullName ?? "Okänd kund";
-        public string GuestCount => $"{_booking.NumberOfGuests} {(_booking.NumberOfGuests == 1 ? "gäst" : "gäster")}";
+            : $"Bord {Table?.TableNumber ?? 0}";
+        public string CustomerName => Booking.Customer?.FullName ?? "Okänd kund";
+        public string GuestCount => $"{Booking.NumberOfGuests} {(Booking.NumberOfGuests == 1 ? "gäst" : "gäster")}";
         public string TotalAmountText => $"Total: {TotalAmount:F2} kr";
-        public string OrderSubtotalText => $"Delsumma: {orderSubtotal:F2} kr";
-        public string TipAmountText => tipAmount > 0 ? $"Dricks ({tipPercentage}%): {tipAmount:F2} kr" : string.Empty;
-        public bool HasTip => tipAmount > 0;
-        public string DeliveryMethod => _booking.Delivery?.ToString() ?? "Ej valt";
+        public string OrderSubtotalText => $"Delsumma: {OrderSubtotal:F2} kr";
+        public string TipAmountText => TipAmount > 0 ? $"Dricks ({TipPercentage}%): {TipAmount:F2} kr" : string.Empty;
+        public bool HasTip => TipAmount > 0;
+        public string DeliveryMethod => Booking.Delivery?.ToString() ?? "Ej valt";
 
-        public bool IsTakeawayBooking => _booking.Type == Booking.BookingType.Takeaway;
-        public bool ShowGuestCount => _booking.Type != Booking.BookingType.Takeaway;
+        public bool IsTakeawayBooking => Booking.Type == Booking.BookingType.Takeaway;
+        public bool ShowGuestCount => Booking.Type != Booking.BookingType.Takeaway;
 
         /// <summary>
         /// Beräknar antalet lojalitetspoäng baserat på bokningstyp och maträtter
@@ -113,7 +117,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     .Sum(oi => oi.Quantity);
 
                 // Bestäm poäng per maträtt baserat på bokningstyp
-                int pointsPerItem = _booking.Type switch
+                int pointsPerItem = Booking.Type switch
                 {
                     Booking.BookingType.Lunch => 10,
                     Booking.BookingType.Dinner => 15,
@@ -136,7 +140,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 if (points == 0)
                     return string.Empty;
 
-                string bookingType = _booking.Type switch
+                string bookingType = Booking.Type switch
                 {
                     Booking.BookingType.Lunch => "lunch",
                     Booking.BookingType.Dinner => "middag",
@@ -228,20 +232,20 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             IEnumerable<Order> unpaidOrders;
 
             // För Takeaway: hämta orders från bokningen
-            if (_booking.Type == Booking.BookingType.Takeaway)
+            if (Booking.Type == Booking.BookingType.Takeaway)
             {
-                unpaidOrders = _booking.Orders?
-                    .Where(o => !o.IsPaid && o.BookingId == _booking.BookingId) 
+                unpaidOrders = Booking.Orders?
+                    .Where(o => !o.IsPaid && o.BookingId == Booking.BookingId) 
                     ?? Enumerable.Empty<Order>();
             }
             // För vanliga bokningar: hämta från bordet
             else
             {
-                if (_table.Orders == null)
+                if (Table.Orders == null)
                     return;
 
-                unpaidOrders = _table.Orders
-                    .Where(o => !o.IsPaid && o.BookingId == _booking.BookingId);
+                unpaidOrders = Table.Orders
+                    .Where(o => !o.IsPaid && o.BookingId == Booking.BookingId);
             }
             
             var allOrderItems = unpaidOrders.SelectMany(o => o.OrderItems);
@@ -251,8 +255,8 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 OrderItems.Add(new OrderItemViewModel(orderItem));
             }
 
-            orderSubtotal = unpaidOrders.Sum(o => o.TotalAmount);
-            TotalAmount = orderSubtotal; // Initialt utan dricks
+            OrderSubtotal = unpaidOrders.Sum(o => o.TotalAmount);
+            TotalAmount = OrderSubtotal; // Initialt utan dricks
             OnPropertyChanged(nameof(TotalAmountText));
             OnPropertyChanged(nameof(OrderSubtotalText));
         }
@@ -270,7 +274,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             }
 
             // Sök i databasen efter kund med denna e-post
-            FoundCustomer = _customerController.FindCustomerByEmail(email);
+            FoundCustomer = _dataLoaderService.FindCustomerByEmail(email);
             UpdateLoyaltyDisplay();
         }
 
@@ -339,7 +343,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         {
             if (decimal.TryParse(percentage, out decimal tipPercent))
             {
-                tipPercentage = tipPercent;
+                TipPercentage = tipPercent;
                 CalculateTotalWithTip();
             }
         }
@@ -350,7 +354,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [RelayCommand]
         private void SelectNoTip()
         {
-            tipPercentage = 0;
+            TipPercentage = 0;
             CalculateTotalWithTip();
         }
 
@@ -359,8 +363,8 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         /// </summary>
         private void CalculateTotalWithTip()
         {
-            tipAmount = orderSubtotal * (tipPercentage / 100);
-            TotalAmount = orderSubtotal + tipAmount;
+            TipAmount = OrderSubtotal * (TipPercentage / 100);
+            TotalAmount = OrderSubtotal + TipAmount;
             
             OnPropertyChanged(nameof(TipAmountText));
             OnPropertyChanged(nameof(TotalAmountText));
@@ -439,7 +443,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             }
 
             // Kontrollera om kund med telefonnummer redan finns
-            var existingCustomer = _customerController.FindCustomerByPhoneNumber(RegistrationPhoneNumber);
+            var existingCustomer = _dataLoaderService.FindCustomerByPhoneNumber(RegistrationPhoneNumber);
             if (existingCustomer != null)
             {
                 SetError("En kund med detta telefonnummer finns redan");
@@ -447,7 +451,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             }
 
             // Kontrollera om kund med e-post redan finns
-            var existingEmailCustomer = _customerController.FindCustomerByEmail(RegistrationEmail);
+            var existingEmailCustomer = _dataLoaderService.FindCustomerByEmail(RegistrationEmail);
             if (existingEmailCustomer != null)
             {
                 SetError("En kund med denna e-postadress finns redan");
@@ -469,28 +473,25 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     LastName = RegistrationLastName.Trim(),
                     PhoneNumber = RegistrationPhoneNumber.Trim(),
                     Email = RegistrationEmail.Trim(),
-                    RestaurantId = _booking.RestaurantId,
+                    RestaurantId = Booking.RestaurantId,
                     LoyaltyLevel = Customer.Loyalty.Bronze,
                     IsLoyaltyMember = true
                 };
 
                 System.Diagnostics.Debug.WriteLine("Calling CreateCustomer...");
-                _customerController.CreateCustomer(newCustomer, EmployeePresentation.Helpers.LoggingHelper.GetCurrentEmployeeId());
+                _dataLoaderService.CreateCustomer(newCustomer, LoggingHelper.GetCurrentEmployeeId());
                 System.Diagnostics.Debug.WriteLine($"Customer created - CustomerId: {newCustomer.CustomerId}");
 
-                // Skapa en NY CustomerController-instans för att säkerställa fresh data från DB
-                var freshController = new CustomerController();
-                
                 System.Diagnostics.Debug.WriteLine("Looking up customer by email...");
                 // Hämta kunden från databasen med den nya controllern
-                FoundCustomer = freshController.FindCustomerByEmail(RegistrationEmail);
+                FoundCustomer = _dataLoaderService.FindCustomerByEmail(RegistrationEmail);
                 System.Diagnostics.Debug.WriteLine($"After FindCustomerByEmail: {(FoundCustomer == null ? "NULL" : $"Found - {FoundCustomer.FullName}")}");
                 
                 // Om kunden inte hittades via e-post, prova telefonnummer
                 if (FoundCustomer == null)
                 {
                     System.Diagnostics.Debug.WriteLine("Trying FindCustomerByPhoneNumber...");
-                    FoundCustomer = freshController.FindCustomerByPhoneNumber(RegistrationPhoneNumber);
+                    FoundCustomer = _dataLoaderService.FindCustomerByPhoneNumber(RegistrationPhoneNumber);
                     System.Diagnostics.Debug.WriteLine($"After FindCustomerByPhoneNumber: {(FoundCustomer == null ? "NULL" : $"Found - {FoundCustomer.FullName}")}");
                 }
 

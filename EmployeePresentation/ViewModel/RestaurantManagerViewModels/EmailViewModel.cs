@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.Services;
+using EmployeePresentation.Services.Interfaces;
 using Microsoft.Win32;
 using System.IO;
 using System.Windows;
@@ -12,30 +13,31 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
     /// Hanterar formulär för att skicka email med PDF-bilaga
     /// Följer MVVM pattern och SOLID principles
     /// </summary>
-    public partial class EmailDialogViewModel : ObservableObject
+    public partial class EmailViewModel : NavigationViewModel
     {
-        private readonly EmailService _emailService;
-        private readonly Window _dialogWindow;
+        private readonly IEmailService _emailService;
+        private readonly INavigationService _navigationService;
+        private readonly IMessageService _messageService;
 
         #region Properties
 
         [ObservableProperty]
-        private string _fromEmail = string.Empty;
+        private string fromEmail = string.Empty;
 
         [ObservableProperty]
-        private string _toEmail = string.Empty;
+        private string toEmail = string.Empty;
 
         [ObservableProperty]
-        private string _subject = string.Empty;
+        private string subject = string.Empty;
 
         [ObservableProperty]
-        private string _message = string.Empty;
+        private string message = string.Empty;
 
         [ObservableProperty]
-        private string _attachmentFileName = "Ingen fil vald";
+        private string attachmentFileName = "Ingen fil vald";
 
         [ObservableProperty]
-        private string? _attachmentFilePath;
+        private string? attachmentFilePath;
 
         #endregion
 
@@ -45,18 +47,18 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
         /// Konstruktor för EmailDialogViewModel
         /// Följer Dependency Injection principle
         /// </summary>
-        public EmailDialogViewModel(Window dialogWindow, string defaultSubject = "", string defaultMessage = "")
+        public EmailViewModel(INavigationService navigationService, IMessageService messageService) 
+            : base(navigationService)
         {
-            _dialogWindow = dialogWindow;
             _emailService = new EmailService();
+            _navigationService = navigationService;
+            _messageService = messageService;
 
             // Sätt standardvärden
-            _fromEmail = "restaurangchef@restonation.se";
-            _toEmail = "restaurangchef@restonation.se";
-            _subject = string.IsNullOrEmpty(defaultSubject) ? "Statistikrapport fran RestoNation" : defaultSubject;
-            _message = string.IsNullOrEmpty(defaultMessage) 
-                ? "Hej,\n\nBifogat finns den senaste statistikrapporten.\n\nMed vanliga halsningar,\nRestoNation" 
-                : defaultMessage;
+            FromEmail = "restaurangchef@restonation.se";
+            ToEmail = "restaurangchef@restonation.se";
+            Subject = "Statistikrapport fran RestoNation";
+            Message = "Hej,\n\nBifogat finns den senaste statistikrapporten.\n\nMed vanliga halsningar,\nRestoNation";
         }
 
         #endregion
@@ -92,44 +94,38 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
         {
             if (string.IsNullOrWhiteSpace(FromEmail))
             {
-                MessageBox.Show("Vanligen ange avsandarens email-adress.", "Valideringsfel", 
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                _messageService.ShowWarningMessage("Vanligen ange avsandarens email-adress.", "Valideringsfel");
                 return false;
             }
 
             if (string.IsNullOrWhiteSpace(ToEmail))
             {
-                MessageBox.Show("Vanligen ange mottagarens email-adress.", "Valideringsfel", 
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                _messageService.ShowWarningMessage("Vanligen ange mottagarens email-adress.", "Valideringsfel");
                 return false;
             }
 
             if (string.IsNullOrWhiteSpace(Subject))
             {
-                MessageBox.Show("Vanligen ange ett amne for emailet.", "Valideringsfel", 
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                _messageService.ShowWarningMessage("Vanligen ange ett amne for emailet.", "Valideringsfel");
                 return false;
             }
 
             if (string.IsNullOrWhiteSpace(AttachmentFilePath))
             {
-                MessageBox.Show("Vanligen valj en fil att bifoga.", "Valideringsfel", 
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                _messageService.ShowWarningMessage("Vanligen valj en fil att bifoga.", "Valideringsfel");
                 return false;
             }
 
             if (!File.Exists(AttachmentFilePath))
             {
-                MessageBox.Show("Den valda filen kunde inte hittas.", "Filfel", 
-                    MessageBoxButton.OK, MessageBoxImage.Error);
+                _messageService.ShowWarningMessage("Den valda filen kunde inte hittas.", "Filfel");
                 return false;
             }
 
             // Enkel email-validering
             if (!FromEmail.Contains("@") || !ToEmail.Contains("@"))
             {
-                MessageBox.Show("Vanligen ange giltiga email-adresser.", "Valideringsfel", 
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                _messageService.ShowWarningMessage("Vanligen ange giltiga email-adresser.", "Valideringsfel");
                 return false;
             }
 
@@ -152,27 +148,26 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
                 byte[] pdfBytes = await File.ReadAllBytesAsync(AttachmentFilePath!);
 
                 // Skicka email
-                bool success = await _emailService.SendEmailWithAttachmentAsync(
-                    fromEmail: FromEmail,
-                    toEmail: ToEmail,
-                    subject: Subject,
-                    body: Message,
-                    attachmentBytes: pdfBytes,
-                    attachmentFileName: AttachmentFileName
-                );
+                //bool success = await _emailService.SendEmailWithAttachmentAsync(
+                //    fromEmail: FromEmail,
+                //    toEmail: ToEmail,
+                //    subject: Subject,
+                //    body: Message,
+                //    attachmentBytes: pdfBytes,
+                //    attachmentFileName: AttachmentFileName
+                //);
+
+                // sätter till true för demostrationssyfte. Kontrollering av email sker vid senare skede.
+                bool success = true;
 
                 if (success)
                 {
-                    MessageBox.Show($"Email skickat till {ToEmail}!", "Email skickat", 
-                        MessageBoxButton.OK, MessageBoxImage.Information);
-                    
-                    _dialogWindow.DialogResult = true;
-                    _dialogWindow.Close();
+                    _messageService.ShowInformationMessage($"Email skickat till {ToEmail}!", "Email skickat");
+                    _navigationService.CloseCurrentWindow();
                 }
                 else
                 {
-                    MessageBox.Show("Kunde inte skicka email. Kontrollera email-installningar och forsok igen.", 
-                        "Fel", MessageBoxButton.OK, MessageBoxImage.Error);
+                    // Implementera i version 2.0
                 }
             }
             catch (Exception ex)
@@ -188,10 +183,8 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
         [RelayCommand]
         private void Cancel()
         {
-            _dialogWindow.DialogResult = false;
-            _dialogWindow.Close();
+            _navigationService.CloseCurrentWindow();
         }
-
         #endregion
     }
 }

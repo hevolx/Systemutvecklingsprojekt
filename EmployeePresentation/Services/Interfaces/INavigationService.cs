@@ -17,5 +17,23 @@ namespace EmployeePresentation.Services.Interfaces
         void NavigateToCustomerManagementView();
         void NavigateToEmailView();
         bool NavigateToUpdateBookingView(Booking booking, Customer customer);
+        
+        /// <summary>
+        /// Öppnar ReceiptDialog för betalning
+        /// </summary>
+        /// <param name="table">Bordet (kan vara null för Takeaway)</param>
+        /// <param name="booking">Bokningen som ska betalas</param>
+        /// <returns>ReceiptDialogResult med betalningsinfo om lyckad, null om avbruten</returns>
+        ReceiptDialogResult? ShowReceiptDialog(Table? table, Booking booking);
+    }
+    
+    /// <summary>
+    /// Resultat från ReceiptDialog
+    /// </summary>
+    public class ReceiptDialogResult
+    {
+        public string PaymentMethod { get; set; } = string.Empty;
+        public string EmailAddress { get; set; } = string.Empty;
+        public Customer? FoundCustomer { get; set; }
     }
 }

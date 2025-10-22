@@ -21,15 +21,18 @@ namespace EmployeePresentation.Services
 		private readonly IDataLoaderService _dataLoaderService;
 		private readonly IMessageService _messageService;
 		private readonly IBookingService _bookingService;
+		private readonly IDialogService _dialogService;
 
 		public NavigationService(
 			IDataLoaderService dataLoaderService,
 			IMessageService messageService,
-			IBookingService bookingService)
+			IBookingService bookingService,
+			IDialogService dialogService)
 		{
 			_dataLoaderService = dataLoaderService;
 			_messageService = messageService;
 			_bookingService = bookingService;
+			_dialogService = dialogService;
 		}
 
 		private static Window? GetActiveWindow()
@@ -255,7 +258,55 @@ namespace EmployeePresentation.Services
             return result;
         }
 
-        public void CloseCurrentWindow(Window currentWindow)
+        /// <summary>
+		/// Öppnar ReceiptDialog för betalning och returnerar betalningsinfo
+		/// </summary>
+		public ReceiptDialogResult? ShowReceiptDialog(Table? table, Booking booking)
+		{
+			var receiptViewModel = new ReceiptDialogViewModel(
+				_dataLoaderService,
+				_dialogService,
+				table,
+				booking);
+
+			var receiptDialog = new ReceiptDialog(receiptViewModel);
+			
+			// Prenumerera på DialogService-event
+			bool? dialogResult = null;
+			EventHandler<DialogResultEventArgs> handler = (s, e) =>
+			{
+				dialogResult = e.Result;
+				receiptDialog.DialogResult = e.Result;
+				receiptDialog.Close();
+			};
+			
+			_dialogService.DialogResultReady += handler;
+
+			try
+			{
+				receiptDialog.ShowDialog();
+			}
+			finally
+			{
+				// Avregistrera event
+				_dialogService.DialogResultReady -= handler;
+			}
+
+			// Om användaren bekräftade betalningen
+			if (dialogResult == true)
+			{
+				return new ReceiptDialogResult
+				{
+					PaymentMethod = receiptViewModel.PaymentMethod,
+					EmailAddress = receiptViewModel.EmailAddress,
+					FoundCustomer = receiptViewModel.FoundCustomer
+				};
+			}
+
+			return null; // Användaren avbröt
+		}
+
+		public void CloseCurrentWindow(Window currentWindow)
 		{
 			currentWindow.Close();
 		}

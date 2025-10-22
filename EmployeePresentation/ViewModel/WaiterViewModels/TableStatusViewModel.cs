@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.Services.Interfaces;
 using EmployeePresentation.View;
 using Entities.Model;
+using Microsoft.Extensions.DependencyInjection;
 using System.Collections.ObjectModel;
 
 namespace EmployeePresentation.ViewModel.WaiterViewModels
@@ -353,7 +354,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
             // Hämta bokningen från databasen med alla Orders och OrderItems
             var bookingWithOrders = _dataLoaderService.GetBookingsByRestaurantAndDate(
-                activeTable.Booking.RestaurantId, 
+                activeTable.Booking.RestaurantId,
                 activeTable.Booking.Date)
                 .FirstOrDefault(b => b.BookingId == activeTable.Booking.BookingId);
 
@@ -363,32 +364,21 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 bookingWithOrders = activeTable.Booking;
             }
 
-            // För Takeaway: skapa ett dummy Table-objekt om det saknas
-            Table tableForDialog = activeTable.Table ?? new Table 
-            { 
-                TableId = 0, 
-                TableNumber = 0,
-                NumberOfSeats = 0,
-                RestaurantId = activeTable.Booking.RestaurantId 
-            };
-
-            // Öppna nota-dialog för att visa kvitto (använd bokningen med Orders)
-            var receiptDialog = new ReceiptDialog();
-            var result = receiptDialog.ShowDialog();
+            // Öppna nota-dialog via NavigationService (följer MVVM och Single Responsibility)
+            var receiptResult = _navigationService.ShowReceiptDialog(activeTable.Table, bookingWithOrders);
 
             // Om användaren bekräftar betalningen
-            if (result == true)
+            if (receiptResult != null)
             {
                 // Hämta vald betalningsmetod, e-postadress och hittad kund
-                string paymentMethod = receiptDialog.PaymentMethod;
-                string emailAddress = receiptDialog.EmailAddress;
-                Customer? payingCustomer = receiptDialog.FoundCustomer;
+                string paymentMethod = receiptResult.PaymentMethod;
+                string emailAddress = receiptResult.EmailAddress;
+                Customer? payingCustomer = receiptResult.FoundCustomer;
 
                 // Leveranssättet finns redan sparat i bokningen (valt vid skapandet)
-                
                 bool paymentSuccess = false;
 
-                // Hantera betalning baserat påvald metod
+                // Hantera betalning baserat på vald metod
                 if (paymentMethod == "Poäng")
                 {
                     // Betalning med poäng - Dra av 100 poäng från kunden (baserat på e-post)
@@ -405,9 +395,14 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     if (!string.IsNullOrWhiteSpace(emailAddress) && payingCustomer != null)
                     {
                         // Beräkna poäng baserat på bokningstyp och maträtter
-                        // Använd en separat ViewModel-instans för att få tillgång till CalculatedLoyaltyPoints
-                        var tempViewModel = new ReceiptDialogViewModel(_dataLoaderService);
-                        
+                        // Använd samma instans av DialogService för konsistens
+                        var dialogService = App.ServiceProvider.GetRequiredService<IDialogService>();
+                        var tempViewModel = new ReceiptDialogViewModel(
+                            _dataLoaderService,
+                            dialogService,
+                            activeTable.Table,
+                            bookingWithOrders);
+
                         int pointsToAdd = tempViewModel.CalculatedLoyaltyPoints;
 
                         // Lägg till beräknade lojalitetspoäng
@@ -435,7 +430,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                         // Flytta från aktiva bord till betald-fliken
                         ActiveTables.Remove(activeTable);
                         PaidTables.Add(activeTable);
-                        
+
                         OnPropertyChanged(nameof(HasNoActiveTables));
                         OnPropertyChanged(nameof(HasNoPaidTables));
 

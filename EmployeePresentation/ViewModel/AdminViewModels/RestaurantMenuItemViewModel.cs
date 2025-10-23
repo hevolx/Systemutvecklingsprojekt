@@ -10,38 +10,37 @@ using System.Threading.Tasks;
 
 namespace EmployeePresentation.ViewModel.AdminViewModels
 {
-    public class RestaurantMenuItemViewModel : INotifyPropertyChanged
+    public class RestaurantMenuItemViewModel : ViewModelBase
     {
         private readonly DataLoaderService _dataLoaderService;
 
+        // Potentiellt ta bort och flytta till en helper klass likt "BookingService"
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        public ObservableCollection<RestaurantMenuItem> RestaurantMenuItems { get; set; }
+        [ObservableProperty]
+        private ObservableCollection<RestaurantMenuItem> restaurantMenuItems = new();
 
-        private RestaurantMenuItem? _selectedItem;
-        public RestaurantMenuItem? SelectedItem
-        {
-            get => _selectedItem;
-            set
-            {
-                _selectedItem = value;
-                PropertyChanged?.Invoke(this, new(nameof(SelectedItem)));
-            }
-        }
+        [ObservableProperty]
+        private RestaurantMenuItem? selectedItem;
 
         // Fält för inmatning
-        public string? LocalDescription { get; set; }
-        public decimal? LocalPrice { get; set; }
-        public bool IsAvailable { get; set; } = true;
+        [ObservableProperty]
+        private string? localDescription;
 
-        // Just nu hårdkodar vi restaurantId tills du kopplar ihop med restauranger
-        private int _currentRestaurantId = 1;
+        [ObservableProperty]
+        private decimal? localPrice;
+
+        [ObservableProperty]
+        private bool isAvailable;
+
+        // Istället för att hårdkoda, kanske göra en combobox där en användare kan välja restaurang
+        [ObservableProperty]
+        private int currentRestaurantId;
 
         public RestaurantMenuItemViewModel()
         {
             _dataLoaderService = new DataLoaderService();
-            var items = _dataLoaderService.GetMenuForRestaurant(_currentRestaurantId);
-            RestaurantMenuItems = new ObservableCollection<RestaurantMenuItem>(items);
+            var items = _dataLoaderService.GetMenuForRestaurant(CurrentRestaurantId);
         }
 
         // Lägger till ny eller uppdaterar befintlig rätt
@@ -51,7 +50,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             {
                 var newItem = new RestaurantMenuItem
                 {
-                    RestaurantId = _currentRestaurantId,
+                    RestaurantId = CurrentRestaurantId,
                     LocalDescription = LocalDescription,
                     LocalPrice = LocalPrice,
                     IsAvailable = IsAvailable

@@ -15,6 +15,11 @@ namespace Datalayer.Repositories.Interfaces
         IEnumerable<MenuItem> GetActiveMenuItems();
         
         /// <summary>
+        /// Hämtar alla aktiva standardmenyrätter (ej restaurang-specifika)
+        /// </summary>
+        IEnumerable<MenuItem> GetStandardMenuItems();
+        
+        /// <summary>
         /// Soft delete - markerar MenuItem som borttagen
         /// </summary>
         void SoftDelete(MenuItem menuItem);

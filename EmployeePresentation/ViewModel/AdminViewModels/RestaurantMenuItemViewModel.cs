@@ -1,95 +1,432 @@
-Ôªøusing EmployeePresentation.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using EmployeePresentation.Services;
 using Entities.Model;
+using Entities.Model.Employees;
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.ComponentModel;
+using System.Globalization;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EmployeePresentation.ViewModel.AdminViewModels
 {
-    public class RestaurantMenuItemViewModel : ViewModelBase
+    public partial class RestaurantMenuItemViewModel : ViewModelBase
     {
         private readonly DataLoaderService _dataLoaderService;
+        private readonly IMessageService _messageService;
 
-        // Potentiellt ta bort och flytta till en helper klass likt "BookingService"
-        public event PropertyChangedEventHandler? PropertyChanged;
+        public ObservableCollection<Restaurant> Restaurants { get; set; } = new();
+        public ObservableCollection<RestaurantMenuItem> AllMenuItems { get; set; } = new();
+        public ObservableCollection<MenuItem.MenuItemCategory> Categories { get; set; }
 
         [ObservableProperty]
-        private ObservableCollection<RestaurantMenuItem> restaurantMenuItems = new();
+        private Restaurant? selectedRestaurant;
 
         [ObservableProperty]
         private RestaurantMenuItem? selectedItem;
 
-        // F√§lt f√∂r inmatning
         [ObservableProperty]
         private string? localDescription;
 
         [ObservableProperty]
-        private decimal? localPrice;
+        private bool isAvailable = true;
 
         [ObservableProperty]
-        private bool isAvailable;
+        private string newLocalItemName = string.Empty;
 
-        // Ist√§llet f√∂r att h√•rdkoda, kanske g√∂ra en combobox d√§r en anv√§ndare kan v√§lja restaurang
         [ObservableProperty]
-        private int currentRestaurantId;
+        private string newLocalItemPrice = string.Empty;
+
+        [ObservableProperty]
+        private string newLocalItemVAT = string.Empty;
+
+        [ObservableProperty]
+        private MenuItem.MenuItemCategory selectedCategory;
+
+        [ObservableProperty]
+        private string? editItemName;
+
+        [ObservableProperty]
+        private string? editItemPrice;
+
+        [ObservableProperty]
+        private string? editItemVAT;
+
+        [ObservableProperty]
+        private MenuItem.MenuItemCategory? editItemCategory;
 
         public RestaurantMenuItemViewModel()
         {
             _dataLoaderService = new DataLoaderService();
-            var items = _dataLoaderService.GetMenuForRestaurant(CurrentRestaurantId);
+            _messageService = new MessageService();
+
+            Categories = new ObservableCollection<MenuItem.MenuItemCategory>(
+                Enum.GetValues<MenuItem.MenuItemCategory>()
+            );
+
+            LoadRestaurants();
+            // Fˆrv‰lja fˆrsta restaurangen n‰r systemet startas
+            SelectedRestaurant = Restaurants.FirstOrDefault();
         }
 
-        // L√§gger till ny eller uppdaterar befintlig r√§tt
-        public void SaveItem()
+        public RestaurantMenuItemViewModel(Admin? admin) : this()
+        {
+            if (admin?.RestaurantId > 0)
+            {
+                var adminRestaurant = Restaurants.FirstOrDefault(r => r.RestaurantId == admin.RestaurantId);
+                if (adminRestaurant != null)
+                {
+                    SelectedRestaurant = adminRestaurant;
+                }
+            }
+        }
+
+        public RestaurantMenuItemViewModel(Restaurant adminRestaurant) : this()
+        {
+            // Pre-select the restaurant for the admin view
+            SelectedRestaurant = adminRestaurant;
+            LoadRestaurantMenu(adminRestaurant.RestaurantId);
+        }
+
+        partial void OnSelectedRestaurantChanged(Restaurant? value)
+        {
+            if (value != null)
+            {
+                LoadRestaurantMenu(value.RestaurantId);
+            }
+        }
+
+        partial void OnSelectedItemChanged(RestaurantMenuItem? value)
+        {
+            ItemSelected();
+        }
+
+        #region Load Methods
+
+        private void LoadRestaurants()
+        {
+            Restaurants.Clear();
+            try
+            {
+                var restaurants = _dataLoaderService.GetAllRestaurants();
+                foreach (var restaurant in restaurants)
+                {
+                    Restaurants.Add(restaurant);
+                }
+            }
+            catch (Exception ex)
+            {
+                _messageService.ShowErrorMessage($"Fel vid h‰mtning av restauranger: {ex.Message}");
+            }
+        }
+
+        private void LoadRestaurantMenu(int restaurantId)
+        {
+            AllMenuItems.Clear();
+            ClearFields();
+            try
+            {
+                // Ladda endast RestaurantMenuItems fˆr denna restaurang (bÂde lokala och restaurang-specifika)
+                var restaurantMenuItems = _dataLoaderService.GetMenuForRestaurant(restaurantId);
+                foreach (var item in restaurantMenuItems)
+                {
+                    AllMenuItems.Add(item);
+                }
+            }
+            catch (Exception ex)
+            {
+                _messageService.ShowErrorMessage($"Fel vid h‰mtning av meny: {ex.Message}");
+            }
+        }
+
+        #endregion
+
+        #region Helper Methods
+
+        private void ClearFields()
+        {
+            LocalDescription = null;
+            IsAvailable = true;
+            NewLocalItemName = string.Empty;
+            NewLocalItemPrice = string.Empty;
+            NewLocalItemVAT = string.Empty;
+            SelectedCategory = Categories.FirstOrDefault();
+            SelectedItem = null;
+        }
+
+        private bool TryParseDecimal(string text, out decimal value)
+        {
+            return decimal.TryParse(text, NumberStyles.Number, CultureInfo.CurrentCulture, out value)
+                || decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out value);
+        }
+
+        private bool ValidateLocalItemInput()
+        {
+            if (string.IsNullOrWhiteSpace(NewLocalItemName))
+            {
+                _messageService.ShowErrorMessage("R‰tte namn mÂste anges!");
+                return false;
+            }
+
+            if (!TryParseDecimal(NewLocalItemPrice ?? "0", out decimal price) || price <= 0)
+            {
+                _messageService.ShowErrorMessage("Giltigt pris mÂste anges!");
+                return false;
+            }
+
+            if (!TryParseDecimal(NewLocalItemVAT ?? "0", out decimal vat) || vat < 0)
+            {
+                _messageService.ShowErrorMessage("Giltig moms mÂste anges!");
+                return false;
+            }
+
+            return true;
+        }
+
+        private bool ValidateEditInput()
+        {
+            if (string.IsNullOrWhiteSpace(EditItemName))
+            {
+                _messageService.ShowErrorMessage("R‰tte namn mÂste anges!");
+                return false;
+            }
+
+            if (!TryParseDecimal(EditItemPrice ?? "0", out decimal price) || price <= 0)
+            {
+                _messageService.ShowErrorMessage("Giltigt pris mÂste anges!");
+                return false;
+            }
+
+            if (!TryParseDecimal(EditItemVAT ?? "0", out decimal vat) || vat < 0)
+            {
+                _messageService.ShowErrorMessage("Giltig moms mÂste anges!");
+                return false;
+            }
+
+            return true;
+        }
+
+        private void ClearEditFields()
+        {
+            EditItemName = null;
+            EditItemPrice = null;
+            EditItemVAT = null;
+            EditItemCategory = null;
+            LocalDescription = null;
+            IsAvailable = true;
+        }
+
+        #endregion
+
+        #region Commands
+
+        [RelayCommand]
+        private void CreateLocalMenuItem()
+        {
+            if (SelectedRestaurant == null)
+            {
+                _messageService.ShowErrorMessage("V‰lj en restaurang fˆrst!");
+                return;
+            }
+
+            // Anv‰nd EditItem-f‰lten fˆr att skapa
+            if (!ValidateEditInput())
+            {
+                return;
+            }
+
+            try
+            {
+                var newMenuItem = new MenuItem
+                {
+                    Name = EditItemName!,
+                    Price = decimal.Parse(EditItemPrice!, CultureInfo.CurrentCulture),
+                    VAT = decimal.Parse(EditItemVAT!, CultureInfo.CurrentCulture),
+                    Category = EditItemCategory ?? MenuItem.MenuItemCategory.Middag,
+                    IsRestaurantSpecific = true
+                };
+
+                _dataLoaderService.AddLocalMenuItem(newMenuItem);
+
+                var restaurantMenuItem = new RestaurantMenuItem
+                {
+                    RestaurantId = SelectedRestaurant.RestaurantId,
+                    MenuItemId = newMenuItem.MenuItemId,
+                    IsAvailable = IsAvailable,
+                    LocalDescription = LocalDescription
+                };
+
+                _dataLoaderService.AddRestaurantMenuItem(restaurantMenuItem);
+
+                LoadRestaurantMenu(SelectedRestaurant.RestaurantId);
+
+                _messageService.ShowSuccessMessage("Lokal r‰tt skapad!");
+                ClearEditFields();
+            }
+            catch (Exception ex)
+            {
+                _messageService.ShowErrorMessage($"Fel vid skapande av lokal r‰tt: {ex.Message}");
+            }
+        }
+
+        [RelayCommand]
+        private void SaveLocalModifications()
         {
             if (SelectedItem == null)
             {
-                var newItem = new RestaurantMenuItem
-                {
-                    RestaurantId = CurrentRestaurantId,
-                    LocalDescription = LocalDescription,
-                    LocalPrice = LocalPrice,
-                    IsAvailable = IsAvailable
-                };
-
-                _dataLoaderService.AddRestaurantMenuItem(newItem);
-                RestaurantMenuItems.Add(newItem);
+                _messageService.ShowErrorMessage("V‰lj en r‰tt att redigera!");
+                return;
             }
-            else
+
+            try
             {
-                SelectedItem.LocalDescription = LocalDescription;
-                SelectedItem.LocalPrice = LocalPrice;
+                // Uppdatera RestaurantMenuItem-specifika f‰lt
+                SelectedItem.LocalDescription = string.IsNullOrWhiteSpace(LocalDescription) ? null : LocalDescription;
                 SelectedItem.IsAvailable = IsAvailable;
 
-                _dataLoaderService.UpdateRestaurantMenuItem(SelectedItem);
-            }
+                // Uppdatera MenuItem-f‰lt endast om det ‰r en lokal r‰tt
+                if (SelectedItem.MenuItem.IsRestaurantSpecific)
+                {
+                    if (!string.IsNullOrWhiteSpace(EditItemName))
+                    {
+                        SelectedItem.MenuItem.Name = EditItemName;
+                    }
 
-            ClearFields();
+                    if (!string.IsNullOrWhiteSpace(EditItemPrice) &&
+                        TryParseDecimal(EditItemPrice, out decimal price) &&
+                        price > 0)
+                    {
+                        SelectedItem.MenuItem.Price = price;
+                    }
+                    else
+                    {
+                        _messageService.ShowErrorMessage("Giltigt pris mÂste anges!");
+                        return;
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(EditItemVAT) &&
+                        TryParseDecimal(EditItemVAT, out decimal vat) &&
+                        vat >= 0)
+                    {
+                        SelectedItem.MenuItem.VAT = vat;
+                    }
+                    else
+                    {
+                        _messageService.ShowErrorMessage("Giltig moms mÂste anges!");
+                        return;
+                    }
+
+                    if (EditItemCategory.HasValue)
+                    {
+                        SelectedItem.MenuItem.Category = EditItemCategory.Value;
+                    }
+
+                    _dataLoaderService.UpdateMenuItem(SelectedItem.MenuItem);
+                }
+
+                _dataLoaderService.UpdateRestaurantMenuItem(SelectedItem);
+
+                // Uppdatera DataGrid genom att ladda om menyn
+                LoadRestaurantMenu(SelectedRestaurant.RestaurantId);
+
+                _messageService.ShowSuccessMessage("ƒndringar sparade!");
+            }
+            catch (Exception ex)
+            {
+                _messageService.ShowErrorMessage($"Fel vid sparande: {ex.Message}");
+            }
         }
 
-        public void DeleteSelected()
+        [RelayCommand]
+        private void ResetToStandard()
+        {
+            if (SelectedItem == null)
+            {
+                _messageService.ShowErrorMessage("V‰lj en r‰tt att Âterst‰lla!");
+                return;
+            }
+
+            try
+            {
+                SelectedItem.LocalDescription = null;
+
+                _dataLoaderService.UpdateRestaurantMenuItem(SelectedItem);
+
+                // Uppdatera DataGrid genom att ladda om menyn
+                LoadRestaurantMenu(SelectedRestaurant.RestaurantId);
+
+                LocalDescription = null;
+
+                _messageService.ShowSuccessMessage("≈terst‰llt till standard!");
+            }
+            catch (Exception ex)
+            {
+                _messageService.ShowErrorMessage($"Fel vid Âterst‰llning: {ex.Message}");
+            }
+        }
+
+        [RelayCommand]
+        private void DeleteSelected()
+        {
+            if (SelectedItem == null)
+            {
+                _messageService.ShowErrorMessage("V‰lj en r‰tt att radera!");
+                return;
+            }
+
+            try
+            {
+                if (SelectedItem.MenuItem.IsRestaurantSpecific)
+                {
+                    _dataLoaderService.DeleteLocalMenuItem(SelectedItem.MenuItem);
+                }
+                else
+                {
+                    _dataLoaderService.DeleteRestaurantMenuItem(SelectedItem);
+                }
+
+                AllMenuItems.Remove(SelectedItem);
+                ClearFields();
+
+                _messageService.ShowSuccessMessage("R‰tt borttagen!");
+
+                if (SelectedRestaurant != null)
+                {
+                    LoadRestaurantMenu(SelectedRestaurant.RestaurantId);
+                }
+            }
+            catch (Exception ex)
+            {
+                _messageService.ShowErrorMessage($"Fel vid borttagning: {ex.Message}");
+            }
+        }
+
+        [RelayCommand]
+        private void ItemSelected()
         {
             if (SelectedItem != null)
             {
-                _dataLoaderService.DeleteRestaurantMenuItem(SelectedItem);
-                RestaurantMenuItems.Remove(SelectedItem);
-                SelectedItem = null;
+                LocalDescription = SelectedItem.LocalDescription;
+                IsAvailable = SelectedItem.IsAvailable;
+
+                // Fyll i alla MenuItem-egenskaper
+                EditItemName = SelectedItem.MenuItem.Name;
+                EditItemPrice = SelectedItem.MenuItem.Price.ToString(CultureInfo.CurrentCulture);
+                EditItemVAT = SelectedItem.MenuItem.VAT.ToString(CultureInfo.CurrentCulture);
+                EditItemCategory = SelectedItem.MenuItem.Category;
+            }
+            else
+            {
+                // Rensa f‰lt om inget item ‰r valt (likt exemplet)
+                LocalDescription = null;
+                IsAvailable = true;
+                EditItemName = null;
+                EditItemPrice = null;
+                EditItemVAT = null;
+                EditItemCategory = null;
             }
         }
 
-        public void ClearFields()
-        {
-            LocalDescription = null;
-            LocalPrice = null;
-            IsAvailable = true;
-            SelectedItem = null;
-            PropertyChanged?.Invoke(this, new(nameof(LocalDescription)));
-            PropertyChanged?.Invoke(this, new(nameof(LocalPrice)));
-            PropertyChanged?.Invoke(this, new(nameof(IsAvailable)));
-        }
+        #endregion
     }
 }

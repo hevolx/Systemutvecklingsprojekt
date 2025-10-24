@@ -1,7 +1,7 @@
 ﻿using EmployeePresentation.ViewModel.AdminViewModels;
 using System.Windows;
 
-namespace EmployeePresentation.Views
+namespace EmployeePresentation.View
 {
     public partial class RestaurantMenuItemView : Window
     {
@@ -9,16 +9,6 @@ namespace EmployeePresentation.Views
         {
             InitializeComponent();
             DataContext = new RestaurantMenuItemViewModel();
-        }
-
-        private void Save_Click(object sender, RoutedEventArgs e)
-        {
-            ((RestaurantMenuItemViewModel)DataContext).SaveItem();
-        }
-
-        private void Delete_Click(object sender, RoutedEventArgs e)
-        {
-            ((RestaurantMenuItemViewModel)DataContext).DeleteSelected();
         }
     }
 }

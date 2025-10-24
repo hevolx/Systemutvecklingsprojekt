@@ -301,5 +301,11 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             _navigationService.NavigateToMenuItemView();
         }
 
+        [RelayCommand]
+        private void NaivgateToRestaurantMenuItemView()
+        {
+            _navigationService.NavigateToRestaurantMenuItemView();
+        }
+
     }
 }

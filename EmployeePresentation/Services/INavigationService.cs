@@ -9,5 +9,6 @@ namespace EmployeePresentation.Services
         void NavigateToRestaurantManagerView();
         void NavigateToMenuItemView();
         void LogOut();
+        void NavigateToRestaurantMenuItemView();
     }
 }

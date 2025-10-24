@@ -118,6 +118,17 @@ namespace EmployeePresentation.Services
             // Visa nya vyn
             menuItemView.Show();
         }
+        public void NavigateToRestaurantMenuItemView()
+        {
+            // Hämta nuvarande aktivt fönster
+            var currentWindow = GetActiveWindow();
+
+            // Skapa ny vy om användaren är en servitör och inte null
+            var restaurantMenuItemView = new RestaurantMenuItemView();
+
+            // Visa nya vyn
+            restaurantMenuItemView.Show();
+        }
         public void NavigateToRestaurantManagerView()
         {
             var currentWindow = GetActiveWindow();

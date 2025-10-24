@@ -58,7 +58,8 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         private void LoadMenuItems()
         {
             MenuItems.Clear();
-            foreach (var item in _dataLoaderService.GetMenuItems())
+            foreach (var item in _dataLoaderService.GetMenuItems()
+            .Where(m => !m.IsRestaurantSpecific))
             {
                 MenuItems.Add(item);
             }

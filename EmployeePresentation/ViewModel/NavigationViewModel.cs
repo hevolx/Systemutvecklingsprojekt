@@ -34,6 +34,11 @@ namespace EmployeePresentation.ViewModel
             _navigationService.NavigateToRestaurantManagerView();
         }
 
+        [RelayCommand]
+        private void NavigateToRestaurantMenuItemView()         
+        {
+            _navigationService.NavigateToRestaurantMenuItemView();
+        }
         /// <summary>
         /// Log out the current user
         /// </summary>

@@ -135,9 +135,19 @@ namespace EmployeePresentation.Services
             return _restaurantMenuItemController.GetMenuForRestaurant(restaurantId);
         }
 
+        public IEnumerable<Restaurant> GetAllRestaurants()
+        {
+            return _restaurantMenuItemController.GetAllRestaurants();
+        }
+
         public void AddRestaurantMenuItem(RestaurantMenuItem item)
         {
             _restaurantMenuItemController.AddRestaurantMenuItem(item);
+        }
+
+        public void AddLocalMenuItem(MenuItem item)
+        {
+            _restaurantMenuItemController.AddLocalMenuItem(item);
         }
 
         public void UpdateRestaurantMenuItem(RestaurantMenuItem item)
@@ -148,6 +158,11 @@ namespace EmployeePresentation.Services
         public void DeleteRestaurantMenuItem(RestaurantMenuItem item)
         {
             _restaurantMenuItemController.DeleteRestaurantMenuItem(item);
+        }
+
+        public void DeleteLocalMenuItem(MenuItem item)
+        {
+            _restaurantMenuItemController.DeleteLocalMenuItem(item);
         }
 
         #endregion

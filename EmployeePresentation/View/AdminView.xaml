@@ -45,10 +45,12 @@
                 <Button Content="Hantera kunder"
                         Height="36" Margin="0,8,0,0"
                         Command="{Binding ShowCustomerMenuCommand}"/>
-                <Button Content="Hantera lokala menyer"
+                <Button Content="Hantera grundmeny"
                         Height="36" Margin="0,8,0,0"
                         Command="{Binding NavigateToMenuItemViewCommand}"/>
-
+                <Button Content="Hantera lokala menyer"
+                        Height="36" Margin="0,8,0,0"
+                        Command="{Binding NavigateToRestaurantMenuItemViewCommand}"/>
             </StackPanel>
         </Border>
 

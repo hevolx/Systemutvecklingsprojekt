@@ -38,7 +38,7 @@ namespace EmployeePresentation.Services
         }
 
         #region Waiter Management
-
+        /*
         /// <summary>
         /// Lägger till servitör med explicit employeeId
         /// </summary>
@@ -46,7 +46,8 @@ namespace EmployeePresentation.Services
         {
             _employeeController.AddWaiter(waiter, plainPassword, createdByEmployeeId);
         }
-
+        */
+        
         /// <summary>
         /// Lägger till servitör (använder inloggad användare automatiskt)
         /// </summary>
@@ -54,6 +55,10 @@ namespace EmployeePresentation.Services
         {
             _employeeController.AddWaiter(waiter, plainPassword, LoggingHelper.GetCurrentEmployeeId());
         }
+        
+
+        
+
 
         public IEnumerable<Waiter> GetAllWaiters()
         {

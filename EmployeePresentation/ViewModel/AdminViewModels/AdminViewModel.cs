@@ -247,7 +247,48 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         }
         #endregion
 
-        
+
+        /*[RelayCommand]
+        private void AddWaiter(PasswordBox? pwdBox)
+        {
+            try
+            {
+                var password = pwdBox?.Password ?? string.Empty;
+
+                // Validate required fields
+                if (string.IsNullOrWhiteSpace(NewWaiterFirstName) ||
+                    string.IsNullOrWhiteSpace(NewWaiterLastName) ||
+                    string.IsNullOrWhiteSpace(NewWaiterEmail) ||
+                    string.IsNullOrWhiteSpace(password))
+                {
+                    _messageService.ShowErrorMessage("Fyll i alla obligatoriska fält. (Validering)");
+                    return;
+                }
+
+                var waiter = new Waiter
+                {
+                    FirstName = NewWaiterFirstName!,
+                    LastName = NewWaiterLastName!,
+                    Email = NewWaiterEmail!,
+                    PhoneNumber = NewWaiterPhone ?? "",
+                    RestaurantId = NewWaiterRestaurantId
+                };
+
+                _dataLoaderService.AddWaiter(waiter, password); // Använder LoggingHelper automatiskt
+
+                _messageService.ShowSuccessMessage("Servitör skapades. Klart!");
+
+                // Clear fields and password box
+                NewWaiterFirstName = NewWaiterLastName = NewWaiterEmail = NewWaiterPhone = string.Empty;
+                NewWaiterRestaurantId = 0;
+                pwdBox?.Clear();
+            }
+            catch (Exception ex)
+            {
+                _messageService.ShowErrorMessage(ex.Message);
+            }
+        }*/
+
         [RelayCommand]
         private void AddWaiter(PasswordBox? pwdBox)
         {
@@ -288,6 +329,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
                 _messageService.ShowErrorMessage(ex.Message);
             }
         }
+
 
         [RelayCommand]
         private void LoadWaiters()

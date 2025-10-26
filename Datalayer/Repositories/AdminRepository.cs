@@ -1,4 +1,5 @@
 ﻿using Datalayer.Repositories.Interfaces;
+using Entities.Model;
 using Entities.Model.Employees;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -6,6 +7,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static Entities.Model.Booking;
+using static Entities.Model.Logging;
 
 namespace Datalayer.Repositories
 {
@@ -53,6 +56,50 @@ namespace Datalayer.Repositories
             Context.Attach(waiter);
             Context.Entry(waiter).State = EntityState.Modified;
         }
+
+        public void DeleteCustomer(int customerId, int deletedByEmployeeId)
+        {
+            var customer = Context.Customers
+                .Include(c => c.Bookings)
+                .FirstOrDefault(c => c.CustomerId == customerId);
+
+            if (customer == null)
+                return;
+
+            // Hämta alla bokningar kopplade till kunden
+            var bookings = customer.Bookings.ToList();
+
+            // Kolla om det finns aktiva bokningar (alla utom avbokade)
+            bool hasActiveBookings = bookings.Any(b => b.Status != BookingStatus.Avbokad);
+
+            if (hasActiveBookings)
+            {
+                throw new InvalidOperationException("Kunden kan inte tas bort eftersom den har bokningar kopplade till sig.");
+            }
+
+            // Ta bort alla avbokade bokningar
+            foreach (var booking in bookings.Where(b => b.Status == BookingStatus.Avbokad).ToList())
+            {
+                Context.Bookings.Remove(booking);
+            }
+
+            // Ta bort kunden
+            Context.Customers.Remove(customer);
+            Context.SaveChanges();
+
+            // Logga händelsen
+            var employee = Context.Employees.FirstOrDefault(e => e.EmployeeId == deletedByEmployeeId);
+            string logMessage = $"Kund '{customer.FirstName} {customer.LastName}' (ID: {customerId}) borttagen av {employee?.FirstName} {employee?.LastName}";
+            Context.Loggings.Add(new Logging
+            {
+                EmployeeId = deletedByEmployeeId,
+                Module = LoggingModule.Customer,
+                Event = logMessage, 
+                DateTime = DateTime.Now 
+            });
+            Context.SaveChanges();
+        }
+
     }
-   
+
 }

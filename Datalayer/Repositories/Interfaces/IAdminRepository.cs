@@ -6,5 +6,7 @@ namespace Datalayer.Repositories.Interfaces
     {
         //void UpdateWaiter(Admin entity);
         void UpdateWaiter(Waiter waiter);
+
+        void DeleteCustomer(int customerId, int deletedByEmployeeId);
     }
 }

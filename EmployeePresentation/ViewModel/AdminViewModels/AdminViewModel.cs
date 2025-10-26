@@ -5,6 +5,8 @@ using Entities.Model;
 using Entities.Model.Employees;
 using System.Collections.ObjectModel;
 using System.Windows.Controls;
+using EmployeePresentation.View;
+
 
 namespace EmployeePresentation.ViewModel.AdminViewModels
 {
@@ -19,7 +21,6 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
     {
         public ObservableCollection<Waiter> Waiters { get; } = new();
         
-
 
         #region "Controller"
         private readonly IMessageService _messageService;
@@ -48,6 +49,8 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 
         [ObservableProperty] private Waiter? selectedWaiter;
         [ObservableProperty] private Waiter? editableWaiter;
+
+        [ObservableProperty] private bool isMenuVisible;
 
 
         #region Booking Management
@@ -142,6 +145,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             IsAddVisible = false;
             IsListVisible = false;
             IsLoggingVisible = false;
+            IsMenuVisible = false;
         }
 
         // Update CanExecute when selection changes
@@ -159,6 +163,8 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             IsEditVisible = false;
             IsLoggingVisible = false;
             IsCompletedBookingsVisible = false;
+            
+
         }
 
         [RelayCommand]
@@ -247,47 +253,6 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         }
         #endregion
 
-
-        /*[RelayCommand]
-        private void AddWaiter(PasswordBox? pwdBox)
-        {
-            try
-            {
-                var password = pwdBox?.Password ?? string.Empty;
-
-                // Validate required fields
-                if (string.IsNullOrWhiteSpace(NewWaiterFirstName) ||
-                    string.IsNullOrWhiteSpace(NewWaiterLastName) ||
-                    string.IsNullOrWhiteSpace(NewWaiterEmail) ||
-                    string.IsNullOrWhiteSpace(password))
-                {
-                    _messageService.ShowErrorMessage("Fyll i alla obligatoriska fält. (Validering)");
-                    return;
-                }
-
-                var waiter = new Waiter
-                {
-                    FirstName = NewWaiterFirstName!,
-                    LastName = NewWaiterLastName!,
-                    Email = NewWaiterEmail!,
-                    PhoneNumber = NewWaiterPhone ?? "",
-                    RestaurantId = NewWaiterRestaurantId
-                };
-
-                _dataLoaderService.AddWaiter(waiter, password); // Använder LoggingHelper automatiskt
-
-                _messageService.ShowSuccessMessage("Servitör skapades. Klart!");
-
-                // Clear fields and password box
-                NewWaiterFirstName = NewWaiterLastName = NewWaiterEmail = NewWaiterPhone = string.Empty;
-                NewWaiterRestaurantId = 0;
-                pwdBox?.Clear();
-            }
-            catch (Exception ex)
-            {
-                _messageService.ShowErrorMessage(ex.Message);
-            }
-        }*/
 
         [RelayCommand]
         private void AddWaiter(PasswordBox? pwdBox)
@@ -427,15 +392,22 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             IsListVisible = true;
         }
 
-        [RelayCommand]
+        /*[RelayCommand]
         private void NavigateToMenuItemView()
         {
             _navigationService.NavigateToMenuItemView();
         }
+        */
+
+        [RelayCommand]
+        private void NavigateToMenuItemView()
+        {
+            var menuWindow = new MenuItemView();
+            menuWindow.Show();
+        }
 
 
 
-       
 
         [RelayCommand]
         private void ShowCompletedBookings()

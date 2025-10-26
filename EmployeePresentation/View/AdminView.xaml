@@ -99,6 +99,13 @@
                     <Button Content="Hantera kunder" Height="36" Command="{Binding ShowCustomerMenuCommand}" Margin="0,8,0,0"/>
                     <Button Content="Visa bokningar" Height="36" Command="{Binding ShowCompletedBookingsCommand}" Margin="0,8,0,0"/>
                     <Button Content="Visa systemloggar" Height="36" Command="{Binding ShowLoggingCommand}" Margin="0,8,0,0" Background="#102c48" Foreground="White"/>
+                    <Button Content="Hantera lokala menyer" Height="36" Margin="0,8,0,0" Command="{Binding NavigateToMenuItemViewCommand}"/>
+                                                           
+                                                                                            
+
+
+
+
                 </StackPanel>
             </Border>
 
@@ -397,6 +404,10 @@
                         </DataGrid>
                     </StackPanel>
                 </Border>
+
+                
+
+
 
             </Grid>
         </Grid>

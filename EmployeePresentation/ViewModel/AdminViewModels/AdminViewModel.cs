@@ -163,8 +163,9 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             IsEditVisible = false;
             IsLoggingVisible = false;
             IsCompletedBookingsVisible = false;
-            
 
+            // Ladda kunder automatiskt när man öppnar menyn
+            LoadCustomers();
         }
 
         [RelayCommand]
@@ -284,9 +285,13 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 
                 _dataLoaderService.AddWaiter(waiter, password); // Använder LoggingHelper automatiskt
                                                                 
-                Waiters.Add(waiter); // 🟢 Lägg till i listan direkt så att UI uppdateras
+                Waiters.Add(waiter); //  Lägg till i listan direkt så att UI uppdateras
 
                 _messageService.ShowSuccessMessage("Servitör skapades. Klart!");
+
+                
+                IsAddVisible = false;
+                IsListVisible = true;   //  Växla tillbaka till listvyn
 
                 // Clear fields and password box
                 NewWaiterFirstName = NewWaiterLastName = NewWaiterEmail = NewWaiterPhone = string.Empty;

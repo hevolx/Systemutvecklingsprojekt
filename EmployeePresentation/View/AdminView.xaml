@@ -312,7 +312,7 @@
 
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                            <Button Content="Visa alla kunder" Width="160" Height="34" Command="{Binding LoadCustomersCommand}"/>
+                           <!-- <Button Content="Visa alla kunder" Width="160" Height="34" Command="{Binding LoadCustomersCommand}"/> Tillfällig bortkommenterad, kundmenyn är mer användarvänlig  -->
                             <Button Content="Ta bort markerad" Width="160" Height="34" Margin="10,0,0,0"
                                     Command="{Binding DeleteCustomerCommand}"
                                     CommandParameter="{Binding SelectedCustomer}"/>

@@ -3,6 +3,7 @@ using Entities.Model;
 using Entities.Model.Employees;
 using System.Runtime.InteropServices;
 using System.Security;
+using static Entities.Model.Booking;
 
 namespace Businesslayer.Controller
 {
@@ -87,7 +88,7 @@ namespace Businesslayer.Controller
             return _unitOfWork.Customers.GetAll().ToList();
         }
     
-        public void DeleteCustomer(int customerId, int deletedByEmployeeId)
+        /*public void DeleteCustomer(int customerId, int deletedByEmployeeId)
         {
             var customer = _unitOfWork.Customers.Get(customerId);
             if (customer == null) return;
@@ -96,6 +97,33 @@ namespace Businesslayer.Controller
             if (hasBookings)
             {
                 throw new InvalidOperationException("Kunden kan inte tas bort eftersom den har bokningar kopplade till sig.");
+            }
+
+            string customerName = $"{customer.FirstName} {customer.LastName}";
+
+            _unitOfWork.Customers.Remove(customer);
+            _unitOfWork.Save();
+
+            // Logga händelsen
+            var employee = _unitOfWork.Employees.Get(deletedByEmployeeId);
+            string logMessage = $"Kund '{customerName}' (ID: {customerId}) borttagen av {employee?.FirstName} {employee?.LastName}";
+            _unitOfWork.Loggings.SaveLog(deletedByEmployeeId, Logging.LoggingModule.Customer, logMessage);
+        }*/
+
+        public void DeleteCustomer(int customerId, int deletedByEmployeeId)
+        {
+            var customer = _unitOfWork.Customers.Get(customerId);
+            if (customer == null) return;
+
+            // Ta bort alla avbokade bokningar som hör till kunden
+            var cancelledBookings = _unitOfWork.Bookings
+                .GetAll()
+                .Where(b => b.Customer != null && b.Customer.CustomerId == customerId && b.Status == BookingStatus.Avbokad)
+                .ToList();
+
+            foreach (var booking in cancelledBookings)
+            {
+                _unitOfWork.Bookings.Remove(booking);
             }
 
             string customerName = $"{customer.FirstName} {customer.LastName}";

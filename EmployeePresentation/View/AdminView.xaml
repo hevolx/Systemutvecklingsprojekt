@@ -145,7 +145,13 @@
             <!-- SIDEMENU -->
             <Border Grid.Column="0" Margin="0" Padding="20" CornerRadius="0" Background="#F4EBD0">
                 <StackPanel>
-                    <TextBlock Text="Åtgärder" Style="{StaticResource SectionHeader}" Margin="0,0,0,8"/>
+
+                    
+
+
+
+
+                    <TextBlock Text="Åtgärder" Style="{StaticResource SectionHeader}" Margin="0,0,0,8"/> 
 
                     <Button Content="Hantera servitörer" Height="36" Command="{Binding ShowListCommand}" Margin="0,0,0,8"/>
                     <Button Content="Hantera kunder" Height="36" Command="{Binding ShowCustomerMenuCommand}" Margin="0,8,0,0"/>
@@ -164,8 +170,7 @@
                         Style="{StaticResource FadeInOutGrid}" 
                         Background="#f7f7f7" CornerRadius="10" Padding="20" BorderBrush="#DADADA" BorderThickness="1">
                     <StackPanel VerticalAlignment="Top">
-                        <Button Content="← Tillbaka" Width="120" Height="32" Background="#b0b0b0" Foreground="White"
-                                Command="{Binding ShowMenuCommand}" Margin="0,0,0,15"/>
+                        
 
                         <TextBlock Text="Servitörer" Style="{StaticResource SectionHeader}"/>
 
@@ -306,8 +311,7 @@
                         Style="{StaticResource FadeInOutGrid}"
                         Background="#f7f7f7" CornerRadius="10" Padding="20" BorderBrush="#DADADA" BorderThickness="1">
                     <StackPanel VerticalAlignment="Top">
-                        <Button Content="← Tillbaka" Width="120" Height="32" Background="#b0b0b0" Foreground="White"
-                                Command="{Binding ShowMenuCommand}" Margin="0,0,0,15"/>
+                       
                         <TextBlock Text="Kunder" Style="{StaticResource SectionHeader}"/>
 
 
@@ -346,8 +350,7 @@
                         Style="{StaticResource FadeInOutGrid}"
                         Background="#f7f7f7" CornerRadius="10" Padding="20" BorderBrush="#DADADA" BorderThickness="1">
                     <StackPanel VerticalAlignment="Top">
-                        <Button Content="← Tillbaka" Width="120" Height="32" Background="#b0b0b0" Foreground="White"
-                                Command="{Binding ShowMenuCommand}" Margin="0,0,0,15"/>
+                        
                         <TextBlock Text="Genomförda bokningar" Style="{StaticResource SectionHeader}"/>
 
 
@@ -378,8 +381,7 @@
                         Style="{StaticResource FadeInOutGrid}"
                         Background="#f7f7f7" CornerRadius="10" Padding="20" BorderBrush="#DADADA" BorderThickness="1">
                     <StackPanel VerticalAlignment="Top">
-                        <Button Content="← Tillbaka" Width="120" Height="32" Background="#b0b0b0" Foreground="White"
-                                Command="{Binding ShowMenuCommand}" Margin="0,0,0,15"/>
+                        
                         <TextBlock Text="Systemloggar" Style="{StaticResource SectionHeader}"/>
 
 

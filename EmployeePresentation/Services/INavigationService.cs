@@ -14,5 +14,8 @@ namespace EmployeePresentation.Services
         void CloseCurrentWindow(Window currentWindow);
         void LogOut();
         void CustomerManagementView();
+
+        
+
     }
 }

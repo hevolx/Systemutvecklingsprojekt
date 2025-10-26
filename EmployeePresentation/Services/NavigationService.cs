@@ -14,6 +14,8 @@ namespace EmployeePresentation.Services
 {
     public class NavigationService : INavigationService
     {
+        
+
         private static Window? GetActiveWindow()
         {
             return Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
@@ -206,5 +208,7 @@ namespace EmployeePresentation.Services
                 }
             }
         }
+
+        
     }
 }

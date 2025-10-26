@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <Window x:Class="EmployeePresentation.View.OrderDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -6,7 +7,7 @@
         xmlns:adminViewModel="clr-namespace:EmployeePresentation.ViewModel.AdminViewModels"
         xmlns:local="clr-namespace:EmployeePresentation.ViewModel"
         mc:Ignorable="d"
-        Title="Lägg till på nota" 
+        Title="Lagg till pa nota" 
         Height="700" 
         Width="900"
         WindowStartupLocation="CenterScreen"
@@ -46,12 +47,12 @@
                     Style="{StaticResource ActionButton}"/>
         </StackPanel>
 
-        <!-- SÖKRUTA -->
+        <!-- SOKRUTA -->
         <TextBox Grid.Row="2"
                  Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                  Style="{StaticResource RoundedTextBox}"
                  FontSize="14"
-                 Tag="Sök maträtter..."
+                 Tag="Sok matratter..."
                  Height="38"
                  Margin="0,0,0,15">
             <TextBox.Template>
@@ -91,7 +92,7 @@
             </TextBox.Template>
         </TextBox>
 
-        <!-- LISTA MED RÄTTER -->
+        <!-- LISTA MED RATTER -->
         <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
             <ItemsControl ItemsSource="{Binding FilteredMenuItems}">
                 <ItemsControl.ItemTemplate>

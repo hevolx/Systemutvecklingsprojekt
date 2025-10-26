@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <Window x:Class="EmployeePresentation.View.ReceiptDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -15,7 +16,7 @@
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
 
-        <!-- Dölj element när LoyaltyPointsEarnedText är tom -->
+        <!-- Dolj element nar LoyaltyPointsEarnedText ar tom -->
         <Style x:Key="VisibleWhenNotEmpty" TargetType="FrameworkElement">
             <Style.Triggers>
                 <DataTrigger Binding="{Binding LoyaltyPointsEarnedText}" Value="">
@@ -32,7 +33,7 @@
                     HorizontalAlignment="Center"
                     Margin="0,10,0,0">
 
-            <!-- Avbryt = grå knapp -->
+            <!-- Avbryt = gra knapp -->
             <Button Content="Avbryt" 
                     Command="{Binding CancelCommand}"
                     Style="{StaticResource DialogButtonGray}"
@@ -42,8 +43,8 @@
                     FontWeight="SemiBold"
                     Margin="0,0,15,0"/>
 
-            <!-- Bekräfta betalning = grön knapp -->
-            <Button Content="Bekräfta betalning" 
+            <!-- Bekrafta betalning = gron knapp -->
+            <Button Content="Bekrafta betalning" 
                     Command="{Binding ConfirmCommand}"
                     Style="{StaticResource GreenButton}"
                     Width="170"
@@ -52,7 +53,7 @@
                     FontWeight="SemiBold"/>
         </StackPanel>
 
-        <!-- INNEHÅLL -->
+        <!-- INNEHALL -->
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel>
 
@@ -101,7 +102,7 @@
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,5"
                                     Visibility="{Binding ShowGuestCount, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <TextBlock Text="Antal gäster: " 
+                            <TextBlock Text="Antal gaster: " 
                                        FontSize="14" 
                                        FontWeight="SemiBold"
                                        Foreground="{StaticResource TextMain}"/>
@@ -112,7 +113,7 @@
 
                         <StackPanel Orientation="Horizontal"
                                     Visibility="{Binding IsTakeawayBooking, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <TextBlock Text="Leveranssätt: " 
+                            <TextBlock Text="Leveranssatt: " 
                                        FontSize="14" 
                                        FontWeight="SemiBold"
                                        Foreground="{StaticResource TextMain}"/>
@@ -124,7 +125,7 @@
                     </StackPanel>
                 </Border>
 
-                <!-- RUBRIK FÖR PRODUKTLISTA -->
+                <!-- RUBRIK FOR PRODUKTLISTA -->
                 <Border Background="{StaticResource BeigeHeader}" 
                         Padding="10"
                         CornerRadius="4"
@@ -242,7 +243,7 @@
                         BorderThickness="1"
                         Margin="0,0,0,15">
                     <StackPanel>
-                        <TextBlock Text="Välj dricks:" 
+                        <TextBlock Text="Valj dricks:" 
                                    FontSize="14" 
                                    FontWeight="Bold"
                                    Foreground="{StaticResource TextMain}"
@@ -420,7 +421,7 @@
                         BorderThickness="1"
                         Margin="0,0,0,15">
                     <StackPanel>
-                        <TextBlock Text="Välj betalningsmetod:" 
+                        <TextBlock Text="Valj betalningsmetod:" 
                                    FontSize="14" 
                                    FontWeight="Bold"
                                    Foreground="{StaticResource TextMain}"
@@ -432,9 +433,9 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
-                            <!-- Betala med poäng -->
+                            <!-- Betala med poang -->
                             <Button Grid.Column="0" 
-                                    Content="Betala med poäng" 
+                                    Content="Betala med poang" 
                                     Command="{Binding SelectPaymentPointsCommand}"
                                     Height="50"
                                     Margin="0,0,5,0"
@@ -505,9 +506,9 @@
                         Margin="0,0,0,15">
                     <StackPanel>
 
-                        <!-- Betala med poäng -->
+                        <!-- Betala med poang -->
                         <StackPanel Visibility="{Binding ShowEmailFieldForPoints, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <TextBlock Text="Betala med poäng" 
+                            <TextBlock Text="Betala med poang" 
                                        FontSize="14" 
                                        FontWeight="Bold"
                                        Foreground="{StaticResource Navy}"
@@ -542,7 +543,7 @@
                                      Background="White"
                                      BorderBrush="{StaticResource Sage}"
                                      BorderThickness="1"/>
-                            <TextBlock Text="* Obligatoriskt för att betala med poäng" 
+                            <TextBlock Text="* Obligatoriskt for att betala med poang" 
                                        FontSize="10" 
                                        Foreground="#666"
                                        FontStyle="Italic"
@@ -557,7 +558,7 @@
                                        Foreground="{StaticResource Navy}"
                                        Margin="20,0,0,10"/>
 
-                            <!-- Intjänade poäng -->
+                            <!-- Intjanade poang -->
                             <Border Background="{StaticResource BeigeHeader}" 
                                     Padding="10"
                                     CornerRadius="4"
@@ -603,14 +604,14 @@
                                     FontWeight="SemiBold"
                                     Visibility="{Binding ShowRegisterButton, Converter={StaticResource BoolToVisibilityConverter}}"/>
 
-                            <TextBlock Text="Endast registrerade kunder kan samla poäng" 
+                            <TextBlock Text="Endast registrerade kunder kan samla poang" 
                                        FontSize="10" 
                                        Foreground="#666"
                                        FontStyle="Italic"
                                        Margin="0,5,0,0"/>
                         </StackPanel>
 
-                        <!-- Registreringsformulär -->
+                        <!-- Registreringsformular -->
                         <StackPanel Visibility="{Binding ShowRegistrationForm, Converter={StaticResource BoolToVisibilityConverter}}">
                             <TextBlock Text="Registrera ny kund" 
                                        FontSize="14" 
@@ -624,14 +625,14 @@
                                     BorderBrush="{StaticResource Sage}"
                                     BorderThickness="1"
                                     Margin="0,0,0,15">
-                                <TextBlock Text="Fyll i kundens information för att registrera dem i lojalitetsprogrammet" 
+                                <TextBlock Text="Fyll i kundens information for att registrera dem i lojalitetsprogrammet" 
                                            FontSize="12" 
                                            Foreground="{StaticResource Navy}"
                                            TextWrapping="Wrap"/>
                             </Border>
 
-                            <!-- Förnamn -->
-                            <TextBlock Text="Förnamn *" 
+                            <!-- Fornamn -->
+                            <TextBlock Text="Fornamn *" 
                                        FontSize="12" 
                                        FontWeight="SemiBold"
                                        Foreground="{StaticResource TextMain}"

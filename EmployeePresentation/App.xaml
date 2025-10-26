@@ -5,12 +5,12 @@
          xmlns:converters="clr-namespace:EmployeePresentation.Converter"
          StartupUri="View/LoginView.xaml"
          ShutdownMode="OnLastWindowClose">
-<Application.Resources>
+    <Application.Resources>
         <!-- Converters -->
         <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
 
         <!-- ===================== -->
-        <!--   FÄRGER / PENS       -->
+        <!--   FARGER / PENS       -->
         <!-- ===================== -->
         <SolidColorBrush x:Key="BeigeBg" Color="#F7F4EF"/>
         <SolidColorBrush x:Key="BeigeHeader" Color="#F5EBD9"/>
@@ -18,7 +18,7 @@
         <SolidColorBrush x:Key="Navy" Color="#102C48"/>
         <SolidColorBrush x:Key="TextMain" Color="#2E2E2E"/>
         <SolidColorBrush x:Key="Sage" Color="#A3B18A"/>
-        <!-- grön -->
+        <!-- gron -->
         <SolidColorBrush x:Key="AccentYellow" Color="#F4B942"/>
         <!-- gul CTA -->
         <SolidColorBrush x:Key="BorderNeutral" Color="#BDC3C7"/>
@@ -36,14 +36,14 @@
             <Setter Property="FontWeight" Value="Bold"/>
         </Style>
 
-        <!-- Brödtext / etiketter -->
+        <!-- Brodtext / etiketter -->
         <Style x:Key="BodyText" TargetType="TextBlock">
             <Setter Property="FontFamily"
                     Value="pack://application:,,,/EmployeePresentation;component/Fonts/#Open Sans"/>
             <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
         </Style>
 
-        <!-- Bas för kontroller (TextBox, ComboBox, Button etc) -->
+        <!-- Bas for kontroller (TextBox, ComboBox, Button etc) -->
         <Style x:Key="AppControlFont" TargetType="Control">
             <Setter Property="FontFamily"
                     Value="pack://application:,,,/EmployeePresentation;component/Fonts/#Inter"/>
@@ -62,10 +62,10 @@
         </Style>
 
         <!-- ===================== -->
-        <!--   FORM / TEXTFÄLT     -->
+        <!--   FORM / TEXTFALT     -->
         <!-- ===================== -->
 
-        <!-- Etiketter i formulär: "Förnamn", "Telefon", etc -->
+        <!-- Etiketter i formular: "Fornamn", "Telefon", etc -->
         <Style x:Key="FormLabel" TargetType="TextBlock" BasedOn="{StaticResource BodyText}">
             <Setter Property="Foreground" Value="{StaticResource Navy}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
@@ -74,7 +74,7 @@
             <Setter Property="TextAlignment" Value="Left"/>
         </Style>
 
-        <!-- Rundad textbox (används i CustomerManagementView etc) -->
+        <!-- Rundad textbox (anvands i CustomerManagementView etc) -->
         <Style x:Key="RoundedTextBox" TargetType="TextBox" BasedOn="{StaticResource AppControlFont}">
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
@@ -103,7 +103,7 @@
             </Setter>
         </Style>
 
-        <!-- Rak textbox (standardfält, sökfält m.m.) -->
+        <!-- Rak textbox (standardfalt, sokfalt m.m.) -->
         <Style x:Key="TextBoxDefault" TargetType="TextBox" BasedOn="{StaticResource AppControlFont}">
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Padding" Value="10"/>
@@ -126,25 +126,7 @@
         <!--   KNAPP-STILAR        -->
         <!-- ===================== -->
 
-        <!-- Din nuvarande default-knappstil i appen (oförändrad!) -->
-        <Style TargetType="Button">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}">
-                            <ContentPresenter HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Gul primär CTA (t.ex. "Lägg till", "Sök", valda filterknappar) -->
+        <!-- Yellow primary CTA (t.ex. "Lagg till", "Sok", valda filterknappar) -->
         <Style x:Key="ActionButton" TargetType="Button" BasedOn="{StaticResource AppControlFont}">
             <Setter Property="Background" Value="{StaticResource AccentYellow}"/>
             <Setter Property="Foreground" Value="White"/>
@@ -166,7 +148,7 @@
             </Setter>
         </Style>
 
-        <!-- Grön knapp (spara, bekräfta, osv.) -->
+        <!-- Gron knapp (save, confirm, etc.) -->
         <Style x:Key="GreenButton" TargetType="Button" BasedOn="{StaticResource AppControlFont}">
             <Setter Property="Background" Value="{StaticResource Sage}"/>
             <Setter Property="Foreground" Value="White"/>
@@ -188,7 +170,7 @@
             </Setter>
         </Style>
 
-        <!-- Dialogknapp grå (Avbryt etc) -->
+        <!-- Dialogknapp gra (Avbryt etc) -->
         <Style x:Key="DialogButtonGray" TargetType="Button" BasedOn="{StaticResource AppControlFont}">
             <Setter Property="Width" Value="120"/>
             <Setter Property="Height" Value="40"/>
@@ -212,7 +194,7 @@
             </Setter>
         </Style>
 
-        <!-- Dialogknapp spara/grön -->
+        <!-- Dialogknapp spara/gron -->
         <Style x:Key="DialogButtonSave" TargetType="Button" BasedOn="{StaticResource AppControlFont}">
             <Setter Property="Width" Value="120"/>
             <Setter Property="Height" Value="40"/>
@@ -257,7 +239,7 @@
             </Setter>
         </Style>
 
-        <!-- Ljus ruta för totalsumma etc -->
+        <!-- Ljus ruta for totalsumma etc -->
         <Style x:Key="TotalPanel" TargetType="Border">
             <Setter Property="Background" Value="{StaticResource LightPanel}"/>
             <Setter Property="CornerRadius" Value="8"/>

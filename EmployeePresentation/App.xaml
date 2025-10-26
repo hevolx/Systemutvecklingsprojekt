@@ -8,7 +8,125 @@
 <Application.Resources>
         <!-- Converters -->
         <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
-        
+
+        <!-- ===================== -->
+        <!--   FÄRGER / PENS       -->
+        <!-- ===================== -->
+        <SolidColorBrush x:Key="BeigeBg" Color="#F7F4EF"/>
+        <SolidColorBrush x:Key="BeigeHeader" Color="#F5EBD9"/>
+        <SolidColorBrush x:Key="CardBg" Color="White"/>
+        <SolidColorBrush x:Key="Navy" Color="#102C48"/>
+        <SolidColorBrush x:Key="TextMain" Color="#2E2E2E"/>
+        <SolidColorBrush x:Key="Sage" Color="#A3B18A"/>
+        <!-- grön -->
+        <SolidColorBrush x:Key="AccentYellow" Color="#F4B942"/>
+        <!-- gul CTA -->
+        <SolidColorBrush x:Key="BorderNeutral" Color="#BDC3C7"/>
+        <SolidColorBrush x:Key="LightPanel" Color="#ECF0F1"/>
+
+        <!-- ===================== -->
+        <!--   FONT-BASER          -->
+        <!-- ===================== -->
+
+        <!-- Rubriker -->
+        <Style x:Key="HeadingText" TargetType="TextBlock">
+            <Setter Property="FontFamily"
+                    Value="pack://application:,,,/EmployeePresentation;component/Fonts/#Montserrat Bold"/>
+            <Setter Property="Foreground" Value="{StaticResource Navy}"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+
+        <!-- Brödtext / etiketter -->
+        <Style x:Key="BodyText" TargetType="TextBlock">
+            <Setter Property="FontFamily"
+                    Value="pack://application:,,,/EmployeePresentation;component/Fonts/#Open Sans"/>
+            <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+        </Style>
+
+        <!-- Bas för kontroller (TextBox, ComboBox, Button etc) -->
+        <Style x:Key="AppControlFont" TargetType="Control">
+            <Setter Property="FontFamily"
+                    Value="pack://application:,,,/EmployeePresentation;component/Fonts/#Inter"/>
+            <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+        </Style>
+
+        <!-- ===================== -->
+        <!--   RUBRIKTEXT / HEADER -->
+        <!-- ===================== -->
+
+        <!-- Stora rubriker som "KUNDHANTERING" i headern -->
+        <Style x:Key="HeaderTitle" TargetType="TextBlock" BasedOn="{StaticResource HeadingText}">
+            <Setter Property="FontSize" Value="26"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- ===================== -->
+        <!--   FORM / TEXTFÄLT     -->
+        <!-- ===================== -->
+
+        <!-- Etiketter i formulär: "Förnamn", "Telefon", etc -->
+        <Style x:Key="FormLabel" TargetType="TextBlock" BasedOn="{StaticResource BodyText}">
+            <Setter Property="Foreground" Value="{StaticResource Navy}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,8,0,4"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="TextAlignment" Value="Left"/>
+        </Style>
+
+        <!-- Rundad textbox (används i CustomerManagementView etc) -->
+        <Style x:Key="RoundedTextBox" TargetType="TextBox" BasedOn="{StaticResource AppControlFont}">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Sage}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="{StaticResource CardBg}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Bd"
+                                CornerRadius="10"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ScrollViewer x:Name="PART_ContentHost"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Navy}"/>
+                                <Setter TargetName="Bd" Property="BorderThickness" Value="2"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Rak textbox (standardfält, sökfält m.m.) -->
+        <Style x:Key="TextBoxDefault" TargetType="TextBox" BasedOn="{StaticResource AppControlFont}">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="10"/>
+            <Setter Property="Background" Value="{StaticResource CardBg}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderNeutral}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <!-- ComboBox standard -->
+        <Style x:Key="ComboBoxDefault" TargetType="ComboBox" BasedOn="{StaticResource AppControlFont}">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="6"/>
+            <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+            <Setter Property="Background" Value="{StaticResource CardBg}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Sage}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+
+        <!-- ===================== -->
+        <!--   KNAPP-STILAR        -->
+        <!-- ===================== -->
+
+        <!-- Din nuvarande default-knappstil i appen (oförändrad!) -->
         <Style TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -16,14 +134,135 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border Background="{TemplateBinding Background}"
-                        BorderBrush="{TemplateBinding BorderBrush}"
-                        BorderThickness="{TemplateBinding BorderThickness}">
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
                             <ContentPresenter HorizontalAlignment="Center"
-                                     VerticalAlignment="Center"/>
+                                              VerticalAlignment="Center"/>
                         </Border>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- Gul primär CTA (t.ex. "Lägg till", "Sök", valda filterknappar) -->
+        <Style x:Key="ActionButton" TargetType="Button" BasedOn="{StaticResource AppControlFont}">
+            <Setter Property="Background" Value="{StaticResource AccentYellow}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Grön knapp (spara, bekräfta, osv.) -->
+        <Style x:Key="GreenButton" TargetType="Button" BasedOn="{StaticResource AppControlFont}">
+            <Setter Property="Background" Value="{StaticResource Sage}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Dialogknapp grå (Avbryt etc) -->
+        <Style x:Key="DialogButtonGray" TargetType="Button" BasedOn="{StaticResource AppControlFont}">
+            <Setter Property="Width" Value="120"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#95A5A6"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="0">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Dialogknapp spara/grön -->
+        <Style x:Key="DialogButtonSave" TargetType="Button" BasedOn="{StaticResource AppControlFont}">
+            <Setter Property="Width" Value="120"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="{StaticResource Sage}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="0">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ===================== -->
+        <!--   CARDS / PANELS      -->
+        <!-- ===================== -->
+
+        <!-- Kort/card-container -->
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource CardBg}"/>
+            <Setter Property="CornerRadius" Value="16"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Sage}"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="Padding" Value="16"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Opacity="0.15"
+                                      BlurRadius="12"
+                                      ShadowDepth="3"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Ljus ruta för totalsumma etc -->
+        <Style x:Key="TotalPanel" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource LightPanel}"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="15"/>
+        </Style>
+
     </Application.Resources>
 </Application>

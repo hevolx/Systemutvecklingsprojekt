@@ -227,6 +227,8 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             // Services
             _messageService = new MessageService();
             _dataLoaderService = new DataLoaderService();
+
+            LoadWaiters();
         }
 
         public AdminViewModel(Admin? admin) 
@@ -281,6 +283,8 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
                 };
 
                 _dataLoaderService.AddWaiter(waiter, password); // Använder LoggingHelper automatiskt
+                                                                
+                Waiters.Add(waiter); // 🟢 Lägg till i listan direkt så att UI uppdateras
 
                 _messageService.ShowSuccessMessage("Servitör skapades. Klart!");
 

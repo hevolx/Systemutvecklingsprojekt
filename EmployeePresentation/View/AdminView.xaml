@@ -159,7 +159,7 @@
             <!-- MAIN CONTENT -->
             <Grid Grid.Column="1" Margin="30,20,30,0">
 
-                <!-- ========== VISA SERVITÖRER ========== -->
+                <!-- ========== HANTERA SERVITÖRER ========== -->
                 <Border Visibility="{Binding IsListVisible, Converter={StaticResource BoolToVis}}" 
                         Style="{StaticResource FadeInOutGrid}" 
                         Background="#f7f7f7" CornerRadius="10" Padding="20" BorderBrush="#DADADA" BorderThickness="1">
@@ -171,8 +171,8 @@
 
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                            <Button Content="Ladda alla" Width="160" Height="34"
-                              Command="{Binding LoadWaitersCommand}"/>
+                           <!-- <Button Content="Ladda alla" Width="160" Height="34" Command="{Binding LoadWaitersCommand}"/> // Tillfälligt kommenterat bort för att göra menyn mer användarvänlig -->  
+                                                                                  
                             <Button Content="Lägg till servitör" Width="160" Height="34" Margin="10,0,0,0"
                               Command="{Binding ShowAddCommand}" />
                             <Button Content="Ta bort markerad" Width="160" Height="34" Margin="10,0,0,0"

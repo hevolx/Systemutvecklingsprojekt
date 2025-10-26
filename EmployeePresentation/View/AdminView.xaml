@@ -72,13 +72,17 @@
             </Style.Triggers>
         </Style>
         
-        <!-- 🟦 SECTION HEADER STYLE (Navy Blue) -->
-      <Style x:Key="SectionHeader" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="20"/>
-        <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="#102C48"/>
-        <Setter Property="Margin" Value="0,0,0,15"/>
-      </Style>
+       
+
+        <Style x:Key="SectionHeader" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontFamily" 
+            Value="pack://application:,,,/EmployeePresentation;component/Fonts/#Montserrat Bold"/>
+            <Setter Property="Foreground" Value="#102C48"/>
+            <Setter Property="Margin" Value="0,0,0,15"/>
+        </Style>
+
 
     </Window.Resources>
     
@@ -323,7 +327,7 @@
                     <StackPanel VerticalAlignment="Top">
                         <Button Content="← Tillbaka" Width="120" Height="32" Background="#b0b0b0" Foreground="White"
                                 Command="{Binding ShowMenuCommand}" Margin="0,0,0,15"/>
-                        <TextBlock Text="Servitörer" Style="{StaticResource SectionHeader}"/>
+                        <TextBlock Text="Kunder" Style="{StaticResource SectionHeader}"/>
 
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10">

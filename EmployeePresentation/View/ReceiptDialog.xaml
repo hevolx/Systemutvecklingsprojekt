@@ -8,13 +8,14 @@
         Height="600" 
         Width="500"
         WindowStartupLocation="CenterScreen"
-        Background="#F5F5F5"
-        ResizeMode="NoResize">
-    
+        ResizeMode="NoResize"
+        Background="{StaticResource BeigeBg}"
+        FontFamily="pack://application:,,,/EmployeePresentation;component/Fonts/#Open Sans">
+
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
-        
-        <!-- Style for showing element when text is not empty -->
+
+        <!-- Dölj element när LoyaltyPointsEarnedText är tom -->
         <Style x:Key="VisibleWhenNotEmpty" TargetType="FrameworkElement">
             <Style.Triggers>
                 <DataTrigger Binding="{Binding LoyaltyPointsEarnedText}" Value="">
@@ -23,122 +24,112 @@
             </Style.Triggers>
         </Style>
     </Window.Resources>
-    
-    <DockPanel Margin="20">
-        <!-- Knappar - DockPanel.Dock="Bottom" gor att de alltid ar synliga langs ner -->
+
+    <DockPanel Margin="20" Background="{StaticResource BeigeBg}">
+        <!-- KNAPPAR NEDTILL -->
         <StackPanel DockPanel.Dock="Bottom" 
                     Orientation="Horizontal" 
                     HorizontalAlignment="Center"
                     Margin="0,10,0,0">
+
+            <!-- Avbryt = grå knapp -->
             <Button Content="Avbryt" 
                     Command="{Binding CancelCommand}"
+                    Style="{StaticResource DialogButtonGray}"
                     Width="150"
                     Height="45"
-                    Background="#95A5A6"
-                    Foreground="White"
                     FontSize="16"
                     FontWeight="SemiBold"
-                    BorderThickness="0"
-                    Cursor="Hand"
-                    Margin="0,0,15,0">
-                <Button.Style>
-                    <Style TargetType="Button">
-                        <Style.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#7F8C8D"/>
-                            </Trigger>
-                        </Style.Triggers>
-                    </Style>
-                </Button.Style>
-            </Button>
-            
-            <Button Content="Bekrafta betalning" 
+                    Margin="0,0,15,0"/>
+
+            <!-- Bekräfta betalning = grön knapp -->
+            <Button Content="Bekräfta betalning" 
                     Command="{Binding ConfirmCommand}"
-                    Width="150"
+                    Style="{StaticResource GreenButton}"
+                    Width="170"
                     Height="45"
-                    Background="#27AE60"
-                    Foreground="White"
                     FontSize="16"
-                    FontWeight="SemiBold"
-                    BorderThickness="0"
-                    Cursor="Hand">
-                <Button.Style>
-                    <Style TargetType="Button">
-                        <Style.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#229954"/>
-                            </Trigger>
-                        </Style.Triggers>
-                    </Style>
-                </Button.Style>
-            </Button>
+                    FontWeight="SemiBold"/>
         </StackPanel>
 
-        <!-- ScrollViewer tar resterande plats -->
+        <!-- INNEHÅLL -->
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel>
-                <!-- Rubrik -->
-                <Border Background="#2C3E50" 
-                        Padding="20"
+
+                <!-- RUBRIK / BORDET -->
+                <Border Background="{StaticResource BeigeHeader}" 
                         CornerRadius="8"
+                        BorderBrush="{StaticResource Sage}"
+                        BorderThickness="1"
+                        Padding="16"
                         Margin="0,0,0,15">
                     <StackPanel>
-                        <TextBlock Text="NOTA" 
-                                   FontSize="28" 
-                                   FontWeight="Bold" 
-                                   Foreground="White"
+                        <TextBlock Text="NOTA"
+                                   Style="{StaticResource HeadingText}"
+                                   Foreground="{StaticResource Navy}"
+                                   FontSize="24"
+                                   FontWeight="Bold"
                                    HorizontalAlignment="Center"/>
+
                         <TextBlock Text="{Binding TableInfo}" 
-                                   FontSize="20" 
-                                   FontWeight="SemiBold" 
-                                   Foreground="White"
+                                   Foreground="{StaticResource Navy}"
+                                   FontSize="16"
+                                   FontWeight="SemiBold"
                                    HorizontalAlignment="Center"
-                                   Margin="0,5,0,0"/>
+                                   Margin="0,6,0,0"/>
                     </StackPanel>
                 </Border>
 
-                <!-- Kundinformation -->
+                <!-- KUNDINFO -->
                 <Border Background="White" 
                         Padding="15"
                         CornerRadius="8"
-                        BorderBrush="#E0E0E0"
+                        BorderBrush="{StaticResource Sage}"
                         BorderThickness="1"
                         Margin="0,0,0,15">
                     <StackPanel>
+
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
                             <TextBlock Text="Kund: " 
                                        FontSize="14" 
                                        FontWeight="SemiBold"
-                                       Foreground="#2C3E50"/>
+                                       Foreground="{StaticResource TextMain}"/>
                             <TextBlock Text="{Binding CustomerName}" 
                                        FontSize="14" 
-                                       Foreground="#2C3E50"/>
+                                       Foreground="{StaticResource TextMain}"/>
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,5" Visibility="{Binding ShowGuestCount, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <TextBlock Text="Antal gaster: " 
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,5"
+                                    Visibility="{Binding ShowGuestCount, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <TextBlock Text="Antal gäster: " 
                                        FontSize="14" 
                                        FontWeight="SemiBold"
-                                       Foreground="#2C3E50"/>
+                                       Foreground="{StaticResource TextMain}"/>
                             <TextBlock Text="{Binding GuestCount}" 
                                        FontSize="14" 
-                                       Foreground="#2C3E50"/>
+                                       Foreground="{StaticResource TextMain}"/>
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" Visibility="{Binding IsTakeawayBooking, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <TextBlock Text="Leveranssatt: " 
+
+                        <StackPanel Orientation="Horizontal"
+                                    Visibility="{Binding IsTakeawayBooking, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <TextBlock Text="Leveranssätt: " 
                                        FontSize="14" 
                                        FontWeight="SemiBold"
-                                       Foreground="#2C3E50"/>
+                                       Foreground="{StaticResource TextMain}"/>
                             <TextBlock Text="{Binding DeliveryMethod}" 
                                        FontSize="14" 
-                                       Foreground="#2C3E50"/>
+                                       Foreground="{StaticResource TextMain}"/>
                         </StackPanel>
+
                     </StackPanel>
                 </Border>
 
-                <!-- Rubrik for bestallningar -->
-                <Border Background="#ECF0F1" 
+                <!-- RUBRIK FÖR PRODUKTLISTA -->
+                <Border Background="{StaticResource BeigeHeader}" 
                         Padding="10"
                         CornerRadius="4"
+                        BorderBrush="{StaticResource Sage}"
+                        BorderThickness="1"
                         Margin="0,0,0,10">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -146,39 +137,39 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        
+
                         <TextBlock Grid.Column="0" 
                                    Text="Antal" 
                                    FontSize="12" 
                                    FontWeight="Bold"
-                                   Foreground="#2C3E50"/>
-                        
+                                   Foreground="{StaticResource Navy}"/>
+
                         <TextBlock Grid.Column="1" 
                                    Text="Produkt" 
                                    FontSize="12" 
                                    FontWeight="Bold"
-                                   Foreground="#2C3E50"
+                                   Foreground="{StaticResource Navy}"
                                    Margin="15,0,0,0"/>
-                        
+
                         <TextBlock Grid.Column="2" 
                                    Text="Pris" 
                                    FontSize="12" 
                                    FontWeight="Bold"
-                                   Foreground="#2C3E50"/>
+                                   Foreground="{StaticResource Navy}"/>
                     </Grid>
                 </Border>
 
-                <!-- Lista over orderitems -->
+                <!-- ORDERITEMS -->
                 <Border Background="White" 
                         Padding="15"
                         CornerRadius="8"
-                        BorderBrush="#E0E0E0"
+                        BorderBrush="{StaticResource Sage}"
                         BorderThickness="1"
                         Margin="0,0,0,15">
                     <ItemsControl ItemsSource="{Binding OrderItems}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border BorderBrush="#ECF0F1" 
+                                <Border BorderBrush="{StaticResource BeigeHeader}" 
                                         BorderThickness="0,0,0,1" 
                                         Padding="0,8">
                                     <Grid>
@@ -187,24 +178,24 @@
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="100"/>
                                         </Grid.ColumnDefinitions>
-                                        
+
                                         <TextBlock Grid.Column="0" 
                                                    Text="{Binding Quantity}" 
                                                    FontSize="14" 
-                                                   Foreground="#2C3E50"
+                                                   Foreground="{StaticResource TextMain}"
                                                    FontWeight="SemiBold"
                                                    HorizontalAlignment="Left"/>
-                                        
+
                                         <TextBlock Grid.Column="1" 
                                                    Text="{Binding ItemName}" 
                                                    FontSize="14" 
-                                                   Foreground="#2C3E50"
+                                                   Foreground="{StaticResource TextMain}"
                                                    TextWrapping="Wrap"/>
-                                        
+
                                         <TextBlock Grid.Column="2" 
                                                    Text="{Binding Price, StringFormat='{}{0:F2} kr'}" 
                                                    FontSize="14" 
-                                                   Foreground="#2C3E50"
+                                                   Foreground="{StaticResource TextMain}"
                                                    FontWeight="SemiBold"
                                                    HorizontalAlignment="Right"/>
                                     </Grid>
@@ -214,21 +205,19 @@
                     </ItemsControl>
                 </Border>
 
-                <!-- Totalsumma -->
-                <Border Background="#27AE60" 
+                <!-- TOTALDEL (del, dricks, total) -->
+                <Border Background="{StaticResource Sage}" 
                         Padding="20" 
                         CornerRadius="8"
                         Margin="0,0,0,15">
                     <StackPanel>
-                        <!-- Delsumma -->
                         <TextBlock Text="{Binding OrderSubtotalText}" 
                                    FontSize="18" 
                                    FontWeight="SemiBold"
                                    Foreground="White"
                                    HorizontalAlignment="Right"
                                    Margin="0,0,0,5"/>
-                        
-                        <!-- Dricks (om valt) -->
+
                         <TextBlock Text="{Binding TipAmountText}" 
                                    FontSize="16" 
                                    FontWeight="Normal"
@@ -236,8 +225,7 @@
                                    HorizontalAlignment="Right"
                                    Margin="0,0,0,5"
                                    Visibility="{Binding HasTip, Converter={StaticResource BoolToVisibilityConverter}}"/>
-                        
-                        <!-- Total -->
+
                         <TextBlock Text="{Binding TotalAmountText}" 
                                    FontSize="24" 
                                    FontWeight="Bold"
@@ -246,22 +234,21 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Dricks sektion -->
+                <!-- DRICKSVAL -->
                 <Border Background="White" 
                         Padding="15"
                         CornerRadius="8"
-                        BorderBrush="#E0E0E0"
+                        BorderBrush="{StaticResource Sage}"
                         BorderThickness="1"
                         Margin="0,0,0,15">
                     <StackPanel>
-                        <TextBlock Text="Valj dricks:" 
+                        <TextBlock Text="Välj dricks:" 
                                    FontSize="14" 
                                    FontWeight="Bold"
-                                   Foreground="#2C3E50"
+                                   Foreground="{StaticResource TextMain}"
                                    Margin="0,0,0,10"/>
-                        
-                        
-                        <!-- Fyra sma knappar: 5%, 10%, 15%, 20% -->
+
+                        <!-- % knappar -->
                         <Grid Margin="0,0,0,10">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -269,7 +256,7 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            
+
                             <!-- 5% -->
                             <Button Grid.Column="0" 
                                     Content="5%" 
@@ -284,23 +271,23 @@
                                 <Button.Style>
                                     <Style TargetType="Button">
                                         <Setter Property="Background" Value="White"/>
-                                        <Setter Property="Foreground" Value="#9B59B6"/>
-                                        <Setter Property="BorderBrush" Value="#9B59B6"/>
+                                        <Setter Property="Foreground" Value="{StaticResource Navy}"/>
+                                        <Setter Property="BorderBrush" Value="{StaticResource Navy}"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding TipPercentage}" Value="5">
-                                                <Setter Property="Background" Value="#9B59B6"/>
+                                                <Setter Property="Background" Value="{StaticResource Navy}"/>
                                                 <Setter Property="Foreground" Value="White"/>
-                                                <Setter Property="BorderBrush" Value="#9B59B6"/>
+                                                <Setter Property="BorderBrush" Value="{StaticResource Navy}"/>
                                             </DataTrigger>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Background" Value="#9B59B6"/>
+                                                <Setter Property="Background" Value="{StaticResource Navy}"/>
                                                 <Setter Property="Foreground" Value="White"/>
                                             </Trigger>
                                         </Style.Triggers>
                                     </Style>
                                 </Button.Style>
                             </Button>
-                            
+
                             <!-- 10% -->
                             <Button Grid.Column="1" 
                                     Content="10%" 
@@ -315,23 +302,23 @@
                                 <Button.Style>
                                     <Style TargetType="Button">
                                         <Setter Property="Background" Value="White"/>
-                                        <Setter Property="Foreground" Value="#9B59B6"/>
-                                        <Setter Property="BorderBrush" Value="#9B59B6"/>
+                                        <Setter Property="Foreground" Value="{StaticResource Navy}"/>
+                                        <Setter Property="BorderBrush" Value="{StaticResource Navy}"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding TipPercentage}" Value="10">
-                                                <Setter Property="Background" Value="#9B59B6"/>
+                                                <Setter Property="Background" Value="{StaticResource Navy}"/>
                                                 <Setter Property="Foreground" Value="White"/>
-                                                <Setter Property="BorderBrush" Value="#9B59B6"/>
+                                                <Setter Property="BorderBrush" Value="{StaticResource Navy}"/>
                                             </DataTrigger>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Background" Value="#9B59B6"/>
+                                                <Setter Property="Background" Value="{StaticResource Navy}"/>
                                                 <Setter Property="Foreground" Value="White"/>
                                             </Trigger>
                                         </Style.Triggers>
                                     </Style>
                                 </Button.Style>
                             </Button>
-                            
+
                             <!-- 15% -->
                             <Button Grid.Column="2" 
                                     Content="15%" 
@@ -346,23 +333,23 @@
                                 <Button.Style>
                                     <Style TargetType="Button">
                                         <Setter Property="Background" Value="White"/>
-                                        <Setter Property="Foreground" Value="#9B59B6"/>
-                                        <Setter Property="BorderBrush" Value="#9B59B6"/>
+                                        <Setter Property="Foreground" Value="{StaticResource Navy}"/>
+                                        <Setter Property="BorderBrush" Value="{StaticResource Navy}"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding TipPercentage}" Value="15">
-                                                <Setter Property="Background" Value="#9B59B6"/>
+                                                <Setter Property="Background" Value="{StaticResource Navy}"/>
                                                 <Setter Property="Foreground" Value="White"/>
-                                                <Setter Property="BorderBrush" Value="#9B59B6"/>
+                                                <Setter Property="BorderBrush" Value="{StaticResource Navy}"/>
                                             </DataTrigger>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Background" Value="#9B59B6"/>
+                                                <Setter Property="Background" Value="{StaticResource Navy}"/>
                                                 <Setter Property="Foreground" Value="White"/>
                                             </Trigger>
                                         </Style.Triggers>
                                     </Style>
                                 </Button.Style>
                             </Button>
-                            
+
                             <!-- 20% -->
                             <Button Grid.Column="3" 
                                     Content="20%" 
@@ -377,16 +364,16 @@
                                 <Button.Style>
                                     <Style TargetType="Button">
                                         <Setter Property="Background" Value="White"/>
-                                        <Setter Property="Foreground" Value="#9B59B6"/>
-                                        <Setter Property="BorderBrush" Value="#9B59B6"/>
+                                        <Setter Property="Foreground" Value="{StaticResource Navy}"/>
+                                        <Setter Property="BorderBrush" Value="{StaticResource Navy}"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding TipPercentage}" Value="20">
-                                                <Setter Property="Background" Value="#9B59B6"/>
+                                                <Setter Property="Background" Value="{StaticResource Navy}"/>
                                                 <Setter Property="Foreground" Value="White"/>
-                                                <Setter Property="BorderBrush" Value="#9B59B6"/>
+                                                <Setter Property="BorderBrush" Value="{StaticResource Navy}"/>
                                             </DataTrigger>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Background" Value="#9B59B6"/>
+                                                <Setter Property="Background" Value="{StaticResource Navy}"/>
                                                 <Setter Property="Foreground" Value="White"/>
                                             </Trigger>
                                         </Style.Triggers>
@@ -394,8 +381,8 @@
                                 </Button.Style>
                             </Button>
                         </Grid>
-                        
-                        <!-- Stor knapp: Ingen dricks -->
+
+                        <!-- Ingen dricks -->
                         <Button Content="Ingen dricks" 
                                 Command="{Binding SelectNoTipCommand}"
                                 Height="50"
@@ -406,16 +393,16 @@
                             <Button.Style>
                                 <Style TargetType="Button">
                                     <Setter Property="Background" Value="White"/>
-                                    <Setter Property="Foreground" Value="#95A5A6"/>
-                                    <Setter Property="BorderBrush" Value="#95A5A6"/>
+                                    <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+                                    <Setter Property="BorderBrush" Value="{StaticResource TextMain}"/>
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding TipPercentage}" Value="0">
-                                            <Setter Property="Background" Value="#95A5A6"/>
+                                            <Setter Property="Background" Value="{StaticResource TextMain}"/>
                                             <Setter Property="Foreground" Value="White"/>
-                                            <Setter Property="BorderBrush" Value="#95A5A6"/>
+                                            <Setter Property="BorderBrush" Value="{StaticResource TextMain}"/>
                                         </DataTrigger>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter Property="Background" Value="#95A5A6"/>
+                                            <Setter Property="Background" Value="{StaticResource TextMain}"/>
                                             <Setter Property="Foreground" Value="White"/>
                                         </Trigger>
                                     </Style.Triggers>
@@ -425,29 +412,29 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Betalningsmetoder -->
+                <!-- BETALNINGSMETOD -->
                 <Border Background="White" 
                         Padding="15"
                         CornerRadius="8"
-                        BorderBrush="#E0E0E0"
+                        BorderBrush="{StaticResource Sage}"
                         BorderThickness="1"
                         Margin="0,0,0,15">
                     <StackPanel>
-                        <TextBlock Text="Valj betalningsmetod:" 
+                        <TextBlock Text="Välj betalningsmetod:" 
                                    FontSize="14" 
                                    FontWeight="Bold"
-                                   Foreground="#2C3E50"
+                                   Foreground="{StaticResource TextMain}"
                                    Margin="0,0,0,10"/>
-                        
+
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            
-                            <!-- Betala med poang -->
+
+                            <!-- Betala med poäng -->
                             <Button Grid.Column="0" 
-                                    Content="Betala med poang" 
+                                    Content="Betala med poäng" 
                                     Command="{Binding SelectPaymentPointsCommand}"
                                     Height="50"
                                     Margin="0,0,5,0"
@@ -459,23 +446,23 @@
                                 <Button.Style>
                                     <Style TargetType="Button">
                                         <Setter Property="Background" Value="White"/>
-                                        <Setter Property="Foreground" Value="#F39C12"/>
-                                        <Setter Property="BorderBrush" Value="#F39C12"/>
+                                        <Setter Property="Foreground" Value="{StaticResource Navy}"/>
+                                        <Setter Property="BorderBrush" Value="{StaticResource Navy}"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsPayingWithPoints}" Value="True">
-                                                <Setter Property="Background" Value="#F39C12"/>
+                                                <Setter Property="Background" Value="{StaticResource Navy}"/>
                                                 <Setter Property="Foreground" Value="White"/>
-                                                <Setter Property="BorderBrush" Value="#F39C12"/>
+                                                <Setter Property="BorderBrush" Value="{StaticResource Navy}"/>
                                             </DataTrigger>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Background" Value="#F39C12"/>
+                                                <Setter Property="Background" Value="{StaticResource Navy}"/>
                                                 <Setter Property="Foreground" Value="White"/>
                                             </Trigger>
                                         </Style.Triggers>
                                     </Style>
                                 </Button.Style>
                             </Button>
-                            
+
                             <!-- Betala med kort -->
                             <Button Grid.Column="1" 
                                     Content="Betala med kort" 
@@ -489,16 +476,16 @@
                                 <Button.Style>
                                     <Style TargetType="Button">
                                         <Setter Property="Background" Value="White"/>
-                                        <Setter Property="Foreground" Value="#3498DB"/>
-                                        <Setter Property="BorderBrush" Value="#3498DB"/>
+                                        <Setter Property="Foreground" Value="{StaticResource Navy}"/>
+                                        <Setter Property="BorderBrush" Value="{StaticResource Navy}"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsPayingWithCard}" Value="True">
-                                                <Setter Property="Background" Value="#3498DB"/>
+                                                <Setter Property="Background" Value="{StaticResource Navy}"/>
                                                 <Setter Property="Foreground" Value="White"/>
-                                                <Setter Property="BorderBrush" Value="#3498DB"/>
+                                                <Setter Property="BorderBrush" Value="{StaticResource Navy}"/>
                                             </DataTrigger>
                                             <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Background" Value="#3498DB"/>
+                                                <Setter Property="Background" Value="{StaticResource Navy}"/>
                                                 <Setter Property="Foreground" Value="White"/>
                                             </Trigger>
                                         </Style.Triggers>
@@ -509,90 +496,95 @@
                     </StackPanel>
                 </Border>
 
-                <!-- E-postadress och poang info -->
+                <!-- E-POST + LOJALITET -->
                 <Border Background="White" 
                         Padding="15"
                         CornerRadius="8"
-                        BorderBrush="#E0E0E0"
+                        BorderBrush="{StaticResource Sage}"
                         BorderThickness="1"
                         Margin="0,0,0,15">
                     <StackPanel>
-                        <!-- Poang-betalning -->
+
+                        <!-- Betala med poäng -->
                         <StackPanel Visibility="{Binding ShowEmailFieldForPoints, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <TextBlock Text="Betala med poang" 
+                            <TextBlock Text="Betala med poäng" 
                                        FontSize="14" 
                                        FontWeight="Bold"
-                                       Foreground="#F39C12"
+                                       Foreground="{StaticResource Navy}"
                                        Margin="0,0,0,10"/>
-                            
-                            <Border Background="#FFF3E0" 
+
+                            <Border Background="{StaticResource BeigeHeader}" 
                                     Padding="10"
                                     CornerRadius="4"
+                                    BorderBrush="{StaticResource Sage}"
+                                    BorderThickness="1"
                                     Margin="0,0,0,10">
                                 <StackPanel>
                                     <TextBlock Text="{Binding LoyaltyPointsInfo}" 
                                                FontSize="13" 
                                                FontWeight="SemiBold"
-                                               Foreground="#F39C12"/>
+                                               Foreground="{StaticResource Navy}"/>
                                     <TextBlock Text="{Binding InsufficientPointsMessage}" 
                                                FontSize="11" 
                                                Foreground="#E74C3C"
                                                Margin="0,5,0,0"/>
                                 </StackPanel>
                             </Border>
-                            
+
                             <TextBlock Text="E-postadress *" 
                                        FontSize="12" 
                                        FontWeight="SemiBold"
-                                       Foreground="#2C3E50"
+                                       Foreground="{StaticResource TextMain}"
                                        Margin="0,0,0,5"/>
                             <TextBox Text="{Binding EmailAddress, UpdateSourceTrigger=PropertyChanged}" 
                                      FontSize="14"
                                      Padding="10"
                                      Background="White"
-                                     BorderBrush="#BDC3C7"
+                                     BorderBrush="{StaticResource Sage}"
                                      BorderThickness="1"/>
-                            <TextBlock Text="* Obligatoriskt for att betala med poang" 
+                            <TextBlock Text="* Obligatoriskt för att betala med poäng" 
                                        FontSize="10" 
                                        Foreground="#666"
                                        FontStyle="Italic"
                                        Margin="0,5,0,0"/>
                         </StackPanel>
-                        
-                        <!-- Kort-betalning -->
+
+                        <!-- Betala med kort -->
                         <StackPanel Visibility="{Binding ShowEmailFieldForCard, Converter={StaticResource BoolToVisibilityConverter}}">
                             <TextBlock Text="Betala med kort" 
                                        FontSize="14" 
                                        FontWeight="Bold"
-                                       Foreground="#3498DB"
-                                       Margin="0,0,0,10"/>
-                            
-                            <!-- Poang som kommer att tjan as -->
-                            <Border Background="#E8F5E9" 
+                                       Foreground="{StaticResource Navy}"
+                                       Margin="20,0,0,10"/>
+
+                            <!-- Intjänade poäng -->
+                            <Border Background="{StaticResource BeigeHeader}" 
                                     Padding="10"
                                     CornerRadius="4"
+                                    BorderBrush="{StaticResource Sage}"
+                                    BorderThickness="1"
                                     Margin="0,0,0,10"
                                     Style="{StaticResource VisibleWhenNotEmpty}">
                                 <TextBlock Text="{Binding LoyaltyPointsEarnedText}" 
                                            FontSize="13" 
                                            FontWeight="SemiBold"
-                                           Foreground="#27AE60"
+                                           Foreground="{StaticResource Navy}"
                                            TextWrapping="Wrap"/>
                             </Border>
-                            
+
                             <TextBlock Text="E-postadress (frivilligt)" 
                                        FontSize="12" 
                                        FontWeight="SemiBold"
-                                       Foreground="#2C3E50"
+                                       Foreground="{StaticResource TextMain}"
                                        Margin="0,0,0,5"/>
                             <TextBox Text="{Binding EmailAddress, UpdateSourceTrigger=PropertyChanged}" 
                                      FontSize="14"
                                      Padding="10"
                                      Background="White"
-                                     BorderBrush="#BDC3C7"
+                                     BorderBrush="{StaticResource Sage}"
                                      BorderThickness="1"/>
-                            
-                            <!-- Varning for oregistrerad kund -->
+
+                            <!-- Varning om ej registrerad -->
                             <TextBlock Text="{Binding UnregisteredCustomerMessage}" 
                                        FontSize="11" 
                                        Foreground="#E74C3C"
@@ -600,177 +592,146 @@
                                        Margin="0,5,0,0"
                                        TextWrapping="Wrap"
                                        Style="{StaticResource VisibleWhenNotEmpty}"/>
-                            
-                            <!-- Registrera kund-knapp -->
+
+                            <!-- Registrera kund -->
                             <Button Content="Registrera kund" 
                                     Command="{Binding ShowRegistrationFormCommandCommand}"
+                                    Style="{StaticResource GreenButton}"
                                     Height="40"
                                     Margin="0,10,0,0"
                                     FontSize="14"
                                     FontWeight="SemiBold"
-                                    Background="#27AE60"
-                                    Foreground="White"
-                                    BorderThickness="0"
-                                    Cursor="Hand"
-                                    Visibility="{Binding ShowRegisterButton, Converter={StaticResource BoolToVisibilityConverter}}">
-                                <Button.Style>
-                                    <Style TargetType="Button">
-                                        <Style.Triggers>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Background" Value="#229954"/>
-                                            </Trigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Button.Style>
-                            </Button>
-                            
-                            <TextBlock Text="Endast registrerade kunder kan samla poang" 
+                                    Visibility="{Binding ShowRegisterButton, Converter={StaticResource BoolToVisibilityConverter}}"/>
+
+                            <TextBlock Text="Endast registrerade kunder kan samla poäng" 
                                        FontSize="10" 
                                        Foreground="#666"
                                        FontStyle="Italic"
                                        Margin="0,5,0,0"/>
                         </StackPanel>
-                        
-                        <!-- Registreringsformular -->
+
+                        <!-- Registreringsformulär -->
                         <StackPanel Visibility="{Binding ShowRegistrationForm, Converter={StaticResource BoolToVisibilityConverter}}">
                             <TextBlock Text="Registrera ny kund" 
                                        FontSize="14" 
                                        FontWeight="Bold"
-                                       Foreground="#27AE60"
-                                       Margin="0,0,0,15"/>
-                            
-                            <Border Background="#E8F5E9" 
+                                       Foreground="{StaticResource Navy}"
+                                       Margin="20,0,0,15"/>
+
+                            <Border Background="{StaticResource BeigeHeader}" 
                                     Padding="10"
                                     CornerRadius="4"
+                                    BorderBrush="{StaticResource Sage}"
+                                    BorderThickness="1"
                                     Margin="0,0,0,15">
-                                <TextBlock Text="Fyll i kundens information for att registrera dem i lojalitetsprogrammet" 
+                                <TextBlock Text="Fyll i kundens information för att registrera dem i lojalitetsprogrammet" 
                                            FontSize="12" 
-                                           Foreground="#27AE60"
+                                           Foreground="{StaticResource Navy}"
                                            TextWrapping="Wrap"/>
                             </Border>
-                            
-                            <!-- Fornamn -->
-                            <TextBlock Text="Fornamn *" 
+
+                            <!-- Förnamn -->
+                            <TextBlock Text="Förnamn *" 
                                        FontSize="12" 
                                        FontWeight="SemiBold"
-                                       Foreground="#2C3E50"
+                                       Foreground="{StaticResource TextMain}"
                                        Margin="0,0,0,5"/>
                             <TextBox Text="{Binding RegistrationFirstName, UpdateSourceTrigger=PropertyChanged}" 
                                      FontSize="14"
                                      Padding="10"
                                      Background="White"
-                                     BorderBrush="#BDC3C7"
+                                     BorderBrush="{StaticResource Sage}"
                                      BorderThickness="1"
                                      Margin="0,0,0,10"/>
-                            
+
                             <!-- Efternamn -->
                             <TextBlock Text="Efternamn *" 
                                        FontSize="12" 
                                        FontWeight="SemiBold"
-                                       Foreground="#2C3E50"
+                                       Foreground="{StaticResource TextMain}"
                                        Margin="0,0,0,5"/>
                             <TextBox Text="{Binding RegistrationLastName, UpdateSourceTrigger=PropertyChanged}" 
                                      FontSize="14"
                                      Padding="10"
                                      Background="White"
-                                     BorderBrush="#BDC3C7"
+                                     BorderBrush="{StaticResource Sage}"
                                      BorderThickness="1"
                                      Margin="0,0,0,10"/>
-                            
+
                             <!-- Telefonnummer -->
                             <TextBlock Text="Telefonnummer *" 
                                        FontSize="12" 
                                        FontWeight="SemiBold"
-                                       Foreground="#2C3E50"
+                                       Foreground="{StaticResource TextMain}"
                                        Margin="0,0,0,5"/>
                             <TextBox Text="{Binding RegistrationPhoneNumber, UpdateSourceTrigger=PropertyChanged}" 
                                      FontSize="14"
                                      Padding="10"
                                      Background="White"
-                                     BorderBrush="#BDC3C7"
+                                     BorderBrush="{StaticResource Sage}"
                                      BorderThickness="1"
                                      Margin="0,0,0,10"/>
-                            
+
                             <!-- E-post -->
                             <TextBlock Text="E-postadress *" 
                                        FontSize="12" 
                                        FontWeight="SemiBold"
-                                       Foreground="#2C3E50"
+                                       Foreground="{StaticResource TextMain}"
                                        Margin="0,0,0,5"/>
                             <TextBox Text="{Binding RegistrationEmail, UpdateSourceTrigger=PropertyChanged}" 
                                      FontSize="14"
                                      Padding="10"
                                      Background="White"
-                                     BorderBrush="#BDC3C7"
+                                     BorderBrush="{StaticResource Sage}"
                                      BorderThickness="1"
                                      Margin="0,0,0,10"/>
-                            
-                            <!-- Knappar -->
+
+                            <!-- Registrera + Avbryt -->
                             <StackPanel Orientation="Horizontal" 
-                                       HorizontalAlignment="Right"
-                                       Margin="0,10,0,0">
+                                        HorizontalAlignment="Right"
+                                        Margin="0,10,0,0">
                                 <Button Content="Avbryt" 
                                         Command="{Binding CancelRegistrationCommand}"
+                                        Style="{StaticResource DialogButtonGray}"
                                         Width="100"
                                         Height="35"
-                                        Background="#95A5A6"
-                                        Foreground="White"
                                         FontSize="13"
                                         FontWeight="SemiBold"
-                                        BorderThickness="0"
-                                        Cursor="Hand"
-                                        Margin="0,0,10,0">
-                                    <Button.Style>
-                                        <Style TargetType="Button">
-                                            <Style.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter Property="Background" Value="#7F8C8D"/>
-                                                </Trigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
-                                
+                                        Margin="0,0,10,0"/>
+
                                 <Button Content="Registrera" 
                                         Command="{Binding RegisterCustomerCommand}"
-                                        Width="100"
+                                        Style="{StaticResource GreenButton}"
+                                        Width="110"
                                         Height="35"
-                                        Background="#27AE60"
-                                        Foreground="White"
                                         FontSize="13"
-                                        FontWeight="SemiBold"
-                                        BorderThickness="0"
-                                        Cursor="Hand">
-                                    <Button.Style>
-                                        <Style TargetType="Button">
-                                            <Style.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter Property="Background" Value="#229954"/>
-                                                </Trigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
-                                </Button>
+                                        FontWeight="SemiBold"/>
                             </StackPanel>
                         </StackPanel>
                     </StackPanel>
                 </Border>
 
-                <!-- Felmeddelande / Success-meddelande -->
+                <!-- STATUS / FEL / OK -->
                 <Border Padding="10"
                         CornerRadius="4"
                         Margin="0,0,0,0"
                         Visibility="{Binding HasError, Converter={StaticResource BoolToVisibilityConverter}}">
                     <Border.Style>
                         <Style TargetType="Border">
+                            <!-- error default -->
                             <Setter Property="Background" Value="#FFEBEE"/>
+                            <Setter Property="BorderBrush" Value="#C62828"/>
+                            <Setter Property="BorderThickness" Value="1"/>
                             <Style.Triggers>
+                                <!-- success case -->
                                 <DataTrigger Binding="{Binding IsSuccessMessage}" Value="True">
                                     <Setter Property="Background" Value="#E8F5E9"/>
+                                    <Setter Property="BorderBrush" Value="{StaticResource Sage}"/>
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
                     </Border.Style>
+
                     <TextBlock Text="{Binding ErrorMessage}" 
                                FontSize="12"
                                TextWrapping="Wrap"
@@ -780,13 +741,14 @@
                                 <Setter Property="Foreground" Value="#C62828"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsSuccessMessage}" Value="True">
-                                        <Setter Property="Foreground" Value="#27AE60"/>
+                                        <Setter Property="Foreground" Value="{StaticResource Sage}"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
                 </Border>
+
             </StackPanel>
         </ScrollViewer>
     </DockPanel>

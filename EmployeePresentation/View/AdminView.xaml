@@ -71,17 +71,18 @@
                 </Trigger>
             </Style.Triggers>
         </Style>
-        
-       
 
-        <Style x:Key="SectionHeader" TargetType="TextBlock">
+
+
+        <Style x:Key="SectionHeader" TargetType="TextBlock" BasedOn="{x:Null}">
             <Setter Property="FontSize" Value="20"/>
             <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="FontFamily" 
+            <Setter Property="FontFamily"
             Value="pack://application:,,,/EmployeePresentation;component/Fonts/#Montserrat Bold"/>
             <Setter Property="Foreground" Value="#102C48"/>
             <Setter Property="Margin" Value="0,0,0,15"/>
         </Style>
+
 
 
     </Window.Resources>
@@ -144,19 +145,14 @@
             <!-- SIDEMENU -->
             <Border Grid.Column="0" Margin="0" Padding="20" CornerRadius="0" Background="#F4EBD0">
                 <StackPanel>
-                    <TextBlock Text="Åtgärder" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                    
-                    <Button Content="Visa servitörer" Height="36" Command="{Binding ShowListCommand}" Margin="0,0,0,8"/>
+                    <TextBlock Text="Åtgärder" Style="{StaticResource SectionHeader}" Margin="0,0,0,8"/>
+
+                    <Button Content="Hantera servitörer" Height="36" Command="{Binding ShowListCommand}" Margin="0,0,0,8"/>
                     <Button Content="Hantera kunder" Height="36" Command="{Binding ShowCustomerMenuCommand}" Margin="0,8,0,0"/>
                     <Button Content="Visa bokningar" Height="36" Command="{Binding ShowCompletedBookingsCommand}" Margin="0,8,0,0"/>
                     <Button Content="Visa systemloggar" Height="36" Command="{Binding ShowLoggingCommand}" Margin="0,8,0,0"/>
                     <Button Content="Hantera lokala menyer" Height="36" Margin="0,8,0,0" Command="{Binding NavigateToMenuItemViewCommand}"/>
-                                                           
-                                                                                            
-
-
-
-
+                                                                                                                                 
                 </StackPanel>
             </Border>
 
@@ -240,28 +236,13 @@
                     <TextBlock Grid.Row="4" Grid.Column="0" Text="Restaurang:" Margin="0,0,10,8" VerticalAlignment="Center"/>
                     <ComboBox Grid.Row="4" Grid.Column="1" DisplayMemberPath="Name" ItemsSource="{Binding Restaurants}" SelectedValuePath="RestaurantId" SelectedValue="{Binding NewWaiterRestaurantId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
                        
-                        
-                          
-                        
-                        
-
-
-                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Lösenord:" Margin="0,0,10,8" VerticalAlignment="Center"/>
-                    <PasswordBox x:Name="WaiterPasswordBox"
-                 Grid.Row="5"
-                 Grid.Column="1"
-                 Margin="0,0,0,8"/>
-
+                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Lösenord:" Margin="0,0,10,8" VerticalAlignment="Center"/>
+                    <PasswordBox x:Name="WaiterPasswordBox" Grid.Row="5" Grid.Column="1" Margin="0,0,0,8"/>
+                 
                     <StackPanel Grid.Row="6" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,10,0,0">
-                        <Button Content="Spara"
-                Width="120"
-                Margin="0,0,10,0"
-                Command="{Binding AddWaiterCommand}"
-                CommandParameter="{Binding ElementName=WaiterPasswordBox}"/>
-
-                        <Button Content="← Tillbaka"
-                Width="120"
-                Command="{Binding ShowListCommand}"/>
+                    <Button Content="Spara" Width="120" Margin="0,0,10,0" Command="{Binding AddWaiterCommand}" CommandParameter="{Binding ElementName=WaiterPasswordBox}"/>
+                        <Button Content="← Tillbaka" Width="120" Command="{Binding ShowListCommand}"/>
+                
                     </StackPanel>
                 </Grid>
 

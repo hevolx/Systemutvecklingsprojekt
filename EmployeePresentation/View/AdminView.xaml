@@ -94,7 +94,7 @@
             <Border Grid.Column="0" Margin="12" Padding="12" CornerRadius="8" Background="#f0f0f0">
                 <StackPanel>
                     <TextBlock Text="Åtgärder" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8"/>
-                    <Button Content="Lägg till servitör" Height="36" Command="{Binding ShowAddCommand}" Margin="0,0,0,8"/>
+                    
                     <Button Content="Visa servitörer" Height="36" Command="{Binding ShowListCommand}" Margin="0,0,0,8"/>
                     <Button Content="Hantera kunder" Height="36" Command="{Binding ShowCustomerMenuCommand}" Margin="0,8,0,0"/>
                     <Button Content="Visa bokningar" Height="36" Command="{Binding ShowCompletedBookingsCommand}" Margin="0,8,0,0"/>
@@ -123,12 +123,16 @@
                         <TextBlock Text="Servitörer" FontSize="20" FontWeight="SemiBold" Foreground="#102c48" Margin="0,0,0,15"/>
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                            <Button Content="Ladda alla" Width="160" Height="34" Command="{Binding LoadWaitersCommand}"/>
+                            <Button Content="Ladda alla" Width="160" Height="34"
+                              Command="{Binding LoadWaitersCommand}"/>
+                            <Button Content="Lägg till servitör" Width="160" Height="34" Margin="10,0,0,0"
+                              Command="{Binding ShowAddCommand}" Background="#102c48" Foreground="White"/>
                             <Button Content="Ta bort markerad" Width="160" Height="34" Margin="10,0,0,0"
-                                    Command="{Binding DeleteWaiterCommand}" CommandParameter="{Binding SelectedWaiter}"/>
+                              Command="{Binding DeleteWaiterCommand}" CommandParameter="{Binding SelectedWaiter}"/>
                             <Button Content="Redigera markerad" Width="160" Height="34" Margin="10,0,0,0"
-                                    Command="{Binding EditWaiterCommand}"/>
+                             Command="{Binding EditWaiterCommand}"/>
                         </StackPanel>
+
 
                         <DataGrid ItemsSource="{Binding Waiters}" SelectedItem="{Binding SelectedWaiter, Mode=TwoWay}"
                                   AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" Height="480"

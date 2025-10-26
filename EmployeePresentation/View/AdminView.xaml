@@ -35,7 +35,46 @@
                 </EventTrigger>
             </Style.Triggers>
         </Style>
+
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#F4B942"/>
+            <!-- Mustard accent -->
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                            CornerRadius="4"
+                            SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          RecognizesAccessKey="True"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <!-- Hover & Pressed effects -->
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#e0a92e"/>
+                    <!-- Darker mustard -->
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#c89124"/>
+                    <!-- Even darker -->
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
     </Window.Resources>
+    
+    
 
     <!-- ========== MAIN LAYOUT ========== -->
     <Grid Background="White">
@@ -91,14 +130,14 @@
             </Grid.ColumnDefinitions>
 
             <!-- SIDEMENU -->
-            <Border Grid.Column="0" Margin="12" Padding="12" CornerRadius="8" Background="#f0f0f0">
+            <Border Grid.Column="0" Margin="0" Padding="20" CornerRadius="0" Background="#F4EBD0">
                 <StackPanel>
                     <TextBlock Text="Åtgärder" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8"/>
                     
                     <Button Content="Visa servitörer" Height="36" Command="{Binding ShowListCommand}" Margin="0,0,0,8"/>
                     <Button Content="Hantera kunder" Height="36" Command="{Binding ShowCustomerMenuCommand}" Margin="0,8,0,0"/>
                     <Button Content="Visa bokningar" Height="36" Command="{Binding ShowCompletedBookingsCommand}" Margin="0,8,0,0"/>
-                    <Button Content="Visa systemloggar" Height="36" Command="{Binding ShowLoggingCommand}" Margin="0,8,0,0" Background="#102c48" Foreground="White"/>
+                    <Button Content="Visa systemloggar" Height="36" Command="{Binding ShowLoggingCommand}" Margin="0,8,0,0"/>
                     <Button Content="Hantera lokala menyer" Height="36" Margin="0,8,0,0" Command="{Binding NavigateToMenuItemViewCommand}"/>
                                                            
                                                                                             
@@ -126,7 +165,7 @@
                             <Button Content="Ladda alla" Width="160" Height="34"
                               Command="{Binding LoadWaitersCommand}"/>
                             <Button Content="Lägg till servitör" Width="160" Height="34" Margin="10,0,0,0"
-                              Command="{Binding ShowAddCommand}" Background="#102c48" Foreground="White"/>
+                              Command="{Binding ShowAddCommand}" />
                             <Button Content="Ta bort markerad" Width="160" Height="34" Margin="10,0,0,0"
                               Command="{Binding DeleteWaiterCommand}" CommandParameter="{Binding SelectedWaiter}"/>
                             <Button Content="Redigera markerad" Width="160" Height="34" Margin="10,0,0,0"
@@ -378,7 +417,7 @@
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                             <Button Content="Visa loggar" Width="120" Height="34"
-                                    Background="#102c48" Foreground="White"
+                                    
                                     Command="{Binding LoggingViewModel.ApplyFiltersCommand}" Margin="0,0,8,0"/>
                             <Button Content="Rensa filter" Width="120" Height="34"
                                     Background="#b0b0b0" Foreground="White"

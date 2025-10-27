@@ -30,6 +30,7 @@ namespace EmployeePresentation.Services
 		private readonly IOrderController _orderController;
 		private readonly IStatisticsController _statisticsController;
 		private readonly ILoggingController _loggingController;
+		private readonly IRestaurantMenuItemController _restaurantMenuItemController;
 
 		public DataLoaderService(
 			ILoginController loginController,
@@ -42,7 +43,8 @@ namespace EmployeePresentation.Services
 			ICustomerController customerController,
 			IOrderController orderController,
 			IStatisticsController statisticsController,
-			ILoggingController loggingController)
+			ILoggingController loggingController,
+			IRestaurantMenuItemController restaurantMenuItemController)
 		{
 			_loginController = loginController;
 			_employeeController = employeeController;
@@ -55,6 +57,7 @@ namespace EmployeePresentation.Services
 			_orderController = orderController;
 			_statisticsController = statisticsController;
 			_loggingController = loggingController;
+			_restaurantMenuItemController = restaurantMenuItemController;
         }
 
 		#region Waiter
@@ -281,9 +284,9 @@ namespace EmployeePresentation.Services
         }
 
         /// <summary>
-        /// Hämtar bokning utan tracking
-        /// </summary>
-        public Booking GetBookingNoTracking(int bookingId)
+		/// Hämtar bokning utan tracking
+		/// </summary>
+		public Booking GetBookingNoTracking(int bookingId)
 		{
 			return _bookingController.GetBookingNoTracking(bookingId);
 		}
@@ -506,12 +509,72 @@ namespace EmployeePresentation.Services
 
 		#endregion
 
+		#region RestaurantMenuItem
+
+		/// <summary>
+		/// Hämtar alla restauranger
+		/// </summary>
+		public IEnumerable<Restaurant> GetAllRestaurants()
+		{
+			return _restaurantMenuItemController.GetAllRestaurants();
+		}
+
+		/// <summary>
+		/// Hämtar menyobjekt för en restaurang
+		/// </summary>
+		public IEnumerable<RestaurantMenuItem> GetMenuForRestaurant(int restaurantId)
+		{
+			return _restaurantMenuItemController.GetMenuForRestaurant(restaurantId);
+		}
+
+		/// <summary>
+		/// Lägger till lokalt menyobjekt (global MenuItem)
+		/// </summary>
+		public void AddLocalMenuItem(MenuItem newMenuItem)
+		{
+			_restaurantMenuItemController.AddLocalMenuItem(newMenuItem);
+		}
+
+		/// <summary>
+		/// Lägger till restaurang-specifikt menyobjekt
+		/// </summary>
+		public void AddRestaurantMenuItem(RestaurantMenuItem restaurantMenuItem)
+		{
+			_restaurantMenuItemController.AddRestaurantMenuItem(restaurantMenuItem);
+		}
+
+		/// <summary>
+		/// Uppdaterar restaurang-specifikt menyobjekt
+		/// </summary>
+		public void UpdateRestaurantMenuItem(RestaurantMenuItem selectedItem)
+		{
+			_restaurantMenuItemController.UpdateRestaurantMenuItem(selectedItem);
+		}
+
+		/// <summary>
+		/// Tar bort lokalt menyobjekt
+		/// </summary>
+		public void DeleteLocalMenuItem(MenuItem menuItem)
+		{
+			_restaurantMenuItemController.DeleteLocalMenuItem(menuItem);
+		}
+
+		/// <summary>
+		/// Tar bort restaurang-specifikt menyobjekt
+		/// </summary>
+		public void DeleteRestaurantMenuItem(RestaurantMenuItem selectedItem)
+		{
+			_restaurantMenuItemController.DeleteRestaurantMenuItem(selectedItem);
+		}
+
+		#endregion
+
 		#region Order
 
 		/// <summary>
-		/// Hämtar eller skapar en aktiv order
-		/// </summary>
-		public Order GetOrCreateActiveOrder(int? tableId, int employeeId, int? bookingId = null)
+        /// Hämtar eller skapar en aktiv order
+        /// </summary>
+        public Order GetOrCreateActiveOrder(int? tableId, int employeeId, int? bookingId = null)
 		{
 			return _orderController.GetOrCreateActiveOrder(tableId, employeeId, bookingId);
 		}

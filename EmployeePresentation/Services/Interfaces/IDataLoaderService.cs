@@ -203,5 +203,17 @@ namespace EmployeePresentation.Services.Interfaces
 		List<Logging> GetLogsFiltered(DateTime? startDate, DateTime? endDate, Logging.LoggingModule? module, int? employeeId);
 
 		#endregion
-	}
+
+		#region RestaurantMenuItem
+
+		IEnumerable<Restaurant> GetAllRestaurants();
+		IEnumerable<RestaurantMenuItem> GetMenuForRestaurant(int restaurantId);
+		void AddLocalMenuItem(MenuItem newMenuItem);
+		void AddRestaurantMenuItem(RestaurantMenuItem restaurantMenuItem);
+		void UpdateRestaurantMenuItem(RestaurantMenuItem selectedItem);
+		void DeleteLocalMenuItem(MenuItem menuItem);
+		void DeleteRestaurantMenuItem(RestaurantMenuItem selectedItem);
+
+		#endregion
+    }
 }

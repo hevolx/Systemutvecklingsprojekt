@@ -3,18 +3,19 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Businesslayer.Controller.Interfaces;
 using Datalayer;
 using Entities.Model;
 
 namespace Businesslayer.Controller
 {
-    public class RestaurantMenuItemController
+    public class RestaurantMenuItemController : IRestaurantMenuItemController
     {
         private readonly IUnitOfWork _unitOfWork;
 
-        public RestaurantMenuItemController()
+        public RestaurantMenuItemController(IUnitOfWork unitOfWork)
         {
-            _unitOfWork = new UnitOfWork();
+            _unitOfWork = unitOfWork;
         }
 
         #region CREATE

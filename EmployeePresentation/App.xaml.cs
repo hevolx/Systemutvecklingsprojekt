@@ -1,6 +1,7 @@
 ﻿using Businesslayer.Controller;
 using Businesslayer.Controller.Interfaces;
 using Datalayer;
+using Datalayer.Repositories.Interfaces;
 using EmployeePresentation.Services;
 using EmployeePresentation.Services.Interfaces;
 using EmployeePresentation.ViewModel;
@@ -46,6 +47,7 @@ namespace EmployeePresentation
 					services.AddSingleton<IOrderController, OrderController>();
 					services.AddSingleton<ILoggingController, LoggingController>();
 					services.AddSingleton<IStatisticsController, StatisticsController>();
+					services.AddSingleton<IRestaurantMenuItemController, RestaurantMenuItemController>();
 
 					// Services (Singleton - applikationsspecifika services)
 					services.AddSingleton<IDataLoaderService, DataLoaderService>();
@@ -58,6 +60,7 @@ namespace EmployeePresentation
 					services.AddSingleton<IStatisticsPDFService, StatisticsPDFService>();
 					services.AddSingleton<IStatisticsSchedulerService, StatisticsSchedulerService>();
 					services.AddSingleton<ITransactionExportService, TransactionExportService>();
+					services.AddSingleton<IPaymentDialogService, PaymentDialogService>();
 
 					// Inactivity Service (Transient - varje ViewModel får sin egen instans)
 					services.AddTransient<IInactivityService>(provider => 

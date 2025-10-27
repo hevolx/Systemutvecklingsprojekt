@@ -1,3 +1,4 @@
+using Businesslayer.Controller.Interfaces;
 using Datalayer;
 using Datalayer.Repositories.Interfaces;
 using Entities.Model;
@@ -9,7 +10,7 @@ namespace Businesslayer.Controller
     /// Controller för att hantera bokningar (CRUD operationer)
     /// Följer Single Responsibility Principle - ansvarar endast för bokningslogik
     /// </summary>
-    public class BookingController
+    public class BookingController : IBookingController
     {
         private readonly IUnitOfWork _unitOfWork;
 
@@ -22,9 +23,9 @@ namespace Businesslayer.Controller
         /// Konstruktor som skapar en ny UnitOfWork-instans
         /// Följer Dependency Inversion Principle - beror på abstraktioner (interfaces)
         /// </summary>
-        public BookingController()
+        public BookingController(IUnitOfWork unitOfWork)
         {
-            _unitOfWork = new UnitOfWork();
+            _unitOfWork = unitOfWork;
         }
 
         public void AddBooking(Booking? booking, int employeeId)

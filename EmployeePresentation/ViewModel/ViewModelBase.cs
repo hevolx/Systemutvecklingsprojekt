@@ -10,7 +10,6 @@ namespace EmployeePresentation.ViewModel
     /// </summary>
     public abstract partial class ViewModelBase : ObservableObject
     {
-        private readonly NavigationService? _navigationService;
         public event PropertyChangedEventHandler? PropertyChanged;
         public void OnPropertyChanged(string property)
         {

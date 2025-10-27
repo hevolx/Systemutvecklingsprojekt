@@ -1,4 +1,5 @@
-﻿using Datalayer;
+﻿using Businesslayer.Controller.Interfaces;
+using Datalayer;
 using Entities.Model;
 using System;
 using System.Collections.Generic;
@@ -8,16 +9,16 @@ using System.Threading.Tasks;
 
 namespace Businesslayer.Controller
 {
-    public class TableController
+    public class TableController : ITableController
     {
         private readonly IUnitOfWork _unitOfWork;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="TableController"/> class.
         /// </summary>
-        public TableController()
+        public TableController(IUnitOfWork unitOfWork)
         {
-            _unitOfWork = new UnitOfWork();
+            _unitOfWork = unitOfWork;
         }
 
         /// <summary>

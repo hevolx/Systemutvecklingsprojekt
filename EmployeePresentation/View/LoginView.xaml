@@ -17,10 +17,6 @@
         Background="{StaticResource BeigeBg}"
         FontFamily="pack://application:,,,/EmployeePresentation;component/Fonts/#Open Sans">
 
-    <Window.DataContext>
-        <viewmodels:LoginViewModel/>
-    </Window.DataContext>
-
     <!-- Lokalt för just den raka textBoxen -->
     <Window.Resources>
         <Style x:Key="FlatTextBox" TargetType="TextBox">

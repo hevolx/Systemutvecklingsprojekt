@@ -1,4 +1,5 @@
-﻿using Datalayer;
+﻿using Businesslayer.Controller.Interfaces;
+using Datalayer;
 using Entities.Model;
 using Entities.Model.Employees;
 using System.Runtime.InteropServices;
@@ -9,16 +10,16 @@ namespace Businesslayer.Controller
     /// <summary>
     /// Controller for handling login operations.
     /// </summary>
-    public class RegionController
+    public class RegionController : IRegionController
     {
         private readonly IUnitOfWork _unitOfWork;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="RegionController"/> class.
         /// </summary>
-        public RegionController()
+        public RegionController(IUnitOfWork unitOfWork)
         {
-            _unitOfWork = new UnitOfWork();
+            _unitOfWork = unitOfWork;
         }
 
         public IEnumerable<Region> GetAllRegions()

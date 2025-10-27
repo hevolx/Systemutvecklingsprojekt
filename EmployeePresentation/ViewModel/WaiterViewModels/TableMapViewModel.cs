@@ -1,19 +1,19 @@
 using System.Collections.ObjectModel;
 using Entities.Model;
 using CommunityToolkit.Mvvm.ComponentModel;
-using EmployeePresentation.Services;
+using EmployeePresentation.Services.Interfaces;
 
 namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     public partial class TableMapViewModel : ViewModelBase
     {
-        private readonly DataLoaderService _dataLoaderService;
+        private readonly IDataLoaderService _dataLoaderService;
         private int _currentRestaurantId;
 
         [ObservableProperty]
         private ObservableCollection<Table> tables = new();
 
-        public TableMapViewModel(DataLoaderService dataLoaderService)
+        public TableMapViewModel(IDataLoaderService dataLoaderService)
         {
             _dataLoaderService = dataLoaderService;
         }

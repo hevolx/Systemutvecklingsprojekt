@@ -1,19 +1,40 @@
-﻿using CommunityToolkit.Mvvm.Input;
+﻿using Businesslayer.Controller.Interfaces;
+using CommunityToolkit.Mvvm.Input;
+using EmployeePresentation.Services.Interfaces;
 using EmployeePresentation.View;
+using EmployeePresentation.View.UserControls;
 using EmployeePresentation.ViewModel;
-using Entities.Model.Employees;
-using System.Windows;
-using System.Windows.Navigation;
-using EmployeePresentation.ViewModel.WaiterViewModels;
 using EmployeePresentation.ViewModel.AdminViewModels;
 using EmployeePresentation.ViewModel.RestaurantManagerViewModels;
-using EmployeePresentation.View.UserControls;
+using EmployeePresentation.ViewModel.WaiterViewModels;
+using Entities.Model;
+using Entities.Model.Employees;
+using Microsoft.Extensions.DependencyInjection;
 using System.Linq;
+using System.Windows;
+using System.Windows.Navigation;
 
 namespace EmployeePresentation.Services
 {
     public class NavigationService : INavigationService
     {
+        private readonly IDataLoaderService _dataLoaderService;
+        private readonly IMessageService _messageService;
+        private readonly IBookingService _bookingService;
+        private readonly IDialogService _dialogService;
+
+        public NavigationService(
+            IDataLoaderService dataLoaderService,
+            IMessageService messageService,
+            IBookingService bookingService,
+            IDialogService dialogService)
+        {
+            _dataLoaderService = dataLoaderService;
+            _messageService = messageService;
+            _bookingService = bookingService;
+            _dialogService = dialogService;
+        }
+
         private static Window? GetActiveWindow()
         {
             return Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
@@ -21,37 +42,70 @@ namespace EmployeePresentation.Services
 
         public void CustomerManagementView()
         {
+            // Hämta nuvarande aktivt fönster
             var currentWindow = GetActiveWindow();
+
             var customerManagementView = new CustomerManagementView
             {
-                DataContext = new CustomerManagementViewModel()
+                DataContext = new CustomerManagementViewModel(this, _dataLoaderService, _messageService)
             };
 
             customerManagementView.Show();
         }
+
+        public void NavigateToCustomerManagementView()
+        {
+            var currentWindow = GetActiveWindow();
+
+            var customerManagementViewModel = new CustomerManagementViewModel(
+                this,
+                _dataLoaderService,
+                _messageService);
+
+            var customerManagementView = new CustomerManagementView
+            {
+                DataContext = customerManagementViewModel
+            };
+
+            customerManagementView.Show();
+        }
+
         public void NavigateToWaiterView()
         {
             var currentWindow = GetActiveWindow();
             Waiter? waiter = SessionManagerService.Instance.CurrentUser as Waiter;
 
-            // Skapa ny vy om användaren är en servitör och inte null
             if (waiter is not null)
             {
                 try
                 {
+                    // Hämta IInactivityService från DI-containern (Transient - ny instans)
+                    var inactivityService = App.ServiceProvider.GetRequiredService<IInactivityService>();
+                    var paymentDialogService = App.ServiceProvider.GetRequiredService<IPaymentDialogService>();
+
+                    var waiterViewModel = new WaiterViewModel(
+                        this,
+                        _messageService,
+                        inactivityService,
+                        _dataLoaderService,
+                        _bookingService,
+                        paymentDialogService,
+                        waiter);
+
                     var waiterView = new WaiterView
                     {
-                        DataContext = new WaiterViewModel(waiter)
+                        DataContext = waiterViewModel
                     };
 
-                    // Visa nya vyn
                     waiterView.Show();
-                } catch (Exception ex)
+                }
+                catch (Exception ex)
                 {
                     MessageBox.Show($"Ett fel uppstod vid inloggning till servitörsvyn: {ex.Message}");
                     return;
                 }
             }
+
             if (currentWindow is not null)
             {
                 try
@@ -74,9 +128,19 @@ namespace EmployeePresentation.Services
             {
                 try
                 {
+                    // Hämta IInactivityService från DI-containern (Transient - ny instans)
+                    var inactivityService = App.ServiceProvider.GetRequiredService<IInactivityService>();
+
+                    var adminViewModel = new AdminViewModel(
+                        this,
+                        _messageService,
+                        inactivityService,
+                        _dataLoaderService,
+                        admin);
+
                     var adminView = new AdminView
                     {
-                        DataContext = new AdminViewModel(admin)
+                        DataContext = adminViewModel
                     };
 
                     adminView.Show();
@@ -99,11 +163,23 @@ namespace EmployeePresentation.Services
                 }
             }
         }
+
         public void NavigateToMenuItemView()
         {
             var currentWindow = GetActiveWindow();
-            var menuItemView = new MenuItemView();
+
+            // Skapa MenuItemViewModel med injicerade services
+            var menuItemViewModel = new MenuItemViewModel(
+                this,
+                _dataLoaderService,
+                _messageService);
+
+            var menuItemView = new MenuItemView(menuItemViewModel)
+            {
+                DataContext = menuItemViewModel
+            };
             menuItemView.Show();
+
             if (currentWindow is not null)
             {
                 try
@@ -116,6 +192,7 @@ namespace EmployeePresentation.Services
                 }
             }
         }
+
         public void NavigateToRestaurantManagerView()
         {
             var currentWindow = GetActiveWindow();
@@ -125,9 +202,19 @@ namespace EmployeePresentation.Services
             {
                 try
                 {
+                    // Hämta IInactivityService från DI-containern (Transient - ny instans)
+                    var inactivityService = App.ServiceProvider.GetRequiredService<IInactivityService>();
+
+                    var restaurantManagerViewModel = new RestaurantManagerViewModel(
+                        this,
+                        _messageService,
+                        inactivityService,
+                        _dataLoaderService,
+                        restaurantManager);
+
                     var restaurantManagerView = new RestaurantManagerView
                     {
-                        DataContext = new RestaurantManagerViewModel(restaurantManager)
+                        DataContext = restaurantManagerViewModel
                     };
                     restaurantManagerView.Show();
                 }
@@ -137,6 +224,7 @@ namespace EmployeePresentation.Services
                     return;
                 }
             }
+
             if (currentWindow is not null)
             {
                 try
@@ -149,30 +237,80 @@ namespace EmployeePresentation.Services
                 }
             }
         }
-      
+        public void NavigateToRestaurantMenuItemView()
+        {
+            var currentWindow = GetActiveWindow();
+
+            var restaurantMenuItemViewModel = new RestaurantMenuItemViewModel(this, _dataLoaderService, _messageService);
+
+            var restaurantMenuItemView = new RestaurantMenuItemView
+            {
+                DataContext = restaurantMenuItemViewModel
+            };
+
+            restaurantMenuItemView.Show();
+        }
+        public void NavigateToEmailView()
+        {
+            var currentWindow = GetActiveWindow();
+
+            var emailViewModel = new EmailViewModel(this, _messageService);
+
+            var emailView = new EmailView
+            {
+                DataContext = emailViewModel
+            };
+
+            emailView.Show();
+        }
+
+        /// <summary>
+        /// Opens the Update Booking dialog for editing a booking
+        /// </summary>
+        public bool NavigateToUpdateBookingView(Booking booking, Customer customer)
+        {
+
+            var currentWindow = GetActiveWindow();
+
+            var updateBookingViewModel = new UpdateBookingViewModel(this, _dataLoaderService, _messageService, booking, customer);
+
+            var updateBookingView = new UpdateBookingView(updateBookingViewModel)
+            {
+                DataContext = updateBookingViewModel
+            };
+            updateBookingView.Show();
+
+            bool result = true;
+
+            return result;
+        }
+
         public void CloseCurrentWindow(Window currentWindow)
         {
             currentWindow.Close();
         }
+
+        public void CloseCurrentWindow()
+        {
+            var currentWindow = GetActiveWindow();
+            CloseCurrentWindow(currentWindow);
+        }
+
         public void LogOut()
         {
-            // Nollställ användarsession
             SessionManagerService.Instance.CurrentUser = null;
-            
-            // Hämta alla fönster som ska stängas (FÖRE vi stänger dem)
+
             var windowsToClose = Application.Current?.Windows
                 .OfType<Window>()
-                .Where(w => w.GetType() != typeof(LoginView))  // Exkludera LoginView (om den redan finns)
+                .Where(w => w.GetType() != typeof(LoginView))
                 .ToList();
-            
-            // VIKTIGT: Dispose alla ViewModels INNAN fönster stängs
+
             if (windowsToClose != null)
             {
                 foreach (var window in windowsToClose)
                 {
                     try
                     {
-                        // Dispose ViewModel omedelbart (stoppar timers)
                         if (window.DataContext is IDisposable disposableViewModel)
                         {
                             disposableViewModel.Dispose();
@@ -185,11 +323,9 @@ namespace EmployeePresentation.Services
                 }
             }
 
-            // Öppna LoginView
             LoginView loginView = new LoginView();
             loginView.Show();
-            
-            
+
             if (windowsToClose != null)
             {
                 foreach (var window in windowsToClose)

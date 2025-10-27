@@ -1,3 +1,5 @@
+using EmployeePresentation.Helpers;
+using EmployeePresentation.Services.Interfaces;
 using Entities.Model.Employees;
 using System.Timers;
 
@@ -7,9 +9,10 @@ namespace EmployeePresentation.Services
     /// Service för att schemalägga automatisk generering och utskick av statistikrapporter
     /// Följer Single Responsibility - Ansvarar endast för schemaläggning
     /// </summary>
-    public class StatisticsSchedulerService : IDisposable
+    public class StatisticsSchedulerService : IStatisticsSchedulerService, IDisposable
     {
         private readonly List<System.Timers.Timer> _timers = new();
+        private readonly IDataLoaderService _dataLoaderService;
         private readonly StatisticsPDFService _pdfService;
         private readonly EmailService _emailService;
         private RestaurantManager? _restaurantManager;
@@ -23,10 +26,11 @@ namespace EmployeePresentation.Services
             new TimeOnly(23, 0)   // 23:00
         };
 
-        public StatisticsSchedulerService()
+        public StatisticsSchedulerService(IDataLoaderService dataLoaderService)
         {
-            _pdfService = new StatisticsPDFService();
+            _pdfService = new StatisticsPDFService(dataLoaderService);
             _emailService = new EmailService();
+            _dataLoaderService = dataLoaderService;
         }
 
         public StatisticsSchedulerService(StatisticsPDFService pdfService, EmailService emailService)

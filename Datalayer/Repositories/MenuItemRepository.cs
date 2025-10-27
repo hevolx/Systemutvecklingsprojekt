@@ -22,6 +22,13 @@ namespace Datalayer.Repositories
                 .ToList();
         }
 
+        public IEnumerable<MenuItem> GetStandardMenuItems()
+        {
+            return Context.MenuItems
+                .Where(m => !m.IsRestaurantSpecific && !m.IsDeleted)
+                .ToList();
+        }
+
         public void SoftDelete(MenuItem menuItem)
         {
             menuItem.IsDeleted = true;

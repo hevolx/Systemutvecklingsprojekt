@@ -1,7 +1,7 @@
 using Datalayer.Repositories.Interfaces;
 using Entities.Model;
 
-namespace Businesslayer.Controller
+namespace Businesslayer.Controller.Interfaces
 {
     /// <summary>
     /// Controller interface för statistikoperationer

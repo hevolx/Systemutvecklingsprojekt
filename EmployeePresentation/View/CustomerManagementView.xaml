@@ -87,15 +87,22 @@
                             BorderThickness="1">
                         <StackPanel>
 
-                            <TextBlock Text="Förnamn"
-                                       Style="{StaticResource FormLabel}"/>
-                            <TextBox Text="{Binding CustomerFirstName, UpdateSourceTrigger=PropertyChanged}"
-                                     Style="{StaticResource RoundedTextBox}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                                    <TextBlock Text="Förnamn" Grid.Row="0" Style="{StaticResource FormLabel}"/>
+                                    <TextBox Text="{Binding CustomerFirstName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource RoundedTextBox}"/>
+                                </StackPanel>
 
-                            <TextBlock Text="Efternamn"
-                                       Style="{StaticResource FormLabel}"/>
-                            <TextBox Text="{Binding CustomerLastName, UpdateSourceTrigger=PropertyChanged}"
-                                     Style="{StaticResource RoundedTextBox}"/>
+                                <StackPanel Grid.Column="1" Margin="5,0,0,0">
+                                    <TextBlock Grid.Row="0" Text="Efternamn" Style="{StaticResource FormLabel}"/>
+                                    <TextBox Grid.Row="1" Text="{Binding CustomerLastName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource RoundedTextBox}"/>
+                                </StackPanel>
+                            </Grid>
+
 
                             <TextBlock Text="Telefonnummer"
                                        Style="{StaticResource FormLabel}"/>

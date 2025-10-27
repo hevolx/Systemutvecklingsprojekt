@@ -1,4 +1,5 @@
 using Datalayer;
+using EmployeePresentation.Services.Interfaces;
 using Entities.Model;
 using System.IO;
 using System.Text;
@@ -9,7 +10,7 @@ namespace EmployeePresentation.Services
     /// Service för att exportera transaktioner till bokföringsfiler
     /// Följer Single Responsibility - Ansvarar endast för export av transaktioner
     /// </summary>
-    public class TransactionExportService
+    public class TransactionExportService : ITransactionExportService
     {
         private readonly IUnitOfWork _unitOfWork;
 

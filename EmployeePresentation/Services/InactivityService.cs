@@ -1,3 +1,4 @@
+using EmployeePresentation.Services.Interfaces;
 using System;
 using System.Windows;
 using System.Windows.Input;
@@ -10,7 +11,7 @@ namespace EmployeePresentation.Services
     /// Timern pausas när användaren är aktiv och räknar endast ned under inaktivitet
     /// Följer Single Responsibility Principle - hanterar endast inaktivitetslogik
     /// </summary>
-    public class InactivityService : IDisposable
+    public class InactivityService : IInactivityService, IDisposable
     {
         private readonly DispatcherTimer _checkTimer;
         private readonly TimeSpan _inactivityTimeout;

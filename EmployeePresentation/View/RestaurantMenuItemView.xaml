@@ -1,0 +1,205 @@
+<Window x:Class="EmployeePresentation.View.RestaurantMenuItemView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:behaviors="clr-namespace:EmployeePresentation.Behaviors"
+    mc:Ignorable="d"
+    Title="Restaurangmeny"
+    Height="700"
+    Width="950"
+    WindowStartupLocation="CenterScreen"
+    Background="#F7F4EF">
+
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Choose Restaurant -->
+        <Border
+            Grid.Row="0"
+            Margin="0,0,0,15"
+            Padding="10"
+            Background="#FFFFFF"
+            CornerRadius="5">
+            <StackPanel>
+                <TextBlock
+                    Margin="0,0,0,5"
+                    Foreground="#102c48"
+                    FontWeight="Bold"
+                    Text="Valj restaurang:" />
+                <ComboBox
+                    Height="35"
+                    Padding="10"
+                    FontSize="12"
+                    DisplayMemberPath="Name"
+                    ItemsSource="{Binding Restaurants}"
+                    SelectedItem="{Binding SelectedRestaurant, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+        </Border>
+
+        <!-- Local Modifications -->
+        <Border
+            Grid.Row="2"
+            Margin="0,0,0,15"
+            Padding="15"
+            Background="#FFFFFF"
+            CornerRadius="5">
+            <StackPanel>
+                <TextBlock
+                    Margin="0,0,0,10"
+                    Foreground="#102c48"
+                    FontWeight="Bold"
+                    Text="Anpassa / Lägg till lokala rätter" />
+                <StackPanel Margin="0,0,0,10" Orientation="Vertical">
+                    <!-- Rad 1: Namn -->
+                    <StackPanel Margin="0,0,0,10" Orientation="Horizontal">
+                        <StackPanel Width="180" Margin="5,0,0,0">
+                            <TextBlock Text="Rättens namn" FontWeight="Bold" />
+                            <TextBox
+                                Height="32"
+                                Padding="8"
+                                Text="{Binding EditItemName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                IsEnabled="{Binding SelectedItem.MenuItem.IsRestaurantSpecific}" />
+                        </StackPanel>
+                        <StackPanel Width="120" Margin="5,0,0,0">
+                            <TextBlock Text="Pris (kr)" FontWeight="Bold" />
+                            <TextBox
+                                Height="32"
+                                Padding="8"
+                                Text="{Binding EditItemPrice, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                IsEnabled="{Binding SelectedItem.MenuItem.IsRestaurantSpecific}" />
+                        </StackPanel>
+                        <StackPanel Width="100" Margin="5,0,0,0">
+                            <TextBlock Text="Moms (%)" FontWeight="Bold" />
+                            <TextBox
+                                Height="32"
+                                Padding="8"
+                                Text="{Binding EditItemVAT, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                IsEnabled="{Binding SelectedItem.MenuItem.IsRestaurantSpecific}" />
+                        </StackPanel>
+						<StackPanel Width="250" Margin="5,0,0,0">
+							<TextBlock Text="Lokal beskrivning (valfritt)" FontWeight="Bold" />
+							<TextBox
+                                Height="32"
+                                Padding="8"
+                                Text="{Binding LocalDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+						</StackPanel>
+						<StackPanel Width="120" Margin="5,0,0,0">
+							<TextBlock Text="Kategori" FontWeight="Bold" />
+							<ComboBox
+                                Height="32"
+                                Padding="8"
+                                ItemsSource="{Binding Categories}"
+                                SelectedItem="{Binding EditItemCategory, Mode=TwoWay}"
+                                IsEnabled="{Binding SelectedItem.MenuItem.IsRestaurantSpecific}" />
+						</StackPanel>
+						<StackPanel Margin="5,0,0,0">
+							<TextBlock Text="Tillgänglig" FontWeight="Bold" />
+							<CheckBox
+                                Margin="0,10,0,0"
+                                VerticalAlignment="Center"
+                                FontSize="12"
+                                Content="Tillgänglig"
+                                IsChecked="{Binding IsAvailable, Mode=TwoWay}" />
+						</StackPanel>
+                    </StackPanel>
+					
+                    <!-- Rad 3: Knappar -->
+                    <StackPanel Margin="0,0,0,0" Orientation="Horizontal">
+                        <Button
+                            Width="130"
+                            Height="32"
+                            Margin="5"
+                            Padding="8"
+                            Background="#102c48"
+                            Foreground="White"
+                            FontWeight="Bold"
+                            Cursor="Hand"
+                            Command="{Binding SaveLocalModificationsCommand}"
+                            Content="Spara ändringar" />
+                        <Button
+                            Width="130"
+                            Height="32"
+                            Margin="5"
+                            Padding="8"
+                            Background="#102c48"
+                            Foreground="White"
+                            FontWeight="Bold"
+                            Cursor="Hand"
+                            Command="{Binding DeleteSelectedCommand}"
+                            Content="Radera vald ratt" />
+                        <Button
+                            Width="130"
+                            Height="32"
+                            Margin="5"
+                            Padding="8"
+                            Background="#102c48"
+                            Foreground="White"
+                            FontWeight="Bold"
+                            Cursor="Hand"
+                            Command="{Binding CreateLocalMenuItemCommand}"
+                            Content="Skapa lokal ratt" />
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- DataGrid -->
+        <DataGrid
+            Grid.Row="3"
+            Margin="0,0,0,15"
+            BorderBrush="#E0E0E0"
+            BorderThickness="1"
+            AutoGenerateColumns="False"
+            AlternatingRowBackground="#F7F4EF"
+            HeadersVisibility="Column"
+            ItemsSource="{Binding AllMenuItems}"
+            RowBackground="White"
+            SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+            CanUserAddRows="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn
+                    Width="50"
+                    Binding="{Binding RestaurantMenuItemId}"
+                    Header="Id"
+                    IsReadOnly="True" />
+                <DataGridTextColumn
+                    Width="200"
+                    Binding="{Binding MenuItem.Name}"
+                    Header="Namn"
+                    IsReadOnly="True" />
+                <DataGridTextColumn
+                    Width="120"
+                    Binding="{Binding MenuItem.Price, StringFormat=N2}"
+                    Header="Pris"
+                    IsReadOnly="True" />
+                <DataGridTextColumn
+                    Width="120"
+                    Binding="{Binding MenuItem.VAT, StringFormat=N2}"
+                    Header="Moms"
+                    IsReadOnly="True" />
+                <DataGridTextColumn
+                    Width="*"
+                    Binding="{Binding LocalDescription}"
+                    Header="Lokal beskrivning"
+                    IsReadOnly="True" />
+                <DataGridTextColumn
+                    Width="120"
+                    Binding="{Binding MenuItem.Category}"
+                    Header="Kategori"
+                    IsReadOnly="True" />
+                <DataGridCheckBoxColumn
+                    Width="100"
+                    Binding="{Binding IsAvailable}"
+                    Header="Tillgänglig"
+                    IsReadOnly="True" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</Window>

@@ -1,4 +1,5 @@
-﻿using Datalayer;
+﻿using Businesslayer.Controller.Interfaces;
+using Datalayer;
 using Entities.Model;
 using Entities.Model.Employees;
 using System.Runtime.InteropServices;
@@ -9,16 +10,16 @@ namespace Businesslayer.Controller
     /// <summary>
     /// Controller for handling restaurant operations.
     /// </summary>
-    public class RestaurantController
+    public class RestaurantController : IRestaurantController
     {
         private readonly IUnitOfWork _unitOfWork;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="RestaurantController"/> class.
         /// </summary>
-        public RestaurantController()
+        public RestaurantController(IUnitOfWork unitOfWork)
         {
-            _unitOfWork = new UnitOfWork();
+            _unitOfWork = unitOfWork;
         }
 
         /// <summary>

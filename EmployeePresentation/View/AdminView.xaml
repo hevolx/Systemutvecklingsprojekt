@@ -16,10 +16,6 @@
         ResizeMode="NoResize"
         Background="{StaticResource BeigeBg}">
 
-    <Window.DataContext>
-        <viewmodels:AdminViewModel/>
-    </Window.DataContext>
-
     <!-- Converters -->
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>

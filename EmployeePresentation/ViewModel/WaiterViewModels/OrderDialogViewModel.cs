@@ -1,6 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using EmployeePresentation.Services;
+using EmployeePresentation.Services.Interfaces;
 using Entities.Model;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -14,7 +14,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
     /// </summary>
     public partial class OrderDialogViewModel : ViewModelBase
     {
-        private readonly DataLoaderService _dataLoaderService;
+        private readonly IDataLoaderService _dataLoaderService;
         private readonly int? _tableId; // Nullable för Takeaway (inget bord)
         private readonly int _employeeId;
         private readonly int? _bookingId;
@@ -41,7 +41,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [ObservableProperty]
         private bool hasItems = false;
 
-        public OrderDialogViewModel(DataLoaderService dataLoaderService, int? tableId, int employeeId, int? bookingId, Window dialogWindow)
+        public OrderDialogViewModel(IDataLoaderService dataLoaderService, int? tableId, int employeeId, int? bookingId, Window dialogWindow)
         {
             _dataLoaderService = dataLoaderService;
             _tableId = tableId;
@@ -58,7 +58,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
         private void LoadMenuItems()
         {
-            var allMenuItems = _dataLoaderService._orderController.GetAllMenuItems();
+            var allMenuItems = _dataLoaderService.GetMenuItems();
             
             MenuItems.Clear();
             foreach (var menuItem in allMenuItems.OrderBy(m => m.Category).ThenBy(m => m.Name))
@@ -154,11 +154,11 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             try
             {
                 // Skapa eller hämta order med bookingId
-                var order = _dataLoaderService._orderController.GetOrCreateActiveOrder(_tableId, _employeeId, _bookingId);
+                var order = _dataLoaderService.GetOrCreateActiveOrder(_tableId, _employeeId, _bookingId);
 
                 foreach (var item in itemsToAdd)
                 {
-                    _dataLoaderService._orderController.AddOrderItem(order.OrderId, item.MenuItemId, item.Quantity);
+                    _dataLoaderService.AddOrderItem(order.OrderId, item.MenuItemId, item.Quantity);
                 }
 
                 MessageBox.Show($"Order sparad! Totalt: {TotalAmount:F2} kr", "Order sparad", 

@@ -1,6 +1,7 @@
 using OxyPlot;
 using OxyPlot.Series;
 using OxyPlot.Axes;
+using EmployeePresentation.Services.Interfaces;
 
 namespace EmployeePresentation.Services
 {
@@ -9,7 +10,7 @@ namespace EmployeePresentation.Services
     /// Följer Single Responsibility (SOLID) - Ansvarar endast för diagram-skapande
     /// Separerar UI-logik från ViewModel
     /// </summary>
-    public class ChartBuilderService
+    public class ChartBuilderService : IChartBuilderService
     {
         // ==================== GRUNDLÄGGANDE DIAGRAM ====================
 

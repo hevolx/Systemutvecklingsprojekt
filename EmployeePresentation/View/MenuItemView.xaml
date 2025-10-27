@@ -8,6 +8,7 @@ xmlns:viewmodels="clr-namespace:EmployeePresentation.ViewModel.AdminViewModels"
 mc:Ignorable="d"
 Title="Menyhantering" Height="480" Width="680"
 WindowStartupLocation="CenterScreen">
+
     <Grid Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>

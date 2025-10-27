@@ -5,10 +5,10 @@
          xmlns:converters="clr-namespace:EmployeePresentation.Converter"
          StartupUri="View/LoginView.xaml"
          ShutdownMode="OnLastWindowClose">
-<Application.Resources>
+    <Application.Resources>
         <!-- Converters -->
         <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
-        
+
         <Style TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>

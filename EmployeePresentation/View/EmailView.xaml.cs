@@ -7,12 +7,11 @@ namespace EmployeePresentation.View
     /// Interaction logic for EmailDialog.xaml
     /// Dialog för att skicka email med PDF-bilaga
     /// </summary>
-    public partial class EmailDialog : Window
+    public partial class EmailView : Window
     {
-        public EmailDialog(EmailDialogViewModel viewModel)
+        public EmailView()
         {
             InitializeComponent();
-            DataContext = viewModel;
         }
     }
 }

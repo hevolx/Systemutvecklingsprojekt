@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.Services;
+using EmployeePresentation.Services.Interfaces;
 using Entities.Model;
 using Entities.Model.Employees;
 using Microsoft.EntityFrameworkCore.ChangeTracking.Internal;
@@ -20,8 +21,8 @@ namespace EmployeePresentation.ViewModel
     {
         #region "Controller"
         //private readonly IFileDialogService _fileDialogService;
-        private readonly DataLoaderService _dataLoaderService;
-        private readonly MessageService _messageService;
+        private readonly IDataLoaderService _dataLoaderService;
+        private readonly IMessageService _messageService;
         #endregion
 
         #region "Properties"
@@ -47,13 +48,15 @@ namespace EmployeePresentation.ViewModel
         #endregion
 
         #region "Constructor"
-        public LoginViewModel()
+        public LoginViewModel(
+            INavigationService navigationService,
+            IDataLoaderService dataLoaderService,
+            IMessageService messageService)
+            : base(navigationService)
         {
-            // Services
-            _dataLoaderService = new DataLoaderService();
-            _messageService = new MessageService();
+            _dataLoaderService = dataLoaderService;
+            _messageService = messageService;
 
-            // Metoder
             LoadInitialData();
         }
         #endregion
@@ -63,10 +66,10 @@ namespace EmployeePresentation.ViewModel
         {
             try
             {
-                var regionList = _dataLoaderService._regionController.GetAllRegions(); // Via EmployeeController -> EmployeeRepository
+                var regionList = _dataLoaderService.GetAllRegions(); // Via EmployeeController -> EmployeeRepository
                 Regions = new ObservableCollection<Region>(regionList);
 
-                var restaurantList = _dataLoaderService._restaurantController.GetRestaurantsWithinRegion(null);
+                var restaurantList = _dataLoaderService.GetRestaurantsWithinRegion(null);
                 Restaurants = new ObservableCollection<Restaurant>(restaurantList);
             }
             catch (Exception ex)
@@ -98,7 +101,7 @@ namespace EmployeePresentation.ViewModel
                 return;
             }
 
-            var employee = _dataLoaderService._employeeController.GetEmployeeStandardRestaurant(id);
+            var employee = _dataLoaderService.GetEmployeeStandardRestaurant(id);
             if (employee == null)
                 return;
 
@@ -161,7 +164,7 @@ namespace EmployeePresentation.ViewModel
         {
             int? regionId = SelectedRegion?.RegionId;
 
-            var list = _dataLoaderService._restaurantController.GetRestaurantsWithinRegion(regionId);
+            var list = _dataLoaderService.GetRestaurantsWithinRegion(regionId);
             // Behåll nuvarande vald restaurang-id för återställning
             int? previousRestaurantId = SelectedRestaurant?.RestaurantId;
 
@@ -215,7 +218,7 @@ namespace EmployeePresentation.ViewModel
                 return;
             }
 
-            Employee? authenticatedEmployee = _dataLoaderService._loginController.AuthenticateUser(parsedEmployeeId, SecurePassword);
+            Employee? authenticatedEmployee = _dataLoaderService.AuthenticateUser(parsedEmployeeId, SecurePassword);
 
             if (authenticatedEmployee is null)
             {

@@ -2,14 +2,14 @@ using EmployeePresentation.ViewModel;
 using EmployeePresentation.ViewModel.WaiterViewModels;
 using System.Windows;
 
-namespace EmployeePresentation.View.Dialogs
+namespace EmployeePresentation.View
 {
     /// <summary>
     /// Interaction logic for UpdateBookingDialog.xaml
     /// </summary>
-    public partial class UpdateBookingDialog : Window
+    public partial class UpdateBookingView : Window
     {
-        public UpdateBookingDialog(UpdateBookingDialogViewModel viewModel)
+        public UpdateBookingView(UpdateBookingViewModel viewModel)
         {
             InitializeComponent();
             DataContext = viewModel;

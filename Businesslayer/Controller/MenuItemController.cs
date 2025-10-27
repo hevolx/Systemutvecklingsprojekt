@@ -1,4 +1,5 @@
-﻿using Datalayer;
+﻿using Businesslayer.Controller.Interfaces;
+using Datalayer;
 using Entities.Model;
 using System;
 using System.Collections.Generic;
@@ -8,13 +9,13 @@ using System.Threading.Tasks;
 
 namespace Businesslayer.Controller
 {
-    public class MenuItemController
+    public class MenuItemController : IMenuItemController
     {
         private readonly IUnitOfWork _unitOfWork; 
         
-        public MenuItemController()
+        public MenuItemController(IUnitOfWork unitOfWork)
         {
-            _unitOfWork = new UnitOfWork(); //Ny instans.
+            _unitOfWork = unitOfWork;
         }
 
         /* CRUD-operationer */
@@ -33,7 +34,7 @@ namespace Businesslayer.Controller
         #endregion
 
         #region GetMenuItem / READ
-        public IEnumerable<MenuItem> GetMenuItems() //IEnumerable = lista 
+        public IEnumerable<MenuItem> GetAllMenuItems() //IEnumerable = lista 
         {
             return _unitOfWork.MenuItems.GetAll(); //Hämtar alla.
         }

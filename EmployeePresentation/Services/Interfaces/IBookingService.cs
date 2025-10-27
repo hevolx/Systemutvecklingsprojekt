@@ -1,6 +1,6 @@
 using Entities.Model;
 
-namespace EmployeePresentation.Services
+namespace EmployeePresentation.Services.Interfaces
 {
     /// <summary>
     /// Interface för bokningsservice

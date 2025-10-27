@@ -52,29 +52,31 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 			_dataLoaderService = dataLoaderService;
 			_messageService = messageService;
 
-			// Ladda alla enum-värden till Categories
-			Categories = new ObservableCollection<MenuItem.MenuItemCategory>(Enum.GetValues<MenuItem.MenuItemCategory>());
-			
-			LoadMenuItems();
-		}
-		
-		#region "Methods"
-		private void LoadMenuItems()
-		{
-			MenuItems.Clear();
-			foreach (var item in _dataLoaderService.GetMenuItems())
-			{
-				MenuItems.Add(item);
-			}
-		}
-		
-		private void ClearFields()
-		{
-			InputName = string.Empty;
-			InputPrice = string.Empty;
-			VAT = string.Empty;
-			SelectedCategory = Categories.FirstOrDefault();
-		}
+            // Ladda alla enum-vÃ¤rden till Categories
+            Categories = new ObservableCollection<MenuItem.MenuItemCategory>(Enum.GetValues<MenuItem.MenuItemCategory>()
+            );
+            
+            LoadMenuItems();
+        }
+        
+        #region "Methods"
+        private void LoadMenuItems()
+        {
+            MenuItems.Clear();
+            foreach (var item in _dataLoaderService.GetMenuItems()
+            .Where(m => !m.IsRestaurantSpecific))
+            {
+                MenuItems.Add(item);
+            }
+        }
+        
+        private void ClearFields()
+        {
+            InputName = string.Empty;
+            InputPrice = string.Empty;
+            VAT = string.Empty;
+            SelectedCategory = Categories.FirstOrDefault();
+        }
 
 		private bool TryParseDecimal(string text, out decimal value)
 		{

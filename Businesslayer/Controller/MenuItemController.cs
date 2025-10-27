@@ -44,6 +44,11 @@ namespace Businesslayer.Controller
             return _unitOfWork.MenuItems.GetActiveMenuItems(); //Hämtar endast aktiva (ej borttagna).
         }
 
+        public IEnumerable<MenuItem> GetStandardMenuItems()
+        {
+            return _unitOfWork.MenuItems.GetStandardMenuItems(); //Hämtar endast standardmenyn (ej restaurang-specifika).
+        }
+
         public MenuItem? GetMenuItem(int id)
         {
             return _unitOfWork.MenuItems.Get(id); //Hämtar bara en, efter id (primary key).

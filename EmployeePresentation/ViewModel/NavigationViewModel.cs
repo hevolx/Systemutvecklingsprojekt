@@ -63,6 +63,11 @@ namespace EmployeePresentation.ViewModel
             _navigationService.NavigateToEmailView();
         }
 
+        [RelayCommand]
+        private void NavigateToRestaurantMenuItemView()         
+        {
+            _navigationService.NavigateToRestaurantMenuItemView();
+        }
         /// <summary>
         /// Log out the current user
         /// </summary>

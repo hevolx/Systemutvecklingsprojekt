@@ -301,11 +301,17 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 			IsListVisible = true;
 		}
 
-		[RelayCommand]
-		private void NavigateToMenuItemView()
-		{
-			_navigationService.NavigateToMenuItemView();
-		}
-        #endregion
+        [RelayCommand]
+        private void NavigateToMenuItemView()
+        {
+            _navigationService.NavigateToMenuItemView();
+        }
+
+        [RelayCommand]
+        private void NaivgateToRestaurantMenuItemView()
+        {
+            _navigationService.NavigateToRestaurantMenuItemView();
+        }
+
     }
 }

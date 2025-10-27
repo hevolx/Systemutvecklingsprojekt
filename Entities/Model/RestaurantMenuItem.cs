@@ -12,4 +12,9 @@ public class RestaurantMenuItem
 
     public int MenuItemId { get; set; }
     public MenuItem MenuItem { get; set; } = null!;
+
+    /* Nya attribut för lokala variationer */
+    public decimal? LocalPrice { get; set; }
+    public string? LocalDescription { get; set; }
+    public bool IsAvailable { get; set; } = true;
 }

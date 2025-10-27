@@ -128,6 +128,58 @@ namespace EmployeePresentation.Services
 						DataContext = adminViewModel
 					};
 
+                    adminView.Show();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Ett fel uppstod vid inloggning till adminvyn: {ex.Message}");
+                    return;
+                }
+            }
+            if (currentWindow is not null)
+            {
+                try
+                {
+                    CloseCurrentWindow(currentWindow);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Ett fel uppstod vid stängning av fönster: {ex.Message}");
+                }
+            }
+        }
+        public void NavigateToMenuItemView()
+        {
+            var currentWindow = GetActiveWindow();
+            var menuItemView = new MenuItemView();
+            menuItemView.Show();
+            if (currentWindow is not null)
+            {
+                try
+                {
+                    CloseCurrentWindow(currentWindow);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Ett fel uppstod vid stängning av fönster: {ex.Message}");
+                }
+            }
+        }
+        public void NavigateToRestaurantMenuItemView()
+        {
+            // Hämta nuvarande aktivt fönster
+            var currentWindow = GetActiveWindow();
+
+            // Skapa ny vy om användaren är en servitör och inte null
+            var restaurantMenuItemView = new RestaurantMenuItemView();
+
+            // Visa nya vyn
+            restaurantMenuItemView.Show();
+        }
+        public void NavigateToRestaurantManagerView()
+        {
+            var currentWindow = GetActiveWindow();
+            RestaurantManager? restaurantManager = SessionManagerService.Instance.CurrentUser as RestaurantManager;
 					adminView.Show();
 				}
 				catch (Exception ex)

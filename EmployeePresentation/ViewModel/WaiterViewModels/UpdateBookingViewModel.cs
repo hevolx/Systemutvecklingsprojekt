@@ -436,7 +436,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [RelayCommand]
         private void Cancel()
         {
-            _navigationService.NavigateToCustomerManagementView();
+            _navigationService.CloseCurrentWindow();
         }
 
         /// <summary>

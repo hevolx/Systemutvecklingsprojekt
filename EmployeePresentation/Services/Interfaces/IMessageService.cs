@@ -8,7 +8,6 @@ namespace EmployeePresentation.Services.Interfaces
         void ShowErrorMessage(string message);
         void ShowWarningMessage(string message, string title);
         void ShowInformationMessage(string message, string title);
-
         MessageBoxResult ShowMultipleChoiceMessage(string message);
     }
 }

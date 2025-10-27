@@ -1,4 +1,5 @@
-﻿<Window x:Class="EmployeePresentation.View.AdminView"
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="EmployeePresentation.View.AdminView"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -7,20 +8,21 @@
         xmlns:usctrl="clr-namespace:EmployeePresentation.View.UserControls"
         xmlns:conv="clr-namespace:EmployeePresentation.Converter"
         mc:Ignorable="d"
-        Title="{Binding WindowTitle}" Height="700" Width="1200"
+        Title="{Binding WindowTitle}"
+        Height="700"
+        Width="1200"
         WindowStartupLocation="CenterScreen"
         WindowState="Maximized"
-        ResizeMode="NoResize">
+        ResizeMode="NoResize"
+        Background="{StaticResource BeigeBg}">
 
     <!-- Converters -->
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
     </Window.Resources>
 
-
-
     <!-- Layout: menu | content | logout -->
-    <Grid>
+    <Grid Background="{StaticResource BeigeBg}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="220"/>
             <!-- Menu -->
@@ -36,35 +38,61 @@
 
         <!-- LEFT: persistent menu -->
         <StackPanel>
-
         </StackPanel>
-        <Border Grid.Column="0" Grid.Row="0" Margin="12" Padding="12" CornerRadius="8" Background="#0F000000">
+
+        <Border Grid.Column="0"
+                Grid.Row="0"
+                Margin="12"
+                Padding="12"
+                CornerRadius="8"
+                Background="{StaticResource CardBg}"
+                BorderBrush="{StaticResource Sage}"
+                BorderThickness="1">
             <StackPanel>
-                <TextBlock Text="Åtgärder" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                <TextBlock Text="ÅTGÄRDER"
+                           Style="{StaticResource HeadingText}"
+                           FontSize="18"
+                           Margin="0,0,0,8"/>
+
                 <Button Content="Lägg till servitör"
-                        Height="36" Margin="0,0,0,8"
-                        Command="{Binding ShowAddCommand}"/>
+                        Height="36"
+                        Margin="0,0,0,8"
+                        Command="{Binding ShowAddCommand}"
+                        Style="{StaticResource ActionButton}"/>
+
                 <Button Content="Visa servitörer"
                         Height="36"
-                        Command="{Binding ShowListCommand}"/>
+                        Command="{Binding ShowListCommand}"
+                        Style="{StaticResource ActionButton}"/>
+
                 <Button Content="Hantera kunder"
-                        Height="36" Margin="0,8,0,0"
-                        Command="{Binding ShowCustomerMenuCommand}"/>
-                <Button Content="Hantera grundmeny"
-                        Height="36" Margin="0,8,0,0"
-                        Command="{Binding NavigateToMenuItemViewCommand}"/>
-                        Height="36" Margin="0,8,0,0"
-                        Command="{Binding NavigateToRestaurantMenuItemViewCommand}"/>
+                        Height="36"
+                        Margin="0,8,0,0"
+                        Command="{Binding ShowCustomerMenuCommand}"
+                        Style="{StaticResource ActionButton}"/>
+
+                <Button Content="Hantera lokala menyer"
+                        Height="36"
+                        Margin="0,8,0,0"
+                        Command="{Binding NavigateToMenuItemViewCommand}"
+                        Style="{StaticResource ActionButton}"/>
+
                 <Button Content="Visa systemloggar"
-                        Height="36" Margin="0,8,0,0"
+                        Height="36"
+                        Margin="0,8,0,0"
                         Command="{Binding ShowLoggingCommand}"
-                        Background="#102c48"
-                        Foreground="White"/>
+                        Background="{StaticResource Navy}"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Cursor="Hand"
+                        Style="{StaticResource AppControlFont}"/>
             </StackPanel>
         </Border>
 
         <!-- MIDDLE: content area -->
-        <Grid Grid.Column="1" Grid.Row="0" Margin="20">
+        <Grid Grid.Column="1"
+              Grid.Row="0"
+              Margin="20">
 
             <!-- Placeholder when nothing selected -->
             <Grid>
@@ -87,11 +115,13 @@
                         </Style.Triggers>
                     </Style>
                 </Grid.Style>
+
                 <TextBlock Text="Välj en åtgärd i menyn"
                            Opacity="0.6"
                            FontSize="16"
                            HorizontalAlignment="Center"
-                           VerticalAlignment="Center"/>
+                           VerticalAlignment="Center"
+                           Style="{StaticResource BodyText}"/>
             </Grid>
 
             <!-- ADD WAITER -->
@@ -107,56 +137,107 @@
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="140"/>
-                    <ColumnDefinition />
+                    <ColumnDefinition/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Grid.Row="0" Grid.Column="0" Text="Förnamn:"  Margin="0,0,10,8" VerticalAlignment="Center"/>
-                <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding NewWaiterFirstName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+                <TextBlock Grid.Row="0" Grid.Column="0"
+                           Text="Förnamn:"
+                           Margin="0,0,10,8"
+                           VerticalAlignment="Center"
+                           Style="{StaticResource FormLabel}"/>
+                <TextBox   Grid.Row="0" Grid.Column="1"
+                           Text="{Binding NewWaiterFirstName, UpdateSourceTrigger=PropertyChanged}"
+                           Margin="0,0,0,8"
+                           Style="{StaticResource RoundedTextBox}"/>
 
-                <TextBlock Grid.Row="1" Grid.Column="0" Text="Efternamn:" Margin="0,0,10,8" VerticalAlignment="Center"/>
-                <TextBox   Grid.Row="1" Grid.Column="1" Text="{Binding NewWaiterLastName,  UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+                <TextBlock Grid.Row="1" Grid.Column="0"
+                           Text="Efternamn:"
+                           Margin="0,0,10,8"
+                           VerticalAlignment="Center"
+                           Style="{StaticResource FormLabel}"/>
+                <TextBox   Grid.Row="1" Grid.Column="1"
+                           Text="{Binding NewWaiterLastName,  UpdateSourceTrigger=PropertyChanged}"
+                           Margin="0,0,0,8"
+                           Style="{StaticResource RoundedTextBox}"/>
 
-                <TextBlock Grid.Row="2" Grid.Column="0" Text="E-post:"   Margin="0,0,10,8" VerticalAlignment="Center"/>
-                <TextBox   Grid.Row="2" Grid.Column="1" Text="{Binding NewWaiterEmail,     UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+                <TextBlock Grid.Row="2" Grid.Column="0"
+                           Text="E-post:"
+                           Margin="0,0,10,8"
+                           VerticalAlignment="Center"
+                           Style="{StaticResource FormLabel}"/>
+                <TextBox   Grid.Row="2" Grid.Column="1"
+                           Text="{Binding NewWaiterEmail,     UpdateSourceTrigger=PropertyChanged}"
+                           Margin="0,0,0,8"
+                           Style="{StaticResource RoundedTextBox}"/>
 
-                <TextBlock Grid.Row="3" Grid.Column="0" Text="Telefon:"  Margin="0,0,10,8" VerticalAlignment="Center"/>
-                <TextBox   Grid.Row="3" Grid.Column="1" Text="{Binding NewWaiterPhone,     UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+                <TextBlock Grid.Row="3" Grid.Column="0"
+                           Text="Telefon:"
+                           Margin="0,0,10,8"
+                           VerticalAlignment="Center"
+                           Style="{StaticResource FormLabel}"/>
+                <TextBox   Grid.Row="3" Grid.Column="1"
+                           Text="{Binding NewWaiterPhone,     UpdateSourceTrigger=PropertyChanged}"
+                           Margin="0,0,0,8"
+                           Style="{StaticResource RoundedTextBox}"/>
 
-                <TextBlock Grid.Row="4" Grid.Column="0" Text="Restaurang-Id:" Margin="0,0,10,8" VerticalAlignment="Center"/>
-                <TextBox   Grid.Row="4" Grid.Column="1" Text="{Binding NewWaiterRestaurantId, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+                <TextBlock Grid.Row="4" Grid.Column="0"
+                           Text="Restaurang-Id:"
+                           Margin="0,0,10,8"
+                           VerticalAlignment="Center"
+                           Style="{StaticResource FormLabel}"/>
+                <TextBox   Grid.Row="4" Grid.Column="1"
+                           Text="{Binding NewWaiterRestaurantId, UpdateSourceTrigger=PropertyChanged}"
+                           Margin="0,0,0,8"
+                           Style="{StaticResource RoundedTextBox}"/>
 
-                <TextBlock   Grid.Row="5" Grid.Column="0" Text="Lösenord:" Margin="0,0,10,8" VerticalAlignment="Center"/>
-                <PasswordBox Grid.Row="5" Grid.Column="1" x:Name="PwdBox" Margin="0,0,0,8"/>
+                <TextBlock   Grid.Row="5" Grid.Column="0"
+                             Text="Lösenord:"
+                             Margin="0,0,10,8"
+                             VerticalAlignment="Center"
+                             Style="{StaticResource FormLabel}"/>
+                <PasswordBox Grid.Row="5" Grid.Column="1"
+                             x:Name="PwdBox"
+                             Margin="0,0,0,8"/>
 
                 <Button Grid.Row="6" Grid.ColumnSpan="2"
                         Content="Spara"
-                        Width="160" Height="34" HorizontalAlignment="Left"
+                        Width="160"
+                        Height="34"
+                        HorizontalAlignment="Left"
                         Command="{Binding AddWaiterCommand}"
-                        CommandParameter="{Binding ElementName=PwdBox}"/>
+                        CommandParameter="{Binding ElementName=PwdBox}"
+                        Style="{StaticResource GreenButton}"/>
             </Grid>
 
             <!-- LIST / LOAD & DELETE WAITER -->
             <Grid Visibility="{Binding IsListVisible, Converter={StaticResource BoolToVis}}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition />
+                    <RowDefinition/>
                 </Grid.RowDefinitions>
 
                 <!-- Buttons row -->
                 <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
                     <Button Content="Ladda alla"
-                            Width="160" Height="34"
-                            Command="{Binding LoadWaitersCommand}"/>
+                            Width="160"
+                            Height="34"
+                            Command="{Binding LoadWaitersCommand}"
+                            Style="{StaticResource ActionButton}"/>
+
                     <Button Content="Ta bort markerad"
-                            Width="160" Height="34" Margin="8,0,0,0"
+                            Width="160"
+                            Height="34"
+                            Margin="8,0,0,0"
                             Command="{Binding DeleteWaiterCommand}"
-                            CommandParameter="{Binding SelectedWaiter}"/>
+                            CommandParameter="{Binding SelectedWaiter}"
+                            Style="{StaticResource ActionButton}"/>
+
                     <Button Content="Redigera markerad"
                             Command="{Binding EditWaiterCommand}"
-                            Width="160" Height="34" Margin="8,0,0,0"/>
-
-
-
+                            Width="160"
+                            Height="34"
+                            Margin="8,0,0,0"
+                            Style="{StaticResource GreenButton}"/>
                 </StackPanel>
 
                 <!-- DataGrid -->
@@ -167,7 +248,30 @@
                           SelectionUnit="FullRow"
                           AutoGenerateColumns="False"
                           CanUserAddRows="False"
-                          IsReadOnly="True">
+                          IsReadOnly="True"
+                          AlternatingRowBackground="{StaticResource BeigeBg}"
+                          RowBackground="{StaticResource CardBg}"
+                          GridLinesVisibility="Horizontal"
+                          BorderBrush="{StaticResource Sage}"
+                          BorderThickness="1"
+                          Foreground="{StaticResource TextMain}">
+                    <DataGrid.Resources>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Background" Value="{StaticResource Navy}"/>
+                            <Setter Property="Foreground" Value="White"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter Property="Padding" Value="8"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                            <Setter Property="FontFamily"
+                                    Value="pack://application:,,,/EmployeePresentation;component/Fonts/#Inter"/>
+                        </Style>
+                        <Style TargetType="DataGridRow">
+                            <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+                            <Setter Property="FontFamily"
+                                    Value="pack://application:,,,/EmployeePresentation;component/Fonts/#Open Sans"/>
+                        </Style>
+                    </DataGrid.Resources>
+
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="ID"           Binding="{Binding EmployeeId}" Width="60"/>
                         <DataGridTextColumn Header="Förnamn"      Binding="{Binding FirstName}"  Width="*"/>
@@ -178,6 +282,7 @@
                     </DataGrid.Columns>
                 </DataGrid>
             </Grid>
+
             <!-- ✅ NEW: EDIT WAITER SECTION -->
             <Grid Visibility="{Binding IsEditVisible, Converter={StaticResource BoolToVis}}">
                 <Grid.RowDefinitions>
@@ -190,32 +295,74 @@
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="140"/>
-                    <ColumnDefinition />
+                    <ColumnDefinition/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Grid.Row="0" Grid.Column="0" Text="Förnamn:" Margin="0,0,10,8" VerticalAlignment="Center"/>
-                <TextBox   Grid.Row="0" Grid.Column="1" Text="{Binding EditableWaiter.FirstName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+                <TextBlock Grid.Row="0" Grid.Column="0"
+                           Text="Förnamn:"
+                           Margin="0,0,10,8"
+                           VerticalAlignment="Center"
+                           Style="{StaticResource FormLabel}"/>
+                <TextBox   Grid.Row="0" Grid.Column="1"
+                           Text="{Binding EditableWaiter.FirstName, UpdateSourceTrigger=PropertyChanged}"
+                           Margin="0,0,0,8"
+                           Style="{StaticResource RoundedTextBox}"/>
 
-                <TextBlock Grid.Row="1" Grid.Column="0" Text="Efternamn:" Margin="0,0,10,8" VerticalAlignment="Center"/>
-                <TextBox   Grid.Row="1" Grid.Column="1" Text="{Binding EditableWaiter.LastName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+                <TextBlock Grid.Row="1" Grid.Column="0"
+                           Text="Efternamn:"
+                           Margin="0,0,10,8"
+                           VerticalAlignment="Center"
+                           Style="{StaticResource FormLabel}"/>
+                <TextBox   Grid.Row="1" Grid.Column="1"
+                           Text="{Binding EditableWaiter.LastName, UpdateSourceTrigger=PropertyChanged}"
+                           Margin="0,0,0,8"
+                           Style="{StaticResource RoundedTextBox}"/>
 
-                <TextBlock Grid.Row="2" Grid.Column="0" Text="E-post:" Margin="0,0,10,8" VerticalAlignment="Center"/>
-                <TextBox   Grid.Row="2" Grid.Column="1" Text="{Binding EditableWaiter.Email, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+                <TextBlock Grid.Row="2" Grid.Column="0"
+                           Text="E-post:"
+                           Margin="0,0,10,8"
+                           VerticalAlignment="Center"
+                           Style="{StaticResource FormLabel}"/>
+                <TextBox   Grid.Row="2" Grid.Column="1"
+                           Text="{Binding EditableWaiter.Email, UpdateSourceTrigger=PropertyChanged}"
+                           Margin="0,0,0,8"
+                           Style="{StaticResource RoundedTextBox}"/>
 
-                <TextBlock Grid.Row="3" Grid.Column="0" Text="Telefon:" Margin="0,0,10,8" VerticalAlignment="Center"/>
-                <TextBox   Grid.Row="3" Grid.Column="1" Text="{Binding EditableWaiter.PhoneNumber, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+                <TextBlock Grid.Row="3" Grid.Column="0"
+                           Text="Telefon:"
+                           Margin="0,0,10,8"
+                           VerticalAlignment="Center"
+                           Style="{StaticResource FormLabel}"/>
+                <TextBox   Grid.Row="3" Grid.Column="1"
+                           Text="{Binding EditableWaiter.PhoneNumber, UpdateSourceTrigger=PropertyChanged}"
+                           Margin="0,0,0,8"
+                           Style="{StaticResource RoundedTextBox}"/>
 
-                <TextBlock Grid.Row="4" Grid.Column="0" Text="Restaurang-Id:" Margin="0,0,10,8" VerticalAlignment="Center"/>
-                <TextBox   Grid.Row="4" Grid.Column="1" Text="{Binding EditableWaiter.RestaurantId, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8"/>
+                <TextBlock Grid.Row="4" Grid.Column="0"
+                           Text="Restaurang-Id:"
+                           Margin="0,0,10,8"
+                           VerticalAlignment="Center"
+                           Style="{StaticResource FormLabel}"/>
+                <TextBox   Grid.Row="4" Grid.Column="1"
+                           Text="{Binding EditableWaiter.RestaurantId, UpdateSourceTrigger=PropertyChanged}"
+                           Margin="0,0,0,8"
+                           Style="{StaticResource RoundedTextBox}"/>
 
-                <StackPanel Grid.Row="5" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,10,0,0">
+                <StackPanel Grid.Row="5"
+                            Grid.ColumnSpan="2"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Left"
+                            Margin="0,10,0,0">
                     <Button Content="Spara"
                             Width="120"
                             Margin="0,0,10,0"
-                            Command="{Binding SaveEditedWaiterCommand}"/>
+                            Command="{Binding SaveEditedWaiterCommand}"
+                            Style="{StaticResource GreenButton}"/>
+
                     <Button Content="Avbryt"
                             Width="120"
-                            Command="{Binding CancelEditCommand}"/>
+                            Command="{Binding CancelEditCommand}"
+                            Style="{StaticResource DialogButtonGray}"/>
                 </StackPanel>
             </Grid>
 
@@ -223,29 +370,58 @@
             <Grid Visibility="{Binding IsCustomerMenuVisible, Converter={StaticResource BoolToVis}}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
-                    <RowDefinition />
+                    <RowDefinition/>
                 </Grid.RowDefinitions>
 
                 <!-- Buttons row -->
                 <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
                     <Button Content="Visa alla kunder"
-                Width="160" Height="34"
-                Command="{Binding LoadCustomersCommand}"/>
+                            Width="160"
+                            Height="34"
+                            Command="{Binding LoadCustomersCommand}"
+                            Style="{StaticResource ActionButton}"/>
+
                     <Button Content="Ta bort markerad"
-                Width="160" Height="34" Margin="8,0,0,0"
-                Command="{Binding DeleteCustomerCommand}"
-                CommandParameter="{Binding SelectedCustomer}"/>
+                            Width="160"
+                            Height="34"
+                            Margin="8,0,0,0"
+                            Command="{Binding DeleteCustomerCommand}"
+                            CommandParameter="{Binding SelectedCustomer}"
+                            Style="{StaticResource ActionButton}"/>
                 </StackPanel>
 
                 <!-- DataGrid -->
                 <DataGrid Grid.Row="1"
-              ItemsSource="{Binding Customers}"
-              SelectedItem="{Binding SelectedCustomer, Mode=TwoWay}"
-              SelectionMode="Single"
-              SelectionUnit="FullRow"
-              AutoGenerateColumns="False"
-              CanUserAddRows="False"
-              IsReadOnly="True">
+                          ItemsSource="{Binding Customers}"
+                          SelectedItem="{Binding SelectedCustomer, Mode=TwoWay}"
+                          SelectionMode="Single"
+                          SelectionUnit="FullRow"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          IsReadOnly="True"
+                          AlternatingRowBackground="{StaticResource BeigeBg}"
+                          RowBackground="{StaticResource CardBg}"
+                          GridLinesVisibility="Horizontal"
+                          BorderBrush="{StaticResource Sage}"
+                          BorderThickness="1"
+                          Foreground="{StaticResource TextMain}">
+                    <DataGrid.Resources>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Background" Value="{StaticResource Navy}"/>
+                            <Setter Property="Foreground" Value="White"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter Property="Padding" Value="8"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                            <Setter Property="FontFamily"
+                                    Value="pack://application:,,,/EmployeePresentation;component/Fonts/#Inter"/>
+                        </Style>
+                        <Style TargetType="DataGridRow">
+                            <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+                            <Setter Property="FontFamily"
+                                    Value="pack://application:,,,/EmployeePresentation;component/Fonts/#Open Sans"/>
+                        </Style>
+                    </DataGrid.Resources>
+
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="ID"         Binding="{Binding CustomerId}" Width="60"/>
                         <DataGridTextColumn Header="Förnamn"    Binding="{Binding FirstName}"  Width="*"/>
@@ -266,12 +442,21 @@
                 </Grid.RowDefinitions>
 
                 <!-- Header -->
-                <TextBlock Grid.Row="0" Text="Systemloggar" 
-                           FontSize="22" FontWeight="SemiBold" 
-                           Foreground="#102c48" Margin="0,0,0,16"/>
+                <TextBlock Grid.Row="0"
+                           Text="Systemloggar"
+                           Style="{StaticResource HeadingText}"
+                           FontSize="22"
+                           Foreground="{StaticResource Navy}"
+                           Margin="0,0,0,16"/>
 
                 <!-- Filter section -->
-                <Border Grid.Row="1" Background="#F7F4EF" Padding="16" CornerRadius="8" Margin="0,0,0,12">
+                <Border Grid.Row="1"
+                        Background="{StaticResource BeigeBg}"
+                        Padding="16"
+                        CornerRadius="8"
+                        Margin="0,0,0,12"
+                        BorderBrush="{StaticResource Sage}"
+                        BorderThickness="1">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -288,38 +473,66 @@
                         </Grid.ColumnDefinitions>
 
                         <!-- From Date -->
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Från datum:" 
-                                   VerticalAlignment="Center" Margin="0,0,10,0"/>
-                        <DatePicker Grid.Row="0" Grid.Column="1" 
+                        <TextBlock Grid.Row="0"
+                                   Grid.Column="0"
+                                   Text="Från datum:"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,10,0"
+                                   Style="{StaticResource FormLabel}"/>
+                        <DatePicker Grid.Row="0"
+                                    Grid.Column="1"
                                     SelectedDate="{Binding LoggingViewModel.FilterFromDate, Mode=TwoWay}"
                                     Margin="0,0,16,0"/>
 
                         <!-- To Date -->
-                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Till datum:" 
-                                   VerticalAlignment="Center" Margin="0,0,10,0"/>
-                        <DatePicker Grid.Row="0" Grid.Column="3" 
+                        <TextBlock Grid.Row="0"
+                                   Grid.Column="2"
+                                   Text="Till datum:"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,10,0"
+                                   Style="{StaticResource FormLabel}"/>
+                        <DatePicker Grid.Row="0"
+                                    Grid.Column="3"
                                     SelectedDate="{Binding LoggingViewModel.FilterToDate, Mode=TwoWay}"
                                     Margin="0,0,16,0"/>
 
                         <!-- Module -->
-                        <TextBlock Grid.Row="0" Grid.Column="4" Text="Modul:" 
-                                   VerticalAlignment="Center" Margin="0,0,10,0"/>
-                        <ComboBox Grid.Row="0" Grid.Column="5" 
+                        <TextBlock Grid.Row="0"
+                                   Grid.Column="4"
+                                   Text="Modul:"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,10,0"
+                                   Style="{StaticResource FormLabel}"/>
+                        <ComboBox Grid.Row="0"
+                                  Grid.Column="5"
                                   ItemsSource="{Binding LoggingViewModel.ModuleOptions}"
                                   SelectedItem="{Binding LoggingViewModel.SelectedModule, Mode=TwoWay}"
-                                  Margin="0,0,0,0"/>
+                                  Margin="0,0,0,0"
+                                  Style="{StaticResource ComboBoxDefault}"/>
 
                         <!-- Buttons -->
-                        <StackPanel Grid.Row="1" Grid.ColumnSpan="7" Orientation="Horizontal" 
-                                    HorizontalAlignment="Left" Margin="0,12,0,0">
-                            <Button Content="Visa loggar" 
-                                    Width="120" Height="34" Margin="0,0,8,0"
-                                    Background="#102c48" Foreground="White"
-                                    Command="{Binding LoggingViewModel.ApplyFiltersCommand}"/>
-                            <Button Content="Rensa filter" 
-                                    Width="120" Height="34"
-                                    Background="#F4B942" Foreground="#2E2E2E"
-                                    Command="{Binding LoggingViewModel.ClearFiltersCommand}"/>
+                        <StackPanel Grid.Row="1"
+                                    Grid.ColumnSpan="7"
+                                    Orientation="Horizontal"
+                                    HorizontalAlignment="Left"
+                                    Margin="0,12,0,0">
+                            <Button Content="Visa loggar"
+                                    Width="120"
+                                    Height="34"
+                                    Margin="0,0,8,0"
+                                    Command="{Binding LoggingViewModel.ApplyFiltersCommand}"
+                                    Background="{StaticResource Navy}"
+                                    Foreground="White"
+                                    BorderThickness="0"
+                                    Cursor="Hand"
+                                    FontWeight="SemiBold"
+                                    Style="{StaticResource AppControlFont}"/>
+
+                            <Button Content="Rensa filter"
+                                    Width="120"
+                                    Height="34"
+                                    Command="{Binding LoggingViewModel.ClearFiltersCommand}"
+                                    Style="{StaticResource ActionButton}"/>
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -332,23 +545,29 @@
                           AutoGenerateColumns="False"
                           CanUserAddRows="False"
                           IsReadOnly="True"
-                          AlternatingRowBackground="#F7F4EF"
-                          RowBackground="White"
+                          AlternatingRowBackground="{StaticResource BeigeBg}"
+                          RowBackground="{StaticResource CardBg}"
                           GridLinesVisibility="Horizontal"
-                          BorderBrush="#102c48"
-                          BorderThickness="1">
+                          BorderBrush="{StaticResource Navy}"
+                          BorderThickness="1"
+                          Foreground="{StaticResource TextMain}">
                     <DataGrid.Resources>
                         <Style TargetType="DataGridColumnHeader">
-                            <Setter Property="Background" Value="#102c48"/>
+                            <Setter Property="Background" Value="{StaticResource Navy}"/>
                             <Setter Property="Foreground" Value="White"/>
                             <Setter Property="FontWeight" Value="SemiBold"/>
                             <Setter Property="Padding" Value="8"/>
                             <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                            <Setter Property="FontFamily"
+                                    Value="pack://application:,,,/EmployeePresentation;component/Fonts/#Inter"/>
                         </Style>
                         <Style TargetType="DataGridRow">
-                            <Setter Property="Foreground" Value="#2E2E2E"/>
+                            <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+                            <Setter Property="FontFamily"
+                                    Value="pack://application:,,,/EmployeePresentation;component/Fonts/#Open Sans"/>
                         </Style>
                     </DataGrid.Resources>
+
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="ID" Binding="{Binding LoggingId}" Width="60"/>
                         <DataGridTextColumn Header="Datum &amp; Tid" Binding="{Binding DateTime, StringFormat='yyyy-MM-dd HH:mm:ss'}" Width="160"/>
@@ -358,18 +577,33 @@
                     </DataGrid.Columns>
                 </DataGrid>
             </Grid>
-
-
         </Grid>
 
         <!-- RIGHT: logout -->
-        <Border Grid.Column="2" Grid.Row="0" Background="#1c2227" Padding="5" Width="180" Height="80"
-                Margin="10" CornerRadius="10" HorizontalAlignment="Left" VerticalAlignment="Top">
-            <Button Cursor="Hand" Command="{Binding LogoutCommand}"
-                    Background="Transparent" BorderThickness="0">
+        <Border Grid.Column="2"
+                Grid.Row="0"
+                Background="#1c2227"
+                Padding="5"
+                Width="180"
+                Height="80"
+                Margin="10"
+                CornerRadius="10"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top">
+            <Button Cursor="Hand"
+                    Command="{Binding LogoutCommand}"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Style="{StaticResource AppControlFont}">
                 <StackPanel>
-                    <Image Source="/Images/logout-white.png" Width="24" Height="24" HorizontalAlignment="Center"/>
-                    <TextBlock Text="Logout" Foreground="White" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                    <Image Source="/Images/logout-white.png"
+                           Width="24"
+                           Height="24"
+                           HorizontalAlignment="Center"/>
+                    <TextBlock Text="Logout"
+                               Foreground="White"
+                               HorizontalAlignment="Center"
+                               Margin="0,5,0,0"/>
                 </StackPanel>
             </Button>
         </Border>

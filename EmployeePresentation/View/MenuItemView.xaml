@@ -1,70 +1,120 @@
-﻿<Window x:Class="EmployeePresentation.View.MenuItemView"
-xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-xmlns:behaviors="clr-namespace:EmployeePresentation.Behaviors"
-xmlns:viewmodels="clr-namespace:EmployeePresentation.ViewModel.AdminViewModels"
-mc:Ignorable="d"
-Title="Menyhantering" Height="480" Width="680"
-WindowStartupLocation="CenterScreen">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="EmployeePresentation.View.MenuItemView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:behaviors="clr-namespace:EmployeePresentation.Behaviors"
+        xmlns:viewmodels="clr-namespace:EmployeePresentation.ViewModel.AdminViewModels"
+        mc:Ignorable="d"
+        Title="Menyhantering"
+        Height="480"
+        Width="680"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BeigeBg}"
+        FontFamily="pack://application:,,,/EmployeePresentation;component/Fonts/#Open Sans">
 
-    <Grid Margin="10">
+    <Grid Margin="20">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
+        <!-- RUBRIK -->
+        <TextBlock Grid.Row="0"
+                   Text="MENYHANTERING"
+                   Style="{StaticResource HeadingText}"
+                   Foreground="{StaticResource Navy}"
+                   FontSize="26"
+                   FontWeight="Bold"
+                   Margin="0,0,0,16"/>
+
         <!-- FORMULÄR -->
-        <StackPanel Orientation="Horizontal" Margin="0 0 0 10">
-            <TextBox Width="140" Margin="5"
+        <StackPanel Grid.Row="1"
+                    Orientation="Horizontal"
+                    Margin="0,0,0,16"
+                    HorizontalAlignment="Left">
+
+            <TextBox Width="140" Margin="3"
                      Text="{Binding InputName, UpdateSourceTrigger=PropertyChanged}"
+                     Style="{StaticResource RoundedTextBox}"
                      behaviors:PlaceholderBehavior.PlaceholderText="Namn på rätt"/>
-            <TextBox Width="90" Margin="5"
+
+            <TextBox Width="90" Margin="3"
                      Text="{Binding InputPrice, UpdateSourceTrigger=PropertyChanged}"
+                     Style="{StaticResource RoundedTextBox}"
                      behaviors:PlaceholderBehavior.PlaceholderText="Pris (kr)"/>
-            <TextBox Width="90" Margin="5"
+
+            <TextBox Width="90" Margin="3"
                      Text="{Binding VAT, UpdateSourceTrigger=PropertyChanged}"
+                     Style="{StaticResource RoundedTextBox}"
                      behaviors:PlaceholderBehavior.PlaceholderText="Moms (%)"/>
 
-
-            <ComboBox Width="110" Margin="5"
+            <ComboBox Width="150" Margin="3"
                       ItemsSource="{Binding Categories}"
                       SelectedItem="{Binding SelectedCategory}"
+                      Style="{StaticResource ComboBoxDefault}"
                       behaviors:PlaceholderBehavior.PlaceholderText="Kategori"/>
 
             <Button Content="{Binding AddOrUpdateButtonText}"
                     Command="{Binding AddOrUpdateCommand}"
-                    Width="100" Margin="5"/>
+                    Style="{StaticResource ActionButton}"
+                    Width="130"
+                    Margin="6,3,0,3"/>
         </StackPanel>
 
         <!-- LISTA MED RÄTTER -->
-        <DataGrid Grid.Row="1"
+        <DataGrid Grid.Row="2"
                   ItemsSource="{Binding MenuItems}"
                   SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
                   AutoGenerateColumns="False"
                   IsReadOnly="True"
-                  Margin="0,0,0,10">
+                  CanUserAddRows="False"
+                  AlternatingRowBackground="#F7F4EF"
+                  RowBackground="White"
+                  GridLinesVisibility="Horizontal"
+                  BorderBrush="{StaticResource Navy}"
+                  BorderThickness="1"
+                  Margin="0,0,0,16">
+
             <DataGrid.InputBindings>
                 <MouseBinding MouseAction="LeftDoubleClick"
                               Command="{Binding EditCommand}"/>
             </DataGrid.InputBindings>
 
+            <DataGrid.Resources>
+                <Style TargetType="DataGridColumnHeader">
+                    <Setter Property="Background" Value="{StaticResource Navy}"/>
+                    <Setter Property="Foreground" Value="White"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                    <Setter Property="Padding" Value="8"/>
+                    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                </Style>
+                <Style TargetType="DataGridRow">
+                    <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+                </Style>
+            </DataGrid.Resources>
+
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Id" Binding="{Binding MenuItemId}" Width="40"/>
                 <DataGridTextColumn Header="Namn" Binding="{Binding Name}" Width="*"/>
-                <DataGridTextColumn Header="Pris" Binding="{Binding Price}" Width="80"/>
-                <DataGridTextColumn Header="Moms" Binding="{Binding VAT}" Width="80"/>
-                <DataGridTextColumn Header="Kategori" Binding="{Binding Category}" Width="100"/>
+                <DataGridTextColumn Header="Pris (kr)" Binding="{Binding Price}" Width="80"/>
+                <DataGridTextColumn Header="Moms (%)" Binding="{Binding VAT}" Width="80"/>
+                <DataGridTextColumn Header="Kategori" Binding="{Binding Category}" Width="120"/>
             </DataGrid.Columns>
         </DataGrid>
 
         <!-- KNAPPAR NEDTILL -->
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+        <StackPanel Grid.Row="3"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right">
             <Button Content="Ta bort vald"
                     Command="{Binding DeleteCommand}"
-                    Width="120" Margin="5"/>
+                    Style="{StaticResource DialogButtonGray}"
+                    Width="120"
+                    Margin="5"/>
         </StackPanel>
     </Grid>
 </Window>

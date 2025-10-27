@@ -195,10 +195,10 @@ namespace Datalayer.Migrations
                         {
                             EmployeeId = 1,
                             CanManageEmployees = false,
-                            Email = "petra.mede@restonation.se",
-                            EmployeeType = "RestaurantManager",
-                            FirstName = "Petra",
-                            LastName = "Mede",
+                            Email = "sten.hard@restonation.se",
+                            EmployeeType = "VD",
+                            FirstName = "Sten",
+                            LastName = "Hård",
                             PasswordHash = new byte[] { 61, 183, 211, 77, 213, 30, 147, 135, 208, 94, 24, 194, 126, 231, 206, 228, 5, 120, 48, 54, 165, 50, 200, 142, 189, 181, 103, 18, 125, 69, 90, 110 },
                             PasswordSalt = new byte[] { 183, 226, 37, 235, 55, 140, 114, 217, 80, 103, 207, 75, 197, 140, 45, 59 },
                             PhoneNumber = "0701000001",
@@ -318,9 +318,6 @@ namespace Datalayer.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("IsRestaurantSpecific")
-                        .HasColumnType("bit");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -341,7 +338,6 @@ namespace Datalayer.Migrations
                             MenuItemId = 1,
                             Category = 0,
                             IsDeleted = false,
-                            IsRestaurantSpecific = false,
                             Name = "Grillad lax med citronpotatis",
                             Price = 179.00m,
                             VAT = 12.00m
@@ -351,7 +347,6 @@ namespace Datalayer.Migrations
                             MenuItemId = 2,
                             Category = 0,
                             IsDeleted = false,
-                            IsRestaurantSpecific = false,
                             Name = "Renskavsgryta med kantareller",
                             Price = 189.00m,
                             VAT = 12.00m
@@ -361,7 +356,6 @@ namespace Datalayer.Migrations
                             MenuItemId = 3,
                             Category = 0,
                             IsDeleted = false,
-                            IsRestaurantSpecific = false,
                             Name = "Vegetarisk lasagne",
                             Price = 165.00m,
                             VAT = 12.00m
@@ -371,7 +365,6 @@ namespace Datalayer.Migrations
                             MenuItemId = 4,
                             Category = 0,
                             IsDeleted = false,
-                            IsRestaurantSpecific = false,
                             Name = "Biff Tartar med pommes",
                             Price = 189.00m,
                             VAT = 12.00m
@@ -381,7 +374,6 @@ namespace Datalayer.Migrations
                             MenuItemId = 5,
                             Category = 0,
                             IsDeleted = false,
-                            IsRestaurantSpecific = false,
                             Name = "Ryggbiff med pom chatue",
                             Price = 189.00m,
                             VAT = 12.00m
@@ -391,7 +383,6 @@ namespace Datalayer.Migrations
                             MenuItemId = 6,
                             Category = 1,
                             IsDeleted = false,
-                            IsRestaurantSpecific = false,
                             Name = "Köttbullar med potatismos",
                             Price = 115.00m,
                             VAT = 12.00m
@@ -401,7 +392,6 @@ namespace Datalayer.Migrations
                             MenuItemId = 7,
                             Category = 1,
                             IsDeleted = false,
-                            IsRestaurantSpecific = false,
                             Name = "Fiskgratäng med dillsås",
                             Price = 115.00m,
                             VAT = 12.00m
@@ -411,7 +401,6 @@ namespace Datalayer.Migrations
                             MenuItemId = 8,
                             Category = 1,
                             IsDeleted = false,
-                            IsRestaurantSpecific = false,
                             Name = "Ärtsoppa och pannkakor",
                             Price = 115.00m,
                             VAT = 12.00m
@@ -421,7 +410,6 @@ namespace Datalayer.Migrations
                             MenuItemId = 9,
                             Category = 1,
                             IsDeleted = false,
-                            IsRestaurantSpecific = false,
                             Name = "Fläsk med löksås",
                             Price = 115.00m,
                             VAT = 12.00m
@@ -431,7 +419,6 @@ namespace Datalayer.Migrations
                             MenuItemId = 10,
                             Category = 1,
                             IsDeleted = false,
-                            IsRestaurantSpecific = false,
                             Name = "Fläskkarré och potatis",
                             Price = 115.00m,
                             VAT = 12.00m
@@ -441,7 +428,6 @@ namespace Datalayer.Migrations
                             MenuItemId = 11,
                             Category = 2,
                             IsDeleted = false,
-                            IsRestaurantSpecific = false,
                             Name = "Läsk 33cl",
                             Price = 25.00m,
                             VAT = 12.00m
@@ -451,7 +437,6 @@ namespace Datalayer.Migrations
                             MenuItemId = 12,
                             Category = 2,
                             IsDeleted = false,
-                            IsRestaurantSpecific = false,
                             Name = "Kaffe/te",
                             Price = 20.00m,
                             VAT = 12.00m
@@ -461,7 +446,6 @@ namespace Datalayer.Migrations
                             MenuItemId = 13,
                             Category = 3,
                             IsDeleted = false,
-                            IsRestaurantSpecific = false,
                             Name = "Husets vin (glas)",
                             Price = 65.00m,
                             VAT = 25.00m
@@ -471,7 +455,6 @@ namespace Datalayer.Migrations
                             MenuItemId = 14,
                             Category = 3,
                             IsDeleted = false,
-                            IsRestaurantSpecific = false,
                             Name = "Öl (tap)",
                             Price = 55.00m,
                             VAT = 25.00m
@@ -634,15 +617,6 @@ namespace Datalayer.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RestaurantMenuItemId"));
 
-                    b.Property<bool>("IsAvailable")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("LocalDescription")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<decimal?>("LocalPrice")
-                        .HasColumnType("decimal(18,2)");
-
                     b.Property<int>("MenuItemId")
                         .HasColumnType("int");
 
@@ -656,6 +630,92 @@ namespace Datalayer.Migrations
                     b.HasIndex("RestaurantId");
 
                     b.ToTable("RestaurantMenuItems");
+
+                    b.HasData(
+                        new
+                        {
+                            RestaurantMenuItemId = 1,
+                            MenuItemId = 1,
+                            RestaurantId = 1
+                        },
+                        new
+                        {
+                            RestaurantMenuItemId = 2,
+                            MenuItemId = 2,
+                            RestaurantId = 1
+                        },
+                        new
+                        {
+                            RestaurantMenuItemId = 3,
+                            MenuItemId = 3,
+                            RestaurantId = 1
+                        },
+                        new
+                        {
+                            RestaurantMenuItemId = 4,
+                            MenuItemId = 4,
+                            RestaurantId = 1
+                        },
+                        new
+                        {
+                            RestaurantMenuItemId = 5,
+                            MenuItemId = 5,
+                            RestaurantId = 1
+                        },
+                        new
+                        {
+                            RestaurantMenuItemId = 6,
+                            MenuItemId = 6,
+                            RestaurantId = 2
+                        },
+                        new
+                        {
+                            RestaurantMenuItemId = 7,
+                            MenuItemId = 7,
+                            RestaurantId = 2
+                        },
+                        new
+                        {
+                            RestaurantMenuItemId = 8,
+                            MenuItemId = 8,
+                            RestaurantId = 2
+                        },
+                        new
+                        {
+                            RestaurantMenuItemId = 9,
+                            MenuItemId = 9,
+                            RestaurantId = 2
+                        },
+                        new
+                        {
+                            RestaurantMenuItemId = 10,
+                            MenuItemId = 10,
+                            RestaurantId = 2
+                        },
+                        new
+                        {
+                            RestaurantMenuItemId = 11,
+                            MenuItemId = 1,
+                            RestaurantId = 3
+                        },
+                        new
+                        {
+                            RestaurantMenuItemId = 12,
+                            MenuItemId = 2,
+                            RestaurantId = 3
+                        },
+                        new
+                        {
+                            RestaurantMenuItemId = 13,
+                            MenuItemId = 9,
+                            RestaurantId = 3
+                        },
+                        new
+                        {
+                            RestaurantMenuItemId = 14,
+                            MenuItemId = 4,
+                            RestaurantId = 3
+                        });
                 });
 
             modelBuilder.Entity("Entities.Model.Table", b =>
@@ -739,6 +799,13 @@ namespace Datalayer.Migrations
                     b.HasBaseType("Entities.Model.Employee");
 
                     b.HasDiscriminator().HasValue("RestaurantManager");
+                });
+
+            modelBuilder.Entity("Entities.Model.Employees.VD", b =>
+                {
+                    b.HasBaseType("Entities.Model.Employee");
+
+                    b.HasDiscriminator().HasValue("VD");
                 });
 
             modelBuilder.Entity("Entities.Model.Employees.Waiter", b =>

@@ -1,117 +1,17 @@
-﻿<Window x:Class="EmployeePresentation.View.CustomerManagementView"
-             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:viewmodels="clr-namespace:EmployeePresentation.View.UserControls"
-             mc:Ignorable="d" 
-            WindowStartupLocation="CenterScreen"
-            ResizeMode="NoResize"
-            Title="{Binding WindowTitle}"
-            Height="700" Width="700">
-
-    <!-- ====== TEMA ====== -->
-    <Window.Resources>
-        <SolidColorBrush x:Key="BeigeBg" Color="#F7F4EF"/>
-        <SolidColorBrush x:Key="BeigeHeader" Color="#F5EBD9"/>
-        <SolidColorBrush x:Key="Sage" Color="#A3B18A"/>
-        <SolidColorBrush x:Key="Navy" Color="#102C48"/>
-        <SolidColorBrush x:Key="TextMain" Color="#2E2E2E"/>
-        <SolidColorBrush x:Key="White" Color="White"/>
-
-        <!-- Titel -->
-        <Style x:Key="HeaderTitle" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource Navy}"/>
-            <Setter Property="FontSize" Value="26"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="TextAlignment" Value="Center"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-
-        <!-- Kort -->
-        <Style x:Key="Card" TargetType="Border">
-            <Setter Property="Background" Value="{StaticResource White}"/>
-            <Setter Property="CornerRadius" Value="16"/>
-            <Setter Property="BorderBrush" Value="{StaticResource Sage}"/>
-            <Setter Property="BorderThickness" Value="1.5"/>
-            <Setter Property="Padding" Value="16"/>
-            <Setter Property="SnapsToDevicePixels" Value="True"/>
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect Opacity="0.15" BlurRadius="12" ShadowDepth="3"/>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Textfält -->
-        <Style x:Key="RoundedTextBox" TargetType="TextBox">
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
-            <Setter Property="Padding" Value="10,6"/>
-            <Setter Property="BorderBrush" Value="{StaticResource Sage}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Background" Value="{StaticResource White}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TextBox">
-                        <Border x:Name="Bd" CornerRadius="10"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}">
-                            <ScrollViewer x:Name="PART_ContentHost"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Navy}"/>
-                                <Setter TargetName="Bd" Property="BorderThickness" Value="2"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Knappar -->
-        <Style x:Key="BaseButton" TargetType="Button">
-            <Setter Property="Background" Value="{StaticResource Sage}"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Padding" Value="12,8"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect Opacity="0.2" BlurRadius="8" ShadowDepth="2"/>
-                </Setter.Value>
-            </Setter>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd"
-                                Background="{TemplateBinding Background}"
-                                CornerRadius="10">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#8EA678"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#7C9466"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Textetiketter -->
-        <Style x:Key="FormLabel" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource Navy}"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Margin" Value="0,8,0,4"/>
-        </Style>
-    </Window.Resources>
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="EmployeePresentation.View.CustomerManagementView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+        xmlns:viewmodels="clr-namespace:EmployeePresentation.View.UserControls"
+        mc:Ignorable="d" 
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Title="{Binding WindowTitle}"
+        Height="700"
+        Width="700"
+        Background="{StaticResource BeigeBg}">
 
     <!-- ====== LAYOUT ====== -->
     <Grid Background="{StaticResource BeigeBg}">
@@ -121,8 +21,10 @@
         </Grid.RowDefinitions>
 
         <!-- HEADER -->
-        <Border Grid.Row="0" Background="{StaticResource BeigeHeader}"
-                BorderBrush="{StaticResource Sage}" BorderThickness="0,0,0,2">
+        <Border Grid.Row="0"
+                Background="{StaticResource BeigeHeader}"
+                BorderBrush="{StaticResource Sage}"
+                BorderThickness="0,0,0,2">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -130,20 +32,37 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Logga -->
-                <Ellipse Grid.Column="0" Width="80" Height="80" HorizontalAlignment="Left" Margin="5,0,0,0">
+                <!-- Logga (vänsterhörnet ska vara kvar) -->
+                <Ellipse Grid.Column="0"
+                         Width="80"
+                         Height="80"
+                         HorizontalAlignment="Left"
+                         Margin="5,0,0,0">
                     <Ellipse.Fill>
-                        <ImageBrush ImageSource="/Images/restonation-logo.png" Stretch="UniformToFill"/>
+                        <ImageBrush ImageSource="/Images/restonation-logo.png"
+                                    Stretch="UniformToFill"/>
                     </Ellipse.Fill>
                 </Ellipse>
 
-                <TextBlock Grid.Column="1" Text="KUNDHANTERING" Style="{StaticResource HeaderTitle}"/>
+                <!-- Rubrik -->
+                <TextBlock Grid.Column="1"
+                           Text="KUNDHANTERING"
+                           Style="{StaticResource HeadingText}"
+                           Foreground="{StaticResource Navy}"
+                           FontSize="26"
+                           Margin="0,0,0,0"
+                           VerticalAlignment="Center"
+                           TextAlignment="Center"/>
             </Grid>
         </Border>
 
         <!-- INNEHÅLL -->
         <Grid Grid.Row="1" Margin="20">
-            <Border Style="{StaticResource Card}">
+            <Border Background="{StaticResource CardBg}"
+                    CornerRadius="16"
+                    BorderBrush="{StaticResource Sage}"
+                    BorderThickness="1"
+                    Padding="16">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -152,65 +71,133 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
+                    <!-- Sektionstitel -->
                     <TextBlock Text="Kunduppgifter"
+                               Style="{StaticResource HeadingText}"
                                Foreground="{StaticResource Navy}"
                                FontSize="18"
-                               FontWeight="Bold"
                                Margin="0,0,0,12"/>
 
                     <!-- FORM -->
-                    <Border Grid.Row="0" Background="{StaticResource BeigeBg}" CornerRadius="8" Padding="12">
+                    <Border Grid.Row="0"
+                            Background="{StaticResource BeigeBg}"
+                            CornerRadius="8"
+                            Padding="12"
+                            BorderBrush="{StaticResource Sage}"
+                            BorderThickness="1">
                         <StackPanel>
-                            <TextBlock Text="Förnamn"/>
-                            <TextBox Text="{Binding CustomerFirstName, UpdateSourceTrigger=PropertyChanged}"/>
 
-                            <TextBlock Text="Efternamn"/>
-                            <TextBox Text="{Binding CustomerLastName, UpdateSourceTrigger=PropertyChanged}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                                    <TextBlock Text="Förnamn" Grid.Row="0" Style="{StaticResource FormLabel}"/>
+                                    <TextBox Text="{Binding CustomerFirstName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource RoundedTextBox}"/>
+                                </StackPanel>
 
-                            <TextBlock Text="Telefonnummer"/>
-                            <TextBox Text="{Binding CustomerPhoneNumber, UpdateSourceTrigger=PropertyChanged}"/>
+                                <StackPanel Grid.Column="1" Margin="5,0,0,0">
+                                    <TextBlock Grid.Row="0" Text="Efternamn" Style="{StaticResource FormLabel}"/>
+                                    <TextBox Grid.Row="1" Text="{Binding CustomerLastName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource RoundedTextBox}"/>
+                                </StackPanel>
+                            </Grid>
 
-                            <TextBlock Text="Email"/>
-                            <TextBox Text="{Binding CustomerEmail, UpdateSourceTrigger=PropertyChanged}"/>
-                            
-                            <TextBlock Text="Region"/>
+
+                            <TextBlock Text="Telefonnummer"
+                                       Style="{StaticResource FormLabel}"/>
+                            <TextBox Text="{Binding CustomerPhoneNumber, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource RoundedTextBox}"/>
+
+                            <TextBlock Text="Email"
+                                       Style="{StaticResource FormLabel}"/>
+                            <TextBox Text="{Binding CustomerEmail, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource RoundedTextBox}"/>
+
+                            <TextBlock Text="Region"
+                                       Style="{StaticResource FormLabel}"/>
                             <ComboBox ItemsSource="{Binding Regions}"
                                       SelectedItem="{Binding SelectedRegion, Mode=TwoWay}"
                                       DisplayMemberPath="Name"
                                       HorizontalContentAlignment="Stretch"
-                                      IsSynchronizedWithCurrentItem="False"/>
+                                      IsSynchronizedWithCurrentItem="False"
+                                      Style="{StaticResource ComboBoxDefault}"/>
 
-                            <TextBlock Text="Restaurang"/>
+                            <TextBlock Text="Restaurang"
+                                       Style="{StaticResource FormLabel}"/>
                             <ComboBox ItemsSource="{Binding Restaurants}"
                                       SelectedItem="{Binding SelectedRestaurant, Mode=TwoWay}"
                                       DisplayMemberPath="Name"
                                       HorizontalContentAlignment="Stretch"
-                                      IsSynchronizedWithCurrentItem="False"/>
+                                      IsSynchronizedWithCurrentItem="False"
+                                      Style="{StaticResource ComboBoxDefault}"/>
                         </StackPanel>
                     </Border>
 
-                    <StackPanel Grid.Row="1" MaxHeight="186px" VerticalAlignment="Top">
+                    <!-- Lista / registervy -->
+                    <StackPanel Grid.Row="1"
+                                MaxHeight="186px"
+                                VerticalAlignment="Top">
                         <viewmodels:CustomerRegisterView/>
                     </StackPanel>
 
+                    <!-- KNAPPAR + STATUS -->
                     <Grid Grid.Row="2">
-                        <!-- KNAPPAR + STATUS -->
                         <StackPanel HorizontalAlignment="Center">
-                            <TextBlock Text="{Binding StatusText, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center"/>
-                            <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Width="200px" Margin="0,0,0,5" />
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,5">
-                                <Button Content="Sök" Margin="0,0,5,0" Command="{Binding SearchCustomersCommand}" Style="{StaticResource BaseButton}" Width="75" Height="30"/>
-                                <Button Content="Rensa" Margin="0,0,5,0" Command="{Binding ClearSearchCommand}" Style="{StaticResource BaseButton}" Width="75" Height="30"/>
-                                <Button Content="Lägg till" Margin="0,0,5,0" Command="{Binding CreateCustomerCommand}" Width="75" Height="30"
-Style="{StaticResource BaseButton}"/>
-                                <Button Content="Uppdatera" Margin="0,0,5,0" Command="{Binding UpdateCustomerCommand}" Width="75" Height="30"
-Style="{StaticResource BaseButton}"/>
-                                <Button Content="Ta bort" Margin="0,0,5,0" Command="{Binding RemoveCustomerCommand}" Width="75" Height="30"
-Style="{StaticResource BaseButton}"/>
+
+                            <TextBlock Text="{Binding StatusText, UpdateSourceTrigger=PropertyChanged}"
+                                       HorizontalAlignment="Center"
+                                       Foreground="{StaticResource TextMain}"
+                                       Style="{StaticResource BodyText}"/>
+
+                            <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="200"
+                                     Margin="0,0,0,5"
+                                     Style="{StaticResource RoundedTextBox}"/>
+
+                            <StackPanel Orientation="Horizontal"
+                                        HorizontalAlignment="Center"
+                                        Margin="0,0,0,5">
+
+                                <Button Content="Sök"
+                                        Margin="0,0,5,0"
+                                        Width="75"
+                                        Height="30"
+                                        Command="{Binding SearchCustomersCommand}"
+                                        Style="{StaticResource ActionButton}"/>
+
+                                <Button Content="Rensa"
+                                        Margin="0,0,5,0"
+                                        Width="75"
+                                        Height="30"
+                                        Command="{Binding ClearSearchCommand}"
+                                        Style="{StaticResource DialogButtonGray}"/>
+
+                                <Button Content="Lägg till"
+                                        Margin="0,0,5,0"
+                                        Width="75"
+                                        Height="30"
+                                        Command="{Binding CreateCustomerCommand}"
+                                        Style="{StaticResource GreenButton}"/>
+
+                                <Button Content="Uppdatera"
+                                        Margin="0,0,5,0"
+                                        Width="75"
+                                        Height="30"
+                                        Command="{Binding UpdateCustomerCommand}"
+                                        Style="{StaticResource ActionButton}"/>
+
+                                <Button Content="Ta bort"
+                                        Margin="0,0,5,0"
+                                        Width="75"
+                                        Height="30"
+                                        Command="{Binding RemoveCustomerCommand}"
+                                        Style="{StaticResource ActionButton}"/>
                             </StackPanel>
-                            
+
                         </StackPanel>
                     </Grid>
+
                 </Grid>
             </Border>
         </Grid>

@@ -22,9 +22,6 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
         #region Properties
 
         [ObservableProperty]
-        private string fromEmail = string.Empty;
-
-        [ObservableProperty]
         private string toEmail = string.Empty;
 
         [ObservableProperty]
@@ -55,7 +52,6 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
             _messageService = messageService;
 
             // Sätt standardvärden
-            FromEmail = "restaurangchef@restonation.se";
             ToEmail = "restaurangchef@restonation.se";
             Subject = "Statistikrapport fran RestoNation";
             Message = "Hej,\n\nBifogat finns den senaste statistikrapporten.\n\nMed vanliga halsningar,\nRestoNation";
@@ -92,12 +88,6 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
         /// </summary>
         private bool ValidateForm()
         {
-            if (string.IsNullOrWhiteSpace(FromEmail))
-            {
-                _messageService.ShowWarningMessage("Vanligen ange avsandarens email-adress.", "Valideringsfel");
-                return false;
-            }
-
             if (string.IsNullOrWhiteSpace(ToEmail))
             {
                 _messageService.ShowWarningMessage("Vanligen ange mottagarens email-adress.", "Valideringsfel");
@@ -123,9 +113,9 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
             }
 
             // Enkel email-validering
-            if (!FromEmail.Contains("@") || !ToEmail.Contains("@"))
+            if (!ToEmail.Contains("@"))
             {
-                _messageService.ShowWarningMessage("Vanligen ange giltiga email-adresser.", "Valideringsfel");
+                _messageService.ShowWarningMessage("Vanligen ange en giltig email-adress.", "Valideringsfel");
                 return false;
             }
 
@@ -147,18 +137,15 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
                 // Läs PDF-filen
                 byte[] pdfBytes = await File.ReadAllBytesAsync(AttachmentFilePath!);
 
-                // Skicka email
-                //bool success = await _emailService.SendEmailWithAttachmentAsync(
-                //    fromEmail: FromEmail,
-                //    toEmail: ToEmail,
-                //    subject: Subject,
-                //    body: Message,
-                //    attachmentBytes: pdfBytes,
-                //    attachmentFileName: AttachmentFileName
-                //);
-
-                // sätter till true för demostrationssyfte. Kontrollering av email sker vid senare skede.
-                bool success = true;
+                // Skicka email (fromEmail används inte längre - systemets email används)
+                bool success = await _emailService.SendEmailWithAttachmentAsync(
+                    fromEmail: "", // Ignoreras i EmailService
+                    toEmail: ToEmail,
+                    subject: Subject,
+                    body: Message,
+                    attachmentBytes: pdfBytes,
+                    attachmentFileName: AttachmentFileName
+                );
 
                 if (success)
                 {
@@ -167,12 +154,14 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
                 }
                 else
                 {
-                    // Implementera i version 2.0
+                    _messageService.ShowErrorMessage(
+                        "Kunde inte skicka email.\n\nKontrollera:\n- Internet-anslutning\n- Mottagarens email-adress"
+                    );
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Ett fel uppstod vid skickning av email:\n\n{ex.Message}", 
+                MessageBox.Show($"Ett fel uppstod:\n\n{ex.Message}", 
                     "Fel", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }

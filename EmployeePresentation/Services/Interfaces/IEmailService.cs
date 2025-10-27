@@ -1,22 +1,18 @@
-﻿using MailKit.Security;
-using MimeKit;
-using System.Windows;
+﻿using System.Windows;
 
 namespace EmployeePresentation.Services.Interfaces
 {
     public interface IEmailService
     {
         /// <summary>
-        /// Skickar email med anpassad bifogad fil
-        /// Följer Open/Closed Principle - Utökar funktionalitet utan att ändra befintlig kod
+        /// Skickar enkelt email
         /// </summary>
-        Task<bool> SendEmailWithAttachmentAsync(
-            string fromEmail, 
-            string toEmail, 
-            string subject, 
-            string body, 
-            byte[] attachmentBytes, 
-            string attachmentFileName);
+        Task SendEmailAsync(string email, string subject, string message);
+
+        /// <summary>
+        /// Skickar email med anpassad bifogad fil
+        /// </summary>
+        Task<bool> SendEmailWithAttachmentAsync(string fromEmail, string toEmail, string subject, string body, byte[] attachmentBytes, string attachmentFileName);
 
         /// <summary>
         /// Skickar statistikrapport via email med PDF-bilaga

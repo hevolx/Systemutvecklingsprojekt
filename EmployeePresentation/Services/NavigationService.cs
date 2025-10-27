@@ -151,7 +151,6 @@ namespace EmployeePresentation.Services
                     return;
                 }
             }
-
             if (currentWindow is not null)
             {
                 try

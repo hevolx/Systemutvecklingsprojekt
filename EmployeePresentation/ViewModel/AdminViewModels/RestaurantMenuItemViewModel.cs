@@ -72,7 +72,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             );
 
             LoadRestaurants();
-            // Förvälja första restaurangen när systemet startas
+            // FÃ¶rvÃ¤lja fÃ¶rsta restaurangen nÃ¤r systemet startas
             SelectedRestaurant = Restaurants.FirstOrDefault();
         }
 
@@ -133,7 +133,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             }
             catch (Exception ex)
             {
-                _messageService.ShowErrorMessage($"Fel vid hämtning av restauranger: {ex.Message}");
+                _messageService.ShowErrorMessage($"Fel vid hÃ¤mtning av restauranger: {ex.Message}");
             }
         }
 
@@ -143,7 +143,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             ClearFields();
             try
             {
-                // Ladda endast RestaurantMenuItems för denna restaurang (både lokala och restaurang-specifika)
+                // Ladda endast RestaurantMenuItems fÃ¶r denna restaurang (bÃ¥de lokala och restaurang-specifika)
                 var restaurantMenuItems = _dataLoaderService.GetMenuForRestaurant(restaurantId);
                 foreach (var item in restaurantMenuItems)
                 {
@@ -152,7 +152,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             }
             catch (Exception ex)
             {
-                _messageService.ShowErrorMessage($"Fel vid hämtning av meny: {ex.Message}");
+                _messageService.ShowErrorMessage($"Fel vid hÃ¤mtning av meny: {ex.Message}");
             }
         }
 
@@ -181,19 +181,19 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         {
             if (string.IsNullOrWhiteSpace(NewLocalItemName))
             {
-                _messageService.ShowErrorMessage("Rätte namn måste anges!");
+                _messageService.ShowErrorMessage("RÃ¤tte namn mÃ¥ste anges!");
                 return false;
             }
 
             if (!TryParseDecimal(NewLocalItemPrice ?? "0", out decimal price) || price <= 0)
             {
-                _messageService.ShowErrorMessage("Giltigt pris måste anges!");
+                _messageService.ShowErrorMessage("Giltigt pris mÃ¥ste anges!");
                 return false;
             }
 
             if (!TryParseDecimal(NewLocalItemVAT ?? "0", out decimal vat) || vat < 0)
             {
-                _messageService.ShowErrorMessage("Giltig moms måste anges!");
+                _messageService.ShowErrorMessage("Giltig moms mÃ¥ste anges!");
                 return false;
             }
 
@@ -204,19 +204,19 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         {
             if (string.IsNullOrWhiteSpace(EditItemName))
             {
-                _messageService.ShowErrorMessage("Rätte namn måste anges!");
+                _messageService.ShowErrorMessage("RÃ¤tte namn mÃ¥ste anges!");
                 return false;
             }
 
             if (!TryParseDecimal(EditItemPrice ?? "0", out decimal price) || price <= 0)
             {
-                _messageService.ShowErrorMessage("Giltigt pris måste anges!");
+                _messageService.ShowErrorMessage("Giltigt pris mÃ¥ste anges!");
                 return false;
             }
 
             if (!TryParseDecimal(EditItemVAT ?? "0", out decimal vat) || vat < 0)
             {
-                _messageService.ShowErrorMessage("Giltig moms måste anges!");
+                _messageService.ShowErrorMessage("Giltig moms mÃ¥ste anges!");
                 return false;
             }
 
@@ -242,11 +242,11 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         {
             if (SelectedRestaurant == null)
             {
-                _messageService.ShowErrorMessage("Välj en restaurang först!");
+                _messageService.ShowErrorMessage("VÃ¤lj en restaurang fÃ¶rst!");
                 return;
             }
 
-            // Använd EditItem-fälten för att skapa
+            // AnvÃ¤nd EditItem-fÃ¤lten fÃ¶r att skapa
             if (!ValidateEditInput())
             {
                 return;
@@ -277,12 +277,12 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 
                 LoadRestaurantMenu(SelectedRestaurant.RestaurantId);
 
-                _messageService.ShowSuccessMessage("Lokal rätt skapad!");
+                _messageService.ShowSuccessMessage("Lokal rÃ¤tt skapad!");
                 ClearEditFields();
             }
             catch (Exception ex)
             {
-                _messageService.ShowErrorMessage($"Fel vid skapande av lokal rätt: {ex.Message}");
+                _messageService.ShowErrorMessage($"Fel vid skapande av lokal rÃ¤tt: {ex.Message}");
             }
         }
 
@@ -291,17 +291,17 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         {
             if (SelectedItem == null)
             {
-                _messageService.ShowErrorMessage("Välj en rätt att redigera!");
+                _messageService.ShowErrorMessage("VÃ¤lj en rÃ¤tt att redigera!");
                 return;
             }
 
             try
             {
-                // Uppdatera RestaurantMenuItem-specifika fält
+                // Uppdatera RestaurantMenuItem-specifika fÃ¤lt
                 SelectedItem.LocalDescription = string.IsNullOrWhiteSpace(LocalDescription) ? null : LocalDescription;
                 SelectedItem.IsAvailable = IsAvailable;
 
-                // Uppdatera MenuItem-fält endast om det är en lokal rätt
+                // Uppdatera MenuItem-fÃ¤lt endast om det Ã¤r en lokal rÃ¤tt
                 if (SelectedItem.MenuItem.IsRestaurantSpecific)
                 {
                     if (!string.IsNullOrWhiteSpace(EditItemName))
@@ -317,7 +317,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
                     }
                     else
                     {
-                        _messageService.ShowErrorMessage("Giltigt pris måste anges!");
+                        _messageService.ShowErrorMessage("Giltigt pris mÃ¥ste anges!");
                         return;
                     }
 
@@ -329,7 +329,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
                     }
                     else
                     {
-                        _messageService.ShowErrorMessage("Giltig moms måste anges!");
+                        _messageService.ShowErrorMessage("Giltig moms mÃ¥ste anges!");
                         return;
                     }
 
@@ -346,7 +346,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
                 // Uppdatera DataGrid genom att ladda om menyn
                 LoadRestaurantMenu(SelectedRestaurant.RestaurantId);
 
-                _messageService.ShowSuccessMessage("Ändringar sparade!");
+                _messageService.ShowSuccessMessage("Ã„ndringar sparade!");
             }
             catch (Exception ex)
             {
@@ -359,7 +359,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         {
             if (SelectedItem == null)
             {
-                _messageService.ShowErrorMessage("Välj en rätt att återställa!");
+                _messageService.ShowErrorMessage("VÃ¤lj en rÃ¤tt att Ã¥terstÃ¤lla!");
                 return;
             }
 
@@ -374,11 +374,11 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 
                 LocalDescription = null;
 
-                _messageService.ShowSuccessMessage("Återställt till standard!");
+                _messageService.ShowSuccessMessage("Ã…terstÃ¤llt till standard!");
             }
             catch (Exception ex)
             {
-                _messageService.ShowErrorMessage($"Fel vid återställning: {ex.Message}");
+                _messageService.ShowErrorMessage($"Fel vid Ã¥terstÃ¤llning: {ex.Message}");
             }
         }
 
@@ -387,7 +387,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         {
             if (SelectedItem == null)
             {
-                _messageService.ShowErrorMessage("Välj en rätt att radera!");
+                _messageService.ShowErrorMessage("VÃ¤lj en rÃ¤tt att radera!");
                 return;
             }
 
@@ -405,7 +405,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
                 AllMenuItems.Remove(SelectedItem);
                 ClearFields();
 
-                _messageService.ShowSuccessMessage("Rätt borttagen!");
+                _messageService.ShowSuccessMessage("RÃ¤tt borttagen!");
 
                 if (SelectedRestaurant != null)
                 {
@@ -434,7 +434,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             }
             else
             {
-                // Rensa fält om inget item är valt (likt exemplet)
+                // Rensa fÃ¤lt om inget item Ã¤r valt (likt exemplet)
                 LocalDescription = null;
                 IsAvailable = true;
                 EditItemName = null;

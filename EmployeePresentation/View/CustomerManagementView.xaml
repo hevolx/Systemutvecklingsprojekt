@@ -135,13 +135,11 @@
                     </Border>
 
                     <!-- Lista / registervy -->
-                    <StackPanel Grid.Row="1"
-                                MaxHeight="186px"
-                                VerticalAlignment="Top">
-                        <viewmodels:CustomerRegisterView/>
-                    </StackPanel>
+      <viewmodels:CustomerRegisterView Grid.Row="1"
+     VerticalAlignment="Top"
+         MaxHeight="186"/>
 
-                    <!-- KNAPPAR + STATUS -->
+        <!-- KNAPPAR + STATUS -->
                     <Grid Grid.Row="2">
                         <StackPanel HorizontalAlignment="Center">
 

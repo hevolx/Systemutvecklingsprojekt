@@ -4,9 +4,10 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:viewmodels="clr-namespace:EmployeePresentation.ViewModel.AdminViewModels"
+        xmlns:usctrl="clr-namespace:EmployeePresentation.View.UserControls"
         xmlns:conv="clr-namespace:EmployeePresentation.Converter"
         mc:Ignorable="d"
-        Title="{Binding WindowTitle}" Height="520" Width="900"
+        Title="{Binding WindowTitle}" Height="700" Width="1200"
         WindowStartupLocation="CenterScreen"
         WindowState="Maximized"
         ResizeMode="NoResize">
@@ -31,9 +32,16 @@
             <ColumnDefinition Width="200"/>
             <!-- Logout -->
         </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="auto"/>
+        </Grid.RowDefinitions>
 
         <!-- LEFT: persistent menu -->
-        <Border Grid.Column="0" Margin="12" Padding="12" CornerRadius="8" Background="#0F000000">
+        <StackPanel>
+            
+        </StackPanel>
+        <Border Grid.Column="0" Grid.Row="0" Margin="12" Padding="12" CornerRadius="8" Background="#0F000000">
             <StackPanel>
                 <TextBlock Text="Åtgärder" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8"/>
                 <Button Content="Lägg till servitör"
@@ -48,14 +56,18 @@
                 <Button Content="Hantera grundmeny"
                         Height="36" Margin="0,8,0,0"
                         Command="{Binding NavigateToMenuItemViewCommand}"/>
-                <Button Content="Hantera lokala menyer"
                         Height="36" Margin="0,8,0,0"
                         Command="{Binding NavigateToRestaurantMenuItemViewCommand}"/>
+                <Button Content="Visa systemloggar"
+                        Height="36" Margin="0,8,0,0"
+                        Command="{Binding ShowLoggingCommand}"
+                        Background="#102c48"
+                        Foreground="White"/>
             </StackPanel>
         </Border>
 
         <!-- MIDDLE: content area -->
-        <Grid Grid.Column="1" Margin="20">
+        <Grid Grid.Column="1" Grid.Row="0" Margin="20">
 
             <!-- Placeholder when nothing selected -->
             <Grid>
@@ -67,6 +79,12 @@
                                 <Setter Property="Visibility" Value="Collapsed"/>
                             </DataTrigger>
                             <DataTrigger Binding="{Binding IsListVisible}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsLoggingVisible}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsCustomerMenuVisible}" Value="True">
                                 <Setter Property="Visibility" Value="Collapsed"/>
                             </DataTrigger>
                         </Style.Triggers>
@@ -242,11 +260,113 @@
                 </DataGrid>
             </Grid>
 
+            <!-- LOGGING VIEW -->
+            <Grid Visibility="{Binding IsLoggingVisible, Converter={StaticResource BoolToVis}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header -->
+                <TextBlock Grid.Row="0" Text="Systemloggar" 
+                           FontSize="22" FontWeight="SemiBold" 
+                           Foreground="#102c48" Margin="0,0,0,16"/>
+
+                <!-- Filter section -->
+                <Border Grid.Row="1" Background="#F7F4EF" Padding="16" CornerRadius="8" Margin="0,0,0,12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="200"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="200"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="200"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- From Date -->
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Från datum:" 
+                                   VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <DatePicker Grid.Row="0" Grid.Column="1" 
+                                    SelectedDate="{Binding LoggingViewModel.FilterFromDate, Mode=TwoWay}"
+                                    Margin="0,0,16,0"/>
+
+                        <!-- To Date -->
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="Till datum:" 
+                                   VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <DatePicker Grid.Row="0" Grid.Column="3" 
+                                    SelectedDate="{Binding LoggingViewModel.FilterToDate, Mode=TwoWay}"
+                                    Margin="0,0,16,0"/>
+
+                        <!-- Module -->
+                        <TextBlock Grid.Row="0" Grid.Column="4" Text="Modul:" 
+                                   VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <ComboBox Grid.Row="0" Grid.Column="5" 
+                                  ItemsSource="{Binding LoggingViewModel.ModuleOptions}"
+                                  SelectedItem="{Binding LoggingViewModel.SelectedModule, Mode=TwoWay}"
+                                  Margin="0,0,0,0"/>
+
+                        <!-- Buttons -->
+                        <StackPanel Grid.Row="1" Grid.ColumnSpan="7" Orientation="Horizontal" 
+                                    HorizontalAlignment="Left" Margin="0,12,0,0">
+                            <Button Content="Visa loggar" 
+                                    Width="120" Height="34" Margin="0,0,8,0"
+                                    Background="#102c48" Foreground="White"
+                                    Command="{Binding LoggingViewModel.ApplyFiltersCommand}"/>
+                            <Button Content="Rensa filter" 
+                                    Width="120" Height="34"
+                                    Background="#F4B942" Foreground="#2E2E2E"
+                                    Command="{Binding LoggingViewModel.ClearFiltersCommand}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- DataGrid -->
+                <DataGrid Grid.Row="2"
+                          ItemsSource="{Binding LoggingViewModel.Logs}"
+                          SelectionMode="Single"
+                          SelectionUnit="FullRow"
+                          AutoGenerateColumns="False"
+                          CanUserAddRows="False"
+                          IsReadOnly="True"
+                          AlternatingRowBackground="#F7F4EF"
+                          RowBackground="White"
+                          GridLinesVisibility="Horizontal"
+                          BorderBrush="#102c48"
+                          BorderThickness="1">
+                    <DataGrid.Resources>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Background" Value="#102c48"/>
+                            <Setter Property="Foreground" Value="White"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                            <Setter Property="Padding" Value="8"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                        </Style>
+                        <Style TargetType="DataGridRow">
+                            <Setter Property="Foreground" Value="#2E2E2E"/>
+                        </Style>
+                    </DataGrid.Resources>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="ID" Binding="{Binding LoggingId}" Width="60"/>
+                        <DataGridTextColumn Header="Datum &amp; Tid" Binding="{Binding DateTime, StringFormat='yyyy-MM-dd HH:mm:ss'}" Width="160"/>
+                        <DataGridTextColumn Header="Personal" Binding="{Binding EmployeeName}" Width="150"/>
+                        <DataGridTextColumn Header="Modul" Binding="{Binding ModuleName}" Width="100"/>
+                        <DataGridTextColumn Header="Händelse" Binding="{Binding Event}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+
 
         </Grid>
 
         <!-- RIGHT: logout -->
-        <Border Grid.Column="2" Background="#1c2227" Padding="5" Width="180" Height="80"
+        <Border Grid.Column="2" Grid.Row="0" Background="#1c2227" Padding="5" Width="180" Height="80"
                 Margin="10" CornerRadius="10" HorizontalAlignment="Left" VerticalAlignment="Top">
             <Button Cursor="Hand" Command="{Binding LogoutCommand}"
                     Background="Transparent" BorderThickness="0">
@@ -256,6 +376,8 @@
                 </StackPanel>
             </Button>
         </Border>
+
+        <usctrl:InactivityView Grid.Row="1" Grid.ColumnSpan="3"/>
     </Grid>
 </Window>
 

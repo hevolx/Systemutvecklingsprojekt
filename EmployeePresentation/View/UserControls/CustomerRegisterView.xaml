@@ -1,0 +1,30 @@
+﻿<UserControl x:Class="EmployeePresentation.View.UserControls.CustomerRegisterView"
+            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+            xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+            xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+            xmlns:local="clr-namespace:EmployeePresentation.View.UserControls"
+            xmlns:converters="clr-namespace:EmployeePresentation.Converter"
+            mc:Ignorable="d" 
+            d:DesignHeight="400" d:DesignWidth="700">
+
+    <Grid Margin="10">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <DataGrid ItemsSource="{Binding Customers}" 
+                      SelectedItem="{Binding SelectedCustomer, Mode=TwoWay}"
+                      AutoGenerateColumns="False" 
+                      CanUserAddRows="False"
+                      IsReadOnly="True"
+                      MaxHeight="186">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Förnamn" Binding="{Binding FirstName}" Width="auto"/>
+                    <DataGridTextColumn Header="Efternamn" Binding="{Binding LastName}" Width="auto"/>
+                    <DataGridTextColumn Header="Telefonnummer" Binding="{Binding PhoneNumber}" Width="*"/>
+                    <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="*"/>
+                    <DataGridTextColumn Header="Lojalitetsnivå" Binding="{Binding LoyaltyLevel}" Width="auto"/>
+                    <DataGridTextColumn Header="Hemmarestaurang" Binding="{Binding Restaurant.Name}" Width="*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

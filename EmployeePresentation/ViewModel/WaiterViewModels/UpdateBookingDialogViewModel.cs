@@ -11,9 +11,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
     /// <summary>
     /// ViewModel för UpdateBookingDialog - hanterar redigering av befintlig bokning
     /// </summary>
-    public partial class UpdateBookingDialogViewModel : ViewModelBase
+    public partial class UpdateBookingDialogViewModel : NavigationViewModel
     {
         private readonly DataLoaderService _dataLoaderService;
+        private readonly INavigationService _navigationService;
         private readonly MessageService _messageService;
         private readonly Booking _originalBooking;
         private readonly Customer _originalCustomer;
@@ -66,6 +67,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         {
             _dataLoaderService = dataLoaderService;
             _messageService = new MessageService();
+            _navigationService = new NavigationService();
             _originalBooking = booking;
             _originalCustomer = customer;
 
@@ -401,7 +403,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     }
 
                     // Spara kundändringar
-                    _dataLoaderService._customerController.UpdateCustomer(_originalCustomer);
+                    _dataLoaderService.UpdateCustomer(_originalCustomer); // Använder LoggingHelper
                 }
 
                 // Uppdatera bokningsinformation
@@ -412,13 +414,13 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 _originalBooking.SpecialRequests = string.IsNullOrWhiteSpace(SpecialRequests) ? null : SpecialRequests;
 
                 // Spara bokningen via controller
-                _dataLoaderService._bookingController.UpdateBooking(_originalBooking);
+                _dataLoaderService.UpdateBooking(_originalBooking); // Använder LoggingHelper
 
                 DialogResult = true;
                 _messageService.ShowSuccessMessage("Bokningen har uppdaterats!");
 
                 // Stäng dialogen (måste hanteras av den anropande koden)
-                CloseDialog();
+                Cancel();
             }
             catch (Exception ex)
             {
@@ -432,8 +434,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [RelayCommand]
         private void Cancel()
         {
-            DialogResult = false;
-            CloseDialog();
+            _navigationService.CustomerManagementView();
         }
 
         /// <summary>
@@ -461,16 +462,6 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 return false;
 
             return true;
-        }
-
-        /// <summary>
-        /// Event för att signalera att dialogen ska stängas
-        /// </summary>
-        public event Action? RequestClose;
-
-        private void CloseDialog()
-        {
-            RequestClose?.Invoke();
         }
 
         /// <summary>

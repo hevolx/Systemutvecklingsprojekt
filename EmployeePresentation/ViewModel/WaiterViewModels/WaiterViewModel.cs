@@ -2,23 +2,18 @@
 using CommunityToolkit.Mvvm.Input;
 using Entities.Model;
 using EmployeePresentation.Services;
-using System.Windows.Media.Imaging;
 using Entities.Model.Employees;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     /// <summary>
-    /// Hanterar logiken för inloggning och binder till vyn
+    /// Hanterar logiken för servitörsvyn
+    /// Ärver från BaseAuthenticatedViewModel för inaktivitets-övervakning
     /// </summary>
-    /// 
-
-    // ViewModelBase är en klass som ärver från ObservableObject och implementerar INotifyPropertyChanged
-    public partial class WaiterViewModel : NavigationViewModel
-
+    public partial class WaiterViewModel : InactivityViewModel
     {
-        #region "Controller"
-        private readonly IMessageService _messageService;
+        #region "Services"
         private readonly DataLoaderService _dataLoaderService;
         private readonly IBookingService _bookingService;
         #endregion
@@ -35,10 +30,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         #endregion
 
         #region "Constructor"
-        public WaiterViewModel(Waiter? waiter)
+        public WaiterViewModel(Waiter? waiter) 
+            : base()
         {
-            // Services
-            _messageService = new MessageService();
+            // Services (MessageService finns redan i BaseAuthenticatedViewModel)
             _dataLoaderService = new DataLoaderService();
             _bookingService = App.ServiceProvider.GetRequiredService<IBookingService>();
             
@@ -59,9 +54,9 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
         #region "Commands"
         [RelayCommand]
-        private void LogoutCommand()
+        private void CustomerManagementView()
         {
-            _navigationService.LogOut();
+            _navigationService.CustomerManagementView();
         }
         #endregion
     }

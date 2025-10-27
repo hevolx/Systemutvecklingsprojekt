@@ -7,6 +7,8 @@ using System.Windows.Navigation;
 using EmployeePresentation.ViewModel.WaiterViewModels;
 using EmployeePresentation.ViewModel.AdminViewModels;
 using EmployeePresentation.ViewModel.RestaurantManagerViewModels;
+using EmployeePresentation.View.UserControls;
+using System.Linq;
 
 namespace EmployeePresentation.Services
 {
@@ -17,11 +19,19 @@ namespace EmployeePresentation.Services
             return Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
         }
 
+        public void CustomerManagementView()
+        {
+            var currentWindow = GetActiveWindow();
+            var customerManagementView = new CustomerManagementView
+            {
+                DataContext = new CustomerManagementViewModel()
+            };
+
+            customerManagementView.Show();
+        }
         public void NavigateToWaiterView()
         {
-            // Hämta nuvarande aktivt fönster
             var currentWindow = GetActiveWindow();
-
             Waiter? waiter = SessionManagerService.Instance.CurrentUser as Waiter;
 
             // Skapa ny vy om användaren är en servitör och inte null
@@ -41,27 +51,12 @@ namespace EmployeePresentation.Services
                     MessageBox.Show($"Ett fel uppstod vid inloggning till servitörsvyn: {ex.Message}");
                     return;
                 }
-
-                // Stäng nuvarande vy om den inte är null
-                if (currentWindow is not null)
-                {
-                    try
-                    {
-                        currentWindow.Close();
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show($"Ett fel uppstod vid stängning av fönster: {ex.Message}");
-                    }
-                }
             }
-
-            // Stäng nuvarande vy om den inte är null
             if (currentWindow is not null)
             {
                 try
                 {
-                    currentWindow.Close();
+                    CloseCurrentWindow(currentWindow);
                 }
                 catch (Exception ex)
                 {
@@ -73,7 +68,6 @@ namespace EmployeePresentation.Services
         public void NavigateToAdminView()
         {
             var currentWindow = GetActiveWindow();
-
             Admin? admin = SessionManagerService.Instance.CurrentUser as Admin;
 
             if (admin is not null)
@@ -85,7 +79,6 @@ namespace EmployeePresentation.Services
                         DataContext = new AdminViewModel(admin)
                     };
 
-                    // Visa nya vyn
                     adminView.Show();
                 }
                 catch (Exception ex)
@@ -94,12 +87,11 @@ namespace EmployeePresentation.Services
                     return;
                 }
             }
-
             if (currentWindow is not null)
             {
                 try
                 {
-                    currentWindow.Close();
+                    CloseCurrentWindow(currentWindow);
                 }
                 catch (Exception ex)
                 {
@@ -109,14 +101,20 @@ namespace EmployeePresentation.Services
         }
         public void NavigateToMenuItemView()
         {
-            // Hämta nuvarande aktivt fönster
             var currentWindow = GetActiveWindow();
-
-            // Skapa ny vy om användaren är en servitör och inte null
             var menuItemView = new MenuItemView();
-
-            // Visa nya vyn
             menuItemView.Show();
+            if (currentWindow is not null)
+            {
+                try
+                {
+                    CloseCurrentWindow(currentWindow);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Ett fel uppstod vid stängning av fönster: {ex.Message}");
+                }
+            }
         }
         public void NavigateToRestaurantMenuItemView()
         {
@@ -142,8 +140,6 @@ namespace EmployeePresentation.Services
                     {
                         DataContext = new RestaurantManagerViewModel(restaurantManager)
                     };
-
-                    // Visa nya vyn
                     restaurantManagerView.Show();
                 }
                 catch (Exception ex)
@@ -152,12 +148,11 @@ namespace EmployeePresentation.Services
                     return;
                 }
             }
-
             if (currentWindow is not null)
             {
                 try
                 {
-                    currentWindow.Close();
+                    CloseCurrentWindow(currentWindow);
                 }
                 catch (Exception ex)
                 {
@@ -166,21 +161,59 @@ namespace EmployeePresentation.Services
             }
         }
       
+        public void CloseCurrentWindow(Window currentWindow)
+        {
+            currentWindow.Close();
+        }
         public void LogOut()
         {
-            var currentWindow = GetActiveWindow();
+            // Nollställ användarsession
             SessionManagerService.Instance.CurrentUser = null;
+            
+            // Hämta alla fönster som ska stängas (FÖRE vi stänger dem)
+            var windowsToClose = Application.Current?.Windows
+                .OfType<Window>()
+                .Where(w => w.GetType() != typeof(LoginView))  // Exkludera LoginView (om den redan finns)
+                .ToList();
+            
+            // VIKTIGT: Dispose alla ViewModels INNAN fönster stängs
+            if (windowsToClose != null)
+            {
+                foreach (var window in windowsToClose)
+                {
+                    try
+                    {
+                        // Dispose ViewModel omedelbart (stoppar timers)
+                        if (window.DataContext is IDisposable disposableViewModel)
+                        {
+                            disposableViewModel.Dispose();
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"Error disposing ViewModel during logout: {ex.Message}");
+                    }
+                }
+            }
+
+            // Öppna LoginView
             LoginView loginView = new LoginView();
             loginView.Show();
-            if (currentWindow is not null)
+            
+            
+            if (windowsToClose != null)
             {
-                try
+                foreach (var window in windowsToClose)
                 {
-                    currentWindow.Close();
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Ett fel uppstod vid stängning av fönster: {ex.Message}");
+                    try
+                    {
+                        window.Close();
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine($"Error closing window during logout: {ex.Message}");
+                        MessageBox.Show($"Ett fel uppstod vid stängning av fönster: {ex.Message}");
+                    }
                 }
             }
         }

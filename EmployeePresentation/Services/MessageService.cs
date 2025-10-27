@@ -19,14 +19,10 @@ namespace EmployeePresentation.Services
             MessageBox.Show(message, "Information", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
-        public void MemberAlreadyBookedMessage(string message)
+        public MessageBoxResult ShowMultipleChoiceMessage(string message)
         {
-            MessageBox.Show(message, "Booking Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return MessageBox.Show(message, "Inactive", MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.OK);
         }
-
-        public void MemberNotBookedMessage(string message)
-        {
-            MessageBox.Show(message, "Booking Error", MessageBoxButton.OK, MessageBoxImage.Warning);
-        }
+        
     }
 }

@@ -45,15 +45,6 @@ namespace Businesslayer.Controller
         }
 
         /// <summary>
-        /// Uppdaterar bordpositioner och sparar till databasen
-        /// </summary>
-        public void UpdateTablePositions(IEnumerable<Table> tables)
-        {
-            _unitOfWork.Tables.UpdateTablePositions(tables);
-            _unitOfWork.Save();
-        }
-
-        /// <summary>
         /// Kontrollerar om borden behöver få positioner tilldelade
         /// </summary>
         public bool TablesNeedPositioning(IEnumerable<Table> tables)

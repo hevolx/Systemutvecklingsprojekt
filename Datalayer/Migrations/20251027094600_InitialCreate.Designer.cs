@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Datalayer.Migrations
 {
     [DbContext(typeof(RestoNationContext))]
-    [Migration("20251024120732_InitialCreate")]
+    [Migration("20251027094600_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -198,10 +198,10 @@ namespace Datalayer.Migrations
                         {
                             EmployeeId = 1,
                             CanManageEmployees = false,
-                            Email = "sten.hard@restonation.se",
-                            EmployeeType = "VD",
-                            FirstName = "Sten",
-                            LastName = "Hård",
+                            Email = "petra.mede@restonation.se",
+                            EmployeeType = "RestaurantManager",
+                            FirstName = "Petra",
+                            LastName = "Mede",
                             PasswordHash = new byte[] { 61, 183, 211, 77, 213, 30, 147, 135, 208, 94, 24, 194, 126, 231, 206, 228, 5, 120, 48, 54, 165, 50, 200, 142, 189, 181, 103, 18, 125, 69, 90, 110 },
                             PasswordSalt = new byte[] { 183, 226, 37, 235, 55, 140, 114, 217, 80, 103, 207, 75, 197, 140, 45, 59 },
                             PhoneNumber = "0701000001",
@@ -270,19 +270,6 @@ namespace Datalayer.Migrations
                             PasswordHash = new byte[] { 86, 121, 65, 31, 159, 20, 232, 194, 183, 112, 42, 121, 111, 87, 122, 125, 19, 70, 230, 36, 10, 53, 118, 210, 5, 72, 18, 161, 226, 132, 134, 218 },
                             PasswordSalt = new byte[] { 6, 211, 45, 97, 150, 56, 82, 179, 162, 118, 151, 33, 221, 219, 6, 205 },
                             PhoneNumber = "0723010845",
-                            RestaurantId = 2
-                        },
-                        new
-                        {
-                            EmployeeId = 7,
-                            CanManageEmployees = false,
-                            Email = "sam@restonation.se",
-                            EmployeeType = "Waiter",
-                            FirstName = "Sam",
-                            LastName = "Airey",
-                            PasswordHash = new byte[] { 86, 121, 65, 31, 159, 20, 232, 194, 183, 112, 42, 121, 111, 87, 122, 125, 19, 70, 230, 36, 10, 53, 118, 210, 5, 72, 18, 161, 226, 132, 134, 218 },
-                            PasswordSalt = new byte[] { 6, 211, 45, 97, 150, 56, 82, 179, 162, 118, 151, 33, 221, 219, 6, 205 },
-                            PhoneNumber = "0723290787",
                             RestaurantId = 2
                         });
                 });
@@ -755,13 +742,6 @@ namespace Datalayer.Migrations
                     b.HasBaseType("Entities.Model.Employee");
 
                     b.HasDiscriminator().HasValue("RestaurantManager");
-                });
-
-            modelBuilder.Entity("Entities.Model.Employees.VD", b =>
-                {
-                    b.HasBaseType("Entities.Model.Employee");
-
-                    b.HasDiscriminator().HasValue("VD");
                 });
 
             modelBuilder.Entity("Entities.Model.Employees.Waiter", b =>

@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.Services;
+using EmployeePresentation.Services.Interfaces;
 using EmployeePresentation.View.UserControls;
 using Entities.Model;
 using System.Collections.ObjectModel;
@@ -11,13 +12,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
     /// <summary>
     /// ViewModel för UpdateBookingDialog - hanterar redigering av befintlig bokning
     /// </summary>
-    public partial class UpdateBookingDialogViewModel : NavigationViewModel
+    public partial class UpdateBookingViewModel : NavigationViewModel
     {
-        private readonly DataLoaderService _dataLoaderService;
-        private readonly INavigationService _navigationService;
-        private readonly MessageService _messageService;
-        private readonly Booking _originalBooking;
-        private readonly Customer _originalCustomer;
+        private readonly IDataLoaderService _dataLoaderService;
+        private readonly IMessageService _messageService;
 
         [ObservableProperty]
         private string customerFirstName = string.Empty;
@@ -47,6 +45,12 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         private string specialRequests = string.Empty;
 
         [ObservableProperty]
+        private Customer originalCustomer;
+
+        [ObservableProperty]
+        private Booking originalBooking;
+
+        [ObservableProperty]
         private ObservableCollection<TableWithTimeSlotsViewModel> tablesWithTimeSlots = new();
 
         [ObservableProperty]
@@ -60,25 +64,27 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
         public bool DialogResult { get; private set; } = false;
 
-        public UpdateBookingDialogViewModel(
-            DataLoaderService dataLoaderService, 
-            Booking booking, 
+        public UpdateBookingViewModel(
+            INavigationService navigationService,
+            IDataLoaderService dataLoaderService,
+            IMessageService messageService,
+            Booking booking,
             Customer customer)
+            : base(navigationService)
         {
             _dataLoaderService = dataLoaderService;
-            _messageService = new MessageService();
-            _navigationService = new NavigationService();
-            _originalBooking = booking;
-            _originalCustomer = customer;
+            _messageService = messageService;
+            OriginalBooking = booking;
+            OriginalCustomer = customer;
 
             // Fyll i befintlig information
-            CustomerFirstName = customer.FirstName;
-            CustomerLastName = customer.LastName;
-            CustomerPhoneNumber = customer.PhoneNumber;
-            CustomerEmail = customer.Email ?? string.Empty;
-            SelectedDate = booking.Date.ToDateTime(TimeOnly.MinValue);
-            NumberOfGuests = booking.NumberOfGuests;
-            SpecialRequests = booking.SpecialRequests ?? string.Empty;
+            CustomerFirstName = OriginalCustomer.FirstName;
+            CustomerLastName = OriginalCustomer.LastName;
+            CustomerPhoneNumber = OriginalCustomer.PhoneNumber;
+            CustomerEmail = OriginalCustomer.Email ?? string.Empty;
+            SelectedDate = OriginalBooking.Date.ToDateTime(TimeOnly.MinValue);
+            NumberOfGuests = OriginalBooking.NumberOfGuests;
+            SpecialRequests = OriginalBooking.SpecialRequests ?? string.Empty;
 
             // Ladda tillgängliga bord och tider
             LoadTablesWithAvailableTimeSlots();
@@ -97,8 +103,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 DateOnly bookingDate = DateOnly.FromDateTime(SelectedDate);
 
                 // Hämta alla bord för restaurangen
-                var allTables = _dataLoaderService._tableController
-                    .GetTablesByRestaurantId(_originalBooking.RestaurantId)
+                var allTables = _dataLoaderService.GetTablesByRestaurantId(OriginalBooking.RestaurantId)
                     .OrderBy(t => t.GridRow)
                     .ThenBy(t => t.GridColumn)
                     .ToList();
@@ -115,24 +120,21 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     var tableVm = new TableWithTimeSlotsViewModel(table);
 
                     // Markera om detta är det nuvarande bordet
-                    if (table.TableId == _originalBooking.TableId)
+                    if (table.TableId == OriginalBooking.TableId)
                     {
                         tableVm.IsCurrentBooking = true;
-                        tableVm.CurrentBookingTime = _originalBooking.TimeSlot;
+                        tableVm.CurrentBookingTime = OriginalBooking.TimeSlot;
                     }
 
                     // Hämta tillgängliga tidslots för detta bord (skicka table-objektet direkt)
-                    var availableSlots = GetAvailableTimeSlotsForTable(
-                        table, 
-                        bookingDate, 
-                        NumberOfGuests);
+                    var availableSlots = GetAvailableTimeSlotsForTable(table, bookingDate, NumberOfGuests);
 
                     foreach (var slot in availableSlots)
                     {
                         var timeSlotVm = new TimeSlotsViewModel(slot);
                         
                         // Markera den nuvarande tiden om det är det nuvarande bordet
-                        if (tableVm.IsCurrentBooking && slot == _originalBooking.TimeSlot)
+                        if (tableVm.IsCurrentBooking && slot == OriginalBooking.TimeSlot)
                         {
                             timeSlotVm.Select();
                         }
@@ -153,7 +155,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                             // Hitta och sätt den nuvarande tidsloten som vald
                             foreach (var timeSlot in tableVm.AvailableTimeSlots)
                             {
-                                if (timeSlot.TimeSlot == _originalBooking.TimeSlot)
+                                if (timeSlot.TimeSlot == OriginalBooking.TimeSlot)
                                 {
                                     SelectedTimeSlot = timeSlot;
                                     break;
@@ -230,7 +232,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             // Hämta alla relevanta bokningar
             var relevantBookings = table.Bookings
                 .Where(b => b.Date == date &&
-                           b.BookingId != _originalBooking.BookingId && // Ignorera den nuvarande bokningen
+                           b.BookingId != OriginalBooking.BookingId && // Ignorera den nuvarande bokningen
                            (b.Status == Booking.BookingStatus.Bokat ||
                             b.Status == Booking.BookingStatus.Anlände))
                 .ToList();
@@ -328,10 +330,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
             // Kontrollera om NÅGON ANNAN kund med samma telefonnummer redan finns
             // (ignorera den nuvarande kunden)
-            if (CustomerPhoneNumber != _originalCustomer.PhoneNumber)
+            if (CustomerPhoneNumber != OriginalCustomer.PhoneNumber)
             {
-                var existingCustomer = _dataLoaderService._customerController.FindCustomerByPhoneNumber(CustomerPhoneNumber);
-                if (existingCustomer != null && existingCustomer.CustomerId != _originalCustomer.CustomerId)
+                var existingCustomer = _dataLoaderService.FindCustomerByPhoneNumber(CustomerPhoneNumber);
+                if (existingCustomer != null && existingCustomer.CustomerId != OriginalCustomer.CustomerId)
                 {
                     _messageService.ShowErrorMessage("En annan kund med detta telefonnummer finns redan");
                     return;
@@ -339,7 +341,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             }
 
             // Kontrollera om kund med e-post redan finns
-            var existingEmailCustomer = _dataLoaderService._customerController.FindCustomerByEmail(CustomerEmail);
+            var existingEmailCustomer = _dataLoaderService.FindCustomerByEmail(CustomerEmail);
             if (existingEmailCustomer != null)
             {
                 _messageService.ShowErrorMessage("En annan kund med denna e-postadress finns redan");
@@ -361,60 +363,60 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             try
             {
                 // Kontrollera om kundinformation har ändrats
-                bool customerChanged = 
-                    _originalCustomer.FirstName != CustomerFirstName ||
-                    _originalCustomer.LastName != CustomerLastName ||
-                    _originalCustomer.PhoneNumber != CustomerPhoneNumber ||
-                    _originalCustomer.Email != (string.IsNullOrWhiteSpace(CustomerEmail) ? null : CustomerEmail);
+                bool customerChanged =
+                    OriginalCustomer.FirstName != CustomerFirstName ||
+                    OriginalCustomer.LastName != CustomerLastName ||
+                    OriginalCustomer.PhoneNumber != CustomerPhoneNumber ||
+                    OriginalCustomer.Email != (string.IsNullOrWhiteSpace(CustomerEmail) ? null : CustomerEmail);
 
                 if (customerChanged)
                 {
                     // Spara ursprunglig e-poststatus
-                    bool hadEmailBefore = !string.IsNullOrWhiteSpace(_originalCustomer.Email);
+                    bool hadEmailBefore = !string.IsNullOrWhiteSpace(OriginalCustomer.Email);
                     bool hasEmailNow = !string.IsNullOrWhiteSpace(CustomerEmail);
 
                     // Uppdatera kundfält
-                    _originalCustomer.FirstName = CustomerFirstName;
-                    _originalCustomer.LastName = CustomerLastName;
-                    _originalCustomer.PhoneNumber = CustomerPhoneNumber;
-                    _originalCustomer.Email = string.IsNullOrWhiteSpace(CustomerEmail) ? null : CustomerEmail;
-                    _originalCustomer.IsLoyaltyMember = hasEmailNow;
+                    OriginalCustomer.FirstName = CustomerFirstName;
+                    OriginalCustomer.LastName = CustomerLastName;
+                    OriginalCustomer.PhoneNumber = CustomerPhoneNumber;
+                    OriginalCustomer.Email = string.IsNullOrWhiteSpace(CustomerEmail) ? null : CustomerEmail;
+                    OriginalCustomer.IsLoyaltyMember = hasEmailNow;
 
                     // DYNAMISK UPPDATERING AV LOJALITETSSTATUS
                     // Om kunden INTE hade e-post tidigare men har det nu ? Uppgradera till Bronze
                     if (!hadEmailBefore && hasEmailNow)
                     {
-                        _originalCustomer.LoyaltyLevel = Customer.Loyalty.Bronze;
+                        OriginalCustomer.LoyaltyLevel = Customer.Loyalty.Bronze;
                     }
                     // Om kunden HAR e-post tidigare men tar bort den ? Sätt tillbaka till None
                     else if (hadEmailBefore && !hasEmailNow)
                     {
-                        _originalCustomer.LoyaltyLevel = Customer.Loyalty.None;
+                        OriginalCustomer.LoyaltyLevel = Customer.Loyalty.None;
                     }
                     // Om kunden redan hade e-post och fortfarande har det, behåll nuvarande nivå
                     // men säkerställ att nivån är giltig
                     else if (hadEmailBefore && hasEmailNow)
                     {
                         // Kontrollera att LoyaltyLevel är en giltig enum-värde
-                        if (!Enum.IsDefined(typeof(Customer.Loyalty), _originalCustomer.LoyaltyLevel))
+                        if (!Enum.IsDefined(typeof(Customer.Loyalty), OriginalCustomer.LoyaltyLevel))
                         {
-                            _originalCustomer.LoyaltyLevel = Customer.Loyalty.Bronze;
+                            OriginalCustomer.LoyaltyLevel = Customer.Loyalty.Bronze;
                         }
                     }
 
                     // Spara kundändringar
-                    _dataLoaderService.UpdateCustomer(_originalCustomer); // Använder LoggingHelper
+                    _dataLoaderService.UpdateCustomer(OriginalCustomer); // Använder LoggingHelper
                 }
 
                 // Uppdatera bokningsinformation
-                _originalBooking.Date = DateOnly.FromDateTime(SelectedDate);
-                _originalBooking.TimeSlot = SelectedTimeSlot.TimeSlot;
-                _originalBooking.TableId = SelectedTable.Table.TableId;
-                _originalBooking.NumberOfGuests = NumberOfGuests;
-                _originalBooking.SpecialRequests = string.IsNullOrWhiteSpace(SpecialRequests) ? null : SpecialRequests;
+                OriginalBooking.Date = DateOnly.FromDateTime(SelectedDate);
+                OriginalBooking.TimeSlot = SelectedTimeSlot.TimeSlot;
+                OriginalBooking.TableId = SelectedTable.Table.TableId;
+                OriginalBooking.NumberOfGuests = NumberOfGuests;
+                OriginalBooking.SpecialRequests = string.IsNullOrWhiteSpace(SpecialRequests) ? null : SpecialRequests;
 
                 // Spara bokningen via controller
-                _dataLoaderService.UpdateBooking(_originalBooking); // Använder LoggingHelper
+                _dataLoaderService.UpdateBooking(OriginalBooking); // Använder LoggingHelper
 
                 DialogResult = true;
                 _messageService.ShowSuccessMessage("Bokningen har uppdaterats!");
@@ -434,7 +436,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [RelayCommand]
         private void Cancel()
         {
-            _navigationService.CustomerManagementView();
+            _navigationService.NavigateToCustomerManagementView();
         }
 
         /// <summary>

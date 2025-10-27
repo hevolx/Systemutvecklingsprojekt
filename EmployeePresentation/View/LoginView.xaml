@@ -13,9 +13,6 @@
         WindowStartupLocation="CenterScreen"
         WindowState="Maximized"
         ResizeMode="NoResize">
-    <Window.DataContext>
-        <viewmodels:LoginViewModel/>
-    </Window.DataContext>
     
     <Grid>
         <Grid.RowDefinitions>

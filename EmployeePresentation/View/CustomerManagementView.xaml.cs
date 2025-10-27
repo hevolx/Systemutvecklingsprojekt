@@ -9,7 +9,6 @@ namespace EmployeePresentation.View
         public CustomerManagementView()
         {
             InitializeComponent();
-            DataContext = new CustomerManagementViewModel();
         }
     }
 }

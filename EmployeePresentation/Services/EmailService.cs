@@ -1,3 +1,4 @@
+using EmployeePresentation.Services.Interfaces;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using MimeKit;
@@ -8,7 +9,7 @@ namespace EmployeePresentation.Services
     /// Service för att skicka email med statistikrapporter
     /// Följer Single Responsibility - Ansvarar endast för email-funktionalitet
     /// </summary>
-    public class EmailService
+    public class EmailService : IEmailService
     {
         private readonly string _smtpServer;
         private readonly int _smtpPort;

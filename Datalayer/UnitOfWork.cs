@@ -19,7 +19,6 @@ namespace Datalayer
         public IOrderItemRepository OrderItems { get; private set; }
         public IOrderRepository Orders { get; private set; }
         public IAdminRepository Admins { get; private set; }
-        public IVDRepository VDs { get; private set; }
         public IRegionRepository Regions { get; private set; }
         public IRestaurantManagerRepository RestaurantManagers { get; private set; }
         public IRestaurantRepository Restaurants { get; private set; }
@@ -27,7 +26,7 @@ namespace Datalayer
         public ITableRepository Tables { get; private set; }
         public IWaiterRepository Waiters { get; private set; }
         public IEmployeeRepository Employees { get; private set; }
-        public IStatisticsRepository Statistics { get; private set; }  // Nytt repository för statistik
+        public IStatisticsRepository Statistics { get; private set; } 
 
         // Anropar andra konstruktorn genom "this(new SportsystemContext()"
         // och skapar en ny instans av UnitOfWork med en ny databas.
@@ -49,7 +48,6 @@ namespace Datalayer
             OrderItems = new OrderItemRepository(_context);
             Orders = new OrderRepository(_context);
             Admins = new AdminRepository(_context);
-            VDs = new VDRepository(_context);
             Regions = new RegionRepository(_context);
             RestaurantManagers = new RestaurantManagerRepository(_context);
             RestaurantMenuItems = new RestaurantMenuItemRepository(_context);
@@ -57,7 +55,7 @@ namespace Datalayer
             Tables = new TableRepository(_context);
             Waiters = new WaiterRepository(_context);
             Employees = new EmployeeRepository(_context);
-            Statistics = new StatisticsRepository(_context);  // Initialisera statistik repository
+            Statistics = new StatisticsRepository(_context);
         }
 
         //Metod som används för att släppa databasen när den inte längre används.

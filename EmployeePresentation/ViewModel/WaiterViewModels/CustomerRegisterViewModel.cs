@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Datalayer;
 using EmployeePresentation.Services;
+using EmployeePresentation.Services.Interfaces;
 using Entities;
 using Entities.Model;
 using Microsoft.EntityFrameworkCore; 
@@ -18,7 +19,8 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     public partial class CustomerRegisterViewModel : NavigationViewModel
     {
-        private readonly DataLoaderService _dataLoaderService;
+        private readonly IDataLoaderService _dataLoaderService;
+        private readonly INavigationService _navigationService;
 
         [ObservableProperty]
         public ObservableCollection<Customer> customers;
@@ -29,9 +31,11 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [ObservableProperty]
         private string? statusMessage;
 
-        public CustomerRegisterViewModel()
+        public CustomerRegisterViewModel(IDataLoaderService dataLoaderService, INavigationService navigationService)
+            : base (navigationService)
         {
-            _dataLoaderService = new DataLoaderService();
+            _dataLoaderService = dataLoaderService;
+            _navigationService = navigationService;
             LoadCustomers();
         }
 
@@ -39,7 +43,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         {
             // Genom att bara hämta kunder med lojalitetsnivå följer vi GDPR genom att hämta kunder som aktivt valt att gå med i lojalitetsprogrammet med (e-postadress)
             // Den nya metoden laddar automatiskt Restaurant och Region
-            IEnumerable<Customer> customerList = _dataLoaderService._customerController.GetCustomersWithLoyaltyLevel();
+            IEnumerable<Customer> customerList = _dataLoaderService.GetCustomersWithLoyaltyLevel();
             Customers = new ObservableCollection<Customer>(customerList);
             StatusMessage = $"Visar {Customers.Count} lojalitetsmedlemmar";
         }
@@ -61,7 +65,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             try
             {
                 // Använd den nya sökmetoden från repository
-                var searchResults = _dataLoaderService._customerController.SearchCustomers(SearchText);
+                var searchResults = _dataLoaderService.SearchCustomers(SearchText);
                 
                 Customers.Clear();
                 foreach (var customer in searchResults)

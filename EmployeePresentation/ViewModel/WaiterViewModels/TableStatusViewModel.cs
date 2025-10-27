@@ -11,9 +11,12 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
     /// <summary>
     /// ViewModel för TableStatus UserControl - hanterar listan av aktiva bord och bekräftade bokningar
     /// </summary>
-    public partial class TableStatusViewModel : ViewModelBase
+    public partial class TableStatusViewModel : NavigationViewModel
     {
-        private readonly DataLoaderService _dataLoaderService;
+        private readonly IDataLoaderService _dataLoaderService;
+        private readonly IMessageService _messageService;
+        private readonly INavigationService _navigationService;
+        private readonly IPaymentDialogService _paymentDialogService;
         private BookingPanelViewModel? _bookingPanelViewModel;
         private int _currentEmployeeId;
 
@@ -26,9 +29,17 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [ObservableProperty]
         private ObservableCollection<ActiveTableViewModel> paidTables = new();
 
-        public TableStatusViewModel(DataLoaderService dataLoaderService)
+        public TableStatusViewModel(
+            IDataLoaderService dataLoaderService, 
+            IMessageService messageService,
+            INavigationService navigationService,
+            IPaymentDialogService paymentDialogService)
+            : base (navigationService)
         {
             _dataLoaderService = dataLoaderService;
+            _messageService = messageService;
+            _navigationService = navigationService;
+            _paymentDialogService = paymentDialogService;
         }
 
         /// <summary>
@@ -339,7 +350,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             // För Takeaway-bokningar: skicka null istället för tableId
             int? tableId = activeTable.Table?.TableId;
             
-            var dialog = new OrderDialog(_dataLoaderService, tableId, _currentEmployeeId, activeTable.Booking.BookingId);
+            var dialog = new OrderDialog(_dataLoaderService, _messageService, tableId, _currentEmployeeId, activeTable.Booking.BookingId);
             var result = dialog.ShowDialog();
 
             if (result == true)

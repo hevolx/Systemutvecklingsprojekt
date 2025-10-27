@@ -15,6 +15,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
     {
         private readonly IDataLoaderService _dataLoaderService;
         private readonly INavigationService _navigationService;
+        private readonly IPaymentDialogService _paymentDialogService;
         private BookingPanelViewModel? _bookingPanelViewModel;
         private int _currentEmployeeId;
 
@@ -27,11 +28,15 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [ObservableProperty]
         private ObservableCollection<ActiveTableViewModel> paidTables = new();
 
-        public TableStatusViewModel(IDataLoaderService dataLoaderService, INavigationService navigationService)
+        public TableStatusViewModel(
+            IDataLoaderService dataLoaderService, 
+            INavigationService navigationService,
+            IPaymentDialogService paymentDialogService)
             : base (navigationService)
         {
             _dataLoaderService = dataLoaderService;
             _navigationService = navigationService;
+            _paymentDialogService = paymentDialogService;
         }
 
         /// <summary>
@@ -364,8 +369,8 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 bookingWithOrders = activeTable.Booking;
             }
 
-            // Öppna nota-dialog via NavigationService (följer MVVM och Single Responsibility)
-            var receiptResult = _navigationService.ShowReceiptDialog(activeTable.Table, bookingWithOrders);
+            // Öppna nota-dialog via PaymentDialogService (följer MVVM och Single Responsibility)
+            var receiptResult = _paymentDialogService.ShowReceiptDialog(activeTable.Table, bookingWithOrders);
 
             // Om användaren bekräftar betalningen
             if (receiptResult != null)

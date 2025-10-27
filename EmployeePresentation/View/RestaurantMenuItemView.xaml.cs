@@ -8,7 +8,6 @@ namespace EmployeePresentation.View
         public RestaurantMenuItemView()
         {
             InitializeComponent();
-            DataContext = new RestaurantMenuItemViewModel();
         }
     }
 }

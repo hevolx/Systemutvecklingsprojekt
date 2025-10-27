@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.Services;
+using EmployeePresentation.Services.Interfaces;
 using Entities.Model;
 using Entities.Model.Employees;
 using System;
@@ -10,10 +11,11 @@ using System.Linq;
 
 namespace EmployeePresentation.ViewModel.AdminViewModels
 {
-    public partial class RestaurantMenuItemViewModel : ViewModelBase
+    public partial class RestaurantMenuItemViewModel : NavigationViewModel
     {
-        private readonly DataLoaderService _dataLoaderService;
+        private readonly IDataLoaderService _dataLoaderService;
         private readonly IMessageService _messageService;
+        private readonly INavigationService _navigationService;
 
         public ObservableCollection<Restaurant> Restaurants { get; set; } = new();
         public ObservableCollection<RestaurantMenuItem> AllMenuItems { get; set; } = new();
@@ -55,10 +57,15 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         [ObservableProperty]
         private MenuItem.MenuItemCategory? editItemCategory;
 
-        public RestaurantMenuItemViewModel()
+        public RestaurantMenuItemViewModel(
+            INavigationService navigationService,
+            IDataLoaderService dataLoaderService,
+            IMessageService messageService)
+            : base(navigationService)
         {
-            _dataLoaderService = new DataLoaderService();
-            _messageService = new MessageService();
+            _navigationService = navigationService;
+            _dataLoaderService = dataLoaderService;
+            _messageService = messageService;
 
             Categories = new ObservableCollection<MenuItem.MenuItemCategory>(
                 Enum.GetValues<MenuItem.MenuItemCategory>()
@@ -69,7 +76,12 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             SelectedRestaurant = Restaurants.FirstOrDefault();
         }
 
-        public RestaurantMenuItemViewModel(Admin? admin) : this()
+        public RestaurantMenuItemViewModel(
+            INavigationService navigationService,
+            IDataLoaderService dataLoaderService,
+            IMessageService messageService,
+            Admin? admin)
+            : this(navigationService, dataLoaderService, messageService)
         {
             if (admin?.RestaurantId > 0)
             {
@@ -81,7 +93,12 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             }
         }
 
-        public RestaurantMenuItemViewModel(Restaurant adminRestaurant) : this()
+        public RestaurantMenuItemViewModel(
+            INavigationService navigationService,
+            IDataLoaderService dataLoaderService,
+            IMessageService messageService,
+            Restaurant adminRestaurant)
+            : this(navigationService, dataLoaderService, messageService)
         {
             // Pre-select the restaurant for the admin view
             SelectedRestaurant = adminRestaurant;

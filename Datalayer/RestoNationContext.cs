@@ -36,7 +36,6 @@ namespace Datalayer
             .HasDiscriminator<string>("EmployeeType")
             .HasValue<Waiter>("Waiter")
             .HasValue<RestaurantManager>("RestaurantManager")
-            .HasValue<VD>("VD")
             .HasValue<Admin>("Admin");
 
             modelBuilder.Entity<Employee>()
@@ -175,12 +174,12 @@ namespace Datalayer
                 new
                 {
                     EmployeeId = 1,
-                    FirstName = "Sten",
-                    LastName = "Hård",
+                    FirstName = "Petra",
+                    LastName = "Mede",
                     PhoneNumber = "0701000001",
-                    Email = "sten.hard@restonation.se",
+                    Email = "petra.mede@restonation.se",
                     RestaurantId = 1,
-                    EmployeeType = "VD",
+                    EmployeeType = "RestaurantManager",
                     CanManageEmployees = false,
                     PasswordSalt = Convert.FromBase64String("t+Il6zeMctlQZ89LxYwtOw=="),
                     PasswordHash = Convert.FromBase64String("PbfTTdUek4fQXhjCfufO5AV4MDalMsiOvbVnEn1FWm4=")

@@ -190,12 +190,14 @@
                     </Grid.RowDefinitions>
 
                     <!-- Titel -->
-                    <TextBlock Grid.Row="0"
-                       Text="Lägg till servitör"
-                              FontSize="22"
-                                FontWeight="SemiBold"
-                                    Foreground="#102c48"
-                                       Margin="0,0,0,15"/>
+                    <TextBlock Text="Lägg till servitör"
+                         Style="{StaticResource HeadingText}"
+                      FontFamily="pack://application:,,,/EmployeePresentation;component/Fonts/#Montserrat"
+                        FontWeight="Bold"
+                               FontSize="26"
+                      Foreground="#102c48"
+                           Margin="0,0,0,20"/>
+
 
                     <!-- Inmatningsformulär -->
                     <Grid Grid.Row="1">
@@ -237,18 +239,38 @@
                         <PasswordBox Grid.Row="5" Grid.Column="1" x:Name="PwdBox" Margin="0,0,0,8"/>
 
                         <!-- Knappar -->
-                        <StackPanel Grid.Row="6" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,10,0,0">
-                            <Button Content="Spara"
-                            Width="140"
-                               Margin="0,0,10,0"
-                                  Command="{Binding AddWaiterCommand}"
-                                   CommandParameter="{Binding ElementName=PwdBox}"/>
-                            <Button Content="← Tillbaka"
-                                   Width="120"
-                                   Background="#F4B942"
-                                    Foreground="#2E2E2E"
-                             Command="{Binding ShowListCommand}"/>
-                        </StackPanel>
+                        <Grid Grid.Row="6" Grid.ColumnSpan="2" Margin="0,20,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="20"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Spara-knapp (Sage Green) -->
+                            <Button Grid.Column="0"
+            Width="140"
+            Height="40"
+            Background="#A3B18A"
+            Foreground="White"
+            FontWeight="SemiBold"
+            FontFamily="pack://application:,,,/EmployeePresentation;component/Fonts/#Inter"
+            Content="Spara"
+            Command="{Binding AddWaiterCommand}"
+            CommandParameter="{Binding ElementName=PwdBox}"/>
+
+                            <!-- Tillbaka-knapp (Dark Charcoal) -->
+                            <Button Grid.Column="2"
+            Width="140"
+            Height="40"
+            Background="#2E2E2E"
+            Foreground="White"
+            FontWeight="SemiBold"
+            FontFamily="pack://application:,,,/EmployeePresentation;component/Fonts/#Inter"
+            Content="← Tillbaka"
+            Command="{Binding ShowListCommand}"/>
+                        </Grid>
+
+
                     </Grid>
                 </Grid>
 

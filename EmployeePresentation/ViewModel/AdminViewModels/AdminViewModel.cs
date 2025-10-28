@@ -1,9 +1,11 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using Businesslayer.Controller;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.Services;
-using EmployeePresentation.View;
+using EmployeePresentation.Services.Interfaces;
 using Entities.Model;
 using Entities.Model.Employees;
+using Microsoft.Extensions.DependencyInjection;
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Controls;
@@ -11,45 +13,42 @@ using System.Windows.Controls;
 
 namespace EmployeePresentation.ViewModel.AdminViewModels
 {
-    /// <summary>
-    /// Hanterar logiken för inloggning och binder till vyn
-    /// </summary>
-    /// 
+	/// <summary>
+	/// Hanterar logiken för adminvyn
+	/// Ärver från InactivityViewModel för inaktivitets-övervakning
+	/// </summary>
+	public partial class AdminViewModel : InactivityViewModel
+	{
+		public ObservableCollection<Waiter> Waiters { get; } = new();
 
-    // ViewModelBase är en klass som ärver från ObservableObject och implementerar INotifyPropertyChanged
-    public partial class AdminViewModel : InactivityViewModel
-
-    {
-        public ObservableCollection<Waiter> Waiters { get; } = new();
+		#region "Services"
+		private readonly IDataLoaderService _dataLoaderService;
+        //private readonly IMessageService _messageService;  //Tillfälligt lagt till 10/28 kl:13.12
         
-
-        #region "Controller"
-        private readonly IMessageService _messageService;
-        private readonly DataLoaderService _dataLoaderService;
         #endregion
 
         #region "Properties"
         [ObservableProperty]
-        private string windowTitle;
+		private string windowTitle;
 
-        [ObservableProperty]
-        private Admin? admin;
-        #endregion
+		[ObservableProperty]
+		private Admin? admin;
+		#endregion
 
-        // Fields for the new waiter (no DTO – straight from VM)
-        [ObservableProperty] private string? newWaiterFirstName;
-        [ObservableProperty] private string? newWaiterLastName;
-        [ObservableProperty] private string? newWaiterEmail;
-        [ObservableProperty] private string? newWaiterPhone;
-        [ObservableProperty] private int newWaiterRestaurantId;
+		// Fields for the new waiter
+		[ObservableProperty] private string? newWaiterFirstName;
+		[ObservableProperty] private string? newWaiterLastName;
+		[ObservableProperty] private string? newWaiterEmail;
+		[ObservableProperty] private string? newWaiterPhone;
+		[ObservableProperty] private int newWaiterRestaurantId;
 
         [ObservableProperty] private bool isAddVisible;
         [ObservableProperty] private bool isListVisible;
         [ObservableProperty] private bool isEditVisible;
         [ObservableProperty] private bool isCompletedBookingsVisible;  //Kunna se genomförda bokningar
 
-        [ObservableProperty] private Waiter? selectedWaiter;
-        [ObservableProperty] private Waiter? editableWaiter;
+		[ObservableProperty] private Waiter? selectedWaiter;
+		[ObservableProperty] private Waiter? editableWaiter;
 
         [ObservableProperty] private bool isMenuVisible;
 
@@ -77,16 +76,16 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         [ObservableProperty] private ObservableCollection<Customer> customers = new();
         [ObservableProperty] private Customer selectedCustomer;
 
-        [ObservableProperty] private bool isCustomerMenuVisible;
+		[ObservableProperty] private bool isCustomerMenuVisible;
 
-        // Logging
-        [ObservableProperty] private bool isLoggingVisible;
-        private LoggingViewModel? _loggingViewModel;
-        public LoggingViewModel? LoggingViewModel
-        {
-            get => _loggingViewModel;
-            set => SetProperty(ref _loggingViewModel, value);
-        }
+		// Logging
+		[ObservableProperty] private bool isLoggingVisible;
+		private LoggingViewModel? _loggingViewModel;
+		public LoggingViewModel? LoggingViewModel
+		{
+			get => _loggingViewModel;
+			set => SetProperty(ref _loggingViewModel, value);
+		}
 
 
 
@@ -149,11 +148,11 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             IsMenuVisible = false;
         }
 
-        // Update CanExecute when selection changes
-        partial void OnSelectedWaiterChanged(Waiter? value)
-            => DeleteWaiterCommand.NotifyCanExecuteChanged();
+		// Update CanExecute when selection changes
+		partial void OnSelectedWaiterChanged(Waiter? value)
+			=> DeleteWaiterCommand.NotifyCanExecuteChanged();
 
-        private bool CanDelete(Waiter? w) => w is not null;
+		private bool CanDelete(Waiter? w) => w is not null;
 
         [RelayCommand]
         private void ShowCustomerMenu()
@@ -179,61 +178,80 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             IsEditVisible = false;
             IsCompletedBookingsVisible = false;
 
-            // Initiera LoggingViewModel om det inte finns
-            if (LoggingViewModel == null)
-                LoggingViewModel = new LoggingViewModel();
+			// Initiera LoggingViewModel om det inte finns
+			if (LoggingViewModel == null)
+			{
+				// Använd IDataLoaderService istället för ILoggingController
+				LoggingViewModel = new LoggingViewModel(_dataLoaderService);
+			}
 
-            LoggingViewModel.ApplyFiltersCommand.Execute(null);
-        }
+			// Ladda loggar automatiskt
+			LoggingViewModel.ApplyFiltersCommand.Execute(null);
+		}
 
-        [RelayCommand]
-        private void LoadCustomers()
+		[RelayCommand]
+		private void LoadCustomers()
+		{
+			Customers = new ObservableCollection<Customer>(_dataLoaderService.GetAllCustomers());
+		}
+
+		[RelayCommand]
+		private void DeleteCustomer()
+		{
+			if (SelectedCustomer == null)
+			{
+				_messageService.ShowErrorMessage("Välj en kund att ta bort.");
+				return;
+			}
+
+			try
+			{
+				_dataLoaderService.DeleteCustomer(SelectedCustomer.CustomerId);
+				Customers.Remove(SelectedCustomer);
+				_messageService.ShowSuccessMessage("Kunden togs bort.");
+			}
+			catch (InvalidOperationException ex)
+			{
+				_messageService.ShowErrorMessage(ex.Message);
+			}
+			catch (Exception)
+			{
+				_messageService.ShowErrorMessage("Ett oväntat fel inträffade vid borttagning av kund.");
+			}
+		}
+
+        #region "Constructor"
+        public AdminViewModel(               // Fixa senare
+            INavigationService navigationService,
+            IMessageService messageService,
+            IInactivityService inactivityService,
+            IDataLoaderService dataLoaderService,
+            Admin? admin)
+            : base(navigationService, messageService, inactivityService)
         {
-            Customers = new ObservableCollection<Customer>(_dataLoaderService.GetAllCustomers());
+            _dataLoaderService = dataLoaderService;
         }
 
         
-
-        [RelayCommand]
-        private void DeleteCustomer()
-        {
-            if (SelectedCustomer == null)
-            {
-                _messageService.ShowErrorMessage("Välj en kund att ta bort.");
-                return;
-            }
-
-            try
-            {
-                _dataLoaderService.DeleteCustomer(SelectedCustomer.CustomerId); // Använder LoggingHelper
-                Customers.Remove(SelectedCustomer);
-                _messageService.ShowSuccessMessage("Kunden togs bort.");
-            }
-            catch (InvalidOperationException ex)
-            {
-                _messageService.ShowErrorMessage(ex.Message);
-            }
-            catch (Exception)
-            {
-                _messageService.ShowErrorMessage("Ett oväntat fel inträffade vid borttagning av kund.");
-            }
-        }
 
 
 
 
 
         #region "Constructor"
-        public AdminViewModel()
+        /*public AdminViewModel()
         {
             // Services
             _messageService = new MessageService();
             _dataLoaderService = new DataLoaderService();
 
             LoadWaiters();
-        }
+        }*/
 
-        public AdminViewModel(Admin? admin) 
+
+
+
+        /*public AdminViewModel(Admin? admin) 
             : this()
         {
             Admin = admin;
@@ -244,7 +262,46 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             // Ladda upp restauranger för när admin loggar in
             LoadRestaurants();
 
-        }
+        }*/
+
+        #region Constructor
+        /*public AdminViewModel(Admin? admin)
+        {
+            // Initialize services directly
+            _messageService = new MessageService();
+            _dataLoaderService = new DataLoaderService();
+
+            Admin = admin;
+
+            if (Admin != null)
+            {
+                WindowTitle = $"Välkommen {Admin.FullName} till din adminvy";
+
+                // Ladda upp restauranger för när admin loggar in
+                LoadRestaurants();
+            }
+
+            // Load waiters or any other setup
+            LoadWaiters();
+        }*/
+        #endregion
+        /*public AdminViewModel(Admin? admin)
+    : base(null, null, null) // ← manually pass null since you don't use DI
+        {
+            Admin = admin;
+
+            if (Admin != null)
+            {
+                WindowTitle = $"Välkommen {Admin.FullName} till din adminvy!";
+                LoadRestaurants();
+                LoadWaiters();
+            }
+        }*/
+
+
+
+
+
         #endregion
 
 
@@ -265,24 +322,23 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             {
                 var password = pwdBox?.Password ?? string.Empty;
 
-                // Validate required fields
-                if (string.IsNullOrWhiteSpace(NewWaiterFirstName) ||
-                    string.IsNullOrWhiteSpace(NewWaiterLastName) ||
-                    string.IsNullOrWhiteSpace(NewWaiterEmail) ||
-                    string.IsNullOrWhiteSpace(password))
-                {
-                    _messageService.ShowErrorMessage("Fyll i alla obligatoriska fält. (Validering)");
-                    return;
-                }
+				if (string.IsNullOrWhiteSpace(NewWaiterFirstName) ||
+					string.IsNullOrWhiteSpace(NewWaiterLastName) ||
+					string.IsNullOrWhiteSpace(NewWaiterEmail) ||
+					string.IsNullOrWhiteSpace(password))
+				{
+					_messageService.ShowErrorMessage("Fyll i alla obligatoriska fält. (Validering)");
+					return;
+				}
 
-                var waiter = new Waiter
-                {
-                    FirstName = NewWaiterFirstName!,
-                    LastName = NewWaiterLastName!,
-                    Email = NewWaiterEmail!,
-                    PhoneNumber = NewWaiterPhone ?? "",
-                    RestaurantId = NewWaiterRestaurantId
-                };
+				var waiter = new Waiter
+				{
+					FirstName = NewWaiterFirstName!,
+					LastName = NewWaiterLastName!,
+					Email = NewWaiterEmail!,
+					PhoneNumber = NewWaiterPhone ?? "",
+					RestaurantId = NewWaiterRestaurantId
+				};
 
                 _dataLoaderService.AddWaiter(waiter, password); // Använder LoggingHelper automatiskt
                                                                 
@@ -322,78 +378,72 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             }
         }
 
-        
+		[RelayCommand(CanExecute = nameof(CanDelete))]
+		private void DeleteWaiter(Waiter? w)
+		{
+			if (w is null) return;
 
-        [RelayCommand(CanExecute = nameof(CanDelete))]
-        private void DeleteWaiter(Waiter? w)
-        {
-            if (w is null) return;
+			try
+			{
+				_dataLoaderService.DeleteWaiter(w.EmployeeId);
+				Waiters.Remove(w);
+				SelectedWaiter = null;
+				_messageService.ShowSuccessMessage("Servitören togs bort.");
+			}
+			catch (Exception ex)
+			{
+				_messageService.ShowErrorMessage(ex.Message);
+			}
+		}
 
-            try
-            {
-                _dataLoaderService.DeleteWaiter(w.EmployeeId); // Använder LoggingHelper
-                Waiters.Remove(w);                               // update UI
-                SelectedWaiter = null;                           // clear selection
-                _messageService.ShowSuccessMessage("Servitören togs bort.");
-            }
-            catch (Exception ex)
-            {
-                _messageService.ShowErrorMessage(ex.Message);
-            }
-        }
+		[RelayCommand]
+		private void EditWaiter()
+		{
+			if (SelectedWaiter == null)
+			{
+				_messageService.ShowErrorMessage("Välj en servitör att redigera.");
+				return;
+			}
 
-        [RelayCommand]
-        private void EditWaiter()
-        {
-            if (SelectedWaiter == null)
-            {
-                _messageService.ShowErrorMessage("Välj en servitör att redigera.");
-                return;
-            }
+			EditableWaiter = new Waiter
+			{
+				EmployeeId = SelectedWaiter.EmployeeId,
+				FirstName = SelectedWaiter.FirstName,
+				LastName = SelectedWaiter.LastName,
+				Email = SelectedWaiter.Email,
+				PhoneNumber = SelectedWaiter.PhoneNumber,
+				RestaurantId = SelectedWaiter.RestaurantId
+			};
 
-            // Make a copy of the selected waiter so you can safely edit
-            EditableWaiter = new Waiter
-            {
-                EmployeeId = SelectedWaiter.EmployeeId,
-                FirstName = SelectedWaiter.FirstName,
-                LastName = SelectedWaiter.LastName,
-                Email = SelectedWaiter.Email,
-                PhoneNumber = SelectedWaiter.PhoneNumber,
-                RestaurantId = SelectedWaiter.RestaurantId
-            };
+			IsEditVisible = true;
+			IsAddVisible = false;
+			IsListVisible = false;
+		}
 
-            // Show edit section, hide others
-            IsEditVisible = true;
-            IsAddVisible = false;
-            IsListVisible = false;
-        }
+		[RelayCommand]
+		private void SaveEditedWaiter()
+		{
+			try
+			{
+				if (EditableWaiter == null)
+				{
+					_messageService.ShowErrorMessage("Ingen servitör att spara.");
+					return;
+				}
 
-        [RelayCommand]
-        private void SaveEditedWaiter()
-        {
-            try
-            {
-                if (EditableWaiter == null)
-                {
-                    _messageService.ShowErrorMessage("Ingen servitör att spara.");
-                    return;
-                }
+				_dataLoaderService.UpdateWaiter(EditableWaiter);
+				_messageService.ShowSuccessMessage("Servitören uppdaterades.");
 
-                _dataLoaderService.UpdateWaiter(EditableWaiter); // Använder LoggingHelper
-                _messageService.ShowSuccessMessage("Servitören uppdaterades.");
+				LoadWaiters();
 
-                // Refresh list after save
-                LoadWaiters();
-
-                // Return to list
-                IsEditVisible = false;
-                IsListVisible = true;
-            }
-            catch (Exception ex)
-            {
-                _messageService.ShowErrorMessage(ex.Message);
-            }
-        }
+				IsEditVisible = false;
+				IsListVisible = true;
+			}
+			catch (Exception ex)
+			{
+				_messageService.ShowErrorMessage(ex.Message);
+			}
+		}
 
         [RelayCommand]
         private void CancelEdit()
@@ -402,24 +452,26 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             IsListVisible = true;
         }
 
-        /*[RelayCommand]
-        private void NavigateToMenuItemView()
+        [RelayCommand]
+        /*private void NavigateToMenuItemView()
         {
             _navigationService.NavigateToMenuItemView();
-        }
-        */
+        }*/
+        
 
-        [RelayCommand]
+        /*[RelayCommand]         // Fixa senare
         private void NavigateToMenuItemView()
         {
             var menuWindow = new MenuItemView();
             menuWindow.Show();
-        }
+        }*/
 
 
 
 
-        [RelayCommand]
+
+
+        //[RelayCommand]
         private void ShowCompletedBookings()
         {
             IsCompletedBookingsVisible = true;
@@ -451,9 +503,12 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             Restaurants = new ObservableCollection<Restaurant>(restaurants);
         }
 
-        
-
-
+        [RelayCommand]
+        private void NaivgateToRestaurantMenuItemView()
+        {
+            _navigationService.NavigateToRestaurantMenuItemView();
+        }
 
     }
 }
+#endregion

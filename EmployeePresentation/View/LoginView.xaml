@@ -1,4 +1,5 @@
-﻿<Window x:Class="EmployeePresentation.View.LoginView"
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="EmployeePresentation.View.LoginView"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -11,58 +12,138 @@
         Height="450" 
         Width="800"
         WindowStartupLocation="CenterScreen"
-        WindowState="Maximized"
-        ResizeMode="NoResize">
-    <Window.DataContext>
-        <viewmodels:LoginViewModel/>
-    </Window.DataContext>
-    
-    <Grid>
+        WindowState="Normal"
+        ResizeMode="NoResize"
+        Background="{StaticResource BeigeBg}"
+        FontFamily="pack://application:,,,/EmployeePresentation;component/Fonts/#Open Sans">
+
+    <!-- Lokalt för just den raka textBoxen -->
+    <Window.Resources>
+        <Style x:Key="FlatTextBox" TargetType="TextBox">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+            <Setter Property="Padding" Value="8,5"/>
+            <!-- ändrad rad här -->
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Sage}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Bd"
+                                CornerRadius="0"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ScrollViewer x:Name="PART_ContentHost"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Navy}"/>
+                                <Setter TargetName="Bd" Property="BorderThickness" Value="2"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="{StaticResource BeigeBg}">
         <Grid.RowDefinitions>
-            <RowDefinition Height="0.6*"/>
-            <RowDefinition Height="0.4*"/>
+            <!-- Rad 0: rubrik -->
+            <RowDefinition Height="Auto"/>
+            <!-- Rad 1: formulär -->
+            <RowDefinition Height="*"/>
+            <!-- Rad 2: knapp -->
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <Grid>
+
+        <!-- RUBRIK OCH INTRO -->
+        <StackPanel Grid.Row="0" Margin="0,40,0,20" HorizontalAlignment="Center">
+            <TextBlock Text="RESTONATION"
+                       Style="{StaticResource HeadingText}"
+                       Foreground="{StaticResource Navy}"
+                       FontSize="32"
+                       TextAlignment="Center"
+                       Margin="0,0,0,4"/>
+
+            <TextBlock Text="Vänligen logga in för att fortsätta"
+                       Foreground="{StaticResource TextMain}"
+                       FontSize="14"
+                       TextAlignment="Center"/>
+        </StackPanel>
+
+        <!-- FORMULÄR -->
+        <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="0.5*"/>
                 <ColumnDefinition Width="0.5*"/>
             </Grid.ColumnDefinitions>
-            <StackPanel Margin="125,0,25,0" Grid.Row="0" Grid.Column="0" VerticalAlignment="Bottom">
-                <!-- Employee Id -->
-                <TextBlock Text="Anställningsnummer" Margin="0,5,0,0" FontWeight="Bold" Foreground="Black"/>
-                <TextBox Margin="0,5,0,10" Padding="5" Text="{Binding EmployeeId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
 
-                <!-- Password -->
-                <TextBlock Text="Lösenord" Margin="0,5,0,0" FontWeight="Bold" Foreground="Black"/>
-                <PasswordBox Margin="0,5,0,10" Padding="5" PasswordChanged="PasswordBox_PasswordChanged"/>
+            <!-- Vänster sida: anställningsnummer + lösenord -->
+            <StackPanel Margin="125,0,25,0"
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        VerticalAlignment="Bottom">
 
+                <TextBlock Text="Anställningsnummer"
+                           Style="{StaticResource FormLabel}"/>
+
+                <!-- RAK STIL HÄR -->
+                <TextBox Margin="0,5,0,10"
+                         Padding="5"
+                         Text="{Binding EmployeeId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource FlatTextBox}"/>
+
+                <TextBlock Text="Lösenord"
+                           Style="{StaticResource FormLabel}"/>
+                <PasswordBox Margin="0,5,0,10"
+                             Padding="5"
+                             PasswordChanged="PasswordBox_PasswordChanged"/>
             </StackPanel>
-        
-            
-            <StackPanel Margin="25,0,125,0" Grid.Row="0" Grid.Column="1" VerticalAlignment="Bottom">
-                <!-- Region -->
-                <TextBlock Text="Region" Margin="0,5,0,0" FontWeight="Bold" Foreground="Black"/>
-                <ComboBox Margin="0,5,0,10" Padding="5"
+
+            <!-- Höger sida: region + restaurang -->
+            <StackPanel Margin="25,0,125,0"
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        VerticalAlignment="Bottom">
+
+                <TextBlock Text="Region"
+                           Style="{StaticResource FormLabel}"/>
+                <ComboBox Margin="0,5,0,10"
+                          Padding="5"
                           ItemsSource="{Binding Regions}"
                           SelectedItem="{Binding SelectedRegion, Mode=TwoWay}"
                           DisplayMemberPath="Name"
-                          IsSynchronizedWithCurrentItem="False"/>
+                          IsSynchronizedWithCurrentItem="False"
+                          Style="{StaticResource ComboBoxDefault}"/>
 
-                <!-- Restaurant -->
-                <TextBlock Text="Restaurang" Margin="0,5,0,0" FontWeight="Bold" Foreground="Black"/>
-                <ComboBox Margin="0,5,0,10" Padding="5"
+                <TextBlock Text="Restaurang"
+                           Style="{StaticResource FormLabel}"/>
+                <ComboBox Margin="0,5,0,10"
+                          Padding="5"
                           ItemsSource="{Binding Restaurants}"
                           SelectedItem="{Binding SelectedRestaurant, Mode=TwoWay}"
                           DisplayMemberPath="Name"
-                          IsSynchronizedWithCurrentItem="False"/>
+                          IsSynchronizedWithCurrentItem="False"
+                          Style="{StaticResource ComboBoxDefault}"/>
             </StackPanel>
         </Grid>
-        <!-- Login mode buttons -->
-        <StackPanel Grid.Row="1" Orientation="Vertical" HorizontalAlignment="Center">
-            <Border Background="#D0DC2C" CornerRadius="20" Width="120" Height="50">
-                <Button Content="LOGIN" FontSize="16" FontWeight="Black" 
-        Command="{Binding LoginCommand}" Background="Transparent" Cursor="Hand"/>
-            </Border>
+
+        <!-- LOGIN-KNAPP -->
+        <StackPanel Grid.Row="2"
+                    Orientation="Vertical"
+                    HorizontalAlignment="Center"
+                    Margin="0,30,0,60">
+
+            <Button Content="LOGGA IN"
+                    FontSize="16"
+                    FontWeight="Bold"
+                    Command="{Binding LoginCommand}"
+                    Style="{StaticResource GreenButton}"
+                    Width="160"
+                    Height="48"/>
         </StackPanel>
     </Grid>
 </Window>

@@ -20,7 +20,9 @@ namespace Entities.Model
         /// Indikerar om menyrättan är arkiverad/inaktiv
         /// </summary>
         public bool IsDeleted { get; set; } = false;
-        
+
+        public bool IsRestaurantSpecific { get; set; } = false;
+
         public enum MenuItemCategory
         {
             Middag,

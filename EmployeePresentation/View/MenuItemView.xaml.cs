@@ -7,10 +7,10 @@ namespace EmployeePresentation.View
 {
     public partial class MenuItemView : Window
     {
-        public MenuItemView()
+        public MenuItemView(MenuItemViewModel viewModel)
         {
             InitializeComponent();
-            DataContext = new MenuItemViewModel();
+            DataContext = viewModel;
         }
     }
 }

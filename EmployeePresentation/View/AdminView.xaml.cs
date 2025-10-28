@@ -1,4 +1,6 @@
 ﻿using EmployeePresentation.Services;
+using EmployeePresentation.ViewModel.AdminViewModels;
+using Entities.Model.Employees;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,9 +22,16 @@ namespace EmployeePresentation.View
     /// </summary>
     public partial class AdminView : Window
     {
-        public AdminView()
+        /*public AdminView()
         {
             InitializeComponent();
+            
+        }*/
+
+        public AdminView(AdminViewModel viewmodel)
+        {
+            InitializeComponent();
+            DataContext = viewmodel;
         }
     }
 }

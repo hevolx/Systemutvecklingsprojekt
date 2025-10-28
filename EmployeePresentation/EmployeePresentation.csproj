@@ -52,4 +52,8 @@
     <PackageReference Include="QuestPDF" Version="2024.12.3" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="View\Dialogs\" />
+  </ItemGroup>
+
 </Project>

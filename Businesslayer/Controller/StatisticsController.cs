@@ -1,4 +1,4 @@
-using Businesslayer.Controller;
+using Businesslayer.Controller.Interfaces;
 using Datalayer;
 using Datalayer.Repositories.Interfaces;
 using Entities.Model;
@@ -14,9 +14,9 @@ namespace Businesslayer.Controller
     {
         private readonly IUnitOfWork _unitOfWork;
 
-        public StatisticsController()
+        public StatisticsController(IUnitOfWork unitOfWork)
         {
-            _unitOfWork = new UnitOfWork();
+            _unitOfWork = unitOfWork;
         }
 
         // ==================== BOKNINGSSTATISTIK ====================

@@ -1,15 +1,16 @@
+using Businesslayer.Controller.Interfaces;
 using Datalayer;
 using Entities.Model;
 
 namespace Businesslayer.Controller
 {
-    public class LoggingController
+    public class LoggingController : ILoggingController
     {
         private readonly IUnitOfWork _unitOfWork;
 
-        public LoggingController()
+        public LoggingController(IUnitOfWork unitOfWork)
         {
-            _unitOfWork = new UnitOfWork();
+            _unitOfWork = unitOfWork;
         }
 
         /// <summary>

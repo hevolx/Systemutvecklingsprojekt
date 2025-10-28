@@ -1,4 +1,5 @@
-﻿using Datalayer;
+﻿using Businesslayer.Controller.Interfaces;
+using Datalayer;
 using Entities.Model;
 using System;
 using System.Collections.Generic;
@@ -13,16 +14,16 @@ namespace Businesslayer.Controller
     /// <summary>
     /// Controller for handling login operations.
     /// </summary>
-    public class OrderController
+    public class OrderController : IOrderController
     {
         private readonly IUnitOfWork _unitOfWork;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="OrderController"/> class.
         /// </summary>
-        public OrderController()
+        public OrderController(IUnitOfWork unitOfWork)
         {
-            _unitOfWork = new UnitOfWork();
+            _unitOfWork = unitOfWork;
         }
 
         /// <summary>
@@ -45,7 +46,7 @@ namespace Businesslayer.Controller
         /// <summary>
         /// Kontrollerar om det finns några orders för ett bord
         /// </summary>
-        public bool HasOrders(int tableId)
+        public bool CheckIfTableHasOrders(int tableId)
         {
             return _unitOfWork.Orders.HasOrders(tableId);
         }

@@ -1,4 +1,5 @@
-﻿using Datalayer;
+﻿using Businesslayer.Controller.Interfaces;
+using Datalayer;
 using Entities.Model;
 using Entities.Model.Employees;
 using System.Runtime.InteropServices;
@@ -10,16 +11,16 @@ namespace Businesslayer.Controller
     /// <summary>
     /// Controller for handling login operations.
     /// </summary>
-    public class EmployeeController
+    public class EmployeeController : IEmployeeController
     {
         private readonly IUnitOfWork _unitOfWork;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="EmployeeController"/> class.
         /// </summary>
-        public EmployeeController()
+        public EmployeeController(IUnitOfWork unitOfWork)
         {
-            _unitOfWork = new UnitOfWork();
+            _unitOfWork = unitOfWork;
         }
 
         public Employee GetEmployeeStandardRestaurant(int employeeId)
@@ -164,6 +165,5 @@ namespace Businesslayer.Controller
         {
             return _unitOfWork.Restaurants.GetAll();
         }
-
     }
 }

@@ -15,7 +15,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
     public partial class ReceiptDialogViewModel : ObservableObject
     {
         private readonly IDataLoaderService _dataLoaderService;
-     private readonly IDialogService _dialogService;
+        private readonly IDialogService _dialogService;
 
         [ObservableProperty]
         private decimal totalAmount;
@@ -26,7 +26,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [ObservableProperty]
         private decimal tipAmount = 0;
 
-     [ObservableProperty]
+        [ObservableProperty]
         private decimal orderSubtotal = 0;
 
         [ObservableProperty]
@@ -38,58 +38,58 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [ObservableProperty]
         private bool hasError = false;
 
-  [ObservableProperty]
-     private bool isSuccessMessage = false;
+        [ObservableProperty]
+        private bool isSuccessMessage = false;
 
         [ObservableProperty]
         private bool? dialogResult;
 
- [ObservableProperty]
+        [ObservableProperty]
         private Table? table;
 
-   [ObservableProperty]
-  private Booking? booking;
+        [ObservableProperty]
+        private Booking? booking;
 
-      [ObservableProperty]
+        [ObservableProperty]
         private Customer? foundCustomer;
 
         // Registreringsformulär
         [ObservableProperty]
-     private bool showRegistrationForm = false;
+        private bool showRegistrationForm = false;
 
         [ObservableProperty]
         private string registrationFirstName = string.Empty;
 
-    [ObservableProperty]
-      private string registrationLastName = string.Empty;
+        [ObservableProperty]
+        private string registrationLastName = string.Empty;
 
- [ObservableProperty]
+        [ObservableProperty]
         private string registrationPhoneNumber = string.Empty;
 
         [ObservableProperty]
-private string registrationEmail = string.Empty;
+        private string registrationEmail = string.Empty;
 
-    public ReceiptDialogViewModel(IDataLoaderService dataLoaderService, IDialogService dialogService, Table? table, Booking booking)
+        public ReceiptDialogViewModel(IDataLoaderService dataLoaderService, IDialogService dialogService, Table? table, Booking booking)
         {
             _dataLoaderService = dataLoaderService ?? throw new ArgumentNullException(nameof(dataLoaderService));
-       _dialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
+            _dialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
             Table = table;
-     Booking = booking ?? throw new ArgumentNullException(nameof(booking));
-  
+            Booking = booking ?? throw new ArgumentNullException(nameof(booking));
+
             LoadOrderItems();
-		
-			if (!string.IsNullOrWhiteSpace(Booking.Customer?.Email))
-			{
-				EmailAddress = Booking.Customer.Email;
-				LookupCustomerByEmail(Booking.Customer.Email);
-			}
+
+            if (!string.IsNullOrWhiteSpace(Booking.Customer?.Email))
+            {
+                EmailAddress = Booking.Customer.Email;
+                LookupCustomerByEmail(Booking.Customer.Email);
+            }
         }
 
-   public ObservableCollection<OrderItemViewModel> OrderItems { get; } = new();
+        public ObservableCollection<OrderItemViewModel> OrderItems { get; } = new();
 
-        public string TableInfo => Booking.Type == Booking.BookingType.Takeaway 
-   ? "Takeaway" 
-        : $"Bord {Table?.TableNumber ?? 0}";
+        public string TableInfo => Booking.Type == Booking.BookingType.Takeaway
+            ? "Takeaway"
+            : $"Bord {Table?.TableNumber ?? 0}";
         public string CustomerName => Booking.Customer?.FullName ?? "Okänd kund";
         public string GuestCount => $"{Booking.NumberOfGuests} {(Booking.NumberOfGuests == 1 ? "gäst" : "gäster")}";
         public string DeliveryMethod => Booking.Delivery?.ToString() ?? "Ej valt";
@@ -98,95 +98,135 @@ private string registrationEmail = string.Empty;
         public bool ShowGuestCount => Booking.Type != Booking.BookingType.Takeaway;
 
         /// <summary>
-        /// Beräknar antalet lojalitetspoäng baserat på bokningstyp och maträtter
+        /// Beräknar antalet lojalitetspoäng baserat på maträtternas kategori
+        /// Middag: 15 poäng per maträtt
         /// Lunch: 10 poäng per maträtt
-   /// Middag: 15 poäng per maträtt
-  /// Takeaway: 10 poäng per maträtt
- /// </summary>
-      public int CalculatedLoyaltyPoints
+        /// Dryck/Alkoholdryck: 0 poäng
+        /// Poäng tjänas endast på maträtter som kunden faktiskt betalar för
+        /// </summary>
+        public int CalculatedLoyaltyPoints
         {
-          get
+            get
             {
-              // Räkna antal maträtter som kunden faktiskt betalar för (efter poängrabatt)
- int foodItemCount = NumberOfFoodItemsAfterDiscount;
+                if (FreeFoodItems == 0)
+                {
+                    // Ingen rabatt, beräkna poäng för alla maträtter
+                    int totalPoints = 0;
+                    foreach (var orderItem in OrderItems)
+                    {
+                        // Hoppa över drycker
+                        if (orderItem.Category == MenuItem.MenuItemCategory.Dryck ||
+                            orderItem.Category == MenuItem.MenuItemCategory.Alkoholdryck)
+                            continue;
 
-      // Bestäm poäng per maträtt baserat på bokningstyp
-                int pointsPerItem = Booking.Type switch
-     {
-         Booking.BookingType.Lunch => 10,
-           Booking.BookingType.Dinner => 15,
-  Booking.BookingType.Takeaway => 10,
-       _ => 0
-          };
+                        // Beräkna poäng per maträtt baserat på kategori
+                        int pointsPerItem = orderItem.Category switch
+                        {
+                            MenuItem.MenuItemCategory.Middag => 15,
+                            MenuItem.MenuItemCategory.Lunch => 10,
+                            _ => 0
+                        };
 
-                return foodItemCount * pointsPerItem;
- }
- }
+                        totalPoints += pointsPerItem * orderItem.Quantity;
+                    }
+                    return totalPoints;
+                }
+
+                // Med rabatt: Skapa lista med alla maträtter och deras poäng
+                var allFoodItemsWithPoints = new List<(decimal price, int points)>();
+                foreach (var orderItem in OrderItems)
+                {
+                    // Hoppa över drycker
+                    if (orderItem.Category == MenuItem.MenuItemCategory.Dryck ||
+                        orderItem.Category == MenuItem.MenuItemCategory.Alkoholdryck)
+                        continue;
+
+                    // Beräkna poäng per maträtt baserat på kategori
+                    int pointsPerItem = orderItem.Category switch
+                    {
+                        MenuItem.MenuItemCategory.Middag => 15,
+                        MenuItem.MenuItemCategory.Lunch => 10,
+                        _ => 0
+                    };
+
+                    // Lägg till varje maträtt individuellt
+                    decimal pricePerItem = orderItem.Price / orderItem.Quantity;
+                    for (int i = 0; i < orderItem.Quantity; i++)
+                    {
+                        allFoodItemsWithPoints.Add((pricePerItem, pointsPerItem));
+                    }
+                }
+
+                // Sortera från billigast till dyrast
+                allFoodItemsWithPoints.Sort((a, b) => a.price.CompareTo(b.price));
+
+                // Hoppa över de billigaste (gratis maträtter) och räkna poäng för resten
+                int earnedPoints = 0;
+                for (int i = FreeFoodItems; i < allFoodItemsWithPoints.Count; i++)
+                {
+                    earnedPoints += allFoodItemsWithPoints[i].points;
+                }
+
+                return earnedPoints;
+            }
+        }
 
         /// <summary>
-      /// Text som visar beräknade poäng baserat på beställning
-    /// </summary>
+        /// Text som visar beräknade poäng baserat på beställning
+        /// </summary>
         public string LoyaltyPointsEarnedText
         {
-    get
-       {
-        int points = CalculatedLoyaltyPoints;
-    if (points == 0)
-    return string.Empty;
+            get
+            {
+                int points = CalculatedLoyaltyPoints;
+                if (points == 0)
+                    return string.Empty;
 
-      string bookingType = Booking.Type switch
-  {
-            Booking.BookingType.Lunch => "lunch",
-      Booking.BookingType.Dinner => "middag",
-               Booking.BookingType.Takeaway => "takeaway",
-  _ => ""
-    };
-
-              return $"Tjänar {points} poäng från denna {bookingType}!";
-       }
+                return $"Tjänar {points} poäng från denna beställning!";
+            }
         }
 
         /// <summary>
         /// Kontrollerar om kunden är lojalitetsmedlem (baserat på e-postadressen)
-      /// </summary>
-     public bool IsLoyaltyMember => FoundCustomer?.IsLoyaltyMember ?? false;
+        /// </summary>
+        public bool IsLoyaltyMember => FoundCustomer?.IsLoyaltyMember ?? false;
 
-    /// <summary>
-  /// Kundens nuvarande lojalitetspoäng (från e-postadressen, inte bokningen)
-      /// </summary>
+        /// <summary>
+        /// Kundens nuvarande lojalitetspoäng (från e-postadressen, inte bokningen)
+        /// </summary>
         public int CustomerLoyaltyPoints => FoundCustomer != null ? (int)FoundCustomer.LoyaltyLevel : 0;
 
         /// <summary>
-     /// Text som visar kundens poäng
+        /// Text som visar kundens poäng
         /// </summary>
-      public string LoyaltyPointsInfo => IsLoyaltyMember 
-        ? $"Tillgängliga poäng: {CustomerLoyaltyPoints}" 
-      : "Ej medlem";
+        public string LoyaltyPointsInfo => IsLoyaltyMember
+            ? $"Tillgängliga poäng: {CustomerLoyaltyPoints}"
+            : "Ej medlem";
 
         /// <summary>
-    /// Kontrollerar om kunden är registrerad (har telefonnummer, namn och efternamn)
-    /// </summary>
+        /// Kontrollerar om kunden är registrerad (har telefonnummer, namn och efternamn)
+        /// </summary>
         public bool IsCustomerRegistered => FoundCustomer != null &&
-            !string.IsNullOrWhiteSpace(FoundCustomer.PhoneNumber) &&
-            !string.IsNullOrWhiteSpace(FoundCustomer.FirstName) &&
-         !string.IsNullOrWhiteSpace(FoundCustomer.LastName);
+                                            !string.IsNullOrWhiteSpace(FoundCustomer.PhoneNumber) &&
+                                            !string.IsNullOrWhiteSpace(FoundCustomer.FirstName) &&
+                                            !string.IsNullOrWhiteSpace(FoundCustomer.LastName);
 
         /// <summary>
         /// Meddelande om oregistrerad kund
         /// </summary>
         public string UnregisteredCustomerMessage => FoundCustomer != null && !IsCustomerRegistered
-     ? "Kunden måste vara registrerad för att samla poäng"
-         : string.Empty;
+            ? "Kunden måste vara registrerad för att samla poäng"
+            : string.Empty;
 
-      /// <summary>
-   /// Visar "Registrera kund"-knapp
-   /// </summary>
+        /// <summary>
+        /// Visar "Registrera kund"-knapp
+        /// </summary>
         public bool ShowRegisterButton => !string.IsNullOrWhiteSpace(EmailAddress) &&
-       EmailAddress.Contains("@") &&
-   !IsCustomerRegistered &&
- !ShowRegistrationForm;
+                                          EmailAddress.Contains("@") &&
+                                          !IsCustomerRegistered &&
+                                          !ShowRegistrationForm;
 
-    /// <summary>
+        /// <summary>
         /// Visar e-postfält (döljs när registreringsformuläret visas)
         /// </summary>
         public bool ShowEmailField => !ShowRegistrationForm;
@@ -196,117 +236,130 @@ private string registrationEmail = string.Empty;
         /// </summary>
         public decimal BeverageAmount
         {
-          get
-       {
-  return OrderItems
-             .Where(oi => oi.Category == MenuItem.MenuItemCategory.Dryck || 
-         oi.Category == MenuItem.MenuItemCategory.Alkoholdryck)
- .Sum(oi => oi.Price);
-            }
-   }
-
-  /// <summary>
-        /// Beräknar beloppet för mat (exkluderar alla drycker)
-      /// </summary>
-        public decimal FoodAmount
-        {
-        get
+            get
             {
                 return OrderItems
-        .Where(oi => oi.Category != MenuItem.MenuItemCategory.Dryck && 
-              oi.Category != MenuItem.MenuItemCategory.Alkoholdryck)
-       .Sum(oi => oi.Price);
- }
+                    .Where(oi => oi.Category == MenuItem.MenuItemCategory.Dryck ||
+                                 oi.Category == MenuItem.MenuItemCategory.Alkoholdryck)
+                    .Sum(oi => oi.Price);
+            }
         }
 
         /// <summary>
-  /// Antal maträtter på notan
+        /// Beräknar beloppet för mat (exkluderar alla drycker)
+        /// </summary>
+        public decimal FoodAmount
+        {
+            get
+            {
+                return OrderItems
+                    .Where(oi => oi.Category != MenuItem.MenuItemCategory.Dryck &&
+                                 oi.Category != MenuItem.MenuItemCategory.Alkoholdryck)
+                    .Sum(oi => oi.Price);
+            }
+        }
+
+        /// <summary>
+        /// Antal maträtter på notan
         /// </summary>
         public int NumberOfFoodItems
         {
             get
-          {
-          return OrderItems
-     .Where(oi => oi.Category != MenuItem.MenuItemCategory.Dryck && 
-      oi.Category != MenuItem.MenuItemCategory.Alkoholdryck)
-      .Sum(oi => oi.Quantity);
-        }
+            {
+                return OrderItems
+                    .Where(oi => oi.Category != MenuItem.MenuItemCategory.Dryck &&
+                                 oi.Category != MenuItem.MenuItemCategory.Alkoholdryck)
+                    .Sum(oi => oi.Quantity);
+            }
         }
 
         /// <summary>
-        /// Priset per maträtt (genomsnittligt)
-   /// </summary>
- public decimal PricePerFoodItem
-   {
-        get
-      {
-     if (NumberOfFoodItems == 0)
-    return 0;
-    
-          return FoodAmount / NumberOfFoodItems;
-   }
-        }
-
-      /// <summary>
         /// Antal gratis maträtter baserat på poäng (100 poäng per maträtt)
-    /// </summary>
-     public int FreeFoodItems
+        /// </summary>
+        public int FreeFoodItems
         {
             get
             {
-if (!IsLoyaltyMember || CustomerLoyaltyPoints < 100)
-     return 0;
+                if (!IsLoyaltyMember || CustomerLoyaltyPoints < 100)
+                    return 0;
 
-     // Maximalt antal maträtter som kan vara gratis
-         int maxFreeMeals = CustomerLoyaltyPoints / 100;
-           
-          // Kan inte få fler gratis maträtter än vad som finns på notan
-        return Math.Min(maxFreeMeals, NumberOfFoodItems);
-          }
-     }
+                // Maximalt antal maträtter som kan vara gratis
+                int maxFreeMeals = CustomerLoyaltyPoints / 100;
 
-   /// <summary>
-        /// Antal poäng som kommer att användas
-  /// </summary>
-public int PointsToBeUsed => FreeFoodItems * 100;
-
-  /// <summary>
-        /// Antal maträtter kunden betalar för (efter rabatt)
-        /// </summary>
-  public int NumberOfFoodItemsAfterDiscount => NumberOfFoodItems - FreeFoodItems;
+                // Kan inte få fler gratis maträtter än vad som finns på notan
+                return Math.Min(maxFreeMeals, NumberOfFoodItems);
+            }
+        }
 
         /// <summary>
-        /// Rabatt från poäng (i kronor)
+        /// Antal poäng som kommer att användas
+        /// </summary>
+        public int PointsToBeUsed => FreeFoodItems * 100;
+
+        /// <summary>
+        /// Antal maträtter kunden betalar för (efter rabatt)
+        /// </summary>
+        public int NumberOfFoodItemsAfterDiscount => NumberOfFoodItems - FreeFoodItems;
+
+        /// <summary>
+        /// Rabatt från poäng (i kronor) - drar av de billigaste maträtterna
         /// </summary>
         public decimal PointsDiscount
         {
             get
-         {
-          if (FreeFoodItems == 0)
-   return 0;
+            {
+                if (FreeFoodItems == 0)
+                    return 0;
 
-                return FreeFoodItems * PricePerFoodItem;
+                // Skapa en lista med alla enskilda maträtter (expandera quantity)
+                var allFoodItems = new List<decimal>();
+                foreach (var orderItem in OrderItems)
+                {
+                    // Hoppa över drycker
+                    if (orderItem.Category == MenuItem.MenuItemCategory.Dryck ||
+                        orderItem.Category == MenuItem.MenuItemCategory.Alkoholdryck)
+                        continue;
+
+                    // Lägg till varje maträtt individuellt (pris per styck)
+                    decimal pricePerItem = orderItem.Price / orderItem.Quantity;
+                    for (int i = 0; i < orderItem.Quantity; i++)
+                    {
+                        allFoodItems.Add(pricePerItem);
+                    }
+                }
+
+                // Sortera från billigast till dyrast
+                allFoodItems.Sort();
+
+                // Ta de billigaste maträtterna (upp till FreeFoodItems)
+                decimal discount = 0;
+                for (int i = 0; i < Math.Min(FreeFoodItems, allFoodItems.Count); i++)
+                {
+                    discount += allFoodItems[i];
+                }
+
+                return discount;
             }
-     }
+        }
 
         /// <summary>
-     /// Text som visar poängrabatt
+        /// Text som visar poängrabatt
         /// </summary>
         public string PointsDiscountText
         {
-  get
-     {
-           if (FreeFoodItems == 0)
-      return string.Empty;
+            get
+            {
+                if (FreeFoodItems == 0)
+                    return string.Empty;
 
-     string mealText = FreeFoodItems == 1 ? "maträtt" : "maträtter";
-        return $"Poängrabatt ({FreeFoodItems} {mealText}): -{PointsDiscount:F2} kr";
-   }
+                string mealText = FreeFoodItems == 1 ? "maträtt" : "maträtter";
+                return $"Poängrabatt ({FreeFoodItems} billigaste {mealText}): -{PointsDiscount:F2} kr";
+            }
         }
 
         /// <summary>
         /// Visar information om poängrabatt
-    /// </summary>
+        /// </summary>
         public bool HasPointsDiscount => FreeFoodItems > 0;
 
         /// <summary>
@@ -315,33 +368,33 @@ public int PointsToBeUsed => FreeFoodItems * 100;
         public string PointsDiscountInfoText
         {
             get
-          {
-        if (FreeFoodItems == 0)
-    return string.Empty;
+            {
+                if (FreeFoodItems == 0)
+                    return string.Empty;
 
                 string mealText = FreeFoodItems == 1 ? "maträtt" : "maträtter";
-      return $"✓ {FreeFoodItems} gratis {mealText} med dina poäng! ({PointsToBeUsed} poäng används)";
- }
+                return $"✓ {FreeFoodItems} billigaste {mealText} gratis med dina poäng! ({PointsToBeUsed} poäng används)";
+            }
         }
 
         /// <summary>
         /// Totalsumma inklusive dricks
-  /// </summary>
-    public string TotalAmountText => $"Total: {TotalAmount:F2} kr";
+        /// </summary>
+        public string TotalAmountText => $"Total: {TotalAmount:F2} kr";
 
- /// <summary>
+        /// <summary>
         /// Delsumma före dricks och poängrabatt
         /// </summary>
- public string OrderSubtotalText => $"Delsumma: {OrderSubtotal:F2} kr";
+        public string OrderSubtotalText => $"Delsumma: {OrderSubtotal:F2} kr";
 
-      /// <summary>
+        /// <summary>
         /// Text för dricks
         /// </summary>
         public string TipAmountText => TipAmount > 0 ? $"Dricks ({TipPercentage}%): {TipAmount:F2} kr" : string.Empty;
 
         /// <summary>
-   /// Visar dricks-rad
- /// </summary>
+        /// Visar dricks-rad
+        /// </summary>
         public bool HasTip => TipAmount > 0;
 
         /// <summary>
@@ -350,36 +403,36 @@ public int PointsToBeUsed => FreeFoodItems * 100;
         /// </summary>
         private void LoadOrderItems()
         {
-     OrderItems.Clear();
-            
+            OrderItems.Clear();
+
             IEnumerable<Order> unpaidOrders;
 
-       // För Takeaway: hämta orders från bokningen
-     if (Booking.Type == Booking.BookingType.Takeaway)
-  {
-   unpaidOrders = Booking.Orders?
-           .Where(o => !o.IsPaid && o.BookingId == Booking.BookingId) 
-            ?? Enumerable.Empty<Order>();
- }
-     // För vanliga bokningar: hämta från bordet
-         else
-   {
-     if (Table.Orders == null)
-            return;
+            // För Takeaway: hämta orders från bokningen
+            if (Booking.Type == Booking.BookingType.Takeaway)
+            {
+                unpaidOrders = Booking.Orders?
+                    .Where(o => !o.IsPaid && o.BookingId == Booking.BookingId)
+                    ?? Enumerable.Empty<Order>();
+            }
+            // För vanliga bokningar: hämta från bordet
+            else
+            {
+                if (Table.Orders == null)
+                    return;
 
-       unpaidOrders = Table.Orders
-      .Where(o => !o.IsPaid && o.BookingId == Booking.BookingId);
+                unpaidOrders = Table.Orders
+                    .Where(o => !o.IsPaid && o.BookingId == Booking.BookingId);
             }
 
             var allOrderItems = unpaidOrders.SelectMany(o => o.OrderItems);
 
             foreach (var orderItem in allOrderItems)
             {
-             OrderItems.Add(new OrderItemViewModel(orderItem));
+                OrderItems.Add(new OrderItemViewModel(orderItem));
             }
 
             OrderSubtotal = unpaidOrders.Sum(o => o.TotalAmount);
-   RecalculateTotal();
+            RecalculateTotal();
         }
 
         /// <summary>
@@ -388,91 +441,91 @@ public int PointsToBeUsed => FreeFoodItems * 100;
         private void RecalculateTotal()
         {
             // Delsumma - Poängrabatt + Dricks
-        decimal subtotalAfterDiscount = OrderSubtotal - PointsDiscount;
+            decimal subtotalAfterDiscount = OrderSubtotal - PointsDiscount;
             TipAmount = subtotalAfterDiscount * (TipPercentage / 100);
-  TotalAmount = subtotalAfterDiscount + TipAmount;
-     
-         OnPropertyChanged(nameof(TotalAmountText));
+            TotalAmount = subtotalAfterDiscount + TipAmount;
+
+            OnPropertyChanged(nameof(TotalAmountText));
             OnPropertyChanged(nameof(OrderSubtotalText));
- OnPropertyChanged(nameof(TipAmountText));
+            OnPropertyChanged(nameof(TipAmountText));
             OnPropertyChanged(nameof(HasTip));
             OnPropertyChanged(nameof(PointsDiscountText));
             OnPropertyChanged(nameof(HasPointsDiscount));
-   }
+        }
 
-   /// <summary>
+        /// <summary>
         /// Söker efter kund baserat på e-postadress och uppdaterar poäng
         /// </summary>
- private void LookupCustomerByEmail(string email)
-     {
-          if (string.IsNullOrWhiteSpace(email) || !email.Contains("@"))
+        private void LookupCustomerByEmail(string email)
+        {
+            if (string.IsNullOrWhiteSpace(email) || !email.Contains("@"))
             {
-    FoundCustomer = null;
-       UpdateLoyaltyDisplay();
-         return;
- }
+                FoundCustomer = null;
+                UpdateLoyaltyDisplay();
+                return;
+            }
 
-         // Sök i databasen efter kund med denna e-post
-    FoundCustomer = _dataLoaderService.FindCustomerByEmail(email);
-          UpdateLoyaltyDisplay();
+            // Sök i databasen efter kund med denna e-post
+            FoundCustomer = _dataLoaderService.FindCustomerByEmail(email);
+            UpdateLoyaltyDisplay();
         }
 
         /// <summary>
         /// Uppdaterar alla lojalitetsrelaterade properties
         /// </summary>
-  private void UpdateLoyaltyDisplay()
-  {
-  OnPropertyChanged(nameof(IsLoyaltyMember));
+        private void UpdateLoyaltyDisplay()
+        {
+            OnPropertyChanged(nameof(IsLoyaltyMember));
             OnPropertyChanged(nameof(CustomerLoyaltyPoints));
             OnPropertyChanged(nameof(LoyaltyPointsInfo));
             OnPropertyChanged(nameof(CalculatedLoyaltyPoints));
-    OnPropertyChanged(nameof(LoyaltyPointsEarnedText));
-         OnPropertyChanged(nameof(IsCustomerRegistered));
-     OnPropertyChanged(nameof(UnregisteredCustomerMessage));
-       OnPropertyChanged(nameof(ShowRegisterButton));
-    
-      // Uppdatera poängrabatt
-       OnPropertyChanged(nameof(FreeFoodItems));
-         OnPropertyChanged(nameof(PointsToBeUsed));
+            OnPropertyChanged(nameof(LoyaltyPointsEarnedText));
+            OnPropertyChanged(nameof(IsCustomerRegistered));
+            OnPropertyChanged(nameof(UnregisteredCustomerMessage));
+            OnPropertyChanged(nameof(ShowRegisterButton));
+
+            // Uppdatera poängrabatt
+            OnPropertyChanged(nameof(FreeFoodItems));
+            OnPropertyChanged(nameof(PointsToBeUsed));
             OnPropertyChanged(nameof(PointsDiscount));
             OnPropertyChanged(nameof(PointsDiscountText));
-   OnPropertyChanged(nameof(HasPointsDiscount));
+            OnPropertyChanged(nameof(HasPointsDiscount));
             OnPropertyChanged(nameof(PointsDiscountInfoText));
             OnPropertyChanged(nameof(NumberOfFoodItemsAfterDiscount));
-  
-         // Beräkna om totalen
+
+            // Beräkna om totalen
             RecalculateTotal();
-    }
+        }
 
         /// <summary>
         /// Anropas när EmailAddress ändras
         /// </summary>
-    partial void OnEmailAddressChanged(string value)
- {
-       // Sök automatiskt efter kund när e-postadressen ändras
-        LookupCustomerByEmail(value);
+        partial void OnEmailAddressChanged(string value)
+        {
+            // Sök automatiskt efter kund när e-postadressen ändras
+            LookupCustomerByEmail(value);
         }
 
         /// <summary>
         /// Väljer dricks i procent och beräknar totalsumma
         /// </summary>
- [RelayCommand]
+        [RelayCommand]
         private void SelectTipPercentage(string percentage)
-    {
-  if (decimal.TryParse(percentage, out decimal tipPercent))
-       {
-    TipPercentage = tipPercent;
-      RecalculateTotal();
-       }
+        {
+            if (decimal.TryParse(percentage, out decimal tipPercent))
+            {
+                TipPercentage = tipPercent;
+                RecalculateTotal();
+            }
         }
 
         /// <summary>
         /// Tar bort dricks
         /// </summary>
         [RelayCommand]
- private void SelectNoTip()
+        private void SelectNoTip()
         {
-        TipPercentage = 0;
+            TipPercentage = 0;
             RecalculateTotal();
         }
 
@@ -481,268 +534,268 @@ public int PointsToBeUsed => FreeFoodItems * 100;
         /// </summary>
         [RelayCommand]
         private void ShowRegistrationFormCommand()
-    {
-ShowRegistrationForm = true;
+        {
+            ShowRegistrationForm = true;
             RegistrationEmail = EmailAddress;
             ClearError();
-   OnPropertyChanged(nameof(ShowEmailField));
-   }
+            OnPropertyChanged(nameof(ShowEmailField));
+        }
 
         /// <summary>
         /// Avbryter registrering och stänger formuläret
-      /// </summary>
+        /// </summary>
         [RelayCommand]
         private void CancelRegistration()
-    {
-   ShowRegistrationForm = false;
-      ClearRegistrationFields();
-  ClearError();
-    OnPropertyChanged(nameof(ShowEmailField));
-   OnPropertyChanged(nameof(ShowRegisterButton));
+        {
+            ShowRegistrationForm = false;
+            ClearRegistrationFields();
+            ClearError();
+            OnPropertyChanged(nameof(ShowEmailField));
+            OnPropertyChanged(nameof(ShowRegisterButton));
         }
 
         /// <summary>
         /// Registrerar en ny kund (följer Single Responsibility - delegerar till CustomerController)
-     /// </summary>
+        /// </summary>
         [RelayCommand]
         private void RegisterCustomer()
         {
             ClearError();
 
-    // Validering
-    if (string.IsNullOrWhiteSpace(RegistrationFirstName))
+            // Validering
+            if (string.IsNullOrWhiteSpace(RegistrationFirstName))
             {
-        SetError("Förnamn måste anges");
-    return;
-      }
+                SetError("Förnamn måste anges");
+                return;
+            }
 
             if (string.IsNullOrWhiteSpace(RegistrationLastName))
             {
-        SetError("Efternamn måste anges");
-       return;
-         }
+                SetError("Efternamn måste anges");
+                return;
+            }
 
             if (string.IsNullOrWhiteSpace(RegistrationPhoneNumber))
             {
-       SetError("Telefonnummer måste anges");
-       return;
+                SetError("Telefonnummer måste anges");
+                return;
             }
 
             if (RegistrationPhoneNumber.Length < 10)
             {
-  SetError("Telefonnummer måste vara minst 10 siffror");
-           return;
-     }
-
-      if (string.IsNullOrWhiteSpace(RegistrationEmail) || !RegistrationEmail.Contains("@"))
-            {
-        SetError("Giltig e-postadress måste anges");
+                SetError("Telefonnummer måste vara minst 10 siffror");
                 return;
-   }
-
-          // Validera e-postformat
-          if (!IsValidEmail(RegistrationEmail))
-            {
-          SetError("Ogiltig e-postadress (t.ex. namn@example.com)");
-      return;
-}
-
-   // Kontrollera om kund med telefonnummer redan finns
-  var existingCustomer = _dataLoaderService.FindCustomerByPhoneNumber(RegistrationPhoneNumber);
-     if (existingCustomer != null)
-    {
-   SetError("En kund med detta telefonnummer finns redan");
-     return;
             }
 
-        // Kontrollera om kund med e-post redan finns
-            var existingEmailCustomer = _dataLoaderService.FindCustomerByEmail(RegistrationEmail);
-   if (existingEmailCustomer != null)
+            if (string.IsNullOrWhiteSpace(RegistrationEmail) || !RegistrationEmail.Contains("@"))
             {
-    SetError("En kund med denna e-postadress finns redan");
-         return;
-         }
+                SetError("Giltig e-postadress måste anges");
+                return;
+            }
+
+            // Validera e-postformat
+            if (!IsValidEmail(RegistrationEmail))
+            {
+                SetError("Ogiltig e-postadress (t.ex. namn@example.com)");
+                return;
+            }
+
+            // Kontrollera om kund med telefonnummer redan finns
+            var existingCustomer = _dataLoaderService.FindCustomerByPhoneNumber(RegistrationPhoneNumber);
+            if (existingCustomer != null)
+            {
+                SetError("En kund med detta telefonnummer finns redan");
+                return;
+            }
+
+            // Kontrollera om kund med e-post redan finns
+            var existingEmailCustomer = _dataLoaderService.FindCustomerByEmail(RegistrationEmail);
+            if (existingEmailCustomer != null)
+            {
+                SetError("En kund med denna e-postadress finns redan");
+                return;
+            }
 
             try
- {
+            {
                 // Skapa ny kund
-    var newCustomer = new Customer
-      {
-    FirstName = RegistrationFirstName.Trim(),
-           LastName = RegistrationLastName.Trim(),
-       PhoneNumber = RegistrationPhoneNumber.Trim(),
-           Email = RegistrationEmail.Trim(),
-RestaurantId = Booking.RestaurantId,
-   LoyaltyLevel = Customer.Loyalty.Bronze,
-      IsLoyaltyMember = true
-      };
+                var newCustomer = new Customer
+                {
+                    FirstName = RegistrationFirstName.Trim(),
+                    LastName = RegistrationLastName.Trim(),
+                    PhoneNumber = RegistrationPhoneNumber.Trim(),
+                    Email = RegistrationEmail.Trim(),
+                    RestaurantId = Booking.RestaurantId,
+                    LoyaltyLevel = Customer.Loyalty.Bronze,
+                    IsLoyaltyMember = true
+                };
 
                 _dataLoaderService.CreateCustomer(newCustomer, LoggingHelper.GetCurrentEmployeeId());
 
-          // Hämta kunden från databasen
-        FoundCustomer = _dataLoaderService.FindCustomerByEmail(RegistrationEmail);
-   
-     // Om sökning misslyckades, prova med telefonnummer
-      if (FoundCustomer == null)
-         {
-        FoundCustomer = _dataLoaderService.FindCustomerByPhoneNumber(RegistrationPhoneNumber);
-    }
+                // Hämta kunden från databasen
+                FoundCustomer = _dataLoaderService.FindCustomerByEmail(RegistrationEmail);
 
-          // Fallback: använd nyskapad kund om databassökning misslyckas
- if (FoundCustomer == null)
-    {
-           FoundCustomer = newCustomer;
-        }
+                // Om sökning misslyckades, prova med telefonnummer
+                if (FoundCustomer == null)
+                {
+                    FoundCustomer = _dataLoaderService.FindCustomerByPhoneNumber(RegistrationPhoneNumber);
+                }
 
-          // Sätt e-postadressen
-          EmailAddress = RegistrationEmail;
-     
-              // Stäng formuläret
-         ShowRegistrationForm = false;
-       ClearRegistrationFields();
-                
-        // Uppdatera UI
-           UpdateLoyaltyDisplay();
-   
+                // Fallback: använd nyskapad kund om databassökning misslyckas
+                if (FoundCustomer == null)
+                {
+                    FoundCustomer = newCustomer;
+                }
+
+                // Sätt e-postadressen
+                EmailAddress = RegistrationEmail;
+
+                // Stäng formuläret
+                ShowRegistrationForm = false;
+                ClearRegistrationFields();
+
+                // Uppdatera UI
+                UpdateLoyaltyDisplay();
+
                 // Visa bekräftelse
-       SetSuccessMessage("Kund registrerad! 10 poäng kommer att läggas till vid betalning.");
-      }
-    catch (Exception ex)
+                SetSuccessMessage("Kund registrerad! 10 poäng kommer att läggas till vid betalning.");
+            }
+            catch (Exception ex)
             {
                 SetError($"Kunde inte registrera kund: {ex.Message}");
-   }
+            }
         }
 
         /// <summary>
         /// Rensar registreringsformulär
-     /// </summary>
-  private void ClearRegistrationFields()
- {
+        /// </summary>
+        private void ClearRegistrationFields()
+        {
             RegistrationFirstName = string.Empty;
-        RegistrationLastName = string.Empty;
+            RegistrationLastName = string.Empty;
             RegistrationPhoneNumber = string.Empty;
- RegistrationEmail = string.Empty;
+            RegistrationEmail = string.Empty;
         }
 
-      /// <summary>
+        /// <summary>
         /// Validerar att e-postadressen är giltig
         /// </summary>
         private bool IsValidEmail(string email)
         {
-   if (string.IsNullOrWhiteSpace(email))
-    return false;
+            if (string.IsNullOrWhiteSpace(email))
+                return false;
 
-        // Enkel validering: måste innehålla @ och ha en punkt efter @
-      int atIndex = email.IndexOf('@');
+            // Enkel validering: måste innehålla @ och ha en punkt efter @
+            int atIndex = email.IndexOf('@');
             if (atIndex <= 0) // @ måste finnas och inte vara först
-        return false;
+                return false;
 
             // Kontrollera att det finns minst en punkt efter @
-          string domain = email.Substring(atIndex + 1);
+            string domain = email.Substring(atIndex + 1);
             if (!domain.Contains('.'))
-      return false;
+                return false;
 
-    // Kontrollera att domänen inte börjar eller slutar med en punkt
-         if (domain.StartsWith('.') || domain.EndsWith('.'))
-     return false;
+            // Kontrollera att domänen inte börjar eller slutar med en punkt
+            if (domain.StartsWith('.') || domain.EndsWith('.'))
+                return false;
 
-     return true;
+            return true;
         }
 
         /// <summary>
- /// Validerar betalning innan bekräftelse
-    /// </summary>
+        /// Validerar betalning innan bekräftelse
+        /// </summary>
         private bool ValidatePayment()
-      {
-  // Rensa tidigare fel
-      ClearError();
+        {
+            // Rensa tidigare fel
+            ClearError();
 
             // Om ingen e-postadress angetts, tillåt betalning utan poäng
-  if (string.IsNullOrWhiteSpace(EmailAddress))
-  {
-  return true;
-        }
+            if (string.IsNullOrWhiteSpace(EmailAddress))
+            {
+                return true;
+            }
 
             if (!IsValidEmail(EmailAddress))
             {
-      SetError("Ogiltig e-postadress (t.ex. namn@example.com)");
-    return false;
-     }
+                SetError("Ogiltig e-postadress (t.ex. namn@example.com)");
+                return false;
+            }
 
-  // Om ingen kund hittades, försök söka igen (t.ex. om kunden just registrerades)
-if (FoundCustomer == null)
-       {
-        LookupCustomerByEmail(EmailAddress);
-    }
-
- // Om kunden fortfarande inte hittades, blockera betalningen
-if (FoundCustomer == null)
+            // Om ingen kund hittades, försök söka igen (t.ex. om kunden just registrerades)
+            if (FoundCustomer == null)
             {
-            SetError("Ingen kund med denna e-postadress finns registrerad. Vänligen registrera kunden först för att samla poäng.");
-     return false;
-    }
+                LookupCustomerByEmail(EmailAddress);
+            }
+
+            // Om kunden fortfarande inte hittades, blockera betalningen
+            if (FoundCustomer == null)
+            {
+                SetError("Ingen kund med denna e-postadress finns registrerad. Vänligen registrera kunden först för att samla poäng.");
+                return false;
+            }
 
             // Kontrollera att kunden är registrerad
-        if (!IsCustomerRegistered)
+            if (!IsCustomerRegistered)
             {
-      SetError("Endast registrerade kunder kan samla poäng. Vänligen registrera kunden först.");
-         return false;
-      }
+                SetError("Endast registrerade kunder kan samla poäng. Vänligen registrera kunden först.");
+                return false;
+            }
 
-       return true;
-   }
+            return true;
+        }
 
         /// <summary>
-  /// Bekräfta och stäng dialogen
- /// </summary>
+        /// Bekräfta och stäng dialogen
+        /// </summary>
         [RelayCommand]
-   private void Confirm()
+        private void Confirm()
         {
-          try
-   {
+            try
+            {
                 ClearError();
 
-             if (ValidatePayment())
-         {
-        DialogResult = true;
-       _dialogService.NotifyDialogResult(true);
-           }
-  }
+                if (ValidatePayment())
+                {
+                    DialogResult = true;
+                    _dialogService.NotifyDialogResult(true);
+                }
+            }
             catch (Exception ex)
             {
-    SetError($"Ett fel uppstod: {ex.Message}");
-     }
-   }
+                SetError($"Ett fel uppstod: {ex.Message}");
+            }
+        }
 
         /// <summary>
         /// Avbryt och stäng dialogen
-   /// </summary>
-      [RelayCommand]
+        /// </summary>
+        [RelayCommand]
         private void Cancel()
         {
-          DialogResult = false;
+            DialogResult = false;
             _dialogService.NotifyDialogResult(false);
         }
 
         private void SetError(string message)
         {
-  ErrorMessage = message;
+            ErrorMessage = message;
             HasError = true;
-  IsSuccessMessage = false;
-  }
+            IsSuccessMessage = false;
+        }
 
         private void SetSuccessMessage(string message)
         {
-        ErrorMessage = message;
-    HasError = true;
-         IsSuccessMessage = true;
+            ErrorMessage = message;
+            HasError = true;
+            IsSuccessMessage = true;
         }
 
         private void ClearError()
         {
             ErrorMessage = string.Empty;
             HasError = false;
-     IsSuccessMessage = false;
-     }
+            IsSuccessMessage = false;
+        }
     }
 }

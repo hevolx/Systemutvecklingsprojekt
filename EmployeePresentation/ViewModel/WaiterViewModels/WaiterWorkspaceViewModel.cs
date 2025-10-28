@@ -137,7 +137,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
             // Skapa sub-ViewModels
             TableMapViewModel = new TableMapViewModel(dataLoaderService);
-            TableStatusViewModel = new TableStatusViewModel(_dataLoaderService, _navigationService, _paymentDialogService);
+            TableStatusViewModel = new TableStatusViewModel(_dataLoaderService, _navigationService, _paymentDialogService, _bookingService);
             BookingPanelViewModel = new BookingPanelViewModel(_dataLoaderService, _bookingService, TableMapViewModel, AllTables, TableStatusViewModel, waiter.RestaurantId, waiter.EmployeeId);
 
             // Koppla TableStatusViewModel till BookingPanelViewModel för att möjliggöra bordskarta-refresh

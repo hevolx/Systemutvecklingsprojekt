@@ -271,7 +271,7 @@ namespace EmployeePresentation.Services
         {
             var currentWindow = GetActiveWindow();
 
-            var updateBookingViewModel = new UpdateBookingViewModel(this, _dataLoaderService, _messageService, booking, customer);
+            var updateBookingViewModel = new UpdateBookingViewModel(this, _dataLoaderService, _messageService, _bookingService, booking, customer);
 
             var updateBookingView = new UpdateBookingView(updateBookingViewModel)
             {

@@ -172,23 +172,48 @@ namespace Businesslayer.Controller
         /// <summary>
         /// Kontrollerar om ett bord är tillgängligt under en viss tidsperiod
         /// En bokning blockerar endast tider som BÖRJAR inom dess 2-timmars fönster
+        /// Lunchtider blockeras bara under 10:30-15:00
+        /// Bokningar markeras som "Avslutad" eller "Avbokad" blockerar INTE bordet
         /// </summary>
         private bool IsTableAvailable(int tableId, DateOnly date, TimeOnly startTime, TimeOnly endTime)
         {
             // Hämta alla bokningar för bordet på det datumet
+            // Endast bokningar med status Bokat, Anlände eller Betald blockerar bordet
+            // Avslutad och Avbokad blockerar INTE bordet längre
             IEnumerable<Booking> existingBookings = _unitOfWork.Bookings.Find(
                 b => b.TableId == tableId && 
                      b.Date == date && 
-                     b.Status != Booking.BookingStatus.Avbokad &&
-                     b.Status != Booking.BookingStatus.Betald
+                     (b.Status == Booking.BookingStatus.Bokat ||
+                      b.Status == Booking.BookingStatus.Anlände ||
+                      b.Status == Booking.BookingStatus.Betald)
             );
+
+            // Lunchtider: 10:30 - 15:00
+            TimeOnly lunchStart = new TimeOnly(10, 30);
+            TimeOnly lunchEnd = new TimeOnly(15, 0);
 
             // Kontrollera om någon bokning blockerar den nya tiden
             foreach (Booking booking in existingBookings)
             {
                 TimeOnly bookingStart = booking.TimeSlot;
-                // Dynamisk sittningslängd baserat på bokningstyp
-                int duration = booking.Type == Booking.BookingType.Lunch ? 1 : 2;
+
+                // För lunch: Blockera endast under lunch-tiderna (10:30-15:00)
+                if (booking.Type == Booking.BookingType.Lunch)
+                {
+                    // Kontrollera om den nya bokningen startar under lunch-timmar
+                    bool startsInLunchHours = startTime >= lunchStart && startTime < lunchEnd;
+                   
+                    if (startsInLunchHours)
+                    {
+                        return false; // Konflikt - ny bokning startar under lunch-tid
+                    }
+                  
+                    // Middag efter 15:00 är OK även om lunch är aktiv
+                    continue;
+                }
+
+                // För middag: 2-timmars sittningstid
+                int duration = 2;
                 TimeOnly bookingEnd = bookingStart.AddHours(duration);
 
                 // Konflikt sker endast om den nya bokningen BÖRJAR inom den befintliga bokningens tidsperiod

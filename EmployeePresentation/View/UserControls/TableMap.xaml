@@ -60,14 +60,14 @@
                        FontSize="28" 
                        FontWeight="Bold" 
                        HorizontalAlignment="Center"
-                       Margin="0,20,0,20"
+                       Margin="0,10,0,0"
                        Foreground="#2C3E50"/>
         </StackPanel>
         
 
         <!-- Dynamisk rendering av bord -->
         <ItemsControl Grid.Row="1" 
-                  Margin="40"
+                  Margin="20"
                   ItemsSource="{Binding AllTables}">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
@@ -79,8 +79,12 @@
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="*"/>
                             <RowDefinition Height="*"/>
+                            <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>

@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.Services;
 using EmployeePresentation.Services.Interfaces;
+using EmployeePresentation.View;
 using Entities.Model;
 using Entities.Model.Employees;
 using Microsoft.Extensions.DependencyInjection;
@@ -303,18 +304,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             LoadWaiters();
         }*/
         #endregion
-        /*public AdminViewModel(Admin? admin)
-    : base(null, null, null) // ← manually pass null since you don't use DI
-        {
-            Admin = admin;
-
-            if (Admin != null)
-            {
-                WindowTitle = $"Välkommen {Admin.FullName} till din adminvy!";
-                LoadRestaurants();
-                LoadWaiters();
-            }
-        }*/
+        
 
 
 
@@ -470,22 +460,27 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             IsListVisible = true;
         }
 
-        [RelayCommand]
+        /*[RelayCommand]       //gamla
         private void NavigateToMenuItemView()
         {
             _navigationService.NavigateToMenuItemView();
         }
-        
+        */
 
-        /*[RelayCommand]         // Fixa senare
-        private void NavigateToMenuItemView()
+        [RelayCommand]
+        public void NavigateToMenuItemView()
         {
-            var menuWindow = new MenuItemView();
-            menuWindow.Show();
-        }*/
+            // Skapa och visa nytt fönster
+            var menuItemViewModel = new MenuItemViewModel(
+                _navigationService,
+                _dataLoaderService,
+                _messageService);
 
+            var menuItemView = new MenuItemView(menuItemViewModel);
+            menuItemView.Show();  // öppnar nytt fönster
 
-
+            // OBS! AdminView stängs inte längre
+        }
 
 
 

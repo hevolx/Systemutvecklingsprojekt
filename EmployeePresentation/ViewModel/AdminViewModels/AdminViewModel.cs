@@ -23,7 +23,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 
 		#region "Services"
 		private readonly IDataLoaderService _dataLoaderService;
-        //private readonly IMessageService _messageService;  //Tillfälligt lagt till 10/28 kl:13.12
+        private readonly IMessageService _messageService;  //Tillfälligt lagt till 10/28 kl:13.12
         
         #endregion
 
@@ -221,7 +221,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 		}
 
         #region "Constructor"
-        public AdminViewModel(               // Fixa senare
+        /*public AdminViewModel(               // Fixa senare
             INavigationService navigationService,
             IMessageService messageService,
             IInactivityService inactivityService,
@@ -230,9 +230,27 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             : base(navigationService, messageService, inactivityService)
         {
             _dataLoaderService = dataLoaderService;
+        }*/
+
+        public AdminViewModel(
+                INavigationService navigationService,
+                 IMessageService messageService,
+                IInactivityService inactivityService,
+                 IDataLoaderService dataLoaderService,
+                  Admin? admin)
+            : base(navigationService, messageService, inactivityService)
+        {
+            _dataLoaderService = dataLoaderService;
+            _messageService = messageService; // you already have this available
+            Admin = admin;
+
+            if (Admin != null)
+                WindowTitle = $"Välkommen {Admin.FullName} till din adminvy";
+
+            LoadRestaurants(); // if needed
+            LoadWaiters();     //  this line auto-loads all waiters
         }
 
-        
 
 
 

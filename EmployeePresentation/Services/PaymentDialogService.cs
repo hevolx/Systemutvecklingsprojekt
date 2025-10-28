@@ -13,13 +13,16 @@ namespace EmployeePresentation.Services
     public class PaymentDialogService : IPaymentDialogService
     {
         private readonly IDataLoaderService _dataLoaderService;
+        private readonly IBookingService _bookingService;
         private readonly IDialogService _dialogService;
 
         public PaymentDialogService(
             IDataLoaderService dataLoaderService,
+            IBookingService bookingService,
             IDialogService dialogService)
         {
             _dataLoaderService = dataLoaderService;
+            _bookingService = bookingService;
             _dialogService = dialogService;
         }
 
@@ -31,6 +34,7 @@ namespace EmployeePresentation.Services
             var receiptViewModel = new ReceiptDialogViewModel(
                 _dataLoaderService,
                 _dialogService,
+                _bookingService,
                 table,
                 booking);
 

@@ -17,33 +17,33 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [ObservableProperty]
         private bool isExpanded;
 
-        public ActiveTableViewModel(Booking booking, Table? table)
-        {
-            _booking = booking;
-            _table = table;
-        }
+     public ActiveTableViewModel(Booking booking, Table? table)
+ {
+        _booking = booking;
+    _table = table;
+  }
 
         // Exponera underliggande objekt with setter för att kunna uppdatera
         public Booking Booking 
         { 
-            get => _booking;
-            set
+          get => _booking;
+       set
             {
-                _booking = value;
-                Refresh(); // Uppdatera alla properties automatiskt
+     _booking = value;
+  Refresh(); // Uppdatera alla properties automatiskt
             }
         }
-        
-        public Table? Table 
-        { 
-            get => _table;
-            set
+   
+      public Table? Table 
+ { 
+       get => _table;
+  set
             {
                 _table = value;
-                OnPropertyChanged(nameof(Table));
-                OnPropertyChanged(nameof(TableName));
-            }
-        }
+        OnPropertyChanged(nameof(Table));
+         OnPropertyChanged(nameof(TableName));
+         }
+   }
 
         // ============ MINIMAL VY - Alltid synlig ============
         
@@ -265,34 +265,37 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         /// </summary>
         public void Refresh()
         {
-            OnPropertyChanged(nameof(BookingStatusText));
-            OnPropertyChanged(nameof(BookingStatusColor));
-            OnPropertyChanged(nameof(ArrivalTimeText));
+      OnPropertyChanged(nameof(BookingStatusText));
+    OnPropertyChanged(nameof(BookingStatusColor));
+    OnPropertyChanged(nameof(ArrivalTimeText));
             OnPropertyChanged(nameof(HasArrivalTime));
-            OnPropertyChanged(nameof(CustomerName));
-            OnPropertyChanged(nameof(GuestCountText));
-            OnPropertyChanged(nameof(IsStatusConfirmed));
-            OnPropertyChanged(nameof(IsStatusArrived));
-            OnPropertyChanged(nameof(IsStatusCompleted));
-            OnPropertyChanged(nameof(LoyaltyPointsText));
+   OnPropertyChanged(nameof(CustomerName));
+    OnPropertyChanged(nameof(GuestCountText));
+OnPropertyChanged(nameof(IsStatusConfirmed));
+    OnPropertyChanged(nameof(IsStatusArrived));
+      OnPropertyChanged(nameof(IsStatusCompleted));
+OnPropertyChanged(nameof(LoyaltyPointsText));
             OnPropertyChanged(nameof(LoyaltyLevelText));
             OnPropertyChanged(nameof(LoyaltyLevelColor));
             OnPropertyChanged(nameof(HasSpecialRequests));
-            OnPropertyChanged(nameof(SpecialRequestsText));
-            
-            // Nya properties för Stadie 2
-            OnPropertyChanged(nameof(TotalOrderAmount));
+          OnPropertyChanged(nameof(SpecialRequestsText));
+     
+   // Nya properties för Stadie 2
+  OnPropertyChanged(nameof(TotalOrderAmount));
             OnPropertyChanged(nameof(TotalOrderAmountText));
-            OnPropertyChanged(nameof(HasOrders));
-            OnPropertyChanged(nameof(HasNoOrders));
-            OnPropertyChanged(nameof(OrderItems));
+      OnPropertyChanged(nameof(HasOrders));
+     OnPropertyChanged(nameof(HasNoOrders));
+ OnPropertyChanged(nameof(OrderItems));
+    
+       // Properties för Takeaway
+       OnPropertyChanged(nameof(IsTakeawayBooking));
+ OnPropertyChanged(nameof(IsNotTakeawayBooking));
             
-            // Properties för Takeaway
-            OnPropertyChanged(nameof(IsTakeawayBooking));
-            OnPropertyChanged(nameof(IsNotTakeawayBooking));
-            
-            // Property för att visa/dölja lojalitetsnivå
-            OnPropertyChanged(nameof(ShouldShowLoyaltyLevel));
-        }
+// Property för att visa/dölja lojalitetsnivå
+       OnPropertyChanged(nameof(ShouldShowLoyaltyLevel));
+     
+     // Extra notifiering för computed properties som kan vara cachade
+  OnPropertyChanged(nameof(TableName));
+   }
     }
 }

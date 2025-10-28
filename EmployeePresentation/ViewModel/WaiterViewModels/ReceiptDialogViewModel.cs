@@ -1,11 +1,13 @@
+using Businesslayer.Controller;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Businesslayer.Controller;
+using EmployeePresentation.Helpers;
+using EmployeePresentation.Services;
+using EmployeePresentation.Services.Interfaces;
 using Entities.Model;
 using System.Collections.ObjectModel;
 using System.Linq;
-using EmployeePresentation.Services.Interfaces;
-using EmployeePresentation.Helpers;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
@@ -16,6 +18,8 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
     {
         private readonly IDataLoaderService _dataLoaderService;
         private readonly IDialogService _dialogService;
+        private readonly IBookingService _bookingService;
+        private readonly ICustomerService _customerService;
 
         [ObservableProperty]
         private decimal totalAmount;
@@ -72,12 +76,14 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [ObservableProperty]
         private bool useLoyaltyPoints = true; // Standard: använd poäng automatiskt
 
-        public ReceiptDialogViewModel(IDataLoaderService dataLoaderService, IDialogService dialogService, Table? table, Booking booking)
+        public ReceiptDialogViewModel(IDataLoaderService dataLoaderService, IDialogService dialogService, IBookingService bookingService, Table? table, Booking booking)
         {
-            _dataLoaderService = dataLoaderService ?? throw new ArgumentNullException(nameof(dataLoaderService));
-            _dialogService = dialogService ?? throw new ArgumentNullException(nameof(dialogService));
+            _dataLoaderService = dataLoaderService;
+            _dialogService = dialogService;
+            _bookingService = bookingService;
+            _customerService = App.ServiceProvider.GetRequiredService<ICustomerService>();
             Table = table;
-            Booking = booking ?? throw new ArgumentNullException(nameof(booking));
+      Booking = booking;
 
             LoadOrderItems();
 
@@ -685,6 +691,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 // Hämta kunden från databasen
                 FoundCustomer = _dataLoaderService.FindCustomerByEmail(RegistrationEmail);
 
+
                 // Om sökning misslyckades, prova med telefonnummer
                 if (FoundCustomer == null)
                 {
@@ -709,11 +716,17 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
                 // Visa bekräftelse
                 SetSuccessMessage("Kund registrerad! 10 poäng kommer att läggas till vid betalning.");
+        
+       // Notifiera prenumeranter om ny kund
+           if (FoundCustomer != null)
+ {
+  _customerService.NotifyCustomerCreated(FoundCustomer);
+         }
             }
             catch (Exception ex)
-            {
-                SetError($"Kunde inte registrera kund: {ex.Message}");
-            }
+      {
+       SetError($"Kunde inte registrera kund: {ex.Message}");
+  }
         }
 
         /// <summary>

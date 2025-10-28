@@ -226,6 +226,73 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                                           IsPayingWithCard;
 
         /// <summary>
+        /// Beräknar beloppet för drycker (både alkohol och alkoholfritt)
+        /// </summary>
+        public decimal BeverageAmount
+        {
+      get
+ {
+         return OrderItems
+       .Where(oi => oi.Category == MenuItem.MenuItemCategory.Dryck || 
+      oi.Category == MenuItem.MenuItemCategory.Alkoholdryck)
+   .Sum(oi => oi.Price);
+   }
+        }
+
+        /// <summary>
+     /// Beräknar beloppet för mat (exkluderar alla drycker)
+        /// </summary>
+        public decimal FoodAmount
+        {
+          get
+  {
+     return OrderItems
+         .Where(oi => oi.Category != MenuItem.MenuItemCategory.Dryck && 
+       oi.Category != MenuItem.MenuItemCategory.Alkoholdryck)
+           .Sum(oi => oi.Price);
+     }
+ }
+
+        /// <summary>
+        /// Kontrollerar om notan innehåller några drycker
+        /// </summary>
+        public bool HasBeverages => BeverageAmount > 0;
+
+        /// <summary>
+        /// Kontrollerar om notan endast innehåller mat (inga drycker)
+        /// </summary>
+        public bool HasOnlyFood => !HasBeverages;
+
+        /// <summary>
+        /// Meddelande som visas när användaren försöker betala drycker med poäng
+        /// </summary>
+        public string BeverageWarningMessage => HasBeverages 
+       ? $"Notan innehåller drycker ({BeverageAmount:F2} kr) som inte kan betalas med poäng. Endast mat kan betalas med poäng."
+        : string.Empty;
+
+        /// <summary>
+        /// Kontrollerar om poängbetalning är tillåten (endast mat på notan)
+        /// </summary>
+        public bool CanPayWithPoints => HasOnlyFood && HasEnoughPoints;
+
+        /// <summary>
+        /// Meddelande om varför poängbetalning inte är tillåten
+        /// </summary>
+        public string PointsPaymentRestrictionMessage
+        {
+       get
+   {
+        if (HasBeverages)
+   return "Poäng kan endast användas för mat, ej drycker eller alkohol";
+        
+     if (!HasEnoughPoints)
+return InsufficientPointsMessage;
+     
+             return string.Empty;
+            }
+        }
+
+        /// <summary>
         /// Laddar alla orderitems från bordets obetalda orders för denna specifika bokning
         /// För Takeaway-bokningar hämtas orders från bokningen istället för bordet
         /// </summary>
@@ -298,6 +365,14 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             OnPropertyChanged(nameof(UnregisteredCustomerMessage));
             OnPropertyChanged(nameof(ShowRegisterButton));
             OnPropertyChanged(nameof(ShowEmailFieldForCard));
+          // Uppdatera nya properties för drycker
+       OnPropertyChanged(nameof(BeverageAmount));
+            OnPropertyChanged(nameof(FoodAmount));
+     OnPropertyChanged(nameof(HasBeverages));
+OnPropertyChanged(nameof(HasOnlyFood));
+    OnPropertyChanged(nameof(BeverageWarningMessage));
+    OnPropertyChanged(nameof(CanPayWithPoints));
+   OnPropertyChanged(nameof(PointsPaymentRestrictionMessage));
         }
 
         /// <summary>
@@ -552,86 +627,93 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         /// Validerar betalning innan bekräftelse
         /// </summary>
         private bool ValidatePayment()
-        {
-            // Rensa tidigare fel
+     {
+          // Rensa tidigare fel
             ClearError();
 
             // Validering för poäng-betalning
-            if (IsPayingWithPoints)
+ if (IsPayingWithPoints)
+   {
+       if (string.IsNullOrWhiteSpace(EmailAddress))
+      {
+  SetError("E-postadress måste anges för att betala med poäng");
+ return false;
+      }
+
+   if (!IsValidEmail(EmailAddress))
+       {
+           SetError("Ogiltig e-postadress (t.ex. namn@example.com)");
+        return false;
+   }
+
+    if (FoundCustomer == null)
             {
-                if (string.IsNullOrWhiteSpace(EmailAddress))
-                {
-                    SetError("E-postadress måste anges för att betala med poäng");
-                    return false;
-                }
+     SetError("Ingen kund hittades med denna e-postadress");
+          return false;
+             }
 
-                if (!IsValidEmail(EmailAddress))
+           if (!IsCustomerRegistered)
                 {
-                    SetError("Ogiltig e-postadress (t.ex. namn@example.com)");
-                    return false;
-                }
+         SetError("Kunden måste vara registrerad för att betala med poäng");
+           return false;
+       }
 
-                if (FoundCustomer == null)
-                {
-                    SetError("Ingen kund hittades med denna e-postadress");
-                    return false;
-                }
+     if (!HasEnoughPoints)
+   {
+     SetError("Kunden har inte tillräckligt med poäng (minst 100 poäng krävs)");
+   return false;
+ }
 
-                if (!IsCustomerRegistered)
-                {
-                    SetError("Kunden måste vara registrerad för att betala med poäng");
-                    return false;
-                }
+              // NY VALIDERING: Kontrollera att notan endast innehåller mat
+            if (HasBeverages)
+         {
+        SetError($"Poäng kan endast användas för mat. Notan innehåller drycker för {BeverageAmount:F2} kr som måste betalas med kort.");
+     return false;
+          }
 
-                if (!HasEnoughPoints)
-                {
-                    SetError("Kunden har inte tillräckligt med poäng (minst 100 poäng krävs)");
-                    return false;
-                }
-
-                return true;
+  return true;
             }
 
-            // Validering för kort-betalning med poängsamling
-            if (IsPayingWithCard)
+       // Validering för kort-betalning med poängsamling
+  if (IsPayingWithCard)
             {
-                // Om ingen e-postadress angetts, tillåt betalning utan poäng
+    // Om ingen e-postadress angetts, tillåt betalning utan poäng
                 if (string.IsNullOrWhiteSpace(EmailAddress))
+         {
+        return true;
+       }
+
+     if (!IsValidEmail(EmailAddress))
                 {
-                    return true;
+             SetError("Ogiltig e-postadress (t.ex. namn@example.com)");
+  return false;
                 }
 
-                if (!IsValidEmail(EmailAddress))
-                {
-                    SetError("Ogiltig e-postadress (t.ex. namn@example.com)");
-                    return false;
+    // Om ingen kund hittades, försök söka igen (t.ex. om kunden just registrerades)
+            if (FoundCustomer == null)
+ {
+       LookupCustomerByEmail(EmailAddress);
+    }
+
+    // Om kunden fortfarande inte hittades, blockera betalningen
+  if (FoundCustomer == null)
+           {
+        SetError("Ingen kund med denna e-postadress finns registrerad. Vänligen registrera kunden först för att samla poäng.");
+         return false;
+        }
+
+    // Kontrollera att kunden är registrerad
+           if (!IsCustomerRegistered)
+       {
+             SetError("Endast registrerade kunder kan samla poäng. Vänligen registrera kunden först.");
+         return false;
                 }
 
-                // Om ingen kund hittades, försök söka igen (t.ex. om kunden just registrerades)
-                if (FoundCustomer == null)
-                {
-                    LookupCustomerByEmail(EmailAddress);
-                }
-
-                // Om kunden fortfarande inte hittades, blockera betalningen
-                if (FoundCustomer == null)
-                {
-                    SetError("Ingen kund med denna e-postadress finns registrerad. Vänligen registrera kunden först för att samla poäng.");
-                    return false;
-                }
-
-                // Kontrollera att kunden är registrerad
-                if (!IsCustomerRegistered)
-                {
-                    SetError("Endast registrerade kunder kan samla poäng. Vänligen registrera kunden först.");
-                    return false;
-                }
-
-                return true;
-            }
+return true;
+          }
 
             return true;
-        }
+   }
 
         /// <summary>
         /// Bekräfta och stäng dialogen

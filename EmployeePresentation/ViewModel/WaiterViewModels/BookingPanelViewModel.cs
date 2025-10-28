@@ -923,7 +923,8 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
         /// <summary>
         /// Kontrollerar om ett bord är tillgängligt vid en viss tid
-        /// En bokning blockerar endast tider som BÖRJAR inom dess 2-timmars fönster
+        /// För lunch: Blockerar bara under lunch-tiderna (10:30-15:00)
+        /// För middag: En bokning blockerar endast tider som BÖRJAR inom dess 2-timmars fönster
         /// </summary>
         private bool IsTableAvailableAtTime(Table table, DateOnly date, TimeOnly startTime, TimeOnly endTime)
         {
@@ -939,12 +940,32 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             if (relevantBookings == null || !relevantBookings.Any())
                 return true;
 
+            // Lunchtider: 10:30 - 15:00
+            TimeOnly lunchStart = new TimeOnly(10, 30);
+            TimeOnly lunchEnd = new TimeOnly(15, 0);
+
             // Kontrollera varje bokning för konflikt
             foreach (var booking in relevantBookings)
             {
                 TimeOnly bookingStart = booking.TimeSlot;
-                // Olika sittningslängd beroende på bokningstyp
-                int duration = booking.Type == Booking.BookingType.Lunch ? 1 : 2;
+
+                // För lunch: Blockera endast under lunch-tiderna (10:30-15:00)
+                if (booking.Type == Booking.BookingType.Lunch)
+                {
+                    // Kontrollera om den nya bokningen startar under lunch-timmar
+                    bool startsInLunchHours = startTime >= lunchStart && startTime < lunchEnd;
+
+                    if (startsInLunchHours)
+                    {
+                        return false; // Konflikt - ny bokning startar under lunch-tid
+                    }
+
+                    // Middag efter 15:00 är OK även om lunch är aktiv
+                    continue;
+                }
+
+                // För middag: 2-timmars sittningstid
+                int duration = 2;
                 TimeOnly bookingEnd = bookingStart.AddHours(duration);
 
                 // Konflikt sker endast om den nya bokningen BÖRJAR inom den befintliga bokningens tidsperiod
@@ -961,7 +982,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Kontrollerar om ett bord är tillgängligt för lunch drop-in (1-timmes sittning)
+        /// Kontrollerar om ett bord är tillgängligt för lunch drop-in (blockerat endast under lunchtimmar 10:30-15:00)
         /// </summary>
         private bool IsTableAvailableForLunch(Table table, DateOnly date, TimeOnly startTime, TimeOnly endTime)
         {
@@ -975,21 +996,23 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             if (relevantBookings == null || !relevantBookings.Any())
                 return true;
 
+            // Lunchtider: 10:30 - 15:00
+            TimeOnly lunchStart = new TimeOnly(10, 30);
+            TimeOnly lunchEnd = new TimeOnly(15, 0);
+
+            // För lunch drop-in: bordet är blockerat endast under lunch-timmar
             foreach (var booking in relevantBookings)
             {
-                TimeOnly bookingStart = booking.TimeSlot;
-                // Dynamisk sittningslängd baserat på bokningstyp
-                int duration = booking.Type == Booking.BookingType.Lunch ? 1 : 2;
-                TimeOnly bookingEnd = bookingStart.AddHours(duration);
+                // Kontrollera om det finns någon aktiv bokning (oavsett typ) under lunchtimmarna
+                // Om det finns en aktiv bokning och vi försöker boka under lunchtimmar -> konflikt
+                bool startsInLunchHours = startTime >= lunchStart && startTime < lunchEnd;
 
-                // Kontrollera överlappning för 1-timmes lunch sittning
-                bool hasOverlap = startTime < bookingEnd && endTime > bookingStart;
-
-                if (hasOverlap)
+                if (startsInLunchHours)
                 {
-                    return false;
+                    return false; // Konflikt - kan inte boka under lunchtid om bord är upptaget
                 }
             }
+
             return true;
         }
     }

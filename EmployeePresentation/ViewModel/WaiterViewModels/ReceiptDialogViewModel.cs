@@ -83,7 +83,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             _bookingService = bookingService;
             _customerService = App.ServiceProvider.GetRequiredService<ICustomerService>();
             Table = table;
-      Booking = booking;
+            Booking = booking;
 
             LoadOrderItems();
 
@@ -119,7 +119,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             {
                 if (FreeFoodItems == 0)
                 {
-                    // Ingen rabatt, beräkna poäng för alla maträtter
+                    // Ingen rabatt, beräknar poäng för alla maträtter
                     int totalPoints = 0;
                     foreach (var orderItem in OrderItems)
                     {
@@ -593,6 +593,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         {
             ShowRegistrationForm = true;
             RegistrationEmail = EmailAddress;
+            // FIX FEL 1: Förifylla registreringsformuläret med kundinformation från bokningen
+            RegistrationFirstName = Booking?.Customer?.FirstName ?? string.Empty;
+            RegistrationLastName = Booking?.Customer?.LastName ?? string.Empty;
+            RegistrationPhoneNumber = Booking?.Customer?.PhoneNumber ?? string.Empty;
             ClearError();
             OnPropertyChanged(nameof(ShowEmailField));
         }
@@ -656,52 +660,96 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 return;
             }
 
-            // Kontrollera om kund med telefonnummer redan finns
-            var existingCustomer = _dataLoaderService.FindCustomerByPhoneNumber(RegistrationPhoneNumber);
-            if (existingCustomer != null)
-            {
-                SetError("En kund med detta telefonnummer finns redan");
-                return;
-            }
-
-            // Kontrollera om kund med e-post redan finns
-            var existingEmailCustomer = _dataLoaderService.FindCustomerByEmail(RegistrationEmail);
-            if (existingEmailCustomer != null)
-            {
-                SetError("En kund med denna e-postadress finns redan");
-                return;
-            }
-
             try
             {
-                // Skapa ny kund
-                var newCustomer = new Customer
+                // Kontrollera om kund med telefonnummer redan finns
+                // VIKTIGT: Ignorera den nuvarande bokningens kund - vi tillåter att samma telefonnummer
+                // användes om det redan finns i bokningen (ej-registrerad kund)
+                var existingCustomer = _dataLoaderService.FindCustomerByPhoneNumber(RegistrationPhoneNumber);
+
+                if (existingCustomer != null && existingCustomer.CustomerId != Booking.Customer?.CustomerId)
                 {
-                    FirstName = RegistrationFirstName.Trim(),
-                    LastName = RegistrationLastName.Trim(),
-                    PhoneNumber = RegistrationPhoneNumber.Trim(),
-                    Email = RegistrationEmail.Trim(),
-                    RestaurantId = Booking.RestaurantId,
-                    LoyaltyLevel = Customer.Loyalty.Bronze,
-                    IsLoyaltyMember = true
-                };
-
-                _dataLoaderService.CreateCustomer(newCustomer, LoggingHelper.GetCurrentEmployeeId());
-
-                // Hämta kunden från databasen
-                FoundCustomer = _dataLoaderService.FindCustomerByEmail(RegistrationEmail);
-
-
-                // Om sökning misslyckades, prova med telefonnummer
-                if (FoundCustomer == null)
-                {
-                    FoundCustomer = _dataLoaderService.FindCustomerByPhoneNumber(RegistrationPhoneNumber);
+                    SetError("En kund med detta telefonnummer finns redan");
+                    return;
                 }
 
-                // Fallback: använd nyskapad kund om databassökning misslyckas
+                // Kontrollera om kund med e-post redan finns
+                // VIKTIGT: E-postadressen bör INTE finnas hos någon annan kund
+                var existingEmailCustomer = _dataLoaderService.FindCustomerByEmail(RegistrationEmail);
+
+                if (existingEmailCustomer != null && existingEmailCustomer.CustomerId != Booking.Customer?.CustomerId)
+                {
+                    SetError("En kund med denna e-postadress finns redan");
+                    return;
+                }
+
+                // VIKTIGT: Olika strategi beroende på bokningstyp
+                // För Middag & Takeaway: Uppdatera den befintliga kunden från bokningen
+                // För Lunch (Drop-in): Skapa en helt ny kund
+
+                if (Booking.Type == Booking.BookingType.Lunch)
+                {
+                    // LUNCH (Drop-in): Skapa en helt ny kund
+                    // Logik: Drop-in gäster är kortare sittningar, vi vill kunna registrera dem
+                    // som helt nya kunder utan att blanda ihop med drop-in instansen
+                    var newCustomer = new Customer
+                    {
+                        FirstName = RegistrationFirstName.Trim(),
+                        LastName = RegistrationLastName.Trim(),
+                        PhoneNumber = RegistrationPhoneNumber.Trim(),
+                        Email = RegistrationEmail.Trim(),
+                        RestaurantId = Booking.RestaurantId,
+                        LoyaltyLevel = Customer.Loyalty.Bronze,
+                        IsLoyaltyMember = true
+                    };
+
+                    _dataLoaderService.CreateCustomer(newCustomer, LoggingHelper.GetCurrentEmployeeId());
+
+                    // Hämta den nyskapade kunden från databasen
+                    FoundCustomer = _dataLoaderService.FindCustomerByEmail(RegistrationEmail);
+
+                    if (FoundCustomer == null)
+                    {
+                        FoundCustomer = _dataLoaderService.FindCustomerByPhoneNumber(RegistrationPhoneNumber);
+                    }
+                }
+                else
+                {
+                    // MIDDAG & TAKEAWAY: Uppdatera den befintliga kunden från bokningen
+                    // Logik: Längre sittningar, samma person - vi lägger bara till email och gör dem medlem
+                    if (Booking.Customer != null)
+                    {
+                        // VIKTIGT: Hämta en DETACHAD kopia FÖRST innan vi modifierar
+                        // Detta säkerställer att vi modifierar en ny instans, inte den tracked från Booking
+                        var detachedCustomer = _dataLoaderService.GetCustomerNoTracking(Booking.Customer.CustomerId);
+
+                        if (detachedCustomer == null)
+                        {
+                            SetError("KRITISKT FEL: Kunde inte ladda kunddata från databasen.");
+                            return;
+                        }
+
+                        // Uppdatera DEN DETACHADE KOPIAN
+                        detachedCustomer.FirstName = RegistrationFirstName.Trim();
+                        detachedCustomer.LastName = RegistrationLastName.Trim();
+                        detachedCustomer.PhoneNumber = RegistrationPhoneNumber.Trim();
+                        detachedCustomer.Email = RegistrationEmail.Trim();
+                        detachedCustomer.LoyaltyLevel = Customer.Loyalty.Bronze;
+                        detachedCustomer.IsLoyaltyMember = true;
+
+                        // VIKTIGT: Uppdatera kunden i databasen med DEN DETACHADE KOPIAN
+                        _dataLoaderService.UpdateCustomer(detachedCustomer, LoggingHelper.GetCurrentEmployeeId());
+
+                        // VIKTIGT: Efter uppdatering hämta IGEN från databasen för att confirmera ändringar
+                        FoundCustomer = _dataLoaderService.GetCustomerNoTracking(detachedCustomer.CustomerId);
+                    }
+                }
+
+                // Om båda sökningar misslyckas, logga ett kritiskt fel
                 if (FoundCustomer == null)
                 {
-                    FoundCustomer = newCustomer;
+                    SetError("KRITISKT FEL: Kunden skapades/uppdaterades men kunde inte hämtas från databasen. Vänliga kontakt support.");
+                    return;
                 }
 
                 // Sätt e-postadressen
@@ -716,17 +764,24 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
                 // Visa bekräftelse
                 SetSuccessMessage("Kund registrerad! 10 poäng kommer att läggas till vid betalning.");
-        
-       // Notifiera prenumeranter om ny kund
-           if (FoundCustomer != null)
- {
-  _customerService.NotifyCustomerCreated(FoundCustomer);
-         }
+
+                // Notifiera prenumeranter om ny/uppdaterad kund
+                if (FoundCustomer != null)
+                {
+                    if (Booking.Type == Booking.BookingType.Lunch)
+                    {
+                        _customerService.NotifyCustomerCreated(FoundCustomer);
+                    }
+                    else
+                    {
+                        _customerService.NotifyCustomerUpdated(FoundCustomer);
+                    }
+                }
             }
             catch (Exception ex)
-      {
-       SetError($"Kunde inte registrera kund: {ex.Message}");
-  }
+            {
+                SetError($"Kunde inte registrera kund: {ex.Message}");
+            }
         }
 
         /// <summary>

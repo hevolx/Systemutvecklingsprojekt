@@ -71,6 +71,7 @@ namespace Datalayer.Repositories
                 return null;
 
             return Context.Customers
+                .AsNoTracking()
                 .Include(c => c.Restaurant)
                     .ThenInclude(r => r.Region)
                 .FirstOrDefault(c => c.PhoneNumber == phoneNumber);
@@ -85,6 +86,7 @@ namespace Datalayer.Repositories
                 return null;
 
             return Context.Customers
+                .AsNoTracking()
                 .Include(c => c.Restaurant)
                     .ThenInclude(r => r.Region)
                 .FirstOrDefault(c => c.Email != null && c.Email.ToLower() == email.ToLower());
@@ -101,6 +103,7 @@ namespace Datalayer.Repositories
             string lowerSearchTerm = searchTerm.ToLower();
 
             return Context.Customers
+                .AsNoTracking()
                 .Include(c => c.Restaurant)
                     .ThenInclude(r => r.Region)
                 .Where(c => 

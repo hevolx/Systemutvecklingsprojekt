@@ -62,7 +62,6 @@ namespace EmployeePresentation.Services
             {
                 return new ReceiptDialogResult
                 {
-                    PaymentMethod = receiptViewModel.PaymentMethod,
                     EmailAddress = receiptViewModel.EmailAddress,
                     FoundCustomer = receiptViewModel.FoundCustomer
                 };

@@ -104,6 +104,7 @@ namespace Businesslayer.Controller
 
         /// <summary>
         /// Lägger till lojalitetspoäng till en kund
+        /// Kunder kan samla obegränsat med poäng
         /// </summary>
         public bool AddLoyaltyPoints(int customerId, int points)
         {
@@ -115,10 +116,7 @@ namespace Businesslayer.Controller
             int currentPoints = (int)customer.LoyaltyLevel;
             int newPoints = currentPoints + points;
             
-            // Begränsa till max 100 poäng (Gold-nivån)
-            if (newPoints > 100)
-                newPoints = 100;
-
+            // Kunder kan samla obegränsat med poäng (ingen max-gräns)
             customer.LoyaltyLevel = (Customer.Loyalty)newPoints;
             
             // Markera som lojalitetsmedlem om inte redan

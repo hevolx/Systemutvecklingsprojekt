@@ -15,6 +15,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
     {
         private readonly IDataLoaderService _dataLoaderService;
         private readonly INavigationService _navigationService;
+        private readonly IMessageService _messageService;
         private readonly IPaymentDialogService _paymentDialogService;
         private readonly IBookingService _bookingService;
         private BookingPanelViewModel? _bookingPanelViewModel;
@@ -34,12 +35,14 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
         public TableStatusViewModel(
             IDataLoaderService dataLoaderService, 
+            IMessageService messageService,
             INavigationService navigationService,
             IPaymentDialogService paymentDialogService,
             IBookingService bookingService)
             : base (navigationService)
         {
             _dataLoaderService = dataLoaderService;
+            _messageService = messageService;
             _navigationService = navigationService;
             _paymentDialogService = paymentDialogService;
             _bookingService = bookingService;
@@ -355,7 +358,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             // För Takeaway-bokningar: skicka null istället för tableId
             int? tableId = activeTable.Table?.TableId;
             
-            var dialog = new OrderDialog(_dataLoaderService, tableId, _currentEmployeeId, activeTable.Booking.BookingId);
+            var dialog = new OrderDialog(_dataLoaderService, _messageService, tableId, _currentEmployeeId, activeTable.Booking.BookingId);
             var result = dialog.ShowDialog();
 
             if (result == true)

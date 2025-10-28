@@ -16,6 +16,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
     {
         private readonly IDataLoaderService _dataLoaderService;
         private readonly IMessageService _messageService;
+        private readonly IBookingService _bookingService;
 
         [ObservableProperty]
         private string customerFirstName = string.Empty;
@@ -68,12 +69,14 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             INavigationService navigationService,
             IDataLoaderService dataLoaderService,
             IMessageService messageService,
+            IBookingService bookingService,
             Booking booking,
             Customer customer)
             : base(navigationService)
         {
             _dataLoaderService = dataLoaderService;
             _messageService = messageService;
+            _bookingService = bookingService;
             OriginalBooking = booking;
             OriginalCustomer = customer;
 
@@ -338,14 +341,13 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     _messageService.ShowErrorMessage("En annan kund med detta telefonnummer finns redan");
                     return;
                 }
-            }
-
-            // Kontrollera om kund med e-post redan finns
-            var existingEmailCustomer = _dataLoaderService.FindCustomerByEmail(CustomerEmail);
-            if (existingEmailCustomer != null)
-            {
-                _messageService.ShowErrorMessage("En annan kund med denna e-postadress finns redan");
-                return;
+                // Kontrollera om kund med e-post redan finns
+                var existingEmailCustomer = _dataLoaderService.FindCustomerByEmail(CustomerEmail);
+                if (existingEmailCustomer != null)
+                {
+                    _messageService.ShowErrorMessage("En annan kund med denna e-postadress finns redan");
+                    return;
+                }
             }
 
             if (NumberOfGuests <= 0)
@@ -420,6 +422,9 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
                 DialogResult = true;
                 _messageService.ShowSuccessMessage("Bokningen har uppdaterats!");
+
+                // Notifiera prenumeranter om uppdateringen via BookingService
+                _bookingService.NotifyBookingUpdated(OriginalBooking);
 
                 // Stäng dialogen (måste hanteras av den anropande koden)
                 Cancel();

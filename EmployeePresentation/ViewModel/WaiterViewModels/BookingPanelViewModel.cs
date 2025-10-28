@@ -167,8 +167,14 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             if (IsLunchBooking)
             {
                 TimeOnly now = TimeOnly.FromDateTime(DateTime.Now);
+                TimeOnly openingTime = new TimeOnly(10, 30); // 10:30
                 TimeOnly lunchCutoff = new TimeOnly(15, 0); // 15:00
 
+                if (now < openingTime)
+                {
+                    _messageService.ShowErrorMessage("Lunch drop-in kan inte bokas innan restaurangen öppnar kl. 10:30.");
+                    return;
+                }
                 if (now >= lunchCutoff)
                 {
                     _messageService.ShowErrorMessage("Lunch drop-in kan inte bokas efter 15:00 då köket stänger för att förbereda middag.");
@@ -488,25 +494,6 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             return true;
         }
 
-        private void LoadAllRegions()
-        {
-            try
-            {
-                IEnumerable<Region> regions = _dataLoaderService.GetAllRegions();
-                
-                AllRegions.Clear();
-                foreach (Region region in regions)
-                {
-                    AllRegions.Add(region);
-                    //LoadRestaurantsForRegion(region.RegionId);
-                }
-            }
-            catch (Exception ex)
-            {
-                _messageService.ShowErrorMessage($"Kunde inte ladda regioner: {ex.Message}");
-            }
-        }
-
         private void LoadRestaurantsForRegion(int regionId)
         {
             try
@@ -621,6 +608,14 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             }
         }
 
+        /// <summary>
+        /// Returnerar alla TableViewModels för åtkomst från andra ViewModels
+        /// </summary>
+        public ObservableCollection<TableViewModel> GetAllTables()
+        {
+            return _allTables;
+        }
+
         // Partial methods för property changes
         partial void OnCustomerPhoneNumberChanged(string value)
         {
@@ -651,7 +646,13 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         partial void OnSelectedDateChanged(DateTime value)
         {
             LoadAvailableTimeSlots();
-        }
+    
+            // Synka datumet till TableStatusViewModel
+            if (_tableStatusViewModel != null)
+ {
+     _tableStatusViewModel.SelectedDate = value;
+     }
+     }
 
         partial void OnNumberOfGuestsChanged(int value)
         {

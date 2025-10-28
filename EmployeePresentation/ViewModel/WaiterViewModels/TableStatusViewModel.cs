@@ -16,6 +16,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         private readonly IDataLoaderService _dataLoaderService;
         private readonly INavigationService _navigationService;
         private readonly IPaymentDialogService _paymentDialogService;
+        private readonly IBookingService _bookingService;
         private BookingPanelViewModel? _bookingPanelViewModel;
         private int _currentEmployeeId;
 
@@ -28,15 +29,23 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [ObservableProperty]
         private ObservableCollection<ActiveTableViewModel> paidTables = new();
 
+        [ObservableProperty]
+        private DateTime selectedDate = DateTime.Today;
+
         public TableStatusViewModel(
             IDataLoaderService dataLoaderService, 
             INavigationService navigationService,
-            IPaymentDialogService paymentDialogService)
+            IPaymentDialogService paymentDialogService,
+            IBookingService bookingService)
             : base (navigationService)
         {
             _dataLoaderService = dataLoaderService;
             _navigationService = navigationService;
             _paymentDialogService = paymentDialogService;
+            _bookingService = bookingService;
+
+            // Prenumerera på BookingUpdated eventet
+            _bookingService.BookingUpdated += OnBookingUpdated;
         }
 
         /// <summary>
@@ -48,11 +57,17 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Kopplar BookingPanelViewModel för att möjliggöra bordskarta-refresh
+        /// Kopplar BookingPanelViewModel för att möjliggöra bordskarta-refresh och datumsynkronisering
         /// </summary>
         public void SetBookingPanelViewModel(BookingPanelViewModel bookingPanelViewModel)
         {
             _bookingPanelViewModel = bookingPanelViewModel;
+            
+            // Synka initialt datum från BookingPanelViewModel
+            if (_bookingPanelViewModel != null)
+            {
+                SelectedDate = _bookingPanelViewModel.SelectedDate;
+            }
         }
 
         public bool HasNoConfirmedBookings => ConfirmedBookings.Count == 0;
@@ -118,12 +133,16 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
         /// <summary>
         /// Alternativ metod för att uppdatera baserat på TableViewModel
+        /// Filtrerar bokningar baserat på det valda datumet (SelectedDate)
         /// </summary>
         public void RefreshActiveTablesFromTableViewModels(ObservableCollection<TableViewModel> allTables)
         {
             ConfirmedBookings.Clear();
             ActiveTables.Clear();
             PaidTables.Clear();
+
+            // Använd SelectedDate istället för DateTime.Today
+            DateOnly selectedDateOnly = DateOnly.FromDateTime(SelectedDate);
 
             // Hämta alla bokningar från borden
             foreach (var tableVm in allTables)
@@ -133,7 +152,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 {
                     var confirmedBookings = tableVm.Table.Bookings
                         .Where(b => b.Status == Booking.BookingStatus.Bokat
-                                 && b.Date == DateOnly.FromDateTime(DateTime.Today))
+                                 && b.Date == selectedDateOnly)
                         .OrderBy(b => b.TimeSlot);
 
                     foreach (var booking in confirmedBookings)
@@ -143,7 +162,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
                     var arrivedBookings = tableVm.Table.Bookings
                         .Where(b => b.Status == Booking.BookingStatus.Anlände
-                                 && b.Date == DateOnly.FromDateTime(DateTime.Today))
+                                 && b.Date == selectedDateOnly)
                         .OrderBy(b => b.TimeSlot);
 
                     foreach (var booking in arrivedBookings)
@@ -153,7 +172,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
                     var paidBookings = tableVm.Table.Bookings
                         .Where(b => b.Status == Booking.BookingStatus.Betald
-                                 && b.Date == DateOnly.FromDateTime(DateTime.Today))
+                                 && b.Date == selectedDateOnly)
                         .OrderBy(b => b.TimeSlot);
 
                     foreach (var booking in paidBookings)
@@ -164,8 +183,6 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             }
 
             // Hämta också Takeaway-bokningar (de har inget bord)
-            var today = DateOnly.FromDateTime(DateTime.Today);
-            
             // Hämta restaurantId från första bordet, annars använd BookingPanelViewModel's CurrentRestaurantId
             int restaurantId = allTables.FirstOrDefault()?.Table.RestaurantId ?? 0;
             
@@ -173,7 +190,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             {
                 var allBookings = _dataLoaderService.GetBookingsByRestaurantAndDate(
                     restaurantId, 
-                    today);
+                    selectedDateOnly);
 
                 // Lägg till Takeaway-bokningar
                 var takeawayConfirmed = allBookings
@@ -496,6 +513,33 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 OnPropertyChanged(nameof(HasNoPaidTables));
 
                 // Ingen bordsuppdatering behövs för takeaway (inget bord involverat)
+                RefreshTableMap();
+            }
+        }
+
+        /// <summary>
+        /// Uppdateras när SelectedDate ändras - triggrar omfiltrering av bokningar
+        /// </summary>
+        partial void OnSelectedDateChanged(DateTime value)
+        {
+            if (_bookingPanelViewModel != null)
+            {
+                RefreshActiveTablesFromTableViewModels(
+                    new ObservableCollection<TableViewModel>(
+                        _bookingPanelViewModel.GetAllTables()));
+            }
+        }
+
+        /// <summary>
+        /// Hanterar event när en bokning har uppdaterats från UpdateBookingViewModel
+        /// Triggar omfiltrering av bokningslistan för att reflektera ändringar
+        /// </summary>
+        private void OnBookingUpdated(object? sender, BookingUpdatedEventArgs e)
+        {
+            // Uppdatera bordskartan och bokningslistan när en bokning uppdateras
+            if (_bookingPanelViewModel != null)
+            {
+                // Trigga fullständig uppdatering av tabeller och aktiva bokningar
                 RefreshTableMap();
             }
         }

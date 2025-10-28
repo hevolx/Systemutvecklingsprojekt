@@ -355,94 +355,83 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         private async Task Pay(ActiveTableViewModel? activeTable)
         {
             if (activeTable == null)
-                return;
+           return;
 
-            // Hämta bokningen från databasen med alla Orders och OrderItems
-            var bookingWithOrders = _dataLoaderService.GetBookingsByRestaurantAndDate(
-                activeTable.Booking.RestaurantId,
-                activeTable.Booking.Date)
+      // Hämta bokningen från databasen med alla Orders och OrderItems
+       var bookingWithOrders = _dataLoaderService.GetBookingsByRestaurantAndDate(
+        activeTable.Booking.RestaurantId,
+           activeTable.Booking.Date)
                 .FirstOrDefault(b => b.BookingId == activeTable.Booking.BookingId);
 
-            if (bookingWithOrders == null)
+          if (bookingWithOrders == null)
             {
-                // Fallback till original booking om något gick fel
-                bookingWithOrders = activeTable.Booking;
+     // Fallback till original booking om något gick fel
+      bookingWithOrders = activeTable.Booking;
+    }
+
+     // Öppna nota-dialog via PaymentDialogService (följer MVVM och Single Responsibility)
+       var receiptResult = _paymentDialogService.ShowReceiptDialog(activeTable.Table, bookingWithOrders);
+
+// Om användaren bekräftar betalningen
+     if (receiptResult != null)
+   {
+             // Hämta e-postadress och hittad kund
+ string emailAddress = receiptResult.EmailAddress;
+      Customer? payingCustomer = receiptResult.FoundCustomer;
+
+         // Betalning lyckas alltid (betalar med kort)
+   bool paymentSuccess = true;
+
+      if (!string.IsNullOrWhiteSpace(emailAddress) && payingCustomer != null)
+ {
+         // Beräkna poäng baserat på bokningstyp och maträtter
+       // Använd samma instans av DialogService för konsistens
+            var dialogService = App.ServiceProvider.GetRequiredService<IDialogService>();
+      var tempViewModel = new ReceiptDialogViewModel(
+      _dataLoaderService,
+               dialogService,
+         activeTable.Table,
+        bookingWithOrders);
+
+   // Dra av poäng som användes för rabatten
+           if (tempViewModel.PointsToBeUsed > 0)
+         {
+         _dataLoaderService.DeductLoyaltyPoints(payingCustomer.CustomerId, tempViewModel.PointsToBeUsed);
+        }
+
+      // Lägg till intjänade poäng (från maträtter som kunden betalar för)
+          int pointsToAdd = tempViewModel.CalculatedLoyaltyPoints;
+              if (pointsToAdd > 0)
+       {
+            _dataLoaderService.AddLoyaltyPoints(payingCustomer.CustomerId, pointsToAdd);
             }
+      }
 
-            // Öppna nota-dialog via PaymentDialogService (följer MVVM och Single Responsibility)
-            var receiptResult = _paymentDialogService.ShowReceiptDialog(activeTable.Table, bookingWithOrders);
+ if (paymentSuccess)
+              {
+          // Markera alla orders för denna bokning som betalda
+           _dataLoaderService.MarkBookingOrdersAsPaid(activeTable.Booking.BookingId);
 
-            // Om användaren bekräftar betalningen
-            if (receiptResult != null)
-            {
-                // Hämta vald betalningsmetod, e-postadress och hittad kund
-                string paymentMethod = receiptResult.PaymentMethod;
-                string emailAddress = receiptResult.EmailAddress;
-                Customer? payingCustomer = receiptResult.FoundCustomer;
+ // Uppdatera bokningsstatus till Betald i databasen
+          bool statusSuccess = _dataLoaderService.UpdateBookingStatus(activeTable.Booking.BookingId, Booking.BookingStatus.Betald);
 
-                // Leveranssättet finns redan sparat i bokningen (valt vid skapandet)
-                bool paymentSuccess = false;
+           if (statusSuccess)
+         {
+    // Uppdatera lokal status
+          activeTable.Booking.Status = Booking.BookingStatus.Betald;
+            activeTable.Refresh();
 
-                // Hantera betalning baserat på vald metod
-                if (paymentMethod == "Poäng")
-                {
-                    // Betalning med poäng - Dra av 100 poäng från kunden (baserat på e-post)
-                    if (payingCustomer != null)
-                    {
-                        paymentSuccess = _dataLoaderService.DeductLoyaltyPoints(payingCustomer.CustomerId, 100);
-                    }
-                }
-                else if (paymentMethod == "Kort")
-                {
-                    // Betalning med kort - Lägg till dynamiska poäng om kunden är registrerad
-                    paymentSuccess = true; // Kortbetalning lyckas alltid
+          // Flytta från aktiva bord till betald-fliken
+       ActiveTables.Remove(activeTable);
+    PaidTables.Add(activeTable);
 
-                    if (!string.IsNullOrWhiteSpace(emailAddress) && payingCustomer != null)
-                    {
-                        // Beräkna poäng baserat på bokningstyp och maträtter
-                        // Använd samma instans av DialogService för konsistens
-                        var dialogService = App.ServiceProvider.GetRequiredService<IDialogService>();
-                        var tempViewModel = new ReceiptDialogViewModel(
-                            _dataLoaderService,
-                            dialogService,
-                            activeTable.Table,
-                            bookingWithOrders);
+    OnPropertyChanged(nameof(HasNoActiveTables));
+                OnPropertyChanged(nameof(HasNoPaidTables));
 
-                        int pointsToAdd = tempViewModel.CalculatedLoyaltyPoints;
-
-                        // Lägg till beräknade lojalitetspoäng
-                        if (pointsToAdd > 0)
-                        {
-                            _dataLoaderService.AddLoyaltyPoints(payingCustomer.CustomerId, pointsToAdd);
-                        }
-                    }
-                }
-
-                if (paymentSuccess)
-                {
-                    // Markera alla orders för denna bokning som betalda
-                    _dataLoaderService.MarkBookingOrdersAsPaid(activeTable.Booking.BookingId);
-
-                    // Uppdatera bokningsstatus till Betald i databasen
-                    bool statusSuccess = _dataLoaderService.UpdateBookingStatus(activeTable.Booking.BookingId, Booking.BookingStatus.Betald);
-
-                    if (statusSuccess)
-                    {
-                        // Uppdatera lokal status
-                        activeTable.Booking.Status = Booking.BookingStatus.Betald;
-                        activeTable.Refresh();
-
-                        // Flytta från aktiva bord till betald-fliken
-                        ActiveTables.Remove(activeTable);
-                        PaidTables.Add(activeTable);
-
-                        OnPropertyChanged(nameof(HasNoActiveTables));
-                        OnPropertyChanged(nameof(HasNoPaidTables));
-
-                        // Uppdatera bordskartan
-                        RefreshTableMap();
-                    }
-                }
+  // Uppdatera bordskartan
+    RefreshTableMap();
+             }
+       }
             }
         }
 

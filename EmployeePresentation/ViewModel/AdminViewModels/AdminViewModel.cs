@@ -71,6 +71,19 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             }
         }
 
+        // Ny lösenord för Update/editWaiter
+        private string _newPassword;
+        public string NewPassword
+        {
+            get => _newPassword;
+            set
+            {
+                _newPassword = value;
+                OnPropertyChanged(nameof(NewPassword));
+            }
+        }
+
+
 
 
         // Kunder
@@ -428,7 +441,42 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 			IsListVisible = false;
 		}
 
-		[RelayCommand]
+        [RelayCommand]
+        private void SaveEditedWaiter()
+        {
+            try
+            {
+                if (EditableWaiter == null)
+                {
+                    _messageService.ShowErrorMessage("Ingen servitör att spara.");
+                    return;
+                }
+
+                // Hasha och spara nytt lösenord
+                if (!string.IsNullOrWhiteSpace(NewPassword))
+                    EditableWaiter.SetPassword(NewPassword);
+
+                // Skicka till BusinessLayer
+                _dataLoaderService.UpdateWaiter(EditableWaiter);
+
+                _messageService.ShowSuccessMessage("Ändringar sparade.");
+                LoadWaiters();
+
+                // Rensa fältet
+                NewPassword = string.Empty;
+
+                IsListVisible = true;
+                IsEditVisible = false;
+            }
+            catch (Exception ex)
+            {
+                _messageService.ShowErrorMessage($"Fel vid sparning: {ex.Message}");
+            }
+        }
+
+
+
+        /*[RelayCommand]
 		private void SaveEditedWaiter()
 		{
 			try
@@ -451,7 +499,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 			{
 				_messageService.ShowErrorMessage(ex.Message);
 			}
-		}
+		}*/
 
         [RelayCommand]
         private void CancelEdit()

@@ -64,7 +64,39 @@
             <Setter Property="Margin" Value="0,0,0,10"/>
         </Style>
 
-        
+        <Style x:Key="BackButtonGray" TargetType="Button" BasedOn="{StaticResource AppControlFont}">
+            <Setter Property="Width" Value="140"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#95A5A6"/>
+            <!-- Samma som DialogButtonGray -->
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                        CornerRadius="6"
+                        Padding="0">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#7F8C8D"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#6E7D7E"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+
     </Window.Resources>
 
     <!-- ========== MAIN LAYOUT ========== -->
@@ -248,26 +280,20 @@
 
                             <!-- Spara-knapp (Sage Green) -->
                             <Button Grid.Column="0"
-            Width="140"
-            Height="40"
-            Background="#A3B18A"
-            Foreground="White"
-            FontWeight="SemiBold"
-            FontFamily="pack://application:,,,/EmployeePresentation;component/Fonts/#Inter"
-            Content="Spara"
-            Command="{Binding AddWaiterCommand}"
-            CommandParameter="{Binding ElementName=PwdBox}"/>
+                             Width="140"
+                           Height="40"
+                         Background="#A3B18A"
+                        Foreground="White"
+                            FontWeight="SemiBold"
+                              FontFamily="pack://application:,,,/EmployeePresentation;component/Fonts/#Inter"
+                                  Content="Spara"
+                          Command="{Binding AddWaiterCommand}"
+                        CommandParameter="{Binding ElementName=PwdBox}"/>
 
                             <!-- Tillbaka-knapp (Dark Charcoal) -->
-                            <Button Grid.Column="2"
-            Width="140"
-            Height="40"
-            Background="#2E2E2E"
-            Foreground="White"
-            FontWeight="SemiBold"
-            FontFamily="pack://application:,,,/EmployeePresentation;component/Fonts/#Inter"
-            Content="← Tillbaka"
-            Command="{Binding ShowListCommand}"/>
+                            <Button Content="← Tillbaka"
+                           Style="{StaticResource BackButtonGray}"
+                           Command="{Binding ShowListCommand}"/>
                         </Grid>
 
 

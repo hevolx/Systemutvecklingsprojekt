@@ -263,6 +263,8 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 
             LoadRestaurants(); // if needed
             LoadWaiters();     //  this line auto-loads all waiters
+
+            ShowListCommand.Execute(null); // Visa Hantera servitörer som startvy
         }
 
 
@@ -477,7 +479,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 
 
         /*[RelayCommand]
-		private void SaveEditedWaiter()
+		private void SaveEditedWaiter()       // gamla metod utan "nya lösen"
 		{
 			try
 			{

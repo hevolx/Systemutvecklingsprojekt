@@ -484,7 +484,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 
 
 
-        //[RelayCommand]
+        [RelayCommand]
         private void ShowCompletedBookings()
         {
             IsCompletedBookingsVisible = true;

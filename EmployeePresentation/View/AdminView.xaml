@@ -324,6 +324,90 @@
                     </StackPanel>
                 </Border>
 
+                <!-- ========== COMPLETED BOOKINGS VIEW ========== -->
+                <Grid Visibility="{Binding IsCompletedBookingsVisible, Converter={StaticResource BoolToVis}}"
+      Margin="30,40,30,0"
+      HorizontalAlignment="Stretch"
+      VerticalAlignment="Top">
+
+                    <Border Background="#F7F7F7"
+            CornerRadius="15"
+            BorderBrush="#DADADA"
+            BorderThickness="1"
+            Padding="10,10,8,8"
+            Margin="0,10,0,0">
+
+                        <StackPanel>
+                            <!-- Titel -->
+                            <TextBlock Text="Genomförda bokningar"
+                       FontSize="22"
+                       FontWeight="SemiBold"
+                       Foreground="#102C48"
+                       Margin="0,0,0,15"/>
+
+                            <!-- Bokningslista -->
+                            <DataGrid ItemsSource="{Binding CompletedBookings}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      HeadersVisibility="Column"
+                      GridLinesVisibility="Horizontal"
+                      RowHeight="30"
+                      ColumnHeaderHeight="35"
+                      CanUserAddRows="False"
+                      CanUserDeleteRows="False"
+                      BorderBrush="#CCCCCC"
+                      BorderThickness="1"
+                      AlternatingRowBackground="#FAFAFA"
+                      Margin="0,10,0,0">
+
+                                <!-- Stil för headern -->
+                                <DataGrid.ColumnHeaderStyle>
+                                    <Style TargetType="DataGridColumnHeader">
+                                        <Setter Property="Background" Value="#102C48"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                        <Setter Property="FontSize" Value="13"/>
+                                        <Setter Property="Padding" Value="5,0,5,0"/>
+                                        <Setter Property="BorderThickness" Value="0"/>
+                                    </Style>
+                                </DataGrid.ColumnHeaderStyle>
+
+                                <!-- Kolumner -->
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="ID"
+                                        Binding="{Binding BookingId}"
+                                        Width="60"/>
+
+                                    <DataGridTextColumn Header="Datum"
+                                        Binding="{Binding Date, StringFormat={}{0:yyyy-MM-dd}}"
+                                        Width="*"/>
+
+                                    <DataGridTextColumn Header="Tid"
+                                        Binding="{Binding TimeSlot, StringFormat={}{0:HH\\:mm}}"
+                                        Width="*"/>
+
+                                    <DataGridTextColumn Header="Kund">
+                                        <DataGridTextColumn.Binding>
+                                            <MultiBinding StringFormat="{}{0} {1}">
+                                                <Binding Path="Customer.FirstName"/>
+                                                <Binding Path="Customer.LastName"/>
+                                            </MultiBinding>
+                                        </DataGridTextColumn.Binding>
+                                    </DataGridTextColumn>
+
+                                    <DataGridTextColumn Header="Status"
+                                        Binding="{Binding Status}"
+                                        Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+
+
+
+
                 <!-- SYSTEMLOGGAR -->
                 <Border Visibility="{Binding IsLoggingVisible, Converter={StaticResource BoolToVis}}"
                 Background="#f7f7f7" CornerRadius="10" Padding="20" BorderBrush="#DADADA" BorderThickness="1">

@@ -18,12 +18,13 @@
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
-        
+
 
         <!-- Buttons -->
         <Style TargetType="Button">
             <Setter Property="Background" Value="#F4B942"/>
             <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontFamily" Value="pack://application:,,,/EmployeePresentation;component/Fonts/#Inter"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Padding" Value="8,4"/>
             <Setter Property="Margin" Value="0,4,0,0"/>
@@ -35,12 +36,13 @@
                     <ControlTemplate TargetType="Button">
                         <Border Background="{TemplateBinding Background}" CornerRadius="4">
                             <ContentPresenter HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"
-                                              RecognizesAccessKey="True"/>
+                                      VerticalAlignment="Center"
+                                      RecognizesAccessKey="True"/>
                         </Border>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter Property="Background" Value="#e0a92e"/>
@@ -51,7 +53,8 @@
             </Style.Triggers>
         </Style>
 
-        
+
+
 
         <!-- Section title -->
         <Style x:Key="SectionHeader"
@@ -60,6 +63,8 @@
             <Setter Property="FontSize" Value="22"/>
             <Setter Property="Margin" Value="0,0,0,10"/>
         </Style>
+
+        
     </Window.Resources>
 
     <!-- ========== MAIN LAYOUT ========== -->

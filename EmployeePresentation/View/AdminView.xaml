@@ -18,6 +18,8 @@
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
+        
+
         <!-- Buttons -->
         <Style TargetType="Button">
             <Setter Property="Background" Value="#F4B942"/>
@@ -52,10 +54,10 @@
         
 
         <!-- Section title -->
-        <Style x:Key="SectionHeader" TargetType="TextBlock">
+        <Style x:Key="SectionHeader"
+                     TargetType="TextBlock"
+                  BasedOn="{StaticResource HeadingText}">
             <Setter Property="FontSize" Value="22"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="#102C48"/>
             <Setter Property="Margin" Value="0,0,0,10"/>
         </Style>
     </Window.Resources>
@@ -339,11 +341,7 @@
 
                         <StackPanel>
                             <!-- Titel -->
-                            <TextBlock Text="Genomförda bokningar"
-                       FontSize="22"
-                       FontWeight="SemiBold"
-                       Foreground="#102C48"
-                       Margin="0,0,0,15"/>
+                            <TextBlock Text="Genomförda bokningar" Style="{StaticResource SectionHeader}" />
 
                             <!-- Bokningslista -->
                             <DataGrid ItemsSource="{Binding CompletedBookings}"

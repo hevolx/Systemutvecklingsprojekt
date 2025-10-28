@@ -462,10 +462,28 @@
                                     BorderThickness="1"
                                     Margin="0,0,0,10"
                                     Visibility="{Binding IsLoyaltyMember, Converter={StaticResource BoolToVisibilityConverter}}">
-                                <TextBlock Text="{Binding LoyaltyPointsInfo}" 
-                                           FontSize="13" 
-                                           FontWeight="SemiBold"
-                                           Foreground="{StaticResource Navy}"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding LoyaltyPointsInfo}" 
+                                               FontSize="13" 
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource Navy}"/>
+
+                                    <!-- Checkbox för att använda poäng -->
+                                    <CheckBox Content="Använd poäng för rabatt" 
+                                              IsChecked="{Binding UseLoyaltyPoints, Mode=TwoWay}"
+                                              Margin="0,8,0,0"
+                                              FontSize="12"
+                                              Foreground="{StaticResource Navy}"
+                                              Visibility="{Binding IsLoyaltyMember, Converter={StaticResource BoolToVisibilityConverter}}"/>
+
+                                    <!-- Förklaring av poäng-användning -->
+                                    <TextBlock Text="{Binding LoyaltyPointsUsageText}" 
+                                               FontSize="11" 
+                                               Foreground="{StaticResource Sage}"
+                                               Margin="0,4,0,0"
+                                               TextWrapping="Wrap"
+                                               Visibility="{Binding IsLoyaltyMember, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                </StackPanel>
                             </Border>
 
                             <!-- Intjanade poang -->

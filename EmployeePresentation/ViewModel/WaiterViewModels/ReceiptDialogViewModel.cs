@@ -10,7 +10,7 @@ using EmployeePresentation.Helpers;
 namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     /// <summary>
-    /// ViewModel f√∂r nota-dialogen som visar alla best√§llningar och totalsumman
+    /// ViewModel fˆr nota-dialogen som visar alla best‰llningar och totalsumman
     /// </summary>
     public partial class ReceiptDialogViewModel : ObservableObject
     {
@@ -53,7 +53,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [ObservableProperty]
         private Customer? foundCustomer;
 
-        // Registreringsformul√§r
+        // Registreringsformul‰r
         [ObservableProperty]
         private bool showRegistrationForm = false;
 
@@ -68,6 +68,9 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
         [ObservableProperty]
         private string registrationEmail = string.Empty;
+
+        [ObservableProperty]
+        private bool useLoyaltyPoints = true; // Standard: anv‰nd po‰ng automatiskt
 
         public ReceiptDialogViewModel(IDataLoaderService dataLoaderService, IDialogService dialogService, Table? table, Booking booking)
         {
@@ -90,19 +93,19 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         public string TableInfo => Booking.Type == Booking.BookingType.Takeaway
             ? "Takeaway"
             : $"Bord {Table?.TableNumber ?? 0}";
-        public string CustomerName => Booking.Customer?.FullName ?? "Ok√§nd kund";
-        public string GuestCount => $"{Booking.NumberOfGuests} {(Booking.NumberOfGuests == 1 ? "g√§st" : "g√§ster")}";
+        public string CustomerName => Booking.Customer?.FullName ?? "Ok‰nd kund";
+        public string GuestCount => $"{Booking.NumberOfGuests} {(Booking.NumberOfGuests == 1 ? "g‰st" : "g‰ster")}";
         public string DeliveryMethod => Booking.Delivery?.ToString() ?? "Ej valt";
 
         public bool IsTakeawayBooking => Booking.Type == Booking.BookingType.Takeaway;
         public bool ShowGuestCount => Booking.Type != Booking.BookingType.Takeaway;
 
         /// <summary>
-        /// Ber√§knar antalet lojalitetspo√§ng baserat p√• matr√§tternas kategori
-        /// Middag: 15 po√§ng per matr√§tt
-        /// Lunch: 10 po√§ng per matr√§tt
-        /// Dryck/Alkoholdryck: 0 po√§ng
-        /// Po√§ng tj√§nas endast p√• matr√§tter som kunden faktiskt betalar f√∂r
+        /// Ber‰knar antalet lojalitetspo‰ng baserat pÂ matr‰tternas kategori
+        /// Middag: 15 po‰ng per matr‰tt
+        /// Lunch: 10 po‰ng per matr‰tt
+        /// Dryck/Alkoholdryck: 0 po‰ng
+        /// Po‰ng tj‰nas endast pÂ matr‰tter som kunden faktiskt betalar fˆr
         /// </summary>
         public int CalculatedLoyaltyPoints
         {
@@ -110,16 +113,16 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             {
                 if (FreeFoodItems == 0)
                 {
-                    // Ingen rabatt, ber√§kna po√§ng f√∂r alla matr√§tter
+                    // Ingen rabatt, ber‰kna po‰ng fˆr alla matr‰tter
                     int totalPoints = 0;
                     foreach (var orderItem in OrderItems)
                     {
-                        // Hoppa √∂ver drycker
+                        // Hoppa ˆver drycker
                         if (orderItem.Category == MenuItem.MenuItemCategory.Dryck ||
                             orderItem.Category == MenuItem.MenuItemCategory.Alkoholdryck)
                             continue;
 
-                        // Ber√§kna po√§ng per matr√§tt baserat p√• kategori
+                        // Ber‰kna po‰ng per matr‰tt baserat pÂ kategori
                         int pointsPerItem = orderItem.Category switch
                         {
                             MenuItem.MenuItemCategory.Middag => 15,
@@ -132,16 +135,16 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     return totalPoints;
                 }
 
-                // Med rabatt: Skapa lista med alla matr√§tter och deras po√§ng
+                // Med rabatt: Skapa lista med alla matr‰tter och deras po‰ng
                 var allFoodItemsWithPoints = new List<(decimal price, int points)>();
                 foreach (var orderItem in OrderItems)
                 {
-                    // Hoppa √∂ver drycker
+                    // Hoppa ˆver drycker
                     if (orderItem.Category == MenuItem.MenuItemCategory.Dryck ||
                         orderItem.Category == MenuItem.MenuItemCategory.Alkoholdryck)
                         continue;
 
-                    // Ber√§kna po√§ng per matr√§tt baserat p√• kategori
+                    // Ber‰kna po‰ng per matr‰tt baserat pÂ kategori
                     int pointsPerItem = orderItem.Category switch
                     {
                         MenuItem.MenuItemCategory.Middag => 15,
@@ -149,7 +152,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                         _ => 0
                     };
 
-                    // L√§gg till varje matr√§tt individuellt
+                    // L‰gg till varje matr‰tt individuellt
                     decimal pricePerItem = orderItem.Price / orderItem.Quantity;
                     for (int i = 0; i < orderItem.Quantity; i++)
                     {
@@ -157,10 +160,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     }
                 }
 
-                // Sortera fr√•n billigast till dyrast
+                // Sortera frÂn billigast till dyrast
                 allFoodItemsWithPoints.Sort((a, b) => a.price.CompareTo(b.price));
 
-                // Hoppa √∂ver de billigaste (gratis matr√§tter) och r√§kna po√§ng f√∂r resten
+                // Hoppa ˆver de billigaste (gratis matr‰tter) och r‰kna po‰ng fˆr resten
                 int earnedPoints = 0;
                 for (int i = FreeFoodItems; i < allFoodItemsWithPoints.Count; i++)
                 {
@@ -172,7 +175,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Text som visar ber√§knade po√§ng baserat p√• best√§llning
+        /// Text som visar ber‰knade po‰ng baserat pÂ best‰llning
         /// </summary>
         public string LoyaltyPointsEarnedText
         {
@@ -182,29 +185,29 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 if (points == 0)
                     return string.Empty;
 
-                return $"Tj√§nar {points} po√§ng fr√•n denna best√§llning!";
+                return $"Tj‰nar {points} po‰ng frÂn denna best‰llning!";
             }
         }
 
         /// <summary>
-        /// Kontrollerar om kunden √§r lojalitetsmedlem (baserat p√• e-postadressen)
+        /// Kontrollerar om kunden ‰r lojalitetsmedlem (baserat pÂ e-postadressen)
         /// </summary>
         public bool IsLoyaltyMember => FoundCustomer?.IsLoyaltyMember ?? false;
 
         /// <summary>
-        /// Kundens nuvarande lojalitetspo√§ng (fr√•n e-postadressen, inte bokningen)
+        /// Kundens nuvarande lojalitetspo‰ng (frÂn e-postadressen, inte bokningen)
         /// </summary>
         public int CustomerLoyaltyPoints => FoundCustomer != null ? (int)FoundCustomer.LoyaltyLevel : 0;
 
         /// <summary>
-        /// Text som visar kundens po√§ng
+        /// Text som visar kundens po‰ng
         /// </summary>
         public string LoyaltyPointsInfo => IsLoyaltyMember
-            ? $"Tillg√§ngliga po√§ng: {CustomerLoyaltyPoints}"
+            ? $"Tillg‰ngliga po‰ng: {CustomerLoyaltyPoints}"
             : "Ej medlem";
 
         /// <summary>
-        /// Kontrollerar om kunden √§r registrerad (har telefonnummer, namn och efternamn)
+        /// Kontrollerar om kunden ‰r registrerad (har telefonnummer, namn och efternamn)
         /// </summary>
         public bool IsCustomerRegistered => FoundCustomer != null &&
                                             !string.IsNullOrWhiteSpace(FoundCustomer.PhoneNumber) &&
@@ -215,7 +218,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         /// Meddelande om oregistrerad kund
         /// </summary>
         public string UnregisteredCustomerMessage => FoundCustomer != null && !IsCustomerRegistered
-            ? "Kunden m√•ste vara registrerad f√∂r att samla po√§ng"
+            ? "Kunden mÂste vara registrerad fˆr att samla po‰ng"
             : string.Empty;
 
         /// <summary>
@@ -227,12 +230,12 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                                           !ShowRegistrationForm;
 
         /// <summary>
-        /// Visar e-postf√§lt (d√∂ljs n√§r registreringsformul√§ret visas)
+        /// Visar e-postf‰lt (dˆljs n‰r registreringsformul‰ret visas)
         /// </summary>
         public bool ShowEmailField => !ShowRegistrationForm;
 
         /// <summary>
-        /// Ber√§knar beloppet f√∂r drycker (b√•de alkohol och alkoholfritt)
+        /// Ber‰knar beloppet fˆr drycker (bÂde alkohol och alkoholfritt)
         /// </summary>
         public decimal BeverageAmount
         {
@@ -246,7 +249,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Ber√§knar beloppet f√∂r mat (exkluderar alla drycker)
+        /// Ber‰knar beloppet fˆr mat (exkluderar alla drycker)
         /// </summary>
         public decimal FoodAmount
         {
@@ -260,7 +263,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Antal matr√§tter p√• notan
+        /// Antal matr‰tter pÂ notan
         /// </summary>
         public int NumberOfFoodItems
         {
@@ -274,35 +277,35 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Antal gratis matr√§tter baserat p√• po√§ng (100 po√§ng per matr√§tt)
+        /// Antal gratis matr‰tter baserat pÂ po‰ng (100 po‰ng per matr‰tt)
         /// </summary>
         public int FreeFoodItems
         {
             get
             {
-                if (!IsLoyaltyMember || CustomerLoyaltyPoints < 100)
+                if (!UseLoyaltyPoints || !IsLoyaltyMember || CustomerLoyaltyPoints < 100)
                     return 0;
 
-                // Maximalt antal matr√§tter som kan vara gratis
+                // Maximalt antal matr‰tter som kan vara gratis
                 int maxFreeMeals = CustomerLoyaltyPoints / 100;
 
-                // Kan inte f√• fler gratis matr√§tter √§n vad som finns p√• notan
+                // Kan inte fÂ fler gratis matr‰tter ‰n vad som finns pÂ notan
                 return Math.Min(maxFreeMeals, NumberOfFoodItems);
             }
         }
 
         /// <summary>
-        /// Antal po√§ng som kommer att anv√§ndas
+        /// Antal po‰ng som kommer att anv‰ndas
         /// </summary>
         public int PointsToBeUsed => FreeFoodItems * 100;
 
         /// <summary>
-        /// Antal matr√§tter kunden betalar f√∂r (efter rabatt)
+        /// Antal matr‰tter kunden betalar fˆr (efter rabatt)
         /// </summary>
         public int NumberOfFoodItemsAfterDiscount => NumberOfFoodItems - FreeFoodItems;
 
         /// <summary>
-        /// Rabatt fr√•n po√§ng (i kronor) - drar av de billigaste matr√§tterna
+        /// Rabatt frÂn po‰ng (i kronor) - drar av de billigaste matr‰tterna
         /// </summary>
         public decimal PointsDiscount
         {
@@ -311,16 +314,16 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 if (FreeFoodItems == 0)
                     return 0;
 
-                // Skapa en lista med alla enskilda matr√§tter (expandera quantity)
+                // Skapa en lista med alla enskilda matr‰tter (expandera quantity)
                 var allFoodItems = new List<decimal>();
                 foreach (var orderItem in OrderItems)
                 {
-                    // Hoppa √∂ver drycker
+                    // Hoppa ˆver drycker
                     if (orderItem.Category == MenuItem.MenuItemCategory.Dryck ||
                         orderItem.Category == MenuItem.MenuItemCategory.Alkoholdryck)
                         continue;
 
-                    // L√§gg till varje matr√§tt individuellt (pris per styck)
+                    // L‰gg till varje matr‰tt individuellt (pris per styck)
                     decimal pricePerItem = orderItem.Price / orderItem.Quantity;
                     for (int i = 0; i < orderItem.Quantity; i++)
                     {
@@ -328,10 +331,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     }
                 }
 
-                // Sortera fr√•n billigast till dyrast
+                // Sortera frÂn billigast till dyrast
                 allFoodItems.Sort();
 
-                // Ta de billigaste matr√§tterna (upp till FreeFoodItems)
+                // Ta de billigaste matr‰tterna (upp till FreeFoodItems)
                 decimal discount = 0;
                 for (int i = 0; i < Math.Min(FreeFoodItems, allFoodItems.Count); i++)
                 {
@@ -343,7 +346,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Text som visar po√§ngrabatt
+        /// Text som visar po‰ngrabatt
         /// </summary>
         public string PointsDiscountText
         {
@@ -352,18 +355,18 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 if (FreeFoodItems == 0)
                     return string.Empty;
 
-                string mealText = FreeFoodItems == 1 ? "matr√§tt" : "matr√§tter";
-                return $"Po√§ngrabatt ({FreeFoodItems} billigaste {mealText}): -{PointsDiscount:F2} kr";
+                string mealText = FreeFoodItems == 1 ? "matr‰tt" : "matr‰tter";
+                return $"Po‰ngrabatt ({FreeFoodItems} billigaste {mealText}): -{PointsDiscount:F2} kr";
             }
         }
 
         /// <summary>
-        /// Visar information om po√§ngrabatt
+        /// Visar information om po‰ngrabatt
         /// </summary>
         public bool HasPointsDiscount => FreeFoodItems > 0;
 
         /// <summary>
-        /// Text som f√∂rklarar hur m√•nga gratis matr√§tter kunden f√•r
+        /// Text som fˆrklarar hur mÂnga gratis matr‰tter kunden fÂr
         /// </summary>
         public string PointsDiscountInfoText
         {
@@ -372,8 +375,36 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 if (FreeFoodItems == 0)
                     return string.Empty;
 
-                string mealText = FreeFoodItems == 1 ? "matr√§tt" : "matr√§tter";
-                return $"‚úì {FreeFoodItems} billigaste {mealText} gratis med dina po√§ng! ({PointsToBeUsed} po√§ng anv√§nds)";
+                string mealText = FreeFoodItems == 1 ? "matr‰tt" : "matr‰tter";
+                return $"{FreeFoodItems} billigaste {mealText} gratis med dina po‰ng! ({PointsToBeUsed} po‰ng anv‰nds)";
+            }
+        }
+
+        /// <summary>
+        /// Text som fˆrklarar po‰ng-alternativet
+        /// </summary>
+        public string LoyaltyPointsUsageText
+        {
+            get
+            {
+                if (!IsLoyaltyMember)
+                    return string.Empty;
+
+                if (UseLoyaltyPoints && FreeFoodItems > 0)
+                {
+                    string mealText = FreeFoodItems == 1 ? "matr‰tt" : "matr‰tter";
+                    return $"{FreeFoodItems} {mealText} blir gratis ({PointsToBeUsed} po‰ng anv‰nds)";
+                }
+                else if (UseLoyaltyPoints && CustomerLoyaltyPoints >= 100)
+                {
+                    return "Po‰ng kommer att anv‰ndas automatiskt fˆr rabatt";
+                }
+                else if (!UseLoyaltyPoints)
+                {
+                    return "Po‰ng sparas till n‰sta gÂng";
+                }
+
+                return string.Empty;
             }
         }
 
@@ -383,12 +414,12 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         public string TotalAmountText => $"Total: {TotalAmount:F2} kr";
 
         /// <summary>
-        /// Delsumma f√∂re dricks och po√§ngrabatt
+        /// Delsumma fˆre dricks och po‰ngrabatt
         /// </summary>
         public string OrderSubtotalText => $"Delsumma: {OrderSubtotal:F2} kr";
 
         /// <summary>
-        /// Text f√∂r dricks
+        /// Text fˆr dricks
         /// </summary>
         public string TipAmountText => TipAmount > 0 ? $"Dricks ({TipPercentage}%): {TipAmount:F2} kr" : string.Empty;
 
@@ -398,8 +429,8 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         public bool HasTip => TipAmount > 0;
 
         /// <summary>
-        /// Laddar alla orderitems fr√•n bordets obetalda orders f√∂r denna specifika bokning
-        /// F√∂r Takeaway-bokningar h√§mtas orders fr√•n bokningen ist√§llet f√∂r bordet
+        /// Laddar alla orderitems frÂn bordets obetalda orders fˆr denna specifika bokning
+        /// Fˆr Takeaway-bokningar h‰mtas orders frÂn bokningen ist‰llet fˆr bordet
         /// </summary>
         private void LoadOrderItems()
         {
@@ -407,14 +438,14 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
             IEnumerable<Order> unpaidOrders;
 
-            // F√∂r Takeaway: h√§mta orders fr√•n bokningen
+            // Fˆr Takeaway: h‰mta orders frÂn bokningen
             if (Booking.Type == Booking.BookingType.Takeaway)
             {
                 unpaidOrders = Booking.Orders?
                     .Where(o => !o.IsPaid && o.BookingId == Booking.BookingId)
                     ?? Enumerable.Empty<Order>();
             }
-            // F√∂r vanliga bokningar: h√§mta fr√•n bordet
+            // Fˆr vanliga bokningar: h‰mta frÂn bordet
             else
             {
                 if (Table.Orders == null)
@@ -436,11 +467,11 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Ber√§knar om totalsumman med po√§ngrabatt och dricks
+        /// Ber‰knar om totalsumman med po‰ngrabatt och dricks
         /// </summary>
         private void RecalculateTotal()
         {
-            // Delsumma - Po√§ngrabatt + Dricks
+            // Delsumma - Po‰ngrabatt + Dricks
             decimal subtotalAfterDiscount = OrderSubtotal - PointsDiscount;
             TipAmount = subtotalAfterDiscount * (TipPercentage / 100);
             TotalAmount = subtotalAfterDiscount + TipAmount;
@@ -454,7 +485,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// S√∂ker efter kund baserat p√• e-postadress och uppdaterar po√§ng
+        /// Sˆker efter kund baserat pÂ e-postadress och uppdaterar po‰ng
         /// </summary>
         private void LookupCustomerByEmail(string email)
         {
@@ -465,7 +496,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 return;
             }
 
-            // S√∂k i databasen efter kund med denna e-post
+            // Sˆk i databasen efter kund med denna e-post
             FoundCustomer = _dataLoaderService.FindCustomerByEmail(email);
             UpdateLoyaltyDisplay();
         }
@@ -484,30 +515,40 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             OnPropertyChanged(nameof(UnregisteredCustomerMessage));
             OnPropertyChanged(nameof(ShowRegisterButton));
 
-            // Uppdatera po√§ngrabatt
+            // Uppdatera po‰ngrabatt
             OnPropertyChanged(nameof(FreeFoodItems));
             OnPropertyChanged(nameof(PointsToBeUsed));
             OnPropertyChanged(nameof(PointsDiscount));
             OnPropertyChanged(nameof(PointsDiscountText));
             OnPropertyChanged(nameof(HasPointsDiscount));
             OnPropertyChanged(nameof(PointsDiscountInfoText));
+            OnPropertyChanged(nameof(LoyaltyPointsUsageText));
             OnPropertyChanged(nameof(NumberOfFoodItemsAfterDiscount));
 
-            // Ber√§kna om totalen
+            // Ber‰kna om totalen
             RecalculateTotal();
         }
 
         /// <summary>
-        /// Anropas n√§r EmailAddress √§ndras
+        /// Anropas n‰r EmailAddress ‰ndras
         /// </summary>
         partial void OnEmailAddressChanged(string value)
         {
-            // S√∂k automatiskt efter kund n√§r e-postadressen √§ndras
+            // Sˆk automatiskt efter kund n‰r e-postadressen ‰ndras
             LookupCustomerByEmail(value);
         }
 
         /// <summary>
-        /// V√§ljer dricks i procent och ber√§knar totalsumma
+        /// Anropas n‰r UseLoyaltyPoints ‰ndras
+        /// </summary>
+        partial void OnUseLoyaltyPointsChanged(bool value)
+        {
+            // Uppdatera alla ber‰kningar n‰r anv‰ndaren ‰ndrar po‰ng-anv‰ndning
+            UpdateLoyaltyDisplay();
+        }
+
+        /// <summary>
+        /// V‰ljer dricks i procent och ber‰knar totalsumma
         /// </summary>
         [RelayCommand]
         private void SelectTipPercentage(string percentage)
@@ -530,7 +571,16 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// √ñppnar registreringsformul√§ret
+        /// V‰xlar anv‰ndning av lojalitetspo‰ng
+        /// </summary>
+        [RelayCommand]
+        private void ToggleLoyaltyPointsUsage()
+        {
+            UseLoyaltyPoints = !UseLoyaltyPoints;
+        }
+
+        /// <summary>
+        /// ÷ppnar registreringsformul‰ret
         /// </summary>
         [RelayCommand]
         private void ShowRegistrationFormCommand()
@@ -542,7 +592,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Avbryter registrering och st√§nger formul√§ret
+        /// Avbryter registrering och st‰nger formul‰ret
         /// </summary>
         [RelayCommand]
         private void CancelRegistration()
@@ -555,7 +605,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Registrerar en ny kund (f√∂ljer Single Responsibility - delegerar till CustomerController)
+        /// Registrerar en ny kund (fˆljer Single Responsibility - delegerar till CustomerController)
         /// </summary>
         [RelayCommand]
         private void RegisterCustomer()
@@ -565,31 +615,31 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             // Validering
             if (string.IsNullOrWhiteSpace(RegistrationFirstName))
             {
-                SetError("F√∂rnamn m√•ste anges");
+                SetError("Fˆrnamn mÂste anges");
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(RegistrationLastName))
             {
-                SetError("Efternamn m√•ste anges");
+                SetError("Efternamn mÂste anges");
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(RegistrationPhoneNumber))
             {
-                SetError("Telefonnummer m√•ste anges");
+                SetError("Telefonnummer mÂste anges");
                 return;
             }
 
             if (RegistrationPhoneNumber.Length < 10)
             {
-                SetError("Telefonnummer m√•ste vara minst 10 siffror");
+                SetError("Telefonnummer mÂste vara minst 10 siffror");
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(RegistrationEmail) || !RegistrationEmail.Contains("@"))
             {
-                SetError("Giltig e-postadress m√•ste anges");
+                SetError("Giltig e-postadress mÂste anges");
                 return;
             }
 
@@ -632,33 +682,33 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
                 _dataLoaderService.CreateCustomer(newCustomer, LoggingHelper.GetCurrentEmployeeId());
 
-                // H√§mta kunden fr√•n databasen
+                // H‰mta kunden frÂn databasen
                 FoundCustomer = _dataLoaderService.FindCustomerByEmail(RegistrationEmail);
 
-                // Om s√∂kning misslyckades, prova med telefonnummer
+                // Om sˆkning misslyckades, prova med telefonnummer
                 if (FoundCustomer == null)
                 {
                     FoundCustomer = _dataLoaderService.FindCustomerByPhoneNumber(RegistrationPhoneNumber);
                 }
 
-                // Fallback: anv√§nd nyskapad kund om databass√∂kning misslyckas
+                // Fallback: anv‰nd nyskapad kund om databassˆkning misslyckas
                 if (FoundCustomer == null)
                 {
                     FoundCustomer = newCustomer;
                 }
 
-                // S√§tt e-postadressen
+                // S‰tt e-postadressen
                 EmailAddress = RegistrationEmail;
 
-                // St√§ng formul√§ret
+                // St‰ng formul‰ret
                 ShowRegistrationForm = false;
                 ClearRegistrationFields();
 
                 // Uppdatera UI
                 UpdateLoyaltyDisplay();
 
-                // Visa bekr√§ftelse
-                SetSuccessMessage("Kund registrerad! 10 po√§ng kommer att l√§ggas till vid betalning.");
+                // Visa bekr‰ftelse
+                SetSuccessMessage("Kund registrerad! 10 po‰ng kommer att l‰ggas till vid betalning.");
             }
             catch (Exception ex)
             {
@@ -667,7 +717,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Rensar registreringsformul√§r
+        /// Rensar registreringsformul‰r
         /// </summary>
         private void ClearRegistrationFields()
         {
@@ -678,16 +728,16 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Validerar att e-postadressen √§r giltig
+        /// Validerar att e-postadressen ‰r giltig
         /// </summary>
         private bool IsValidEmail(string email)
         {
             if (string.IsNullOrWhiteSpace(email))
                 return false;
 
-            // Enkel validering: m√•ste inneh√•lla @ och ha en punkt efter @
+            // Enkel validering: mÂste innehÂlla @ och ha en punkt efter @
             int atIndex = email.IndexOf('@');
-            if (atIndex <= 0) // @ m√•ste finnas och inte vara f√∂rst
+            if (atIndex <= 0) // @ mÂste finnas och inte vara fˆrst
                 return false;
 
             // Kontrollera att det finns minst en punkt efter @
@@ -695,7 +745,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             if (!domain.Contains('.'))
                 return false;
 
-            // Kontrollera att dom√§nen inte b√∂rjar eller slutar med en punkt
+            // Kontrollera att dom‰nen inte bˆrjar eller slutar med en punkt
             if (domain.StartsWith('.') || domain.EndsWith('.'))
                 return false;
 
@@ -703,14 +753,14 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Validerar betalning innan bekr√§ftelse
+        /// Validerar betalning innan bekr‰ftelse
         /// </summary>
         private bool ValidatePayment()
         {
             // Rensa tidigare fel
             ClearError();
 
-            // Om ingen e-postadress angetts, till√•t betalning utan po√§ng
+            // Om ingen e-postadress angetts, tillÂt betalning utan po‰ng
             if (string.IsNullOrWhiteSpace(EmailAddress))
             {
                 return true;
@@ -722,7 +772,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 return false;
             }
 
-            // Om ingen kund hittades, f√∂rs√∂k s√∂ka igen (t.ex. om kunden just registrerades)
+            // Om ingen kund hittades, fˆrsˆk sˆka igen (t.ex. om kunden just registrerades)
             if (FoundCustomer == null)
             {
                 LookupCustomerByEmail(EmailAddress);
@@ -731,14 +781,14 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             // Om kunden fortfarande inte hittades, blockera betalningen
             if (FoundCustomer == null)
             {
-                SetError("Ingen kund med denna e-postadress finns registrerad. V√§nligen registrera kunden f√∂rst f√∂r att samla po√§ng.");
+                SetError("Ingen kund med denna e-postadress finns registrerad. V‰nligen registrera kunden fˆrst fˆr att samla po‰ng.");
                 return false;
             }
 
-            // Kontrollera att kunden √§r registrerad
+            // Kontrollera att kunden ‰r registrerad
             if (!IsCustomerRegistered)
             {
-                SetError("Endast registrerade kunder kan samla po√§ng. V√§nligen registrera kunden f√∂rst.");
+                SetError("Endast registrerade kunder kan samla po‰ng. V‰nligen registrera kunden fˆrst.");
                 return false;
             }
 
@@ -746,7 +796,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Bekr√§fta och st√§ng dialogen
+        /// Bekr‰fta och st‰ng dialogen
         /// </summary>
         [RelayCommand]
         private void Confirm()
@@ -768,7 +818,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Avbryt och st√§ng dialogen
+        /// Avbryt och st‰ng dialogen
         /// </summary>
         [RelayCommand]
         private void Cancel()

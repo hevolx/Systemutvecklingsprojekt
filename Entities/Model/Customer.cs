@@ -27,5 +27,7 @@ namespace Entities.Model
         public int RestaurantId { get; set; }
         public Restaurant Restaurant { get; set; } = null!;
 
+        
+
     }
 }

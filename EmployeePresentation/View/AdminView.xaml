@@ -347,7 +347,7 @@
                                 <DataGridTextColumn Header="Efternamn" Binding="{Binding LastName}" Width="*"/>
                                 <DataGridTextColumn Header="E-post" Binding="{Binding Email}" Width="2*"/>
                                 <DataGridTextColumn Header="Telefon" Binding="{Binding PhoneNumber}" Width="*"/>
-                                <DataGridTextColumn Header="Lojalitetsnivå" Binding="{Binding Loyalty}" Width="*"/>
+                                <DataGridTextColumn Header="Lojalitetsnivå" Binding="{Binding LoyaltyLevel}" Width="*"/>
                             </DataGrid.Columns>
                         </DataGrid>
                     </StackPanel>

@@ -471,10 +471,10 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         }
 
         [RelayCommand]
-        /*private void NavigateToMenuItemView()
+        private void NavigateToMenuItemView()
         {
             _navigationService.NavigateToMenuItemView();
-        }*/
+        }
         
 
         /*[RelayCommand]         // Fixa senare

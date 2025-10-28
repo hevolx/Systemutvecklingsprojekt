@@ -25,7 +25,7 @@
                 <DataGridTextColumn Header="Efternamn" Binding="{Binding LastName}" Width="auto"/>
                 <DataGridTextColumn Header="Telefonnummer" Binding="{Binding PhoneNumber}" Width="*"/>
                 <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="*"/>
-                <DataGridTextColumn Header="Lojalitetsnivå" Binding="{Binding LoyaltyLevel, Converter={StaticResource LoyaltyLevelConverter}}" Width="auto"/>
+                <DataGridTextColumn Header="Lojalitetsnivå" Binding="{Binding LoyaltyPoints, Converter={StaticResource LoyaltyLevelConverter}}" Width="auto"/>
                 <DataGridTextColumn Header="Hemmarestaurang" Binding="{Binding Restaurant.Name}" Width="*"/>
             </DataGrid.Columns>
         </DataGrid>

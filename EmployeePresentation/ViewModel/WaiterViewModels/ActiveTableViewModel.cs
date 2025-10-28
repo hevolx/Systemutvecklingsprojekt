@@ -134,12 +134,11 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 if (_booking.Customer == null || !_booking.Customer.IsLoyaltyMember)
                     return "Ej medlem";
 
-                int points = (int)_booking.Customer.LoyaltyLevel;
-                return $"{points} poäng";
+                return $"{_booking.Customer.LoyaltyPoints} poäng";
             }
         }
 
-        public string LoyaltyLevelText => _booking.Customer?.LoyaltyLevel switch
+        public string LoyaltyLevelText => _booking.Customer?.CalculateLoyaltyLevel() switch
         {
             Customer.Loyalty.None => "INGEN",
             Customer.Loyalty.Bronze => "BRONS",
@@ -148,7 +147,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             _ => "INGEN" // Default case för att hantera oväntade värden
         };
 
-        public Brush LoyaltyLevelColor => _booking.Customer?.LoyaltyLevel switch
+        public Brush LoyaltyLevelColor => _booking.Customer?.CalculateLoyaltyLevel() switch
         {
             Customer.Loyalty.Bronze => new SolidColorBrush(Color.FromRgb(205, 127, 50)),   // Brons
             Customer.Loyalty.Silver => new SolidColorBrush(Color.FromRgb(192, 192, 192)),  // Silver

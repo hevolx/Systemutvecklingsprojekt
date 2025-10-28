@@ -5,21 +5,38 @@ using Entities.Model;
 namespace EmployeePresentation.Converter
 {
     /// <summary>
-    /// Konverterar Customer.Loyalty enum till läsbar swedishtext för UI
+    /// Konverterar Customer.LoyaltyPoints till läsbar svensk text för UI
+    /// Använder intervall-logik: -1=Ingen, 0-39=Brons, 40-74=Silver, 75+=Guld
     /// </summary>
     public class LoyaltyLevelConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            if (value is not Customer.Loyalty loyaltyLevel)
-                return "Okänd";
+            // Accepterar både Loyalty enum och int (poäng)
+            int points;
 
-            return loyaltyLevel switch
+            if (value is Customer.Loyalty loyaltyEnum)
             {
-                Customer.Loyalty.None => "Ingen",
-                Customer.Loyalty.Bronze => "Brons",
-                Customer.Loyalty.Silver => "Silver",
-                Customer.Loyalty.Gold => "Guld",
+                // Om det är enum, konvertera till int
+                points = (int)loyaltyEnum;
+            }
+            else if (value is int intValue)
+            {
+                // Om det redan är int (poäng), använd direkt
+                points = intValue;
+            }
+            else
+            {
+                return "Okänd";
+            }
+
+            // Använd intervall-logik för beräkning
+            return points switch
+            {
+                -1 => "Ingen",
+                >= 0 and < 40 => "Brons",
+                >= 40 and < 75 => "Silver",
+                >= 75 => "Guld",
                 _ => "Okänd"
             };
         }

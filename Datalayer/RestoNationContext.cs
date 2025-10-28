@@ -284,29 +284,20 @@ namespace Datalayer
 
             // ------------ Customers ------------
             modelBuilder.Entity<Customer>().HasData(
-            new
-            {
-                CustomerId = 1,
-                FirstName = "Drop-in",
-                LastName = "kund",
-                PhoneNumber = "0000000000",
-                Email = (string?)null,
-                LoyaltyLevel = Customer.Loyalty.None,
-                RestaurantId = 1,  // Hemmarestaurang
-                IsLoyaltyMember = false        // Drop-in kunder är inte medlemmar initialt
-            },
-            new
-            {
-                CustomerId = 2,
-                FirstName = "Karin",
-                LastName = "Holm",
-                PhoneNumber = "0702000002",
-                Email = "karin.holm@example.com",
-                LoyaltyLevel = Customer.Loyalty.Gold,
-                RestaurantId = 2,  // Hemmarestaurang
-                IsLoyaltyMember = true
-            }
-        );
+        new
+       {
+CustomerId = 1,
+       FirstName = "Drop-in",
+             LastName = "kund",
+       PhoneNumber = "0000000000",
+ Email = (string?)null,
+     LoyaltyLevel = Customer.Loyalty.None,
+       LoyaltyPoints = -1,
+     RestaurantId = 1,  // Hemmarestaurang
+         IsLoyaltyMember = false,
+                // Drop-in kunder är inte medlemmar initialt
+      }
+      );
 
             // ------------ Tables ------------
             // OBS: Din enum heter Table.Status – inte Table.TableStatus

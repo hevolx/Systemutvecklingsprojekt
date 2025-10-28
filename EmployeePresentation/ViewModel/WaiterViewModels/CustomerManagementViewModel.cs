@@ -192,7 +192,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 		}
 
 		/// <summary>
-		/// När en restaurang väljs, sätt automatiskt dess region
+		/// När en restaurang väljas, sätt automatiskt dess region
 		/// </summary>
 		partial void OnSelectedRestaurantChanged(Restaurant? value)
 		{
@@ -343,9 +343,12 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 					PhoneNumber = cleanedPhoneNumber,
 					Email = CustomerEmail,
 					RestaurantId = SelectedRestaurant.RestaurantId,
-					LoyaltyLevel = loyaltyLevel,
+					LoyaltyPoints = isLoyaltyMember ? 0 : -1, // Nya kunder börjar på 0 eller -1 poäng
 					IsLoyaltyMember = isLoyaltyMember,
 				};
+
+				// Sätt LoyaltyLevel baserat på beräknad nivå
+				newCustomer.LoyaltyLevel = newCustomer.CalculateLoyaltyLevel();
 
 				_dataLoaderService.CreateCustomer(newCustomer); // Använder LoggingHelper
 				
@@ -449,6 +452,16 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 				_originalCustomer.Email = string.IsNullOrWhiteSpace(CustomerEmail) ? null : CustomerEmail;
 				_originalCustomer.RestaurantId = SelectedRestaurant.RestaurantId;
 				_originalCustomer.IsLoyaltyMember = isLoyaltyMember;
+				
+				// Uppdatera LoyaltyPoints baserat på om e-post finns
+				if (!isLoyaltyMember)
+				{
+					_originalCustomer.LoyaltyPoints = -1;
+				}
+				// Annars behåller kunden sitt nuvarande poäng
+
+				// Sätt LoyaltyLevel baserat på beräknad nivå
+				_originalCustomer.LoyaltyLevel = _originalCustomer.CalculateLoyaltyLevel();
 
 				// Spara kundändringar
 				_dataLoaderService.UpdateCustomer(_originalCustomer); // Använder LoggingHelper
@@ -602,6 +615,15 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 		#endregion
 	}
 }
+
+
+
+
+
+
+
+
+
 
 
 

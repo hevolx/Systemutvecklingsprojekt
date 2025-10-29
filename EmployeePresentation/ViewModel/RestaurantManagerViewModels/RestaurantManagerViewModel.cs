@@ -121,13 +121,11 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
 			{
 				if (RestaurantManager == null) return;
 
-				var filePath = _pdfService.SavePDFReport(
+				_pdfService.SavePDFReport(
 					RestaurantManager,
 					StatisticsViewModel.SelectedFilter,
 					StatisticsViewModel.SelectedMonth?.Year,
 					StatisticsViewModel.SelectedMonth?.Month);
-
-				System.Diagnostics.Process.Start(filePath);
 			}
 			catch (Exception ex)
 			{

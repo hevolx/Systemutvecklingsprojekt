@@ -5,14 +5,14 @@ namespace EmployeePresentation.Services
 {
     /// <summary>
     /// Implementering av ICustomerService
- /// Följer Singleton pattern - en enda instans delas mellan alla ViewModels
+    /// Följer Singleton pattern - en enda instans delas mellan alla ViewModels
     /// Följer Observer pattern - meddelar prenumeranter när kunder skapas eller uppdateras
     /// </summary>
     public class CustomerService : ICustomerService
     {
         /// <summary>
-   /// Event som triggas när en ny kund har skapats
-    /// </summary>
+        /// Event som triggas när en ny kund har skapats
+        /// </summary>
         public event EventHandler<CustomerCreatedEventArgs>? CustomerCreated;
 
         /// <summary>
@@ -33,7 +33,7 @@ namespace EmployeePresentation.Services
         /// </summary>
         public void NotifyCustomerUpdated(Customer customer)
         {
-    CustomerUpdated?.Invoke(this, new CustomerUpdatedEventArgs(customer));
-      }
+            CustomerUpdated?.Invoke(this, new CustomerUpdatedEventArgs(customer));
+        }
     }
 }

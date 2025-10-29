@@ -12,16 +12,16 @@
 ## Kund- & lojalitetshantering
 - [X] Kunduppgifter: namn, telefon, e-post, region, lojalitetsnivå samt ett unikt kundnummer. *Personnummer ej nödvändigt*.
 - **Lojalitetsprogram**:
-  - [ ] Brons (start), Silver (40 p), Guld (75 p).
+  - [X] Brons (start), Silver (40 p), Guld (75 p).
   - [X] Poäng: lunch = 10, middag = 15, avhämtning = 10.
-  - [ ] Poängen kan sparas >100. När poängh används minskas potten med det antal beställningar som görs (har tex en kund 300 poäng och har två middagar att betala räknas 200 p av och 100 kvarstår.
+  - [X] Poängen kan sparas >100. När poängh används minskas potten med det antal beställningar som görs (har tex en kund 300 poäng och har två middagar att betala räknas 200 p av och 100 kvarstår.
   - [ ] Förmåner: högre nivå prioriteras i kö vid fullbokning.
 - [X] Poäng kan användas endast på grundmenyn, ej på alkohol.
 - [X] Automatiskt medlemskap vid registrerad e-postadress. Anges ingen epostadress skall poäng inte räknas för kunden
 
 ## Beställning & försäljning
 - [X] Idag noteras beställningar vid bordet på block och ett papper ges till köket, i framtiden görs det troligen på samma sätt vid bordet men skall registreras i systemet när hela bordet är beställt.
-- [ ] Servitörer/säljare ska kunna registrera sin försäljning (bl a för att koppla till dricks och försäljningsstatistik).
+- [X] Servitörer/säljare ska kunna registrera sin försäljning (bl a för att koppla till dricks och försäljningsstatistik).
 - [ ] När beställning matas in i systemet skapas bong till köket som PDF och skrivs ut i köket. Köket hantera sedan detta manuellt som tidigare.
 - [X] Kassahantering sker separat i befintlig kassa. Ny kassamodul kan införas i version 2.
 - [X] Betalning markeras som ”betald” i systemet, men själva betalningen sker i kassan.
@@ -29,7 +29,7 @@
 ## Användare & roller
 - **Roller**:
   - [X] Servitör/säljare (samma roll)
-  - [ ] Admin (hanterar menyer, grunduppgifter, kan ta bort kunder)
+  - [X] Admin (hanterar menyer, grunduppgifter, kan ta bort kunder)
   - [X] Restaurangchef (tillgång till statistik, ej bokningar)
   - [X] VD (samlad statistik över hela organisationer (*totaler på minst/mest sålda rätter*) PDF mailas)
 - [X] Alla användare ska ha egen inloggning.
@@ -49,13 +49,13 @@
   - [X] Försäljning av grundmenyer (gemensamt)
   - [X] Periodval (vecka/månad)
   - [X] Visualisering: diagram och trender, inte bara siffror
-- [ ] Logging: alla ändringar i systemet ska loggas till en textfil (t.ex med datum, personalID, modul, händelse) så att spårbarhet finns över ändringar som skett i systemet.
+- [X] Logging: alla ändringar i systemet ska loggas till en textfil (t.ex med datum, personalID, modul, händelse) så att spårbarhet finns över ändringar som skett i systemet.
 - [X] Restaurangchef kan få statistiken som PDF eller direkt i systemet via egen vy i systemet. Vid fallet att PDF-filer skapas skall det kunna schemaläggas så att statistik är tillgänglig 15:00, 20:00 och 23:00. Filen skall mailas till restaurangchef@restonation.se
 - [X] Bokföringsfil: En CSV eller JSON-fil skall skapas med dagssummor som stäms av mot kassa. Filen skall skickas till ekonomi@restonation.se
 
 ## Marknad & kommunikation
-- [ ] Marknadsavdelningen behöver regelbundet få e-postlistor (CSV/kommaseparerad fil)
-- [ ] Önskar information även om lojalitetsnivåer, region och hemmarestaurang för riktade kampanjer.
+- [] Marknadsavdelningen behöver regelbundet få e-postlistor (CSV/kommaseparerad fil)
+- [X] Önskar information även om lojalitetsnivåer, region och hemmarestaurang för riktade kampanjer.
 - [X] Inget behov av egen inloggning för marknad.
 - [X] Utskick av erbjudanden görs utanför systemet av marknad.
 
@@ -69,7 +69,7 @@
   - [ ] Kassamodul (version 2, planerat 2027).
   - [ ] Lager-, inköp- och svinnhantering (version 2).
 - [X] Systemet ska inte störa personalens arbete eller sänka servicekvalitet.
-- [ ] Enkel grafisk profil finns och ska användas. (bifogas)
+- [X] Enkel grafisk profil finns och ska användas. (bifogas)
 - [X] GDPR: skall följas (kunddatahantering).
 - [X] Inga backuper nödvändiga, detta sköts av molnleverantör
 

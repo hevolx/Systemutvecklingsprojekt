@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows.Input;
+using Microsoft.Extensions.DependencyInjection;
 using static QuestPDF.Helpers.Colors;
 
 namespace EmployeePresentation.ViewModel.WaiterViewModels
@@ -16,6 +17,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 	{
 		private readonly IDataLoaderService _dataLoaderService;
 		private readonly IMessageService _messageService;
+		private readonly ICustomerExportService _customerExportService;
 
 		// Add this field to store the original customer being edited
 		private Customer? _originalCustomer;
@@ -63,6 +65,9 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 		[ObservableProperty]
 		private string? searchText;
 
+		[ObservableProperty]
+		private string? stampCount;
+
 		public CustomerManagementViewModel(
 			INavigationService navigationService,
 			IDataLoaderService dataLoaderService,
@@ -71,6 +76,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 		{
 			_dataLoaderService = dataLoaderService;
 			_messageService = messageService;
+			_customerExportService = App.ServiceProvider.GetRequiredService<ICustomerExportService>();
 			WindowTitle = "Kundregister";
 
 			LoadInitialData();
@@ -442,7 +448,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
 			try
 			{
-				// Spara kundens fullständiga namn FÖRE uppdatering för att använda i success-meddelandet
+				// Spara kundens fullständiga namn FÖR uppdatering för att använda i success-meddelandet
 				string customerFullName = $"{CustomerFirstName} {CustomerLastName}";
 
 				// Uppdatera kundfält
@@ -559,6 +565,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 			SelectedRegion = null;
 			_originalCustomer = null;
 			StatusText = string.Empty;
+			StampCount = string.Empty;
 		}
 		#endregion
 
@@ -613,18 +620,114 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 			StatusText = string.Empty;
 		}
 		#endregion
+
+		#region "Export Commands"
+		/// <summary>
+		/// Exporterar alla lojalitetsmedlemmar till CSV-fil för marknadsavdelningen
+		/// GDPR-kompatibel: Endast kunder med e-post exporteras (lojalitetsmedlemmar)
+		/// </summary>
+		[RelayCommand]
+		private void ExportCustomersToCSV()
+		{
+			try
+			{
+				// Exportera alla nuvarande kunder (filtrerade eller alla)
+				var csvContent = _customerExportService.ExportCustomersToCSV(Customers);
+				
+				if (string.IsNullOrWhiteSpace(csvContent) || csvContent.Split('\n').Length <= 2)
+				{
+					_messageService.ShowInformationMessage(
+						"Det finns inga lojalitetsmedlemmar med e-post att exportera.",
+						"Ingen data");
+					return;
+				}
+
+				var filePath = _customerExportService.SaveCustomerExportFile(csvContent);
+				
+				_messageService.ShowInformationMessage(
+					$"E-postlista exporterad!\n\nFilen sparades på:\n{filePath}",
+					"Export lyckad");
+
+				StatusText = $"Exporterade {Customers.Count} kund(er) till CSV";
+			}
+			catch (Exception ex)
+			{
+				_messageService.ShowErrorMessage($"Kunde inte exportera kundlista: {ex.Message}");
+			}
+		}
+		#endregion
+
+		#region "Redeem Commands"
+		/// <summary>
+		/// Löser in gamla stämpelkort genom att lägga till 10 poäng per stämpel
+		/// Följer kravet från checklistans punkt "Om en kund har ett gammalt stämpelkort med stämplar på skall dessa gå att mata in i systemet manuellt. Man får 10 poäng för varje stämpel på de gamla korten."
+		/// </summary>
+		[RelayCommand]
+		private void RedeemStampCard()
+		{
+			if (SelectedCustomer == null)
+			{
+				// Försök att använda _originalCustomer som fallback
+				if (_originalCustomer == null)
+				{
+					_messageService.ShowErrorMessage("Välj en kund från listan för att lösa in stämpelkort.");
+					return;
+				}
+
+				// Uppdatera SelectedCustomer från _originalCustomer
+				SelectedCustomer = _originalCustomer;
+			}
+
+			if (string.IsNullOrWhiteSpace(StampCount))
+			{
+				_messageService.ShowErrorMessage("Ange antal stämplar på det gamla kortet.");
+				return;
+			}
+
+			if (!int.TryParse(StampCount, out int stampCount) || stampCount <= 0)
+			{
+				_messageService.ShowErrorMessage("Antal stämplar måste vara ett positivt heltal.");
+				return;
+			}
+
+			try
+			{
+				// Spara kundens ID för att kunna hitta den igen senare
+				int customerIdToFind = SelectedCustomer.CustomerId;
+				string customerFullName = SelectedCustomer.FullName;
+
+				// 10 poäng per stämpel enligt kravspecifikation
+				int pointsToAdd = stampCount * 10;
+
+				// Lägg till poängen i databasen
+				_dataLoaderService.AddLoyaltyPoints(SelectedCustomer.CustomerId, pointsToAdd);
+
+				// Uppdatera kundlistan från databasen (detta hämtar det nya värdet från DB)
+				RefreshCustomerList();
+
+				// VIKTIGT: Hitta och välj kunden igen från den uppdaterade listan
+				var updatedCustomer = Customers.FirstOrDefault(c => c.CustomerId == customerIdToFind);
+				if (updatedCustomer != null)
+				{
+					SelectedCustomer = updatedCustomer;
+					_originalCustomer = updatedCustomer;
+				}
+
+				_messageService.ShowSuccessMessage(
+					$"Löste in {stampCount} stämpel(ar) för {customerFullName}.\n" +
+					$"Lade till {pointsToAdd} poäng.\n" +
+					$"Totalt poäng: {SelectedCustomer?.LoyaltyPoints}, Nivå: {SelectedCustomer?.LoyaltyLevel}");
+
+				StatusText = $"Löst in stämpelkort: {stampCount} stämplar = {pointsToAdd} poäng för {customerFullName}";
+
+				// Rensa stämpelkort-fältet
+				StampCount = string.Empty;
+			}
+			catch (Exception ex)
+			{
+				_messageService.ShowErrorMessage($"Kunde inte lösa in stämpelkort: {ex.Message}");
+			}
+		}
+		#endregion
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-

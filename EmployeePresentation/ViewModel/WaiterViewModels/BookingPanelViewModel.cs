@@ -943,108 +943,111 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             TimeOnly endTime = now.AddHours(1); // 1-timmes sittning för lunch
 
             foreach (var tableVm in allTableModels)
-            {
-                // Kontrollera om bordet är tillgängligt för lunch drop-in (1 timme)
+     {
+        // Kontrollera om bordet är tillgängligt för lunch drop-in (1 timme)
+           // Skicka med Lunch som bokningstyp
                 bool isAvailable = IsTableAvailableForLunch(tableVm!.Table, today, now, endTime);
 
                 // Uppdatera TableViewModel
                 tableVm.UpdateAvailabilityStatus(isAvailable, NumberOfGuests);
-            }
+}
         }
 
         /// <summary>
         /// Kontrollerar om ett bord är tillgängligt vid en viss tid
-        /// För lunch: Blockerar bara under lunch-tiderna (10:30-15:00)
-        /// För middag: En bokning blockerar endast tider som BÖRJAR inom dess 2-timmars fönster
-        /// </summary>
-        private bool IsTableAvailableAtTime(Table table, DateOnly date, TimeOnly startTime, TimeOnly endTime)
+        /// För lunch: Blockerar bara om det finns aktiva lunchbokningar
+        /// För middag: Blockerar bara om det finns middagsbokningar inom 2-timmars fönstret
+      /// </summary>
+  private bool IsTableAvailableAtTime(Table table, DateOnly date, TimeOnly startTime, TimeOnly endTime)
         {
-            // Kontrollera om det finns några bokningar för detta bord vid den tiden
-            // Bokningar med status Bokat, Aktivt eller Betald blockerar bordet
-            var relevantBookings = table.Bookings?
-                .Where(b => b.Date == date &&
-                           (b.Status == Booking.BookingStatus.Bokat ||
-                            b.Status == Booking.BookingStatus.Aktivt ||
-                            b.Status == Booking.BookingStatus.Betald))
+            // Bestäm vilken typ av bokning vi filtrerar för
+  Booking.BookingType filterType = IsLunchBooking ? Booking.BookingType.Lunch : Booking.BookingType.Dinner;
+
+            // Hämta endast bokningar av samma typ
+  var relevantBookings = table.Bookings?
+     .Where(b => b.Date == date &&
+         b.Type == filterType &&
+     (b.Status == Booking.BookingStatus.Bokat ||
+                 b.Status == Booking.BookingStatus.Aktivt ||
+    b.Status == Booking.BookingStatus.Betald))
                 .ToList();
 
-            if (relevantBookings == null || !relevantBookings.Any())
-                return true;
+  if (relevantBookings == null || !relevantBookings.Any())
+   return true;
 
             // Lunchtider: 10:30 - 15:00
-            TimeOnly lunchStart = new TimeOnly(10, 30);
-            TimeOnly lunchEnd = new TimeOnly(15, 0);
+ TimeOnly lunchStart = new TimeOnly(10, 30);
+     TimeOnly lunchEnd = new TimeOnly(15, 0);
 
-            // Kontrollera varje bokning för konflikt
+   // Kontrollera varje bokning för konflikt
             foreach (var booking in relevantBookings)
             {
-                TimeOnly bookingStart = booking.TimeSlot;
+    TimeOnly bookingStart = booking.TimeSlot;
 
-                // För lunch: Blockera endast under lunch-tiderna (10:30-15:00)
-                if (booking.Type == Booking.BookingType.Lunch)
-                {
-                    // Kontrollera om den nya bokningen startar under lunch-timmar
-                    bool startsInLunchHours = startTime >= lunchStart && startTime < lunchEnd;
+     // För lunch: Blockera endast under lunch-tiderna (10:30-15:00)
+      if (booking.Type == Booking.BookingType.Lunch)
+     {
+       // Kontrollera om den nya bokningen startar under lunch-timmar
+        bool startsInLunchHours = startTime >= lunchStart && startTime < lunchEnd;
 
-                    if (startsInLunchHours)
-                    {
-                        return false; // Konflikt - ny bokning startar under lunch-tid
-                    }
+             if (startsInLunchHours)
+      {
+    return false; // Konflikt - ny bokning startar under lunch-tid
+         }
 
-                    // Middag efter 15:00 är OK även om lunch är aktiv
-                    continue;
-                }
+       continue;
+       }
 
-                // För middag: 2-timmars sittningstid
-                int duration = 2;
-                TimeOnly bookingEnd = bookingStart.AddHours(duration);
+              // För middag: 2-timmars sittningstid
+      int duration = 2;
+          TimeOnly bookingEnd = bookingStart.AddHours(duration);
 
-                // Konflikt sker endast om den nya bokningen BÖRJAR inom den befintliga bokningens tidsperiod
-                // Detta tillåter bokningar som slutar strax innan eller precis när en ny börjar
-                bool startsWithinBooking = startTime >= bookingStart && startTime < bookingEnd;
+ // Konflikt sker endast om den nya bokningen BÖRJAR inom den befintliga bokningens tidsperiod
+          bool startsWithinBooking = startTime >= bookingStart && startTime < bookingEnd;
 
-                if (startsWithinBooking)
-                {
-                    return false; // Konflikt hittad
-                }
+    if (startsWithinBooking)
+       {
+        return false; // Konflikt hittad
+  }
             }
 
             return true; // Ingen konflikt
         }
 
         /// <summary>
-        /// Kontrollerar om ett bord är tillgängligt för lunch drop-in (blockerat endast under lunchtimmar 10:30-15:00)
-        /// </summary>
-        private bool IsTableAvailableForLunch(Table table, DateOnly date, TimeOnly startTime, TimeOnly endTime)
-        {
+      /// Kontrollerar om ett bord är tillgängligt för lunch drop-in (blockerat endast av andra lunchbokningar)
+/// </summary>
+     private bool IsTableAvailableForLunch(Table table, DateOnly date, TimeOnly startTime, TimeOnly endTime)
+ {
+ // Hämta endast lunchbokningar
             var relevantBookings = table.Bookings?
-                .Where(b => b.Date == date &&
-                           (b.Status == Booking.BookingStatus.Bokat ||
-                            b.Status == Booking.BookingStatus.Aktivt ||
-                            b.Status == Booking.BookingStatus.Betald))
-                .ToList();
+      .Where(b => b.Date == date &&
+   b.Type == Booking.BookingType.Lunch &&
+         (b.Status == Booking.BookingStatus.Bokat ||
+   b.Status == Booking.BookingStatus.Aktivt ||
+b.Status == Booking.BookingStatus.Betald))
+      .ToList();
 
             if (relevantBookings == null || !relevantBookings.Any())
-                return true;
+  return true;
 
-            // Lunchtider: 10:30 - 15:00
-            TimeOnly lunchStart = new TimeOnly(10, 30);
-            TimeOnly lunchEnd = new TimeOnly(15, 0);
+   // Lunchtider: 10:30 - 15:00
+       TimeOnly lunchStart = new TimeOnly(10, 30);
+       TimeOnly lunchEnd = new TimeOnly(15, 0);
 
-            // För lunch drop-in: bordet är blockerat endast under lunch-timmar
-            foreach (var booking in relevantBookings)
-            {
-                // Kontrollera om det finns någon aktiv bokning (oavsett typ) under lunchtimmarna
-                // Om det finns en aktiv bokning och vi försöker boka under lunchtimmar -> konflikt
-                bool startsInLunchHours = startTime >= lunchStart && startTime < lunchEnd;
+        // För lunch drop-in: bordet är blockerat endast om det finns andra lunchbokningar under lunchtimmarna
+    foreach (var booking in relevantBookings)
+       {
+     // Kontrollera om det finns någon aktiv lunchbokning under lunchtimmarna
+         bool startsInLunchHours = startTime >= lunchStart && startTime < lunchEnd;
 
-                if (startsInLunchHours)
-                {
-                    return false; // Konflikt - kan inte boka under lunchtid om bord är upptaget
-                }
-            }
+     if (startsInLunchHours)
+       {
+       return false; // Konflikt - kan inte boka under lunchtid om bord är upptaget av lunch
+              }
+    }
 
-            return true;
-        }
+ return true;
+    }
     }
 }

@@ -237,7 +237,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 .Where(b => b.Date == date &&
                            b.BookingId != OriginalBooking.BookingId && // Ignorera den nuvarande bokningen
                            (b.Status == Booking.BookingStatus.Bokat ||
-                            b.Status == Booking.BookingStatus.Anlände))
+                            b.Status == Booking.BookingStatus.Aktivt))
                 .ToList();
 
             // Kontrollera varje bokning för konflikt
@@ -341,9 +341,9 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     _messageService.ShowErrorMessage("En annan kund med detta telefonnummer finns redan");
                     return;
                 }
-                // Kontrollera om kund med e-post redan finns
+                // Kontrollera om kund med e-post redan finns (ignorera den nuvarande kunden)
                 var existingEmailCustomer = _dataLoaderService.FindCustomerByEmail(CustomerEmail);
-                if (existingEmailCustomer != null)
+                if (existingEmailCustomer != null && existingEmailCustomer.CustomerId != OriginalCustomer.CustomerId)
                 {
                     _messageService.ShowErrorMessage("En annan kund med denna e-postadress finns redan");
                     return;

@@ -105,6 +105,7 @@ namespace Businesslayer.Controller
         /// <summary>
         /// Lägger till lojalitetspoäng till en kund
         /// Kunder kan samla obegränsat med poäng
+        /// Uppdaterar även LoyaltyLevel automatiskt baserat på nya poängen
         /// </summary>
         public bool AddLoyaltyPoints(int customerId, int points)
         {
@@ -112,16 +113,19 @@ namespace Businesslayer.Controller
             if (customer == null)
                 return false;
 
-            // Lägg till poäng genom att öka LoyaltyLevel
-            int currentPoints = (int)customer.LoyaltyLevel;
+            // Lägg till poäng till LoyaltyPoints (int), inte LoyaltyLevel (enum)
+            int currentPoints = customer.LoyaltyPoints;
             int newPoints = currentPoints + points;
             
             // Kunder kan samla obegränsat med poäng (ingen max-gräns)
-            customer.LoyaltyLevel = (Customer.Loyalty)newPoints;
+            customer.LoyaltyPoints = newPoints;
             
             // Markera som lojalitetsmedlem om inte redan
             if (!customer.IsLoyaltyMember)
                 customer.IsLoyaltyMember = true;
+
+            // VIKTIGT: Beräkna och uppdatera LoyaltyLevel automatiskt baserat på nya poängen
+            customer.LoyaltyLevel = customer.CalculateLoyaltyLevel();
 
             _unitOfWork.Save();
             return true;
@@ -129,6 +133,7 @@ namespace Businesslayer.Controller
 
         /// <summary>
         /// Drar av lojalitetspoäng från en kund (vid betalning med poäng)
+        /// Uppdaterar även LoyaltyLevel automatiskt baserat på nya poängen
         /// </summary>
         public bool DeductLoyaltyPoints(int customerId, int points)
         {
@@ -136,7 +141,7 @@ namespace Businesslayer.Controller
             if (customer == null)
                 return false;
 
-            int currentPoints = (int)customer.LoyaltyLevel;
+            int currentPoints = customer.LoyaltyPoints;
             
             // Kontrollera att kunden har tillräckligt med poäng
             if (currentPoints < points)
@@ -148,19 +153,29 @@ namespace Businesslayer.Controller
             if (newPoints < 0)
                 newPoints = 0;
 
-            customer.LoyaltyLevel = (Customer.Loyalty)newPoints;
+            customer.LoyaltyPoints = newPoints;
             
+            // VIKTIGT: Beräkna och uppdatera LoyaltyLevel automatiskt baserat på nya poängen
+            customer.LoyaltyLevel = customer.CalculateLoyaltyLevel();
+
             _unitOfWork.Save();
             return true;
         }
 
         /// <summary>
         /// Uppdaterar en befintlig kund (UPDATE)
+        /// Beräknar även LoyaltyLevel automatiskt baserat på aktuella poängen
         /// </summary>
         /// <param name="customer">Kunden som ska uppdateras</param>
         /// <param name="employeeId">ID för anställd som uppdaterar kunden (obligatorisk för spårbarhet)</param>
         public void UpdateCustomer(Customer? customer, int employeeId)
         {
+            // VIKTIGT: Beräkna och uppdatera LoyaltyLevel baserat på aktuella poängen innan sparande
+            if (customer != null)
+            {
+                customer.LoyaltyLevel = customer.CalculateLoyaltyLevel();
+            }
+
             _unitOfWork.Customers.Update(customer);
             _unitOfWork.Save();
 

@@ -22,17 +22,20 @@ namespace EmployeePresentation.Services
         private readonly IMessageService _messageService;
         private readonly IBookingService _bookingService;
         private readonly IDialogService _dialogService;
+        private readonly ICustomerService _customerService;
 
         public NavigationService(
             IDataLoaderService dataLoaderService,
             IMessageService messageService,
             IBookingService bookingService,
-            IDialogService dialogService)
+            IDialogService dialogService,
+            ICustomerService customerService)
         {
             _dataLoaderService = dataLoaderService;
             _messageService = messageService;
             _bookingService = bookingService;
             _dialogService = dialogService;
+            _customerService = customerService;
         }
 
         private static Window? GetActiveWindow()
@@ -90,6 +93,7 @@ namespace EmployeePresentation.Services
                         _dataLoaderService,
                         _bookingService,
                         paymentDialogService,
+                        _customerService,
                         waiter);
 
                     var waiterView = new WaiterView

@@ -191,7 +191,7 @@
             </TabItem>
 
             <!-- STAGE 2: Arrived Status -->
-            <TabItem Header="Anlända bord">
+            <TabItem Header="Aktiva bord">
                 <Grid Background="#F5ECD9">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>

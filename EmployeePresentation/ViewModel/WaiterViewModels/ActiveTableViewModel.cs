@@ -33,7 +33,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 Refresh(); // Uppdatera alla properties automatiskt
             }
         }
-        
+   
         public Table? Table 
         { 
             get => _table;
@@ -54,7 +54,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         public string BookingStatusText => _booking.Status switch
         {
             Booking.BookingStatus.Bokat => _booking.Type == Booking.BookingType.Takeaway ? "BEKRÄFTAD" : "BOKAT",
-            Booking.BookingStatus.Anlände => "ANLÄNDE",
+            Booking.BookingStatus.Aktivt => "AKTIVT",
             Booking.BookingStatus.Betald => _booking.Type == Booking.BookingType.Takeaway ? "VÄNTAR PÅ UPPHÄMTNING" : "BETALD",
             Booking.BookingStatus.Avbokad => "AVBOKAD",
             _ => "OKÄND"
@@ -63,7 +63,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         public Brush BookingStatusColor => _booking.Status switch
         {
             Booking.BookingStatus.Bokat => new SolidColorBrush(Color.FromRgb(52, 152, 219)),       // Blå
-            Booking.BookingStatus.Anlände => new SolidColorBrush(Color.FromRgb(230, 126, 34)),     // Orange
+            Booking.BookingStatus.Aktivt => new SolidColorBrush(Color.FromRgb(230, 126, 34)),     // Orange
             Booking.BookingStatus.Betald => new SolidColorBrush(Color.FromRgb(39, 174, 96)),       // Grön
             Booking.BookingStatus.Avbokad => new SolidColorBrush(Color.FromRgb(192, 57, 43)),      // Röd
             _ => new SolidColorBrush(Color.FromRgb(127, 140, 141))
@@ -94,7 +94,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     return _booking.Status switch
                     {
                         Booking.BookingStatus.Bokat => $"Ankomst: {_booking.TimeSlot:HH:mm} (1h)",
-                        Booking.BookingStatus.Anlände => $"Drop-in: {_booking.TimeSlot:HH:mm} (1h)",
+                        Booking.BookingStatus.Aktivt => $"Drop-in: {_booking.TimeSlot:HH:mm} (1h)",
                         Booking.BookingStatus.Betald => $"Sittning: {_booking.TimeSlot:HH:mm} (1h)",
                         _ => string.Empty
                     };
@@ -134,12 +134,11 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 if (_booking.Customer == null || !_booking.Customer.IsLoyaltyMember)
                     return "Ej medlem";
 
-                int points = (int)_booking.Customer.LoyaltyLevel;
-                return $"{points} poäng";
+                return $"{_booking.Customer.LoyaltyPoints} poäng";
             }
-        }
+  }
 
-        public string LoyaltyLevelText => _booking.Customer?.LoyaltyLevel switch
+        public string LoyaltyLevelText => _booking.Customer?.CalculateLoyaltyLevel() switch
         {
             Customer.Loyalty.None => "INGEN",
             Customer.Loyalty.Bronze => "BRONS",
@@ -148,7 +147,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             _ => "INGEN" // Default case för att hantera oväntade värden
         };
 
-        public Brush LoyaltyLevelColor => _booking.Customer?.LoyaltyLevel switch
+        public Brush LoyaltyLevelColor => _booking.Customer?.CalculateLoyaltyLevel() switch
         {
             Customer.Loyalty.Bronze => new SolidColorBrush(Color.FromRgb(205, 127, 50)),   // Brons
             Customer.Loyalty.Silver => new SolidColorBrush(Color.FromRgb(192, 192, 192)),  // Silver
@@ -162,7 +161,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
         // ============ EXPANDERAD VY - Stadie 2: Anlände ============
         
-        public bool IsStatusArrived => _booking.Status == Booking.BookingStatus.Anlände;
+        public bool IsStatusArrived => _booking.Status == Booking.BookingStatus.Aktivt;
 
         /// <summary>
         /// Hämtar alla orders för bordet och denna specifika bokning
@@ -256,7 +255,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         /// </summary>
         public bool ShouldShowLoyaltyLevel => 
             _booking.Status == Booking.BookingStatus.Bokat || 
-            _booking.Status == Booking.BookingStatus.Anlände;
+            _booking.Status == Booking.BookingStatus.Aktivt;
 
         // ============ METODER ============
 
@@ -279,20 +278,23 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             OnPropertyChanged(nameof(LoyaltyLevelColor));
             OnPropertyChanged(nameof(HasSpecialRequests));
             OnPropertyChanged(nameof(SpecialRequestsText));
-            
+     
             // Nya properties för Stadie 2
             OnPropertyChanged(nameof(TotalOrderAmount));
             OnPropertyChanged(nameof(TotalOrderAmountText));
             OnPropertyChanged(nameof(HasOrders));
             OnPropertyChanged(nameof(HasNoOrders));
             OnPropertyChanged(nameof(OrderItems));
-            
+    
             // Properties för Takeaway
             OnPropertyChanged(nameof(IsTakeawayBooking));
             OnPropertyChanged(nameof(IsNotTakeawayBooking));
             
             // Property för att visa/dölja lojalitetsnivå
             OnPropertyChanged(nameof(ShouldShowLoyaltyLevel));
+     
+            // Extra notifiering för computed properties som kan vara cachade
+            OnPropertyChanged(nameof(TableName));
         }
     }
 }

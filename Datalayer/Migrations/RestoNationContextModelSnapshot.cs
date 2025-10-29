@@ -101,6 +101,9 @@ namespace Datalayer.Migrations
                     b.Property<int>("LoyaltyLevel")
                         .HasColumnType("int");
 
+                    b.Property<int>("LoyaltyPoints")
+                        .HasColumnType("int");
+
                     b.Property<string>("PhoneNumber")
                         .HasColumnType("nvarchar(max)");
 
@@ -121,19 +124,9 @@ namespace Datalayer.Migrations
                             IsLoyaltyMember = false,
                             LastName = "kund",
                             LoyaltyLevel = -1,
+                            LoyaltyPoints = -1,
                             PhoneNumber = "0000000000",
                             RestaurantId = 1
-                        },
-                        new
-                        {
-                            CustomerId = 2,
-                            Email = "karin.holm@example.com",
-                            FirstName = "Karin",
-                            IsLoyaltyMember = true,
-                            LastName = "Holm",
-                            LoyaltyLevel = 75,
-                            PhoneNumber = "0702000002",
-                            RestaurantId = 2
                         });
                 });
 

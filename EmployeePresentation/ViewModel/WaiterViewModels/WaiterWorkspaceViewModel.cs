@@ -23,6 +23,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         private readonly IMessageService _messageService;
         private readonly INavigationService _navigationService;
         private readonly IPaymentDialogService _paymentDialogService;
+        private readonly ICustomerService _customerService;
 
         [ObservableProperty]
         private int currentRestaurantId;
@@ -122,13 +123,14 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [ObservableProperty]
         private TableMapViewModel? tableMapViewModel;
 
-        public WaiterWorkspaceViewModel(IDataLoaderService dataLoaderService, IBookingService bookingService, INavigationService navigationService, IPaymentDialogService paymentDialogService, Waiter waiter)
+        public WaiterWorkspaceViewModel(IDataLoaderService dataLoaderService, IBookingService bookingService, INavigationService navigationService, IPaymentDialogService paymentDialogService, ICustomerService customerService, Waiter waiter)
             : base (navigationService)
         {
             _dataLoaderService = dataLoaderService;
             _bookingService = bookingService;
             _navigationService = navigationService;
             _paymentDialogService = paymentDialogService;
+            _customerService = customerService;
             _messageService = new MessageService();
             
             // Starta en timer för att uppdatera tiden varje minut
@@ -137,7 +139,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
             // Skapa sub-ViewModels
             TableMapViewModel = new TableMapViewModel(dataLoaderService);
-            TableStatusViewModel = new TableStatusViewModel(_dataLoaderService, _messageService, _navigationService, _paymentDialogService, _bookingService);
+            TableStatusViewModel = new TableStatusViewModel(_dataLoaderService, _messageService, _navigationService, _paymentDialogService, _bookingService, _customerService);
             BookingPanelViewModel = new BookingPanelViewModel(_dataLoaderService, _bookingService, TableMapViewModel, AllTables, TableStatusViewModel, waiter.RestaurantId, waiter.EmployeeId);
 
             // Koppla TableStatusViewModel till BookingPanelViewModel för att möjliggöra bordskarta-refresh

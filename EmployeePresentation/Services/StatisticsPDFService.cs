@@ -367,33 +367,41 @@ namespace EmployeePresentation.Services
 			// Konvertera TimeFilter till DateOnly range
 			var dateRange = TimeFilterHelper.GetDateRangeFromFilter(filter, year, month);
 			
-			var waiterSales = _dataLoaderService.GetSalesPerWaiter(restaurantId, dateRange.StartDate, dateRange.EndDate);
+			// Hämta både försäljning och dricks per servitör
+			var waiterSalesAndTips = _dataLoaderService.GetSalesAndTipsPerWaiter(restaurantId, dateRange.StartDate, dateRange.EndDate);
 
-			if (!waiterSales.Any()) return;
+			if (!waiterSalesAndTips.Any()) return;
 
 			container.Column(column =>
 			{
 				column.Item().PageBreak();
-				column.Item().Text("Försäljning per servitör").FontSize(16).Bold().FontColor(Colors.Blue.Medium);
+				column.Item().Text("Försäljning och dricks per servitör").FontSize(16).Bold().FontColor(Colors.Blue.Medium);
 
 				column.Item().PaddingTop(10).Table(table =>
 				{
 					table.ColumnsDefinition(columns =>
 					{
-						columns.RelativeColumn(3);
-						columns.RelativeColumn(2);
+						columns.RelativeColumn(2f);
+						columns.RelativeColumn(1.5f);
+						columns.RelativeColumn(1f);
+						columns.RelativeColumn(1.5f);
 					});
 
 					table.Header(header =>
 					{
 						header.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text("Servitör").Bold();
-						header.Cell().Background(Colors.Grey.Lighten3).Padding(5).AlignRight().Text("Total försäljning (SEK)").Bold();
+						header.Cell().Background(Colors.Grey.Lighten3).Padding(5).AlignRight().Text("Försäljning (SEK)").Bold();
+						header.Cell().Background(Colors.Grey.Lighten3).Padding(5).AlignRight().Text("Dricks (SEK)").Bold();
+						header.Cell().Background(Colors.Grey.Lighten3).Padding(5).AlignRight().Text("Totalt (SEK)").Bold();
 					});
 
-					foreach (var waiter in waiterSales)
+					foreach (var waiter in waiterSalesAndTips.OrderByDescending(x => x.Value.TotalSales + x.Value.TotalTips))
 					{
+						var total = waiter.Value.TotalSales + waiter.Value.TotalTips;
 						table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).Text(waiter.Key);
-						table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text($"{waiter.Value:N2} kr").Bold();
+						table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text($"{waiter.Value.TotalSales:N2} kr");
+						table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text($"{waiter.Value.TotalTips:N2} kr").FontColor(Colors.Green.Medium);
+						table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(5).AlignRight().Text($"{total:N2} kr").Bold();
 					}
 				});
 			});

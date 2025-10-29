@@ -497,6 +497,9 @@ namespace Datalayer.Migrations
                     b.Property<int?>("TableId")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("TipAmount")
+                        .HasColumnType("decimal(18,2)");
+
                     b.HasKey("OrderId");
 
                     b.HasIndex("BookingId");

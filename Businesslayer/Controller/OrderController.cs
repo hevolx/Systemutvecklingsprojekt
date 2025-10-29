@@ -191,6 +191,7 @@ namespace Businesslayer.Controller
 
         /// <summary>
         /// Markerar alla obetalda orders för en specifik bokning som betalda
+        /// Notering: TipAmount bör redan vara satt på orderna innan denna metod anropas
         /// </summary>
         public bool MarkBookingOrdersAsPaid(int bookingId)
         {
@@ -209,6 +210,15 @@ namespace Businesslayer.Controller
 
             _unitOfWork.Save();
             return true;
+        }
+
+        /// <summary>
+        /// Hämtar alla obetalda orders för en specifik bokning
+        /// </summary>
+        public IEnumerable<Order> GetUnpaidOrdersByBooking(int bookingId)
+        {
+            return _unitOfWork.Orders.Find(o => o.BookingId == bookingId && !o.IsPaid)
+                .ToList();
         }
     }
 }

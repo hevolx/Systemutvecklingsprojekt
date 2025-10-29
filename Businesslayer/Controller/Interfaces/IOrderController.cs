@@ -28,5 +28,10 @@ namespace Businesslayer.Controller.Interfaces
         bool MarkOrderAsPaid(int orderId, int employeeId);
 
         bool MarkBookingOrdersAsPaid(int bookingId);
+
+        /// <summary>
+        /// Hämtar alla obetalda orders för en specifik bokning
+        /// </summary>
+        IEnumerable<Order> GetUnpaidOrdersByBooking(int bookingId);
     }
 }

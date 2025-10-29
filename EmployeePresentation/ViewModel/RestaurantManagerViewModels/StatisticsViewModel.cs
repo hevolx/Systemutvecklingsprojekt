@@ -71,6 +71,9 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
 		private ObservableCollection<WaiterSalesStatistic> waiterSales = new ObservableCollection<WaiterSalesStatistic>();
 
 		[ObservableProperty]
+		private ObservableCollection<WaiterSalesAndTipsStatistic> waiterSalesAndTips = new ObservableCollection<WaiterSalesAndTipsStatistic>();
+
+		[ObservableProperty]
 		private PlotModel? chartModel;
 
 		[ObservableProperty]
@@ -279,6 +282,19 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
 				{
 					WaiterName = sale.Key,
 					TotalSales = sale.Value
+				});
+			}
+
+			// Servitörsförsäljning med dricks
+			var waiterSalesAndTipsData = _dataLoaderService.GetSalesAndTipsPerWaiter(restaurantId, dateRange.StartDate, dateRange.EndDate);
+			this.waiterSalesAndTips.Clear();
+			foreach (var sale in waiterSalesAndTipsData)
+			{
+				this.waiterSalesAndTips.Add(new WaiterSalesAndTipsStatistic
+				{
+					WaiterName = sale.Key,
+					TotalSales = sale.Value.TotalSales,
+					TotalTips = sale.Value.TotalTips
 				});
 			}
 		}
@@ -533,6 +549,19 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
 		public string WaiterName { get; set; } = string.Empty;
 		public decimal TotalSales { get; set; }
 		public string FormattedSales => $"{TotalSales:N2} kr";
+	}
+
+	public class WaiterSalesAndTipsStatistic
+	{
+		public string WaiterName { get; set; } = string.Empty;
+		public decimal TotalSales { get; set; }
+		public decimal TotalTips { get; set; }
+
+		public decimal GrandTotal => TotalSales + TotalTips;
+
+		public string FormattedSales => $"{TotalSales:N2} kr";
+		public string FormattedTips => $"{TotalTips:N2} kr";
+		public string FormattedGrandTotal => $"{GrandTotal:N2} kr";
 	}
 
 	public class MonthOption

@@ -914,6 +914,21 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
                 if (ValidatePayment())
                 {
+                    // Hämta unpaid orders direkt från databasen för denna bokning
+                    var unpaidOrders = _dataLoaderService.GetUnpaidOrdersByBooking(Booking.BookingId);
+
+                    if (unpaidOrders != null && unpaidOrders.Any())
+                    {
+                        foreach (var order in unpaidOrders)
+                        {
+                            // Spara dricks på order
+                            order.TipAmount = TipAmount;
+                        }
+
+                        // Markera orders som betalda
+                        _dataLoaderService.MarkBookingOrdersAsPaid(Booking.BookingId);
+                    }
+
                     DialogResult = true;
                     _dialogService.NotifyDialogResult(true);
                 }

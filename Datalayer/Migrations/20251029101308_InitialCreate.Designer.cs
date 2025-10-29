@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Datalayer.Migrations
 {
     [DbContext(typeof(RestoNationContext))]
-    [Migration("20251029091333_InitialCreate")]
+    [Migration("20251029101308_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -499,6 +499,9 @@ namespace Datalayer.Migrations
 
                     b.Property<int?>("TableId")
                         .HasColumnType("int");
+
+                    b.Property<decimal>("TipAmount")
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("OrderId");
 

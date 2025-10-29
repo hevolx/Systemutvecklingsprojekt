@@ -108,6 +108,11 @@ namespace EmployeePresentation.Services.Interfaces
 		IEnumerable<Order> GetUnpaidOrdersByTable(int tableId);
 		decimal CalculateTotalAmount(IEnumerable<Order> unpaidOrders);
 
+		/// <summary>
+		/// Hämtar alla obetalda orders för en specifik bokning
+		/// </summary>
+		IEnumerable<Order> GetUnpaidOrdersByBooking(int bookingId);
+
 		#endregion
 
 		#region Statistics - Bokningsstatistik
@@ -187,6 +192,11 @@ namespace EmployeePresentation.Services.Interfaces
 		#region Statistics - Servitörsstatistik
 
 		Dictionary<string, decimal> GetSalesPerWaiter(int restaurantId, DateOnly? startDate, DateOnly? endDate);
+
+		/// <summary>
+		/// Hämtar total försäljning och total dricks per servitör för en given tidsperiod
+		/// </summary>
+		Dictionary<string, (decimal TotalSales, decimal TotalTips)> GetSalesAndTipsPerWaiter(int restaurantId, DateOnly? startDate, DateOnly? endDate);
 
 		#endregion
 

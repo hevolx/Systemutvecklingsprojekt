@@ -157,7 +157,7 @@
                 Padding="15">
             <Grid>
                 <TextBlock Text="{Binding WindowTitle}" 
-                           Foreground="White" 
+                           Foreground="#102c48" 
                            FontSize="20" 
                            FontWeight="Bold"
                            VerticalAlignment="Center"

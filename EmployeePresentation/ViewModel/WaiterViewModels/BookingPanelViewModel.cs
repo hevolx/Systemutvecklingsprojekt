@@ -131,6 +131,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             {
                 timeSlot.Deselect();
                 SelectedTimeSlot = null;
+                SelectedTable = null; // Återställ valt bord
                 ShowBookingPanel = false;
                 return;
             }
@@ -180,6 +181,12 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     _messageService.ShowErrorMessage("Lunch drop-in kan inte bokas efter 15:00 då köket stänger för att förbereda middag.");
                     return;
                 }
+                if (NumberOfGuests <= 0)
+                {
+                    _messageService.ShowErrorMessage("Antal gäster måste vara minst 1.");
+                    return;
+                }
+
             }
             #endregion
 
@@ -203,6 +210,11 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             #region "Gemensam validering för (takeaway / middag)"
             if (IsDinnerBooking || IsTakeawayBooking)
             {
+                if (NumberOfGuests <= 0)
+                {
+                    _messageService.ShowErrorMessage("Antal gäster måste vara minst 1.");
+                    return;
+                }
                 if (string.IsNullOrWhiteSpace(CustomerPhoneNumber))
                 {
                     _messageService.ShowErrorMessage("Telefonnummer måste anges.");
@@ -598,6 +610,19 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 _allTables.Add(tableVm);
             }
             
+            // Återställ valstatus för alla bord
+            foreach (var tableVm in _allTables)
+            {
+                tableVm.IsSelectedForBooking = false;
+            }
+
+            // Återställ SelectedTable om det finns
+            if (SelectedTable != null)
+            {
+                var newSelectedTable = _allTables.FirstOrDefault(t => t.TableId == SelectedTable.TableId);
+                SelectedTable = newSelectedTable; // Detta kommer att trigga OnSelectedTableChanged
+            }
+            
             // Om ingen tidsslot är vald, säkerställ att alla bord är i grundläge
             if (SelectedTimeSlot == null)
             {
@@ -719,6 +744,12 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
         partial void OnSelectedTableChanged(TableViewModel? value)
         {
+            // Uppdatera valstatus för alla bord
+            foreach (var tableVm in _allTables)
+            {
+                tableVm.IsSelectedForBooking = (tableVm == value);
+            }
+
             // Endast för middag: visa bokningspanel när både bord och tidsslot är valda
             if (value != null && IsDinnerBooking && SelectedTimeSlot != null && SelectedRestaurant != null)
             {

@@ -18,6 +18,9 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [ObservableProperty]
         private bool isMatchingCapacity;
 
+        [ObservableProperty]
+        private bool isSelectedForBooking;
+
         public TableViewModel(Table table)
         {
             _table = table;
@@ -39,35 +42,37 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         // UI-specifika computed properties
         public string Name => $"Bord {_table.TableNumber}";
 
-        public string StatusText => IsAvailableForSlot switch
-        {
-            true when IsMatchingCapacity => "Tillgänglig",
-            true when !IsMatchingCapacity => "För litet",
-            false => "Upptagen",
-            _ => _table.Status switch
+        public string StatusText => IsSelectedForBooking ? "Valt" :
+            IsAvailableForSlot switch
             {
-                Table.TableStatus.Ledigt => "Ledigt",
-                Table.TableStatus.Bokat => "Bokat",
-                Table.TableStatus.Aktivt => "Aktivt",
-                Table.TableStatus.Betalt => "Betalt",
-                _ => "Okänd"
-            }
-        };
+                true when IsMatchingCapacity => "Tillgänglig",
+                true when !IsMatchingCapacity => "För litet",
+                false => "Upptagen",
+                _ => _table.Status switch
+                {
+                    Table.TableStatus.Ledigt => "Ledigt",
+                    Table.TableStatus.Bokat => "Bokat",
+                    Table.TableStatus.Aktivt => "Aktivt",
+                    Table.TableStatus.Betalt => "Betalt",
+                    _ => "Okänd"
+                }
+            };
 
-        public Brush StatusColor => IsAvailableForSlot switch
-        {
-            true when IsMatchingCapacity => new SolidColorBrush(Color.FromRgb(39, 174, 96)),    // Grön för tillgänglig och rätt storlek
-            true when !IsMatchingCapacity => new SolidColorBrush(Color.FromRgb(241, 196, 15)), // Gul för tillgänglig men fel storlek
-            false => new SolidColorBrush(Color.FromRgb(192, 57, 43)),                         // Röd för upptagen
-            _ => _table.Status switch                                                        // Annars, visa normal status
+        public Brush StatusColor => IsSelectedForBooking ? new SolidColorBrush(Color.FromRgb(155, 89, 182)) : // Lila för valt bord
+            IsAvailableForSlot switch
             {
-                Table.TableStatus.Ledigt => new SolidColorBrush(Color.FromRgb(39, 174, 96)), // Grönt
-                Table.TableStatus.Bokat => new SolidColorBrush(Color.FromRgb(52, 152, 219)), // Blått
-                Table.TableStatus.Aktivt => new SolidColorBrush(Color.FromRgb(230, 126, 34)), // Orange
-                Table.TableStatus.Betalt => new SolidColorBrush(Color.FromRgb(149, 165, 166)), // Grått
-                _ => new SolidColorBrush(Color.FromRgb(127, 140, 141))
-            }
-        };
+                true when IsMatchingCapacity => new SolidColorBrush(Color.FromRgb(39, 174, 96)),    // Grön för tillgänglig och rätt storlek
+                true when !IsMatchingCapacity => new SolidColorBrush(Color.FromRgb(241, 196, 15)), // Gul för tillgänglig men fel storlek
+                false => new SolidColorBrush(Color.FromRgb(192, 57, 43)),                         // Röd för upptagen
+                _ => _table.Status switch                                                        // Annars, visa normal status
+                {
+                    Table.TableStatus.Ledigt => new SolidColorBrush(Color.FromRgb(39, 174, 96)), // Grönt
+                    Table.TableStatus.Bokat => new SolidColorBrush(Color.FromRgb(52, 152, 219)), // Blått
+                    Table.TableStatus.Aktivt => new SolidColorBrush(Color.FromRgb(230, 126, 34)), // Orange
+                    Table.TableStatus.Betalt => new SolidColorBrush(Color.FromRgb(149, 165, 166)), // Grått
+                    _ => new SolidColorBrush(Color.FromRgb(127, 140, 141))
+                }
+            };
 
         public string SeatsInfo => $"Platser: {_table.NumberOfSeats}";
 
@@ -181,6 +186,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             // Återställ filtreringsstatus
             IsAvailableForSlot = null;
             IsMatchingCapacity = false;
+            IsSelectedForBooking = false; // Återställ valstatus
 
             OnPropertyChanged(nameof(Status));
             OnPropertyChanged(nameof(StatusText));
@@ -192,6 +198,12 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             OnPropertyChanged(nameof(AllergyInfo));
             OnPropertyChanged(nameof(HasAllergy));
             OnPropertyChanged(nameof(IsClickableForBooking));
+        }
+
+        partial void OnIsSelectedForBookingChanged(bool value)
+        {
+            OnPropertyChanged(nameof(StatusText));
+            OnPropertyChanged(nameof(StatusColor));
         }
     }
 }

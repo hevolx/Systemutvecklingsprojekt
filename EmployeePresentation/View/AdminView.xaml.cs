@@ -20,7 +20,7 @@ namespace EmployeePresentation.View
     /// </summary>
     public partial class AdminView : Window
     {
-        public AdminView()
+        public AdminView() //Test 1 för push
         {
             InitializeComponent();
         }

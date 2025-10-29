@@ -181,5 +181,10 @@ namespace Businesslayer.Controller
         {
             return _unitOfWork.Statistics.GetSalesPerWaiter(restaurantId, startDate, endDate);
         }
+
+        public Dictionary<string, (decimal TotalSales, decimal TotalTips)> GetSalesAndTipsPerWaiter(int restaurantId, DateOnly? startDate, DateOnly? endDate)
+        {
+            return _unitOfWork.Statistics.GetSalesAndTipsPerWaiter(restaurantId, startDate, endDate);
+        }
     }
 }

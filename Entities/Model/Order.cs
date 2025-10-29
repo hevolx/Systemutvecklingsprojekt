@@ -31,5 +31,15 @@ namespace Entities.Model
         /// Beräknad property för totalsumma
         /// </summary>
         public decimal TotalAmount => OrderItems?.Sum(oi => oi.TotalIncVat) ?? 0;
+
+        /// <summary>
+        /// Dricks som lagts till på denna order (sparas när order är betald)
+        /// </summary>
+        public decimal TipAmount { get; set; } = 0;
+
+        /// <summary>
+        /// Totalpris inklusive dricks
+        /// </summary>
+        public decimal TotalWithTip => TotalAmount + TipAmount;
     }
 }

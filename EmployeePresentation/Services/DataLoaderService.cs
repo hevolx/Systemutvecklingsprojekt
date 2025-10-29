@@ -573,7 +573,7 @@ namespace EmployeePresentation.Services
 
 		/// <summary>
         /// Hämtar eller skapar en aktiv order
-        /// </summary>
+     /// </summary>
         public Order GetOrCreateActiveOrder(int? tableId, int employeeId, int? bookingId = null)
 		{
 			return _orderController.GetOrCreateActiveOrder(tableId, employeeId, bookingId);
@@ -602,6 +602,14 @@ namespace EmployeePresentation.Services
 		{
 			// Implementera beräkning av totalsumma
 			return unpaidOrders.Sum(o => o.OrderItems.Sum(oi => oi.Quantity * oi.MenuItem.Price));
+		}
+
+		/// <summary>
+		/// Hämtar alla obetalda orders för en specifik bokning direkt från databasen
+		/// </summary>
+		public IEnumerable<Order> GetUnpaidOrdersByBooking(int bookingId)
+		{
+			return _orderController.GetUnpaidOrdersByBooking(bookingId);
 		}
 
 		#endregion
@@ -765,6 +773,11 @@ namespace EmployeePresentation.Services
 		public Dictionary<string, decimal> GetSalesPerWaiter(int restaurantId, DateOnly? startDate, DateOnly? endDate)
 		{
 			return _statisticsController.GetSalesPerWaiter(restaurantId, startDate, endDate);
+		}
+
+		public Dictionary<string, (decimal TotalSales, decimal TotalTips)> GetSalesAndTipsPerWaiter(int restaurantId, DateOnly? startDate, DateOnly? endDate)
+		{
+			return _statisticsController.GetSalesAndTipsPerWaiter(restaurantId, startDate, endDate);
 		}
 
 		#endregion

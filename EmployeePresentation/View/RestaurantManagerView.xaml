@@ -659,7 +659,7 @@
                                            Foreground="{StaticResource Navy}"
                                            Margin="0,0,0,15"
                                            FontFamily="pack://application:,,,/EmployeePresentation;component/Assets/Fonts/#Montserrat"/>
-                                <DataGrid ItemsSource="{Binding StatisticsViewModel.WaiterSales}"
+                                <DataGrid ItemsSource="{Binding StatisticsViewModel.WaiterSalesAndTips}" 
                                           AutoGenerateColumns="False"
                                           IsReadOnly="True"
                                           HeadersVisibility="Column"
@@ -669,21 +669,10 @@
                                           BorderThickness="1"
                                           AlternatingRowBackground="{StaticResource BeigeHeader}">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="Servitör/Säljare"
-                                                            Binding="{Binding WaiterName}"
-                                                            Width="*"
-                                                            FontSize="14"/>
-                                        <DataGridTextColumn Header="Total försäljning (SEK)"
-                                                            Binding="{Binding FormattedSales}"
-                                                            Width="200"
-                                                            FontSize="14">
-                                            <DataGridTextColumn.ElementStyle>
-                                                <Style TargetType="TextBlock">
-                                                    <Setter Property="HorizontalAlignment" Value="Right"/>
-                                                    <Setter Property="FontWeight" Value="SemiBold"/>
-                                                </Style>
-                                            </DataGridTextColumn.ElementStyle>
-                                        </DataGridTextColumn>
+                                        <DataGridTextColumn Header="Servitör" Binding="{Binding WaiterName}" Width="*"/>
+                                        <DataGridTextColumn Header="Försäljning" Binding="{Binding FormattedSales}" Width="200"/>
+                                        <DataGridTextColumn Header="Dricks" Binding="{Binding FormattedTips}" Width="100" />
+                                        <DataGridTextColumn Header="Totalt" Binding="{Binding FormattedGrandTotal}"  Width="100"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
                             </StackPanel>

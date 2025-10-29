@@ -86,5 +86,10 @@ namespace Businesslayer.Controller.Interfaces
         // ==================== SERVITÖRSSTATISTIK ====================
         
         Dictionary<string, decimal> GetSalesPerWaiter(int restaurantId, DateOnly? startDate, DateOnly? endDate);
+
+        /// <summary>
+        /// Hämtar total försäljning och total dricks per servitör för en given tidsperiod
+        /// </summary>
+        Dictionary<string, (decimal TotalSales, decimal TotalTips)> GetSalesAndTipsPerWaiter(int restaurantId, DateOnly? startDate, DateOnly? endDate);
     }
 }

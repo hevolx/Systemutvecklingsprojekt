@@ -511,6 +511,47 @@ namespace Datalayer.Repositories
                 .ToDictionary(x => x.WaiterName, x => x.TotalSales);
         }
 
+        /// <summary>
+        /// Hämtar total försäljning och total dricks per servitör
+        /// </summary>
+        public Dictionary<string, (decimal TotalSales, decimal TotalTips)> GetSalesAndTipsPerWaiter(int restaurantId, DateOnly? startDate, DateOnly? endDate)
+        {
+            var ordersQuery = _context.Orders
+                 .Include(o => o.Table)
+                .Include(o => o.Employee)
+                .Include(o => o.OrderItems)
+              .ThenInclude(oi => oi.MenuItem)
+                 .Where(o => o.Table != null && o.Table.RestaurantId == restaurantId && o.IsPaid);
+
+            ordersQuery = ApplyDateFilterOrders(ordersQuery, startDate, endDate);
+
+  // Materialisera data först för att undvika EF-översättningsproblem
+var orders = ordersQuery
+.Where(o => o.Employee != null)
+     .Select(o => new
+        {
+        WaiterName = o.Employee!.FirstName + " " + o.Employee.LastName,
+      TotalAmount = o.OrderItems.Sum(oi => oi.Quantity * oi.MenuItem.Price),
+         TipAmount = o.TipAmount
+      })
+  .ToList();
+
+            // Gruppera och beräkna i minnet
+            return orders
+     .GroupBy(o => o.WaiterName)
+      .Select(g => new
+       {
+             WaiterName = g.Key,
+        TotalSales = g.Sum(o => o.TotalAmount),
+        TotalTips = g.Sum(o => o.TipAmount)
+    })
+    .OrderByDescending(x => x.TotalSales)
+         .ToDictionary(
+       x => x.WaiterName,
+   x => (x.TotalSales, x.TotalTips)
+                );
+        }
+
         // ==================== HJÄLPMETODER ====================
 
         /// <summary>

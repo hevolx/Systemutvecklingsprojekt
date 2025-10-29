@@ -387,7 +387,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     Type = bookingType,
                     Delivery = IsTakeawayBooking ? SelectedDeliveryService : null, // Sätt leveranssätt för takeaway
                     EmployeeId = _currentEmployeeId, // Koppla bokningen till inloggad servitör
-                    Status = IsLunchBooking ? Booking.BookingStatus.Anlände : Booking.BookingStatus.Bokat // Lunch börjar direkt som "Anlände", Takeaway och Dinner som "Bokat"
+                    Status = IsLunchBooking ? Booking.BookingStatus.Aktivt : Booking.BookingStatus.Bokat // Lunch börjar direkt som "Anlände", Takeaway och Dinner som "Bokat"
                 };
 
                 // Lägg till bokningen via BookingController
@@ -929,11 +929,11 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         private bool IsTableAvailableAtTime(Table table, DateOnly date, TimeOnly startTime, TimeOnly endTime)
         {
             // Kontrollera om det finns några bokningar för detta bord vid den tiden
-            // Bokningar med status Bokat, Anlände eller Betald blockerar bordet
+            // Bokningar med status Bokat, Aktivt eller Betald blockerar bordet
             var relevantBookings = table.Bookings?
                 .Where(b => b.Date == date &&
                            (b.Status == Booking.BookingStatus.Bokat ||
-                            b.Status == Booking.BookingStatus.Anlände ||
+                            b.Status == Booking.BookingStatus.Aktivt ||
                             b.Status == Booking.BookingStatus.Betald))
                 .ToList();
 
@@ -989,7 +989,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             var relevantBookings = table.Bookings?
                 .Where(b => b.Date == date &&
                            (b.Status == Booking.BookingStatus.Bokat ||
-                            b.Status == Booking.BookingStatus.Anlände ||
+                            b.Status == Booking.BookingStatus.Aktivt ||
                             b.Status == Booking.BookingStatus.Betald))
                 .ToList();
 

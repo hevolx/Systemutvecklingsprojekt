@@ -24,10 +24,10 @@ namespace Entities.Model
         public enum Loyalty
         {
             None = -1,
-          Bronze = 0,
-  Silver = 40,
-    Gold = 75
- }
+            Bronze = 0,
+            Silver = 40,
+            Gold = 75
+        }
  
         // 1 -> 0..* (många Bookings per Customer), ska kunna vara nullable då en kund kan ha inga bokningar.
         public ICollection<Booking>? Bookings { get; set; }
@@ -37,17 +37,21 @@ namespace Entities.Model
  /// <summary>
 /// Beräknar lojalitetsnivå baserat på poäng-intervaller
         /// -1 = None, 0-39 = Bronze, 40-74 = Silver, 75+ = Gold
-        /// </summary>
+        /// Returnerar None om kunden inte är medlem, oavsett poäng
+ /// </summary>
         public Loyalty CalculateLoyaltyLevel()
         {
+  // Om kunden inte är medlem, returnera alltid None
+       if (!IsLoyaltyMember)
+       return Loyalty.None;
+
             return LoyaltyPoints switch
             {
-                -1 => Loyalty.None,
-       >= 0 and < 40 => Loyalty.Bronze,
+      >= 0 and < 40 => Loyalty.Bronze,
       >= 40 and < 75 => Loyalty.Silver,
-      >= 75 => Loyalty.Gold,
-     _ => Loyalty.None
-            };
-   }
+         >= 75 => Loyalty.Gold,
+              _ => Loyalty.None
+         };
+        }
     }
 }

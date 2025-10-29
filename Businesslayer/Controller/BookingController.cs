@@ -184,7 +184,7 @@ namespace Businesslayer.Controller
                 b => b.TableId == tableId && 
                      b.Date == date && 
                      (b.Status == Booking.BookingStatus.Bokat ||
-                      b.Status == Booking.BookingStatus.Anlände ||
+                      b.Status == Booking.BookingStatus.Aktivt ||
                       b.Status == Booking.BookingStatus.Betald)
             );
 

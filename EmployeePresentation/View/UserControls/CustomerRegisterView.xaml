@@ -6,7 +6,7 @@
             xmlns:local="clr-namespace:EmployeePresentation.View.UserControls"
             xmlns:converters="clr-namespace:EmployeePresentation.Converter"
             mc:Ignorable="d" 
-            d:DesignHeight="400" d:DesignWidth="900">
+            d:DesignHeight="400" d:DesignWidth="1000">
 
     <UserControl.Resources>
         <converters:LoyaltyLevelConverter x:Key="LoyaltyLevelConverter"/>
@@ -26,6 +26,7 @@
                 <DataGridTextColumn Header="Telefonnummer" Binding="{Binding PhoneNumber}" Width="*"/>
                 <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="*"/>
                 <DataGridTextColumn Header="Lojalitetsnivå" Binding="{Binding LoyaltyPoints, Converter={StaticResource LoyaltyLevelConverter}}" Width="auto"/>
+                <DataGridTextColumn Header="Poäng" Binding="{Binding LoyaltyPoints}"/>
                 <DataGridTextColumn Header="Hemmarestaurang" Binding="{Binding Restaurant.Name}" Width="*"/>
             </DataGrid.Columns>
         </DataGrid>

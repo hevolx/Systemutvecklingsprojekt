@@ -112,7 +112,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
             // Filtrera anlända bokningar (aktiva bord) - Takeaway hoppar över detta steg
             var arrivedBookings = bookings
-                .Where(b => b.Status == Booking.BookingStatus.Anlände && b.Table != null)
+                .Where(b => b.Status == Booking.BookingStatus.Aktivt && b.Table != null)
                 .OrderBy(b => b.TimeSlot);
 
             foreach (var booking in arrivedBookings)
@@ -173,7 +173,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     }
 
                     var arrivedBookings = tableVm.Table.Bookings
-                        .Where(b => b.Status == Booking.BookingStatus.Anlände
+                        .Where(b => b.Status == Booking.BookingStatus.Aktivt
                                  && b.Date == selectedDateOnly)
                         .OrderBy(b => b.TimeSlot);
 
@@ -333,13 +333,13 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             if (activeTable == null)
                 return;
 
-            // Uppdatera bokningsstatus till Anlände i databasen
-            bool success = _dataLoaderService.UpdateBookingStatus(activeTable.Booking.BookingId, Booking.BookingStatus.Anlände);
+            // Uppdatera bokningsstatus till Aktivt i databasen
+            bool success = _dataLoaderService.UpdateBookingStatus(activeTable.Booking.BookingId, Booking.BookingStatus.Aktivt);
 
             if (success)
             {
                 // Uppdatera lokal status
-                activeTable.Booking.Status = Booking.BookingStatus.Anlände;
+                activeTable.Booking.Status = Booking.BookingStatus.Aktivt;
                 activeTable.Refresh();
 
                 // Flytta från bekräftade bokningar till aktiva bord

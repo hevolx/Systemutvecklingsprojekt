@@ -203,14 +203,51 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         /// <summary>
         /// Kundens nuvarande lojalitetspoäng (från e-postadressen, inte bokningen)
         /// </summary>
-        public int CustomerLoyaltyPoints => FoundCustomer != null ? (int)FoundCustomer.LoyaltyLevel : 0;
+        public int CustomerLoyaltyPoints
+        {
+           get
+           {
+                if (FoundCustomer == null)
+                return 0;
+
+                return FoundCustomer.LoyaltyPoints;
+            }
+        }
 
         /// <summary>
         /// Text som visar kundens poäng
         /// </summary>
         public string LoyaltyPointsInfo => IsLoyaltyMember
-            ? $"Tillgängliga poäng: {CustomerLoyaltyPoints}"
-            : "Ej medlem";
+       ? $"Tillgängliga poäng: {CustomerLoyaltyPoints}"
+       : "Ej medlem";
+
+        /// <summary>
+        /// Kundens nuvarande lojalitetsnivå (beräknad dynamiskt från poängen, inte från enum)
+        /// </summary>
+        public Customer.Loyalty CustomerLoyaltyLevel
+        {
+            get
+            {
+                if (FoundCustomer == null)
+                return Customer.Loyalty.None;
+
+                // VIKTIGT: Beräkna nivån dynamiskt baserat på de faktiska poängen!
+                // Detta säkerställer att nivån uppdateras när poängen ändras
+                return FoundCustomer.CalculateLoyaltyLevel();
+            }
+        }
+
+        /// <summary>
+        /// Text som visar kundens lojalitetsnivå
+        /// </summary>
+        public string LoyaltyLevelText => CustomerLoyaltyLevel switch
+        {
+            Customer.Loyalty.None => "INGEN",
+            Customer.Loyalty.Bronze => "BRONS",
+            Customer.Loyalty.Silver => "SILVER",
+            Customer.Loyalty.Gold => "GULD",
+            _ => "INGEN"
+        };
 
         /// <summary>
         /// Kontrollerar om kunden är registrerad (har telefonnummer, namn och efternamn)
@@ -290,7 +327,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             get
             {
                 if (!UseLoyaltyPoints || !IsLoyaltyMember || CustomerLoyaltyPoints < 100)
-                    return 0;
+                return 0;
 
                 // Maximalt antal maträtter som kan vara gratis
                 int maxFreeMeals = CustomerLoyaltyPoints / 100;
@@ -517,6 +554,8 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             OnPropertyChanged(nameof(LoyaltyPointsInfo));
             OnPropertyChanged(nameof(CalculatedLoyaltyPoints));
             OnPropertyChanged(nameof(LoyaltyPointsEarnedText));
+            OnPropertyChanged(nameof(CustomerLoyaltyLevel));
+            OnPropertyChanged(nameof(LoyaltyLevelText));
             OnPropertyChanged(nameof(IsCustomerRegistered));
             OnPropertyChanged(nameof(UnregisteredCustomerMessage));
             OnPropertyChanged(nameof(ShowRegisterButton));

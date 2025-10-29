@@ -10,7 +10,7 @@
         ResizeMode="NoResize"
         Title="{Binding WindowTitle}"
         Height="700"
-        Width="700"
+        Width="800"
         Background="{StaticResource BeigeBg}">
 
     <!-- ====== LAYOUT ====== -->
@@ -135,13 +135,13 @@
                     </Border>
 
                     <!-- Lista / registervy -->
-                    <StackPanel Grid.Row="1"
-                                MaxHeight="186px"
-                                VerticalAlignment="Top">
-                        <viewmodels:CustomerRegisterView/>
-                    </StackPanel>
+      <viewmodels:CustomerRegisterView Grid.Row="1"
+                                       HorizontalAlignment="Center"
+     VerticalAlignment="Top"
+                                       Width="730px"
+         MaxHeight="186"/>
 
-                    <!-- KNAPPAR + STATUS -->
+        <!-- KNAPPAR + STATUS -->
                     <Grid Grid.Row="2">
                         <StackPanel HorizontalAlignment="Center">
 

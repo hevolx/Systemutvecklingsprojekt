@@ -22,17 +22,20 @@ namespace EmployeePresentation.Services
         private readonly IMessageService _messageService;
         private readonly IBookingService _bookingService;
         private readonly IDialogService _dialogService;
+        private readonly ICustomerService _customerService;
 
         public NavigationService(
             IDataLoaderService dataLoaderService,
             IMessageService messageService,
             IBookingService bookingService,
-            IDialogService dialogService)
+            IDialogService dialogService,
+            ICustomerService customerService)
         {
             _dataLoaderService = dataLoaderService;
             _messageService = messageService;
             _bookingService = bookingService;
             _dialogService = dialogService;
+            _customerService = customerService;
         }
 
         private static Window? GetActiveWindow()
@@ -90,6 +93,7 @@ namespace EmployeePresentation.Services
                         _dataLoaderService,
                         _bookingService,
                         paymentDialogService,
+                        _customerService,
                         waiter);
 
                     var waiterView = new WaiterView
@@ -306,10 +310,9 @@ namespace EmployeePresentation.Services
         /// </summary>
         public bool NavigateToUpdateBookingView(Booking booking, Customer customer)
         {
-
             var currentWindow = GetActiveWindow();
 
-            var updateBookingViewModel = new UpdateBookingViewModel(this, _dataLoaderService, _messageService, booking, customer);
+            var updateBookingViewModel = new UpdateBookingViewModel(this, _dataLoaderService, _messageService,_bookingService, booking, customer);        // la till_bookingService 10.29
 
             var updateBookingView = new UpdateBookingView(updateBookingViewModel)
             {

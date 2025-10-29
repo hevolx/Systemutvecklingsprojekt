@@ -13,8 +13,6 @@
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource BeigeBg}"
         FontFamily="pack://application:,,,/EmployeePresentation;component/Fonts/#Open Sans">
-    
-    
 
     <Grid Margin="20">
         <Grid.RowDefinitions>

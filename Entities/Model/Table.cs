@@ -53,8 +53,8 @@ public class Table
             return TableStatus.Betalt;
         }
         
-        // 2. PRIORITET: Aktiv bokning med Anlände-status → Gäster sitter vid bordet
-        if (activeBooking?.Status == Booking.BookingStatus.Anlände)
+        // 2. PRIORITET: Aktiv bokning med Aktiv-status → Gäster sitter vid bordet
+        if (activeBooking?.Status == Booking.BookingStatus.Aktivt)
         {
             // Kolla endast orders för DENNA aktiva bokning
             var hasUnpaidOrders = Orders?.Any(o => !o.IsPaid && o.BookingId == activeBooking.BookingId) == true;

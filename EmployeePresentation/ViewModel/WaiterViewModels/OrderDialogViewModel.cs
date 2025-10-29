@@ -15,6 +15,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
     public partial class OrderDialogViewModel : ViewModelBase
     {
         private readonly IDataLoaderService _dataLoaderService;
+        private readonly IMessageService _messageService;
         private readonly int? _tableId; // Nullable för Takeaway (inget bord)
         private readonly int _employeeId;
         private readonly int? _bookingId;
@@ -41,9 +42,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [ObservableProperty]
         private bool hasItems = false;
 
-        public OrderDialogViewModel(IDataLoaderService dataLoaderService, int? tableId, int employeeId, int? bookingId, Window dialogWindow)
+        public OrderDialogViewModel(IDataLoaderService dataLoaderService, IMessageService messageService, int? tableId, int employeeId, int? bookingId, Window dialogWindow)
         {
             _dataLoaderService = dataLoaderService;
+            _messageService = messageService;
             _tableId = tableId;
             _employeeId = employeeId;
             _bookingId = bookingId;
@@ -146,8 +148,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             
             if (!itemsToAdd.Any())
             {
-                MessageBox.Show("Välj minst en artikel att lägga till.", "Ingen artikel vald", 
-                    MessageBoxButton.OK, MessageBoxImage.Warning);
+                _messageService.ShowWarningMessage("Välj minst en artikel att lägga till.", "Ingen artikel vald");
                 return;
             }
 
@@ -161,16 +162,15 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     _dataLoaderService.AddOrderItem(order.OrderId, item.MenuItemId, item.Quantity);
                 }
 
-                MessageBox.Show($"Order sparad! Totalt: {TotalAmount:F2} kr", "Order sparad", 
-                    MessageBoxButton.OK, MessageBoxImage.Information);
+                // Implementera i version 2: Skicka bong till köket här
+                _messageService.ShowInformationMessage($"Bong skickad till köket!", "Bong skickad");
 
                 _dialogWindow.DialogResult = true;
                 _dialogWindow.Close();
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Fel vid sparande av order: {ex.Message}", "Fel", 
-                    MessageBoxButton.OK, MessageBoxImage.Error);
+                _messageService.ShowErrorMessage($"Fel vid sparande av order: {ex.Message}");
             }
         }
 

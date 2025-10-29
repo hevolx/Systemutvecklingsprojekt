@@ -18,11 +18,10 @@ namespace EmployeePresentation.Services.Interfaces
     }
 
     /// <summary>
-    /// Resultat från ReceiptDialog - innehåller betalningsresultat och kundinfo
+    /// Resultat från ReceiptDialog - innehåller kundinfo och poänganvändning
     /// </summary>
     public class ReceiptDialogResult
     {
-        public string PaymentMethod { get; set; } = string.Empty;
         public string EmailAddress { get; set; } = string.Empty;
         public Customer? FoundCustomer { get; set; }
     }

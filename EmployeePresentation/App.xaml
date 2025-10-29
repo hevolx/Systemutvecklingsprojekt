@@ -246,7 +246,5 @@
             <Setter Property="Padding" Value="15"/>
         </Style>
 
-        
-
     </Application.Resources>
 </Application>

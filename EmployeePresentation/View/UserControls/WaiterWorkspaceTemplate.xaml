@@ -20,15 +20,15 @@
         </Grid.ColumnDefinitions>
 
         <!-- VÄNSTER: Bokningsgränssnitt med tidsslots -->
-        <local:BookingPanel Grid.Column="0"
-                            DataContext="{Binding BookingPanelViewModel}"/>
+        <local:BookingPanel Grid.Column="0" DataContext="{Binding BookingPanelViewModel}"/>
+       
 
         <!-- MITTEN: TableMap - Visuell bordskarta -->
         <local:TableMap Grid.Column="1" 
                         DataContext="{Binding}"/>
 
         <!-- HÖGER: TableBill - Aktiva bord -->
-        <local:TableStatus Grid.Column="2" 
-                         DataContext="{Binding TableStatusViewModel}"/>
+        <local:TableStatus Grid.Column="2" DataContext="{Binding TableStatusViewModel}"/>
+        
     </Grid>
 </UserControl>

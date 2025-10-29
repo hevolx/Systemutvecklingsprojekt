@@ -54,6 +54,7 @@ namespace EmployeePresentation
 					services.AddSingleton<INavigationService, NavigationService>();
 					services.AddSingleton<IMessageService, MessageService>();
 					services.AddSingleton<IBookingService, BookingService>();
+					services.AddSingleton<ICustomerService, CustomerService>();
 					services.AddSingleton<IDialogService, DialogService>();
 					services.AddSingleton<IEmailService, EmailService>();
 					services.AddSingleton<IChartBuilderService, ChartBuilderService>();

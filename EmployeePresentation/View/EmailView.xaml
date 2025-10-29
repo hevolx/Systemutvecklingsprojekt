@@ -3,9 +3,9 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:viewmodels="clr-namespace:EmployeePresentation.ViewModel.RestaurantManagerViewModels"
+  xmlns:viewmodels="clr-namespace:EmployeePresentation.ViewModel.RestaurantManagerViewModels"
         mc:Ignorable="d"
-        Title="Skicka Email med PDF-rapport" 
+      Title="Skicka Email med PDF-rapport" 
         Height="650" 
         Width="700"
         WindowStartupLocation="CenterScreen"
@@ -17,139 +17,142 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
+       <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- HEADER -->
-        <StackPanel Grid.Row="0" Margin="0,0,0,20">
-            <TextBlock Text="SKICKA EMAIL MED PDF-RAPPORT"
-                       Style="{StaticResource HeadingText}"
-                       Foreground="{StaticResource Navy}"
-                       FontSize="24"
-                       Margin="0,0,0,10"/>
+    <StackPanel Grid.Row="0" Margin="0,0,0,20">
+  <TextBlock Text="SKICKA EMAIL MED PDF-RAPPORT"
+         Style="{StaticResource HeadingText}"
+      Foreground="{StaticResource Navy}"
+     FontSize="24"
+            Margin="0,0,0,10"/>
 
             <TextBlock Text="Fyll i formularet nedan for att skicka PDF-rapporten via email."
-                       FontSize="13"
-                       Foreground="{StaticResource TextMain}"
-                       TextWrapping="Wrap"/>
+          FontSize="13"
+           Foreground="{StaticResource TextMain}"
+          TextWrapping="Wrap"/>
+
+            <Border Background="#e8f4f8" 
+         BorderBrush="#3498db" 
+   BorderThickness="1" 
+   CornerRadius="8"
+   Padding="10"
+      Margin="0,10,0,0">
+                <StackPanel Orientation="Horizontal">
+               <TextBlock Text="Avsandare:" 
+            FontWeight="Bold" 
+   FontSize="12"
+        Foreground="{StaticResource Navy}"
+Margin="0,0,5,0"/>
+         <TextBlock Text="SystemvetareRestoNation@outlook.com" 
+     FontSize="12"
+       Foreground="#2980b9"/>
+     </StackPanel>
+     </Border>
         </StackPanel>
 
-        <!-- FORMULAR -->
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel>
 
-                <!-- Fran (Avsandare) -->
-                <TextBlock Text="Fran (din email-adress):"
-                           Style="{StaticResource FormLabel}"/>
-                <TextBox Text="{Binding FromEmail, UpdateSourceTrigger=PropertyChanged}"
-                         Style="{StaticResource RoundedTextBox}"
-                         Margin="0,0,0,15"/>
+      <TextBlock Text="Till (mottagarens email-adress):"
+        Style="{StaticResource FormLabel}"/>
+            <TextBox Text="{Binding ToEmail, UpdateSourceTrigger=PropertyChanged}"
+              Style="{StaticResource RoundedTextBox}"
+                  Margin="0,0,0,15"/>
 
-                <!-- Till (Mottagare) -->
-                <TextBlock Text="Till (mottagarens email-adress):"
-                           Style="{StaticResource FormLabel}"/>
-                <TextBox Text="{Binding ToEmail, UpdateSourceTrigger=PropertyChanged}"
-                         Style="{StaticResource RoundedTextBox}"
-                         Margin="0,0,0,15"/>
+  <TextBlock Text="Amne:"
+      Style="{StaticResource FormLabel}"/>
+      <TextBox Text="{Binding Subject, UpdateSourceTrigger=PropertyChanged}"
+ Style="{StaticResource RoundedTextBox}"
+      Margin="0,0,0,15"/>
 
-                <!-- Amne -->
-                <TextBlock Text="Amne:"
-                           Style="{StaticResource FormLabel}"/>
-                <TextBox Text="{Binding Subject, UpdateSourceTrigger=PropertyChanged}"
-                         Style="{StaticResource RoundedTextBox}"
-                         Margin="0,0,0,15"/>
+ <TextBlock Text="Meddelande:"
+         Style="{StaticResource FormLabel}"/>
+        <TextBox Text="{Binding Message, UpdateSourceTrigger=PropertyChanged}"
+      Style="{StaticResource RoundedTextBox}"
+      TextWrapping="Wrap"
+   AcceptsReturn="True"
+   Height="150"
+        VerticalScrollBarVisibility="Auto"
+        Margin="0,0,0,15"/>
 
-                <!-- Meddelande -->
-                <TextBlock Text="Meddelande:"
-                           Style="{StaticResource FormLabel}"/>
-                <TextBox Text="{Binding Message, UpdateSourceTrigger=PropertyChanged}"
-                         Style="{StaticResource RoundedTextBox}"
-                         TextWrapping="Wrap"
-                         AcceptsReturn="True"
-                         Height="150"
-                         VerticalScrollBarVisibility="Auto"
-                         Margin="0,0,0,15"/>
+ <TextBlock Text="Bifogad fil:"
+         Style="{StaticResource FormLabel}"/>
 
-                <!-- Bifogad fil -->
-                <TextBlock Text="Bifogad fil:"
-                           Style="{StaticResource FormLabel}"/>
+    <Border Background="White"
+          BorderBrush="{StaticResource Sage}"
+    BorderThickness="1"
+          CornerRadius="8"
+  Padding="10"
+       Margin="0,0,0,15">
+  <Grid>
+ <Grid.ColumnDefinitions>
+         <ColumnDefinition Width="*"/>
+      <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
 
-                <Border Background="White"
-                        BorderBrush="{StaticResource Sage}"
-                        BorderThickness="1"
-                        CornerRadius="8"
-                        Padding="10"
-                        Margin="0,0,0,15">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
+    <TextBlock Grid.Column="0"
+   Text="{Binding AttachmentFileName}"
+       FontSize="13"
+         Foreground="{StaticResource TextMain}"
+       VerticalAlignment="Center"
+      TextTrimming="CharacterEllipsis"/>
 
-                        <TextBlock Grid.Column="0"
-                                   Text="{Binding AttachmentFileName}"
-                                   FontSize="13"
-                                   Foreground="{StaticResource TextMain}"
-                                   VerticalAlignment="Center"
-                                   TextTrimming="CharacterEllipsis"/>
-
-                        <Button Grid.Column="1"
-                                Content="Valj fil..."
-                                Command="{Binding BrowseFileCommand}"
-                                Style="{StaticResource ActionButton}"
-                                Padding="15,8"
-                                MinWidth="100"/>
-                    </Grid>
+        <Button Grid.Column="1"
+           Content="Valj fil..."
+       Command="{Binding BrowseFileCommand}"
+              Style="{StaticResource ActionButton}"
+    Padding="15,8"
+        MinWidth="100"/>
+      </Grid>
                 </Border>
 
-                <!-- Info-ruta -->
-                <Border Background="#e8f5e9" 
-                        BorderBrush="#27ae60" 
-                        BorderThickness="1" 
-                        CornerRadius="8"
-                        Padding="15"
-                        Margin="0,10,0,0">
-                    <StackPanel>
-                        <TextBlock Text="Tips:"
-                                   FontWeight="Bold"
-                                   FontSize="13"
-                                   Foreground="#27ae60"
-                                   Margin="0,0,0,5"
-                                   FontFamily="pack://application:,,,/EmployeePresentation;component/Fonts/#Open Sans"/>
+          <Border Background="#e8f5e9" 
+     BorderBrush="#27ae60" 
+            BorderThickness="1" 
+             CornerRadius="8"
+       Padding="15"
+                 Margin="0,10,0,0">
+    <StackPanel>
+             <TextBlock Text="Tips:"
+          FontWeight="Bold"
+      FontSize="13"
+         Foreground="#27ae60"
+            Margin="0,0,0,5"
+              FontFamily="pack://application:,,,/EmployeePresentation;component/Fonts/#Open Sans"/>
 
-                        <TextBlock Text="- Anvand 'Generera PDF' forst for att skapa rapporten"
-                                   FontSize="12"
-                                   Foreground="{StaticResource TextMain}"
-                                   Margin="0,0,0,3"/>
+ <TextBlock Text="- Anvand 'Generera PDF' forst for att skapa rapporten"
+           FontSize="12"
+     Foreground="{StaticResource TextMain}"
+            Margin="0,0,0,3"/>
 
-                        <TextBlock Text="- PDF-filer sparas i: C:\RestoNation\Reports\"
-                                   FontSize="12"
-                                   Foreground="{StaticResource TextMain}"
-                                   Margin="0,0,0,3"/>
+         <TextBlock Text="- PDF-filer sparas i: C:\RestoNation\Reports\"
+      FontSize="12"
+      Foreground="{StaticResource TextMain}"
+   Margin="0,0,0,3"/>
 
-                        <TextBlock Text="- Du kan bifoga vilken PDF-fil som helst"
-                                   FontSize="12"
-                                   Foreground="{StaticResource TextMain}"/>
-                    </StackPanel>
-                </Border>
+          <TextBlock Text="- Emailet skickas fran SystemvetareRestoNation@outlook.com"
+             FontSize="12"
+   Foreground="{StaticResource TextMain}"/>
+     </StackPanel>
+           </Border>
             </StackPanel>
         </ScrollViewer>
 
-        <!-- KNAPPAR NEDTILL -->
         <StackPanel Grid.Row="2"
-                    Orientation="Horizontal"
-                    HorizontalAlignment="Right"
-                    Margin="0,20,0,0">
+       Orientation="Horizontal"
+        HorizontalAlignment="Right"
+         Margin="0,20,0,0">
             <Button Content="Avbryt"
-                    Command="{Binding CancelCommand}"
-                    Style="{StaticResource DialogButtonGray}"
-                    Width="120"
-                    Margin="0,0,10,0"/>
+          Command="{Binding CancelCommand}"
+          Style="{StaticResource DialogButtonGray}"
+        Width="120"
+                  Margin="0,0,10,0"/>
 
             <Button Content="Skicka Email"
-                    Command="{Binding SendEmailCommand}"
-                    Style="{StaticResource GreenButton}"
-                    Width="150"/>
-        </StackPanel>
-    </Grid>
+        Command="{Binding SendEmailCommand}"
+    Style="{StaticResource GreenButton}"
+       Width="150"/>
+      </StackPanel>
+  </Grid>
 </Window>

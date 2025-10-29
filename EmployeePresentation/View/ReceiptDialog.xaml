@@ -206,7 +206,7 @@
                     </ItemsControl>
                 </Border>
 
-                <!-- TOTALDEL (del, dricks, total) -->
+                <!-- TOTALDEL (delsumma, poängrabatt, dricks, total) -->
                 <Border Background="{StaticResource Sage}" 
                         Padding="20" 
                         CornerRadius="8"
@@ -218,6 +218,15 @@
                                    Foreground="White"
                                    HorizontalAlignment="Right"
                                    Margin="0,0,0,5"/>
+
+                        <!-- Poängrabatt -->
+                        <TextBlock Text="{Binding PointsDiscountText}" 
+                                   FontSize="16" 
+                                   FontWeight="SemiBold"
+                                   Foreground="#FFD700"
+                                   HorizontalAlignment="Right"
+                                   Margin="0,0,0,5"
+                                   Visibility="{Binding HasPointsDiscount, Converter={StaticResource BoolToVisibilityConverter}}"/>
 
                         <TextBlock Text="{Binding TipAmountText}" 
                                    FontSize="16" 
@@ -413,90 +422,6 @@
                     </StackPanel>
                 </Border>
 
-                <!-- BETALNINGSMETOD -->
-                <Border Background="White" 
-                        Padding="15"
-                        CornerRadius="8"
-                        BorderBrush="{StaticResource Sage}"
-                        BorderThickness="1"
-                        Margin="0,0,0,15">
-                    <StackPanel>
-                        <TextBlock Text="Valj betalningsmetod:" 
-                                   FontSize="14" 
-                                   FontWeight="Bold"
-                                   Foreground="{StaticResource TextMain}"
-                                   Margin="0,0,0,10"/>
-
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <!-- Betala med poang -->
-                            <Button Grid.Column="0" 
-                                    Content="Betala med poang" 
-                                    Command="{Binding SelectPaymentPointsCommand}"
-                                    Height="50"
-                                    Margin="0,0,5,0"
-                                    FontSize="14"
-                                    FontWeight="SemiBold"
-                                    BorderThickness="2"
-                                    Cursor="Hand"
-                                    Visibility="{Binding IsLoyaltyMember, Converter={StaticResource BoolToVisibilityConverter}}">
-                                <Button.Style>
-                                    <Style TargetType="Button">
-                                        <Setter Property="Background" Value="White"/>
-                                        <Setter Property="Foreground" Value="{StaticResource Navy}"/>
-                                        <Setter Property="BorderBrush" Value="{StaticResource Navy}"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsPayingWithPoints}" Value="True">
-                                                <Setter Property="Background" Value="{StaticResource Navy}"/>
-                                                <Setter Property="Foreground" Value="White"/>
-                                                <Setter Property="BorderBrush" Value="{StaticResource Navy}"/>
-                                            </DataTrigger>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Background" Value="{StaticResource Navy}"/>
-                                                <Setter Property="Foreground" Value="White"/>
-                                            </Trigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Button.Style>
-                            </Button>
-
-                            <!-- Betala med kort -->
-                            <Button Grid.Column="1" 
-                                    Content="Betala med kort" 
-                                    Command="{Binding SelectPaymentCardCommand}"
-                                    Height="50"
-                                    Margin="5,0,0,0"
-                                    FontSize="14"
-                                    FontWeight="SemiBold"
-                                    BorderThickness="2"
-                                    Cursor="Hand">
-                                <Button.Style>
-                                    <Style TargetType="Button">
-                                        <Setter Property="Background" Value="White"/>
-                                        <Setter Property="Foreground" Value="{StaticResource Navy}"/>
-                                        <Setter Property="BorderBrush" Value="{StaticResource Navy}"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsPayingWithCard}" Value="True">
-                                                <Setter Property="Background" Value="{StaticResource Navy}"/>
-                                                <Setter Property="Foreground" Value="White"/>
-                                                <Setter Property="BorderBrush" Value="{StaticResource Navy}"/>
-                                            </DataTrigger>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Background" Value="{StaticResource Navy}"/>
-                                                <Setter Property="Foreground" Value="White"/>
-                                            </Trigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Button.Style>
-                            </Button>
-                        </Grid>
-                    </StackPanel>
-                </Border>
-
                 <!-- E-POST + LOJALITET -->
                 <Border Background="White" 
                         Padding="15"
@@ -506,57 +431,60 @@
                         Margin="0,0,0,15">
                     <StackPanel>
 
-                        <!-- Betala med poang -->
-                        <StackPanel Visibility="{Binding ShowEmailFieldForPoints, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <TextBlock Text="Betala med poang" 
+                        <!-- E-postfält -->
+                        <StackPanel Visibility="{Binding ShowEmailField, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <TextBlock Text="Betalning" 
                                        FontSize="14" 
                                        FontWeight="Bold"
                                        Foreground="{StaticResource Navy}"
                                        Margin="0,0,0,10"/>
 
+                            <!-- Poängrabatt info -->
+                            <Border Background="#E8F5E9" 
+                                    Padding="10"
+                                    CornerRadius="4"
+                                    BorderBrush="{StaticResource Sage}"
+                                    BorderThickness="1"
+                                    Margin="0,0,0,10"
+                                    Visibility="{Binding HasPointsDiscount, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <TextBlock Text="{Binding PointsDiscountInfoText}" 
+                                           FontSize="13" 
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource Sage}"
+                                           TextWrapping="Wrap"/>
+                            </Border>
+
+                            <!-- Kundens poäng -->
                             <Border Background="{StaticResource BeigeHeader}" 
                                     Padding="10"
                                     CornerRadius="4"
                                     BorderBrush="{StaticResource Sage}"
                                     BorderThickness="1"
-                                    Margin="0,0,0,10">
+                                    Margin="0,0,0,10"
+                                    Visibility="{Binding IsLoyaltyMember, Converter={StaticResource BoolToVisibilityConverter}}">
                                 <StackPanel>
                                     <TextBlock Text="{Binding LoyaltyPointsInfo}" 
                                                FontSize="13" 
                                                FontWeight="SemiBold"
                                                Foreground="{StaticResource Navy}"/>
-                                    <TextBlock Text="{Binding InsufficientPointsMessage}" 
+
+                                    <!-- Checkbox för att använda poäng -->
+                                    <CheckBox Content="Använd poäng för rabatt" 
+                                              IsChecked="{Binding UseLoyaltyPoints, Mode=TwoWay}"
+                                              Margin="0,8,0,0"
+                                              FontSize="12"
+                                              Foreground="{StaticResource Navy}"
+                                              Visibility="{Binding IsLoyaltyMember, Converter={StaticResource BoolToVisibilityConverter}}"/>
+
+                                    <!-- Förklaring av poäng-användning -->
+                                    <TextBlock Text="{Binding LoyaltyPointsUsageText}" 
                                                FontSize="11" 
-                                               Foreground="#E74C3C"
-                                               Margin="0,5,0,0"/>
+                                               Foreground="{StaticResource Sage}"
+                                               Margin="0,4,0,0"
+                                               TextWrapping="Wrap"
+                                               Visibility="{Binding IsLoyaltyMember, Converter={StaticResource BoolToVisibilityConverter}}"/>
                                 </StackPanel>
                             </Border>
-
-                            <TextBlock Text="E-postadress *" 
-                                       FontSize="12" 
-                                       FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextMain}"
-                                       Margin="0,0,0,5"/>
-                            <TextBox Text="{Binding EmailAddress, UpdateSourceTrigger=PropertyChanged}" 
-                                     FontSize="14"
-                                     Padding="10"
-                                     Background="White"
-                                     BorderBrush="{StaticResource Sage}"
-                                     BorderThickness="1"/>
-                            <TextBlock Text="* Obligatoriskt for att betala med poang" 
-                                       FontSize="10" 
-                                       Foreground="#666"
-                                       FontStyle="Italic"
-                                       Margin="0,5,0,0"/>
-                        </StackPanel>
-
-                        <!-- Betala med kort -->
-                        <StackPanel Visibility="{Binding ShowEmailFieldForCard, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <TextBlock Text="Betala med kort" 
-                                       FontSize="14" 
-                                       FontWeight="Bold"
-                                       Foreground="{StaticResource Navy}"
-                                       Margin="20,0,0,10"/>
 
                             <!-- Intjanade poang -->
                             <Border Background="{StaticResource BeigeHeader}" 
@@ -604,7 +532,7 @@
                                     FontWeight="SemiBold"
                                     Visibility="{Binding ShowRegisterButton, Converter={StaticResource BoolToVisibilityConverter}}"/>
 
-                            <TextBlock Text="Endast registrerade kunder kan samla poang" 
+                            <TextBlock Text="Ange e-post for att anvanda poang eller samla poang" 
                                        FontSize="10" 
                                        Foreground="#666"
                                        FontStyle="Italic"
@@ -617,7 +545,7 @@
                                        FontSize="14" 
                                        FontWeight="Bold"
                                        Foreground="{StaticResource Navy}"
-                                       Margin="20,0,0,15"/>
+                                       Margin="0,0,0,15"/>
 
                             <Border Background="{StaticResource BeigeHeader}" 
                                     Padding="10"

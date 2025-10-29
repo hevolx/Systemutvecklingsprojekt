@@ -8,11 +8,6 @@ namespace Entities.Model
     {
         [Key]
         public int EmployeeId { get; set; }
-        public bool CanManageEmployees { get; private set; } = false;
-
-        // GrantEmployeeManagement kan enbart utföras av Admin
-        public void GrantEmployeeManagement() => CanManageEmployees = true;
-        public void RevokeEmployeeManagement() => CanManageEmployees = false;
 
         #region "Password"
         public byte[] PasswordHash { get; private set; } = Array.Empty<byte>();

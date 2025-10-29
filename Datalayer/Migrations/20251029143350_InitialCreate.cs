@@ -98,7 +98,6 @@ namespace Datalayer.Migrations
                 {
                     EmployeeId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    CanManageEmployees = table.Column<bool>(type: "bit", nullable: false, defaultValue: false),
                     PasswordHash = table.Column<byte[]>(type: "binary(32)", nullable: false),
                     PasswordSalt = table.Column<byte[]>(type: "binary(16)", nullable: false),
                     RestaurantId = table.Column<int>(type: "int", nullable: false),
@@ -256,7 +255,8 @@ namespace Datalayer.Migrations
                     BookingId = table.Column<int>(type: "int", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     ClosedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    IsPaid = table.Column<bool>(type: "bit", nullable: false)
+                    IsPaid = table.Column<bool>(type: "bit", nullable: false),
+                    TipAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -378,13 +378,9 @@ namespace Datalayer.Migrations
                     { 2, "lars.nilsson@restonation.se", "RestaurantManager", "Lars", "Nilsson", new byte[] { 25, 25, 4, 190, 82, 229, 162, 92, 230, 85, 28, 40, 223, 176, 161, 177, 78, 202, 135, 40, 101, 174, 53, 38, 65, 120, 114, 247, 138, 69, 153, 183 }, new byte[] { 160, 64, 169, 102, 241, 182, 26, 17, 11, 226, 146, 67, 111, 42, 183, 26 }, "0701000002", 1 },
                     { 3, "eva.johansson@restonation.se", "RestaurantManager", "Eva", "Johansson", new byte[] { 100, 169, 102, 90, 189, 216, 160, 133, 182, 196, 140, 223, 78, 157, 125, 119, 146, 68, 156, 185, 198, 189, 51, 178, 129, 129, 39, 99, 194, 155, 159, 170 }, new byte[] { 34, 152, 166, 231, 9, 218, 128, 96, 111, 15, 154, 204, 60, 168, 191, 85 }, "0701000003", 1 },
                     { 4, "oskar.lind@restonation.se", "Waiter", "Oskar", "Lind", new byte[] { 227, 252, 149, 129, 199, 40, 93, 174, 101, 14, 213, 254, 233, 86, 209, 248, 179, 3, 73, 161, 185, 142, 213, 85, 16, 241, 12, 116, 75, 85, 153, 16 }, new byte[] { 34, 125, 6, 169, 140, 23, 120, 11, 133, 231, 247, 69, 42, 4, 118, 46 }, "0701000004", 1 },
-                    { 5, "maria.svensson@restonation.se", "Waiter", "Maria", "Svensson", new byte[] { 218, 164, 172, 208, 130, 197, 39, 126, 227, 24, 18, 138, 181, 33, 145, 124, 246, 43, 167, 27, 245, 66, 2, 230, 177, 97, 107, 232, 114, 47, 151, 73 }, new byte[] { 157, 23, 188, 247, 216, 91, 179, 218, 30, 114, 2, 20, 196, 240, 56, 24 }, "0701000005", 1 }
+                    { 5, "maria.svensson@restonation.se", "Waiter", "Maria", "Svensson", new byte[] { 218, 164, 172, 208, 130, 197, 39, 126, 227, 24, 18, 138, 181, 33, 145, 124, 246, 43, 167, 27, 245, 66, 2, 230, 177, 97, 107, 232, 114, 47, 151, 73 }, new byte[] { 157, 23, 188, 247, 216, 91, 179, 218, 30, 114, 2, 20, 196, 240, 56, 24 }, "0701000005", 1 },
+                    { 6, "love@restonation.se", "Admin", "Love", "Holmgren", new byte[] { 86, 121, 65, 31, 159, 20, 232, 194, 183, 112, 42, 121, 111, 87, 122, 125, 19, 70, 230, 36, 10, 53, 118, 210, 5, 72, 18, 161, 226, 132, 134, 218 }, new byte[] { 6, 211, 45, 97, 150, 56, 82, 179, 162, 118, 151, 33, 221, 219, 6, 205 }, "0723010845", 2 }
                 });
-
-            migrationBuilder.InsertData(
-                table: "Employees",
-                columns: new[] { "EmployeeId", "CanManageEmployees", "Email", "EmployeeType", "FirstName", "LastName", "PasswordHash", "PasswordSalt", "PhoneNumber", "RestaurantId" },
-                values: new object[] { 6, true, "love@restonation.se", "Admin", "Love", "Holmgren", new byte[] { 86, 121, 65, 31, 159, 20, 232, 194, 183, 112, 42, 121, 111, 87, 122, 125, 19, 70, 230, 36, 10, 53, 118, 210, 5, 72, 18, 161, 226, 132, 134, 218 }, new byte[] { 6, 211, 45, 97, 150, 56, 82, 179, 162, 118, 151, 33, 221, 219, 6, 205 }, "0723010845", 2 });
 
             migrationBuilder.InsertData(
                 table: "Tables",

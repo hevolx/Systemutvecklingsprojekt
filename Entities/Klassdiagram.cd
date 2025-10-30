@@ -32,7 +32,7 @@
       </Path>
     </AssociationLine>
     <TypeIdentifier>
-      <HashCode>IAAAAAAAAAAAABAAAAAAAAAgAQAAAAAAAAAEAAAAAAA=</HashCode>
+      <HashCode>IAAAAAAAAAAAABAAAEAAAAAgQQAAAAAAAAAEAIAAAAA=</HashCode>
       <FileName>Model\RestaurantMenuItem.cs</FileName>
     </TypeIdentifier>
     <ShowAsAssociation>
@@ -125,7 +125,7 @@
       </Path>
     </AssociationLine>
     <TypeIdentifier>
-      <HashCode>AAAAAgAAAQEAAAAAAAAAAAQAAQAAAAAAAAAAAAAACAA=</HashCode>
+      <HashCode>AAAAAgAAAQEAAAAAAAAAAAQAAQAAAAAAEAAAAQAACAA=</HashCode>
       <FileName>Model\MenuItem.cs</FileName>
     </TypeIdentifier>
     <ShowAsCollectionAssociation>
@@ -142,7 +142,7 @@
       </Enum>
     </NestedTypes>
     <TypeIdentifier>
-      <HashCode>AAAAAAAAAAAgAAAAAAAAAAAACgAAAAQAAAAACAACAAA=</HashCode>
+      <HashCode>AAAIAAAAAAAgAAAAAAAAAAAACgAAAAQCAAAACAACAAA=</HashCode>
       <FileName>Model\Logging.cs</FileName>
     </TypeIdentifier>
   </Class>
@@ -158,7 +158,7 @@
       </Path>
     </InheritanceLine>
     <TypeIdentifier>
-      <HashCode>MAKAAAAAAACAAAAAAAAigAAAAAAAAAAAEAAEgAACAAA=</HashCode>
+      <HashCode>MAKAAAAAAACgAAAAAAAigAAAAAAAAAAAEAAEgAACAAA=</HashCode>
       <FileName>Model\Employee.cs</FileName>
     </TypeIdentifier>
     <ShowAsAssociation>
@@ -185,7 +185,7 @@
       </Path>
     </AssociationLine>
     <TypeIdentifier>
-      <HashCode>IEAAAAAAAAAgAAAAAAAAAAAAAAIAABAAAAAEAAAAAAA=</HashCode>
+      <HashCode>IEAAAAAAAAAgAAIAAAAAAAAAAAIAABAAAAAEAAgAAAA=</HashCode>
       <FileName>Model\Customer.cs</FileName>
     </TypeIdentifier>
     <ShowAsCollectionAssociation>
@@ -212,7 +212,7 @@
       </Enum>
     </NestedTypes>
     <TypeIdentifier>
-      <HashCode>IAEAAAAEAAAIAAAAAAAAQARAAAAAABABQQAEAAEAAAg=</HashCode>
+      <HashCode>IAEAAAAEAAAIAAAAAAAAQARACAAAABABQQAEAAECAAg=</HashCode>
       <FileName>Model\Booking.cs</FileName>
     </TypeIdentifier>
   </Class>

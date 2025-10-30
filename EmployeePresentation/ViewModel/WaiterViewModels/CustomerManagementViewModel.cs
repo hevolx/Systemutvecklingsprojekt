@@ -615,16 +615,3 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 		#endregion
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-

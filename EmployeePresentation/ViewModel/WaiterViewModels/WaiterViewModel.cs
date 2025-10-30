@@ -18,7 +18,6 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 		private readonly IDataLoaderService _dataLoaderService;
 		private readonly IBookingService _bookingService;
 		private readonly INavigationService _navigationService;
-		private readonly IPaymentDialogService _paymentDialogService;
 		private readonly ICustomerService _customerService;
         #endregion
 
@@ -40,7 +39,6 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 			IInactivityService inactivityService,
 			IDataLoaderService dataLoaderService,
 			IBookingService bookingService,
-			IPaymentDialogService paymentDialogService,
 			ICustomerService customerService,
             Waiter? waiter) 
 			: base(navigationService, messageService, inactivityService)
@@ -48,7 +46,6 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 			_dataLoaderService = dataLoaderService;
 			_bookingService = bookingService;
 			_navigationService = navigationService;
-			_paymentDialogService = paymentDialogService;
 			_customerService = customerService;
 
 			
@@ -58,7 +55,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 				WindowTitle = $"Välkommen {Waiter.FullName} till din servitörvy";
 				
 				// Skapa workspace ViewModel och ladda restaurangens data med injected IBookingService
-				WorkspaceViewModel = new WaiterWorkspaceViewModel(_dataLoaderService, _bookingService, _navigationService, _paymentDialogService, _customerService, Waiter);
+				WorkspaceViewModel = new WaiterWorkspaceViewModel(_dataLoaderService, _bookingService, _navigationService, _customerService, Waiter);
 			}
 			else
 			{

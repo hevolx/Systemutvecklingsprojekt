@@ -21,7 +21,6 @@ namespace EmployeePresentation.Services
         private readonly IDataLoaderService _dataLoaderService;
         private readonly IMessageService _messageService;
         private readonly IBookingService _bookingService;
-        private readonly IDialogService _dialogService;
         private readonly ICustomerService _customerService;
 
         public NavigationService(
@@ -34,7 +33,6 @@ namespace EmployeePresentation.Services
             _dataLoaderService = dataLoaderService;
             _messageService = messageService;
             _bookingService = bookingService;
-            _dialogService = dialogService;
             _customerService = customerService;
         }
 
@@ -84,7 +82,6 @@ namespace EmployeePresentation.Services
                 {
                     // Hämta IInactivityService från DI-containern (Transient - ny instans)
                     var inactivityService = App.ServiceProvider.GetRequiredService<IInactivityService>();
-                    var paymentDialogService = App.ServiceProvider.GetRequiredService<IPaymentDialogService>();
 
                     var waiterViewModel = new WaiterViewModel(
                         this,
@@ -92,7 +89,6 @@ namespace EmployeePresentation.Services
                         inactivityService,
                         _dataLoaderService,
                         _bookingService,
-                        paymentDialogService,
                         _customerService,
                         waiter);
 
@@ -254,14 +250,25 @@ namespace EmployeePresentation.Services
             emailView.Show();
         }
 
+        public void NavigateToReceiptView(Booking booking)
+        {
+            var currentWindow = GetActiveWindow();
+            var receiptViewModel = new ReceiptViewModel(this, _dataLoaderService, booking);
+            var receiptView = new ReceiptView(receiptViewModel)
+            {
+                DataContext = receiptViewModel
+            };
+            receiptView.ShowDialog();
+        }
+
         /// <summary>
         /// Opens the Update Booking dialog for editing a booking
         /// </summary>
-        public bool NavigateToUpdateBookingView(Booking booking, Customer customer)
+        public bool NavigateToUpdateBookingView(Booking booking)
         {
             var currentWindow = GetActiveWindow();
 
-            var updateBookingViewModel = new UpdateBookingViewModel(this, _dataLoaderService, _messageService, _bookingService, booking, customer);
+            var updateBookingViewModel = new UpdateBookingViewModel(this, _dataLoaderService, _messageService, _bookingService, booking);
 
             var updateBookingView = new UpdateBookingView(updateBookingViewModel)
             {
@@ -272,6 +279,18 @@ namespace EmployeePresentation.Services
             return updateBookingViewModel.DialogResult;
         }
 
+        public bool NavigateToOrderView(Booking booking)
+        {
+            var currentWindow = GetActiveWindow();
+            var orderViewModel = new OrderViewModel(this, _dataLoaderService, _messageService, booking);
+            var orderView = new OrderView(orderViewModel)
+            {
+                DataContext = orderViewModel
+            };
+            orderView.ShowDialog();
+
+            return orderViewModel.DialogResult;
+        }
         public void CloseCurrentWindow(Window currentWindow)
         {
             currentWindow.Close();

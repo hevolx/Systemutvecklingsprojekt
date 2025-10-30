@@ -74,13 +74,13 @@ namespace Businesslayer.Controller
         /// Skapar en ny order för ett bord och en specifik bokning
         /// För Takeaway-bokningar (tableId = 0 eller null) sätts TableId till null
         /// </summary>
-        public Order CreateOrder(int? tableId, int employeeId, int? bookingId)
+        public Order CreateOrder(Booking booking)
         {
             var order = new Order
             {
-                TableId = (tableId.HasValue && tableId.Value > 0) ? tableId.Value : null, // Hantera Takeaway (inget bord)
-                EmployeeId = employeeId,
-                BookingId = bookingId,
+                TableId = (booking.TableId.HasValue && booking.TableId.Value > 0) ? booking.TableId.Value : null, // Hantera Takeaway (inget bord)
+                EmployeeId = booking.EmployeeId,
+                BookingId = booking.BookingId,
                 CreatedAt = DateTime.Now,
                 IsPaid = false
             };
@@ -89,12 +89,9 @@ namespace Businesslayer.Controller
             _unitOfWork.Save();
 
             // Logga händelsen
-            var employee = _unitOfWork.Employees.Get(employeeId);
-            string tableInfo = tableId.HasValue && tableId.Value > 0 ? $"Bord {tableId}" : "Takeaway";
+            string tableInfo = booking.TableId.HasValue && booking.TableId.Value > 0 ? $"Bord {booking.TableId}" : "Takeaway";
             string logMessage = $"Order (ID: {order.OrderId}) skapad för {tableInfo}";
-            if (employee != null)
-                logMessage += $" av {employee.FirstName} {employee.LastName}";
-            _unitOfWork.Loggings.SaveLog(employeeId, Logging.LoggingModule.Order, logMessage);
+            _unitOfWork.Loggings.SaveLog(booking.EmployeeId, Logging.LoggingModule.Order, logMessage);
             
             return order;
         }
@@ -133,29 +130,29 @@ namespace Businesslayer.Controller
         /// Hämtar eller skapar en aktiv (obetald) order för ett bord och bokning
         /// För Takeaway-bokningar kan tableId vara 0 eller null
         /// </summary>
-        public Order GetOrCreateActiveOrder(int? tableId, int employeeId, int? bookingId = null)
+        public Order GetOrCreateActiveOrder(Booking booking)
         {
             // För Takeaway (inget bord): sök efter orders med samma bookingId och TableId = null
-            if (!tableId.HasValue || tableId.Value == 0)
+            if (!booking.TableId.HasValue || booking.TableId.Value == 0)
             {
                 var takeawayOrder = _unitOfWork.Orders
-                    .Find(o => !o.IsPaid && o.BookingId == bookingId && o.TableId == null)
+                    .Find(o => !o.IsPaid && o.BookingId == booking.BookingId && o.TableId == null)
                     .FirstOrDefault();
                 
                 if (takeawayOrder != null)
                     return takeawayOrder;
                 
-                return CreateOrder(null, employeeId, bookingId);
+                return CreateOrder(booking);
             }
             
             // För vanliga bokningar med bord
-            var activeOrder = GetUnpaidOrdersByTable(tableId.Value)
-                .FirstOrDefault(o => o.BookingId == bookingId);
+            var activeOrder = GetUnpaidOrdersByTable(booking.TableId.Value)
+                .FirstOrDefault(o => o.BookingId == booking.BookingId);
             
             if (activeOrder != null)
                 return activeOrder;
 
-            return CreateOrder(tableId, employeeId, bookingId);
+            return CreateOrder(booking);
         }
 
         /// <summary>

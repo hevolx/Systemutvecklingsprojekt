@@ -68,28 +68,13 @@ namespace Businesslayer.Controller
             _unitOfWork.Loggings.SaveLog(employeeId, Logging.LoggingModule.Booking, logMessage);
         }
 
-        /// <summary>
-        /// Hämtar en bokning baserat på ID (READ)
-        /// </summary>
-        public Booking? GetBooking(int bookingId)
-        {
-            return _unitOfWork.Bookings.Get(bookingId);
-        }
-
-        /// <summary>
-        /// Hämtar en bokning utan EF tracking (för uppdateringar)
-        /// </summary>
-        public Booking? GetBookingNoTracking(int bookingId)
-        {
-            return _unitOfWork.Bookings.GetNoTracking(bookingId);
-        }
 
         /// <summary>
         /// Hämtar en bokning med Customer och Table inkluderade
         /// </summary>
-        public Booking? GetBookingWithCustomer(int bookingId)
+        public Booking? GetBooking(int bookingId)
         {
-            return _unitOfWork.Bookings.GetWithCustomer(bookingId);
+            return _unitOfWork.Bookings.GetBooking(bookingId);
         }
         
 

@@ -11,6 +11,7 @@ using System.Windows;
 using System.Windows.Input;
 using Microsoft.Extensions.DependencyInjection;
 using static QuestPDF.Helpers.Colors;
+using EmployeePresentation.Services.Interfaces; // Gör tillagd
 
 namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
@@ -362,6 +363,12 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 				// Ladda om kundlistan för att visa den nya kunden
 				RefreshCustomerList();
 				
+				// VIKTIGT: Välj den nyskapade kunden för att visa den i formuläret
+				SelectedCustomer = Customers.FirstOrDefault(c => 
+					c.FirstName == newCustomer.FirstName && 
+					c.LastName == newCustomer.LastName && 
+					c.PhoneNumber == cleanedPhoneNumber);
+
 				// Rensa formuläret
 				ClearForm();
 				
@@ -451,6 +458,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 			{
 				// Spara kundens fullständiga namn FÖR uppdatering för att använda i success-meddelandet
 				string customerFullName = $"{CustomerFirstName} {CustomerLastName}";
+				int originalCustomerId = _originalCustomer.CustomerId; // VIKTIGT: Spara ID innan uppdatering
 
 				// Uppdatera kundfält
 				_originalCustomer.FirstName = CustomerFirstName;
@@ -476,6 +484,21 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 				// Ladda om kundlistan för att visa uppdaterade data
 				RefreshCustomerList();
 
+				// VIKTIGT: Hitta den uppdaterade kunden från den nya listan istället för att använda den gamla referensen
+				var updatedCustomerFromList = Customers.FirstOrDefault(c => c.CustomerId == originalCustomerId);
+				if (updatedCustomerFromList != null)
+				{
+					SelectedCustomer = updatedCustomerFromList;
+					_originalCustomer = updatedCustomerFromList;
+				}
+				else
+				{
+					SelectedCustomer = _originalCustomer; // Fallback - use old reference
+				}
+
+				var customerService = App.ServiceProvider.GetRequiredService<ICustomerService>();
+				
+				customerService.NotifyCustomerUpdated(_originalCustomer);
 				// Använd det sparade namnet för success-meddelandet
 				_messageService.ShowSuccessMessage($"Uppdaterade medlem {customerFullName}.");
 			}
@@ -499,21 +522,22 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 				return; 
 			}
 
-            // Visa bekräftelsedialog innan borttagning
-            var result = _messageService.ShowConfirmationMessage(
-                $"Är du säker på att du vill ta bort kunden '{SelectedCustomer.FullName}'?\n\n" +
-                "Kundens personuppgifter kommer att anonymiseras enligt GDPR.",
-                "Bekräfta borttagning av kund");
+       // Visa bekräftelsedialog innan borttagning
+   var result = _messageService.ShowConfirmationMessage(
+      $"Är du säker på att du vill ta bort kunden '{SelectedCustomer.FullName}'?\n\n" +
+       "Kundens personuppgifter kommer att anonymiseras enligt GDPR.",
+   "Bekräfta borttagning av kund");
 
-            // Avbryt om användaren klickade Nej
-            if (result != MessageBoxResult.Yes)
-            {
-                return;
-            }
+       // Avbryt om användaren klickade Nej
+  if (result != MessageBoxResult.Yes)
+    {
+  return;
+ }
 
-            try
+   try
 			{
 				string customerName = SelectedCustomer.FullName;
+				int customerIdToRemove = SelectedCustomer.CustomerId; // Spara ID för senare referens
 
 				if (SelectedCustomer == null)
 					return;
@@ -529,11 +553,23 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 				// Uppdatera kunden med anonymiserad data
 				_dataLoaderService.RemoveCustomer(SelectedCustomer); // Använder LoggingHelper
 
-				// Ladda om kundlistan
+				System.Diagnostics.Debug.WriteLine($"After RemoveCustomer in DataLoaderService");
+
+				var anonymizedCustomer = _dataLoaderService.GetCustomerNoTracking(customerIdToRemove);
+
+				var customerService = App.ServiceProvider.GetRequiredService<ICustomerService>();
+				customerService.NotifyCustomerUpdated(anonymizedCustomer);
+
+				// Ladda om kundlistan (visar bara lojalitetsmedlemmar)
 				RefreshCustomerList();
+
+				// VIKTIGT: Rensa formuläret och avmarkera kund
+				SelectedCustomer = null;
 				
 				// Rensa formuläret
 				ClearForm();
+
+				_messageService.ShowSuccessMessage($"Kunden '{customerName}' har anonymiserats enligt GDPR.");
 			}
 			catch (Exception ex)
 			{
@@ -722,6 +758,12 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 				{
 					SelectedCustomer = updatedCustomer;
 					_originalCustomer = updatedCustomer;
+					
+					// Uppdatera formulärfälten för att visa nya poäng
+					CustomerFirstName = updatedCustomer.FirstName;
+					CustomerLastName = updatedCustomer.LastName;
+					CustomerPhoneNumber = updatedCustomer.PhoneNumber;
+					CustomerEmail = updatedCustomer.Email;
 				}
 
 				_messageService.ShowSuccessMessage(

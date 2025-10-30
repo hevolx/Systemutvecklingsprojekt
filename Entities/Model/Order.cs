@@ -9,8 +9,8 @@ namespace Entities.Model
         public int OrderId { get; set; }
 
         // * -> 1 (många Orders per Employee)
-        public int EmployeeId { get; set; }
-        public Employee Employee { get; set; } = null!; // Navigation property laddas via Include()
+        public int? EmployeeId { get; set; }
+        public Employee? Employee { get; set; } = null!; // Navigation property laddas via Include()
 
         // * -> 1 (många Orders per Table)
         public int? TableId { get; set; }

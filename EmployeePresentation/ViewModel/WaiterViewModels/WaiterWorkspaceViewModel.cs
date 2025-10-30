@@ -22,7 +22,6 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         private readonly IBookingService _bookingService;
         private readonly IMessageService _messageService;
         private readonly INavigationService _navigationService;
-        private readonly IPaymentDialogService _paymentDialogService;
         private readonly ICustomerService _customerService;
 
         [ObservableProperty]
@@ -52,67 +51,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [ObservableProperty]
         private string currentTime = DateTime.Now.ToString("HH:mm");
 
-        // Nya properties för tidsslots och bokning
-        // [ObservableProperty]
-        // private DateTime selectedDate = DateTime.Today;
-
-        // [ObservableProperty]
-        // private DateTime minDate = DateTime.Today;
-
-        // [ObservableProperty]
-        // private DateTime maxDate = DateTime.Today.AddMonths(3);
-
-        // [ObservableProperty]
-        // private int numberOfGuests = 2;
-
-        // [ObservableProperty]
-        // private TimeSlotViewModel? selectedTimeSlot;
-
-        // [ObservableProperty]
-        // private bool isLoadingTimeSlots = false;
-
-        // [ObservableProperty]
-        // private bool showBookingPanel = false;
-
-        // För bokningsinformation
-        // [ObservableProperty]
-        // private string customerFirstName = string.Empty;
-
-        // [ObservableProperty]
-        // private string customerLastName = string.Empty;
-
-        // [ObservableProperty]
-        // private string customerPhoneNumber = string.Empty;
-
-        // [ObservableProperty]
-        // private string customerEmail = string.Empty;
-
-        // [ObservableProperty]
-        // private string specialRequests = string.Empty;
-
-        // [ObservableProperty]
-        // private bool hasExistingCustomer = false;
-
-        // [ObservableProperty]
-        // private Customer? existingCustomer;
-
-        // [ObservableProperty]
-        // private Region? selectedRegion;
-
-        // [ObservableProperty]
-        // private Restaurant? selectedRestaurant;
-
-        // Ändrad till TableViewModel collection
+        
         public ObservableCollection<TableViewModel> AllTables { get; } = new();
 
-        // Lista för tillgängliga tidsslots
-        // public ObservableCollection<TimeSlotViewModel> AvailableTimeSlots { get; } = new();
-
-        // Lista för aktiva bord (ersätter bordsnota)
-        // public ObservableCollection<TableViewModel> ActiveTables { get; } = new();
-
-        // public ObservableCollection<Region> AllRegions { get; } = new();
-        // public ObservableCollection<Restaurant> FilteredRestaurants { get; } = new();
+        
 
         [ObservableProperty]
         private TableStatusViewModel? tableStatusViewModel;
@@ -123,13 +65,12 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [ObservableProperty]
         private TableMapViewModel? tableMapViewModel;
 
-        public WaiterWorkspaceViewModel(IDataLoaderService dataLoaderService, IBookingService bookingService, INavigationService navigationService, IPaymentDialogService paymentDialogService, ICustomerService customerService, Waiter waiter)
+        public WaiterWorkspaceViewModel(IDataLoaderService dataLoaderService, IBookingService bookingService, INavigationService navigationService, ICustomerService customerService, Waiter waiter)
             : base (navigationService)
         {
             _dataLoaderService = dataLoaderService;
             _bookingService = bookingService;
             _navigationService = navigationService;
-            _paymentDialogService = paymentDialogService;
             _customerService = customerService;
             _messageService = new MessageService();
             
@@ -139,7 +80,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
             // Skapa sub-ViewModels
             TableMapViewModel = new TableMapViewModel(dataLoaderService);
-            TableStatusViewModel = new TableStatusViewModel(_dataLoaderService, _messageService, _navigationService, _paymentDialogService, _bookingService, _customerService);
+            TableStatusViewModel = new TableStatusViewModel(_dataLoaderService, _messageService, _navigationService, _bookingService, _customerService);
             BookingPanelViewModel = new BookingPanelViewModel(_dataLoaderService, _bookingService, TableMapViewModel, AllTables, TableStatusViewModel, waiter.RestaurantId, waiter.EmployeeId);
 
             // Koppla TableStatusViewModel till BookingPanelViewModel för att möjliggöra bordskarta-refresh

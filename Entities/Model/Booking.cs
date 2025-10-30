@@ -24,7 +24,7 @@ namespace Entities.Model
       
         // * -> 1 (många Bookings per Table) - Nytt fält
         public int? TableId { get; set; }
-        public Table? Table { get; set; }
+        public Table? Table { get; set; } = null!;
 
         // 1 -> * (en Booking kan ha flera Orders)
         public ICollection<Order> Orders { get; set; } = new List<Order>();

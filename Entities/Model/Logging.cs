@@ -17,14 +17,6 @@ namespace Entities.Model
         public required string Event { get; set; }
 
         /// <summary>
-        /// Computed property för att visa anställds namn i UI
-        /// </summary>
-        [NotMapped]
-        public string EmployeeName => Employee != null 
-            ? $"{Employee.FirstName} {Employee.LastName}" 
-            : "System";
-
-        /// <summary>
         /// Computed property för att visa modulnamn som sträng
         /// </summary>
         [NotMapped]

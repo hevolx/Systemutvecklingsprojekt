@@ -457,19 +457,14 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         [RelayCommand]
         public void NavigateToMenuItemView()
         {
-            // Skapa och visa nytt fönster
-            var menuItemViewModel = new MenuItemViewModel(
-                _navigationService,
-                _dataLoaderService,
-                _messageService);
-
-            var menuItemView = new MenuItemView(menuItemViewModel);
-            menuItemView.Show();  // öppnar nytt fönster
-
-            // OBS! AdminView stängs inte längre
+            _navigationService.NavigateToMenuItemView();
         }
 
-
+        [RelayCommand]
+        private void NaivgateToRestaurantMenuItemView()
+        {
+            _navigationService.NavigateToRestaurantMenuItemView();
+        }
 
         [RelayCommand]
         private void ShowCompletedBookings()
@@ -496,17 +491,5 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             CompletedBookings = new ObservableCollection<Booking>(bookings);
         }
         #endregion
-
-        private void LoadRestaurants()
-        {
-            var restaurants = _dataLoaderService.LoadAllRestaurants();
-            Restaurants = new ObservableCollection<Restaurant>(restaurants);
-        }
-
-        [RelayCommand]
-        private void NaivgateToRestaurantMenuItemView()
-        {
-            _navigationService.NavigateToRestaurantMenuItemView();
-        }
     }
 }

@@ -156,11 +156,12 @@
             <Border Grid.Column="0" Background="#F4EBD0" Padding="20">
                 <StackPanel>
                     <TextBlock Text="Åtgärder" Style="{StaticResource SectionHeader}" Margin="0,0,0,8"/>
-                    <Button Content="Hantera servitörer" Command="{Binding ShowListCommand}" Margin="0,0,0,8"/>
+                    <Button Content="Hantera servitörer" Command="{Binding ShowListCommand}" Margin="0,8,0,0"/>
                     <Button Content="Hantera kunder" Command="{Binding ShowCustomerMenuCommand}" Margin="0,8,0,0"/>
                     <Button Content="Visa bokningar" Command="{Binding ShowCompletedBookingsCommand}" Margin="0,8,0,0"/>
                     <Button Content="Visa systemloggar" Command="{Binding ShowLoggingCommand}" Margin="0,8,0,0"/>
-                    <Button Content="Hantera lokala menyer" Command="{Binding NavigateToMenuItemViewCommand}" Margin="0,8,0,0"/>
+                    <Button Content="Hantera grundmeny" Command="{Binding NavigateToMenuItemViewCommand}" Margin="0,8,0,0"/>
+                    <Button Content="Hantera lokala menyer" Command="{Binding NavigateToRestaurantMenuItemViewCommand}" Margin="0,8,0,0"/>
                 </StackPanel>
             </Border>
 

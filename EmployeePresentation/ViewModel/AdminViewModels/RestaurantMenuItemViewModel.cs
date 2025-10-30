@@ -143,11 +143,37 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             ClearFields();
             try
             {
-                // Ladda endast RestaurantMenuItems för denna restaurang (både lokala och restaurang-specifika)
+                // Ladda restaurang-specifika/lokala menyobjekt för denna restaurang
                 var restaurantMenuItems = _dataLoaderService.GetMenuForRestaurant(restaurantId);
                 foreach (var item in restaurantMenuItems)
                 {
                     AllMenuItems.Add(item);
+                }
+
+                // Ladda även grundmenyn (globala menyobjekt som inte är restaurang-specifika)
+                // och skapa RestaurantMenuItem-objekt för dem så de kan visas tillsammans
+                var allGlobalMenuItems = _dataLoaderService.GetMenuItems();
+                var globalNonSpecificItems = allGlobalMenuItems.Where(m => !m.IsRestaurantSpecific);
+
+                foreach (var menuItem in globalNonSpecificItems)
+                {
+                    // Kontrollera om detta globala objekt redan finns för denna restaurang
+                    var alreadyExists = restaurantMenuItems.Any(rmi => rmi.MenuItemId == menuItem.MenuItemId);
+
+                    if (!alreadyExists)
+                    {
+                        // Skapa ett virtuellt RestaurantMenuItem-objekt för grundmenyn
+                        // Detta är inte sparat i databasen än, bara för visning
+                        var restaurantMenuItem = new RestaurantMenuItem
+                        {
+                            RestaurantId = restaurantId,
+                            MenuItemId = menuItem.MenuItemId,
+                            MenuItem = menuItem,
+                            IsAvailable = true, // Grundmenyn är alltid tillgänglig som standard
+                            LocalDescription = null
+                        };
+                        AllMenuItems.Add(restaurantMenuItem);
+                    }
                 }
             }
             catch (Exception ex)
@@ -341,7 +367,19 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
                     _dataLoaderService.UpdateMenuItem(SelectedItem.MenuItem);
                 }
 
-                _dataLoaderService.UpdateRestaurantMenuItem(SelectedItem);
+                // Kontrollera om RestaurantMenuItem redan existerar i databasen
+                bool restaurantMenuItemExists = SelectedItem.RestaurantMenuItemId > 0;
+
+                if (restaurantMenuItemExists)
+                {
+                    // Om den redan existerar, uppdatera den
+                    _dataLoaderService.UpdateRestaurantMenuItem(SelectedItem);
+                }
+                else
+                {
+                    // Om det är ett nytt objekt (från grundmenyn), spara det först
+                    _dataLoaderService.AddRestaurantMenuItem(SelectedItem);
+                }
 
                 // Uppdatera DataGrid genom att ladda om menyn
                 LoadRestaurantMenu(SelectedRestaurant.RestaurantId);
@@ -395,11 +433,17 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             {
                 if (SelectedItem.MenuItem.IsRestaurantSpecific)
                 {
+                    // Det är en lokal rätt - ta bort både MenuItem och RestaurantMenuItem
                     _dataLoaderService.DeleteLocalMenuItem(SelectedItem.MenuItem);
                 }
                 else
                 {
-                    _dataLoaderService.DeleteRestaurantMenuItem(SelectedItem);
+                    // Det är ett grundmenyobjekt - ta bara bort RestaurantMenuItem-kopplingen
+                    // så att det inte längre är tillgängligt för denna restaurang
+                    if (SelectedItem.RestaurantMenuItemId > 0)
+                    {
+                        _dataLoaderService.DeleteRestaurantMenuItem(SelectedItem);
+                    }
                 }
 
                 AllMenuItems.Remove(SelectedItem);

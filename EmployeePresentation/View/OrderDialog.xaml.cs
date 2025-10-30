@@ -2,6 +2,7 @@ using EmployeePresentation.Services;
 using EmployeePresentation.Services.Interfaces;
 using EmployeePresentation.ViewModel;
 using EmployeePresentation.ViewModel.WaiterViewModels;
+using Entities.Model;
 using System.Windows;
 
 namespace EmployeePresentation.View
@@ -12,10 +13,10 @@ namespace EmployeePresentation.View
     /// </summary>
     public partial class OrderDialog : Window
     {
-        public OrderDialog(IDataLoaderService dataLoaderService, IMessageService messageService, int? tableId, int employeeId, int? bookingId = null)
+        public OrderDialog(IDataLoaderService dataLoaderService, IMessageService messageService, int employeeId, int restaurantId, Table table, Booking booking)
         {
             InitializeComponent();
-            DataContext = new OrderDialogViewModel(dataLoaderService, messageService, tableId, employeeId, bookingId, this);
+            DataContext = new OrderDialogViewModel(dataLoaderService, messageService, employeeId, restaurantId, this, table, booking);
         }
     }
 }

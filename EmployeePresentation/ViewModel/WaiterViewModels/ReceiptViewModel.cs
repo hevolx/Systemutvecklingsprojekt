@@ -939,6 +939,24 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
                     if (statusSuccess)
                     {
+                        // ? POÄNGLOGIK: Lägg till/dra av lojalitetspoäng för registrerad kund
+                        if (FoundCustomer != null && IsLoyaltyMember && IsCustomerRegistered)
+                        {
+                            // Dra av poäng som användes för rabatt (gratis maträtter)
+                            if (PointsToBeUsed > 0)
+                            {
+                                _dataLoaderService.DeductLoyaltyPoints(FoundCustomer.CustomerId, PointsToBeUsed);
+                            }
+
+                            // Lägg till intjänade poäng från denna betalning
+                            // CalculatedLoyaltyPoints beräknar redan rätt antal poäng med hänsyn till rabatten
+                            int pointsToAdd = CalculatedLoyaltyPoints;
+                            if (pointsToAdd > 0)
+                            {
+                                _dataLoaderService.AddLoyaltyPoints(FoundCustomer.CustomerId, pointsToAdd);
+                            }
+                        }
+
                         // VIKTIGT: Uppdatera bokningsobjektet lokalt så det reflekteras i UI
                         Booking.Status = Booking.BookingStatus.Betald;
 

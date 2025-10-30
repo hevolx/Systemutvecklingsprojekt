@@ -9,5 +9,6 @@ namespace EmployeePresentation.Services.Interfaces
         void ShowWarningMessage(string message, string title);
         void ShowInformationMessage(string message, string title);
         MessageBoxResult ShowMultipleChoiceMessage(string message);
+        MessageBoxResult ShowConfirmationMessage(string message, string title);
     }
 }

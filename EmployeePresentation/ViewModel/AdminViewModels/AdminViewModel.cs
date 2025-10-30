@@ -251,7 +251,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         }
 
         [RelayCommand]
-        private void DeleteCustomer()
+        private void RemoveCustomer()
         {
             if (SelectedCustomer is null)
             {
@@ -259,12 +259,21 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
                 return;
             }
 
+            // Visa bekräftelsedialog innan borttagning
+            var result = _messageService.ShowConfirmationMessage(
+                $"Är du säker på att du vill ta bort kunden '{SelectedCustomer.FullName}'?\n\n" +
+                "Kundens personuppgifter kommer att anonymiseras enligt GDPR.",
+                "Bekräfta borttagning av kund");
+
+            // Avbryt om användaren klickade Nej
+            if (result != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
             try
             {
                 string customerName = SelectedCustomer.FullName;
-
-                if (SelectedCustomer == null)
-                    return;
 
                 // GDPR: Anonymisera personuppgifter istället för hard delete
                 SelectedCustomer.FirstName = "RADERAD";
@@ -279,8 +288,6 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 
                 // Ladda om kundlistan
                 RefreshCustomerList();
-
-                _messageService.ShowSuccessMessage($"Tog bort medlem {customerName} (Enligt GDPR: Art. 17)");
             }
             catch (Exception ex)
             {
@@ -501,6 +508,5 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         {
             _navigationService.NavigateToRestaurantMenuItemView();
         }
-
     }
 }

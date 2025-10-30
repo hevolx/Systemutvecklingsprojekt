@@ -452,7 +452,7 @@
                                      Margin="0,0,8,0" VerticalAlignment="Center"/>
                             <Button Content="Sök" Width="80" Height="32" Command="{Binding SearchCustomersCommand}" Margin="0,0,8,0"/>
                             <Button Content="Rensa sökning" Width="120" Height="32" Command="{Binding ClearCustomerSearchCommand}" Margin="0,0,8,0"/>
-                            <Button Content="Ta bort markerad" Width="140" Height="32" Command="{Binding DeleteCustomerCommand}" CommandParameter="{Binding SelectedCustomer}" Margin="0,0,8,0"/>
+                            <Button Content="Ta bort markerad" Width="140" Height="32" Command="{Binding RemoveCustomerCommand}" CommandParameter="{Binding SelectedCustomer}" Margin="0,0,8,0"/>
                         </StackPanel>
 
                         <!-- Statusmeddelande -->

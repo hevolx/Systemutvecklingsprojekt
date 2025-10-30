@@ -1,4 +1,5 @@
 ﻿using Entities.Model;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,5 +14,9 @@ namespace Datalayer.Repositories.Interfaces
         Booking? GetWithCustomer(int bookingId);
         void Update(Booking booking);
         IEnumerable<Booking> GetBookingsWithRelatedData(int restaurantId, DateOnly date);
+
+        IEnumerable<Booking> GetCompletedBookings();
+
+
     }
 }

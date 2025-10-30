@@ -123,7 +123,7 @@ namespace EmployeePresentation.Services
             }
         }
 
-        public void NavigateToAdminView()
+        /*public void NavigateToAdminView()
         {
             var currentWindow = GetActiveWindow();
             Admin? admin = SessionManagerService.Instance.CurrentUser as Admin;
@@ -166,7 +166,44 @@ namespace EmployeePresentation.Services
                     MessageBox.Show($"Ett fel uppstod vid stängning av fönster: {ex.Message}");
                 }
             }
+        }*/
+
+        public void NavigateToAdminView()
+        {
+            var currentWindow = GetActiveWindow();
+            Admin? admin = SessionManagerService.Instance.CurrentUser as Admin;
+
+            if (admin is not null)
+            {
+                try
+                {
+                    // Hämta InactivityService från DI (Transient – ny instans)
+                    var inactivityService = App.ServiceProvider.GetRequiredService<IInactivityService>();
+
+                    // ✅ create the ViewModel first
+                    var adminViewModel = new AdminViewModel(
+                        this,                // INavigationService
+                        _messageService,     // IMessageService
+                        inactivityService,   // IInactivityService
+                        _dataLoaderService,  // IDataLoaderService
+                        admin                // Admin
+                    );
+
+                    // ✅ pass the ViewModel to the view
+                    var adminView = new AdminView(adminViewModel);
+
+                    adminView.Show();
+
+                    // Close the current window
+                    currentWindow?.Close();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Ett fel uppstod vid inloggning till adminvyn: {ex.Message}");
+                }
+            }
         }
+
 
         public void NavigateToMenuItemView()
         {
@@ -275,7 +312,7 @@ namespace EmployeePresentation.Services
         {
             var currentWindow = GetActiveWindow();
 
-            var updateBookingViewModel = new UpdateBookingViewModel(this, _dataLoaderService, _messageService, _bookingService, booking, customer);
+            var updateBookingViewModel = new UpdateBookingViewModel(this, _dataLoaderService, _messageService,_bookingService, booking, customer);        // la till_bookingService 10.29
 
             var updateBookingView = new UpdateBookingView(updateBookingViewModel)
             {
@@ -345,5 +382,7 @@ namespace EmployeePresentation.Services
                 }
             }
         }
+
+        
     }
 }

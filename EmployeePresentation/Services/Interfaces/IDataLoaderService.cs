@@ -63,12 +63,15 @@ namespace EmployeePresentation.Services.Interfaces
 		void UpdateBooking(Booking booking);
 		bool UpdateBookingStatus(int bookingId, Booking.BookingStatus avbokad);
 		void MarkBookingOrdersAsPaid(int bookingId);
+        
+        IEnumerable<Booking> LoadCompletedBookings();
 
-		#endregion
 
-		#region Table
+        #endregion
 
-		IEnumerable<Table> GetTablesForRestaurant(int restaurantId);
+        #region Table
+
+        IEnumerable<Table> GetTablesForRestaurant(int restaurantId);
 		IEnumerable<Table> GetTablesByRestaurantId(int restaurantId);
 		bool TablesNeedPositioning(IEnumerable<Table> tables);
 		bool CheckIfTableHasOrders(int tableId);
@@ -79,12 +82,14 @@ namespace EmployeePresentation.Services.Interfaces
 
 		Restaurant? GetRestaurantWithTables(int restaurantId);
 		IEnumerable<Restaurant> GetRestaurantsWithinRegion(int? regionId);
+        IEnumerable<Restaurant> LoadAllRestaurants();
+        
 
-		#endregion
+        #endregion
 
-		#region Region
+        #region Region
 
-		IEnumerable<Region> GetAllRegions();
+        IEnumerable<Region> GetAllRegions();
 
 		#endregion
 

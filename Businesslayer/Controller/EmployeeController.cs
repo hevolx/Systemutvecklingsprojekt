@@ -4,6 +4,7 @@ using Entities.Model;
 using Entities.Model.Employees;
 using System.Runtime.InteropServices;
 using System.Security;
+using static Entities.Model.Booking;
 
 namespace Businesslayer.Controller
 {
@@ -87,8 +88,8 @@ namespace Businesslayer.Controller
         {
             return _unitOfWork.Customers.GetAll().ToList();
         }
-    
-        public void DeleteCustomer(int customerId, int deletedByEmployeeId)
+
+        /*public void DeleteCustomer(int customerId, int deletedByEmployeeId)
         {
             var customer = _unitOfWork.Customers.Get(customerId);
             if (customer == null) return;
@@ -108,6 +109,61 @@ namespace Businesslayer.Controller
             var employee = _unitOfWork.Employees.Get(deletedByEmployeeId);
             string logMessage = $"Kund '{customerName}' (ID: {customerId}) borttagen av {employee?.FirstName} {employee?.LastName}";
             _unitOfWork.Loggings.SaveLog(deletedByEmployeeId, Logging.LoggingModule.Customer, logMessage);
+        }*/
+
+
+
+        /*public void DeleteCustomer(int customerId, int deletedByEmployeeId)
+        {
+            var customer = _unitOfWork.Customers.Get(customerId);
+            if (customer == null) return;
+
+            // Hämta alla bokningar för kunden
+            var bookings = _unitOfWork.Bookings
+                .GetAll()
+                .Where(b => b.Customer != null && b.Customer.CustomerId == customerId)
+                .ToList();
+
+            // Kolla om kunden har aktiva bokningar (allt utom avbokade)
+            bool hasActiveBookings = bookings.Any(b => b.Status != BookingStatus.Avbokad);
+
+            if (hasActiveBookings)
+            {
+                throw new InvalidOperationException("Kunden kan inte tas bort eftersom den har bokningar kopplade till sig.");
+            }
+
+            // Ta bort alla avbokade bokningar
+            var cancelledBookings = bookings.Where(b => b.Status == BookingStatus.Avbokad).ToList();
+            foreach (var booking in cancelledBookings)
+            {
+                _unitOfWork.Bookings.Remove(booking);
+            }
+
+            //  Ta bort själva kunden
+            _unitOfWork.Customers.Remove(customer);
+            _unitOfWork.Save();
+
+            //  Logga borttagningen
+            var employee = _unitOfWork.Employees.Get(deletedByEmployeeId);
+            string logMessage = $"Kund '{customer.FirstName} {customer.LastName}' (ID: {customerId}) borttagen av {employee?.FirstName} {employee?.LastName}";
+            _unitOfWork.Loggings.SaveLog(deletedByEmployeeId, Logging.LoggingModule.Customer, logMessage);
+        }*/
+
+        public void DeleteCustomer(int customerId, int deletedByEmployeeId)
+        {
+            _unitOfWork.Admins.DeleteCustomer(customerId, deletedByEmployeeId);
+        }
+
+
+
+        public IEnumerable<Booking> GetCompletedBookings()
+        {
+            return _unitOfWork.Bookings.GetCompletedBookings();
+        }
+
+        public IEnumerable<Restaurant> GetAllRestaurants()
+        {
+            return _unitOfWork.Restaurants.GetAll();
         }
     }
 }

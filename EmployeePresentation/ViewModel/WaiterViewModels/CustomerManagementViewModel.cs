@@ -7,6 +7,7 @@ using Entities.Model.Employees;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Windows;
 using System.Windows.Input;
 using Microsoft.Extensions.DependencyInjection;
 using static QuestPDF.Helpers.Colors;
@@ -498,7 +499,19 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 				return; 
 			}
 
-			try
+            // Visa bekräftelsedialog innan borttagning
+            var result = _messageService.ShowConfirmationMessage(
+                $"Är du säker på att du vill ta bort kunden '{SelectedCustomer.FullName}'?\n\n" +
+                "Kundens personuppgifter kommer att anonymiseras enligt GDPR.",
+                "Bekräfta borttagning av kund");
+
+            // Avbryt om användaren klickade Nej
+            if (result != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            try
 			{
 				string customerName = SelectedCustomer.FullName;
 
@@ -521,8 +534,6 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 				
 				// Rensa formuläret
 				ClearForm();
-				
-				_messageService.ShowSuccessMessage($"Tog bort medlem {customerName} (Enligt GDPR: Art. 17)");
 			}
 			catch (Exception ex)
 			{

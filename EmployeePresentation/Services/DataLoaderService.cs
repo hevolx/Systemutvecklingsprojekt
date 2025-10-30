@@ -1,13 +1,14 @@
 using Businesslayer;
 using Businesslayer.Controller;
 using Businesslayer.Controller.Interfaces;
+using Datalayer.Repositories.Interfaces;
+using EmployeePresentation.Helpers;
+using EmployeePresentation.Services.Interfaces;
 using Entities.Model;
 using Entities.Model.Employees;
-using EmployeePresentation.Helpers;
 using System.Security;
 using System.Windows;
-using EmployeePresentation.Services.Interfaces;
-using Datalayer.Repositories.Interfaces;
+using static Entities.Model.Logging;
 
 namespace EmployeePresentation.Services
 {
@@ -60,31 +61,40 @@ namespace EmployeePresentation.Services
 			_restaurantMenuItemController = restaurantMenuItemController;
         }
 
-		#region Waiter
+        // Empty constructor for cases where controllers aren’t needed (like AdminViewModel)
+        public DataLoaderService()
+        {
+            // Leave empty intentionally
+        }
 
-		/// <summary>
-		/// Lägger till servitör med explicit employeeId
-		/// </summary>
-		public void AddWaiter(Waiter waiter, string plainPassword, int createdByEmployeeId)
-		{
-			_employeeController.AddWaiter(waiter, plainPassword, createdByEmployeeId);
-		}
 
-		/// <summary>
-		/// Lägger till servitör (använder inloggad användare automatiskt)
-		/// </summary>
-		public void AddWaiter(Waiter waiter, string plainPassword)
-		{
-			AddWaiter(waiter, plainPassword, LoggingHelper.GetCurrentEmployeeId());
-		}
+        #region Waiter Management
+        /*
+        /// <summary>
+        /// Lägger till servitör med explicit employeeId
+        /// </summary>
+        public void AddWaiter(Waiter waiter, string plainPassword, int createdByEmployeeId)
+        {
+            _employeeController.AddWaiter(waiter, plainPassword, createdByEmployeeId);
+        }
+        */
 
-		/// <summary>
-		/// Hämtar alla servitörer
-		/// </summary>
-		public IEnumerable<Waiter> GetAllWaiters()
-		{
-			return _employeeController.GetAllWaiters();  
-		}
+        /// <summary>
+        /// Lägger till servitör (använder inloggad användare automatiskt)
+        /// </summary>
+        public void AddWaiter(Waiter waiter, string plainPassword)
+        {
+            _employeeController.AddWaiter(waiter, plainPassword, LoggingHelper.GetCurrentEmployeeId());
+        }
+        
+
+        
+
+
+        public IEnumerable<Waiter> GetAllWaiters()
+        {
+            return _employeeController.GetAllWaiters();  
+        }
 
 		/// <summary>
 		/// Tar bort servitör med explicit employeeId
@@ -191,10 +201,18 @@ namespace EmployeePresentation.Services
 			return _customerController.SearchCustomers(searchText);
 		}
 
-		/// <summary>
-		/// Skapar kund med explicit employeeId
-		/// </summary>
-		public void CreateCustomer(Customer customer, int employeeId)
+        public void AddWaiter(Waiter waiter, string password, int restaurantId)
+        {
+            
+            _employeeController.AddWaiter(waiter, password, restaurantId);
+
+            
+        }
+
+        /// <summary>
+        /// Skapar kund med explicit employeeId
+        /// </summary>
+        public void CreateCustomer(Customer customer, int employeeId)
 		{
 			_customerController.CreateCustomer(customer, employeeId);
 		}
@@ -782,26 +800,28 @@ namespace EmployeePresentation.Services
 
 		#endregion
 
-		#region Logging
+        public IEnumerable<Booking> LoadCompletedBookings()
+        {
+            return _employeeController.GetCompletedBookings();
+        }
 
-		/// <summary>
-		/// Hämtar alla loggar från systemet
-		/// Delegerar till LoggingController
-		/// </summary>
-		public List<Logging> GetAllLogs()
-		{
-			return _loggingController.GetAllLogs();
-		}
+        public IEnumerable<Restaurant> LoadAllRestaurants()
+        {
+            return _employeeController.GetAllRestaurants();
+        }
 
-		/// <summary>
-		/// Hämtar filtrerade loggar baserat på datum, modul och anställd
-		/// Delegerar till LoggingController
-		/// </summary>
-		public List<Logging> GetLogsFiltered(DateTime? startDate, DateTime? endDate, Logging.LoggingModule? module, int? employeeId)
-		{
-			return _loggingController.GetLogsFiltered(startDate, endDate, module, employeeId);
-		}
+        public List<Logging> GetAllLogs()
+        {
+            return _loggingController.GetAllLogs();
+        }
 
-		#endregion
-	}
+        public List<Logging> GetLogsFiltered(DateTime? startDate, DateTime? endDate, Logging.LoggingModule? module, int? employeeId)
+        {
+            return _loggingController.GetLogsFiltered(startDate, endDate, module, employeeId);
+        }
+
+
+
+
+    }
 }

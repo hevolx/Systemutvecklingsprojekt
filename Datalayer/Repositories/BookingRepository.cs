@@ -65,5 +65,24 @@ namespace Datalayer.Repositories
                 .Where(b => b.RestaurantId == restaurantId && b.Date == date)
                 .ToList();
         }
+
+        
+        // Hämta alla aktiva och betalda(genomförda) bokningar för admin
+        public IEnumerable<Booking> GetCompletedBookings()
+        {
+            /*return Context.Bookings
+                .Where(b => b.Status == Booking.BookingStatus.Avslutad)
+                .Include(b => b.Customer)
+                .Include(b => b.Restaurant)
+                .Include(b => b.Table)
+                .ToList();*/
+
+            return Context.Bookings
+                .Include(b => b.Customer)
+                .Include(b => b.Restaurant)
+                .Include(b => b.Table)
+                .ToList();
+
+        }
     }
 }

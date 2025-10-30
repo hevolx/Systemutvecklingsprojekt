@@ -30,5 +30,16 @@ namespace EmployeePresentation.Services
             return MessageBox.Show(message, "Inactive", MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.OK);
         }
 
+        /// <summary>
+        /// Visar en bekräftelsedialog med Ja/Nej-knappar
+        /// </summary>
+        /// <param name="message">Meddelandet som ska visas</param>
+        /// <param name="title">Titeln på dialogen</param>
+        /// <returns>MessageBoxResult.Yes om användaren klickade Ja, annars MessageBoxResult.No</returns>
+        public MessageBoxResult ShowConfirmationMessage(string message, string title)
+        {
+            return MessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
+        }
+
     }
 }

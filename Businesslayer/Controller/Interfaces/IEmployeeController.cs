@@ -23,5 +23,8 @@ namespace Businesslayer.Controller.Interfaces
         IEnumerable<Customer> GetAllCustomers();
 
         void DeleteCustomer(int customerId, int deletedByEmployeeId);
+
+        IEnumerable<Booking> GetCompletedBookings();
+        IEnumerable<Restaurant> GetAllRestaurants();
     }
 }

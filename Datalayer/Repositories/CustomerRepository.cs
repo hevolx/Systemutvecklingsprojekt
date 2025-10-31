@@ -22,6 +22,7 @@ namespace Datalayer.Repositories
 
         public void Update(Customer customer)
         {
+            Context.ChangeTracker.Clear();
             Context.Customers.Update(customer);
         }
 
@@ -94,6 +95,7 @@ namespace Datalayer.Repositories
 
         /// <summary>
         /// Söker efter kunder baserat på telefonnummer eller e-postadress med inkluderad Restaurant och Region
+        /// Filtrerar endast lojalitetsmedlemmar för GDPR-överensstämmelse
         /// </summary>
         public IEnumerable<Customer> SearchCustomersWithRestaurantAndRegion(string searchTerm)
         {
@@ -107,8 +109,9 @@ namespace Datalayer.Repositories
                 .Include(c => c.Restaurant)
                     .ThenInclude(r => r.Region)
                 .Where(c => 
-                    (c.PhoneNumber != null && c.PhoneNumber.Contains(searchTerm)) ||
-                    (c.Email != null && c.Email.ToLower().Contains(lowerSearchTerm)))
+                    c.IsLoyaltyMember && // Filter only loyalty members
+                    ((c.PhoneNumber != null && c.PhoneNumber.Contains(searchTerm)) ||
+                    (c.Email != null && c.Email.ToLower().Contains(lowerSearchTerm))))
                 .ToList();
         }
     }

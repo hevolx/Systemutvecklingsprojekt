@@ -17,11 +17,11 @@ namespace Businesslayer.Controller.Interfaces
 
         IEnumerable<Order> GetOrdersByTable(int tableId);
 
-        Order CreateOrder(int? tableId, int employeeId, int? bookingId);
+        Order CreateOrder(Booking booking);
 
         void AddOrderItem(int orderId, int menuItemId, int quantity);
 
-        Order GetOrCreateActiveOrder(int? tableId, int employeeId, int? bookingId = null);
+        Order GetOrCreateActiveOrder(Booking booking);
         
         IEnumerable<MenuItem> GetAllMenuItems();
 

@@ -51,6 +51,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         /// <summary>
         /// Söker efter kunder baserat på telefonnummer eller e-postadress
         /// Använder den nya SearchCustomers-metoden som inkluderar Restaurant och Region
+        /// Filtrerar endast lojalitetsmedlemmar för GDPR-överensstämmelse
         /// </summary>
         [RelayCommand]
         private void SearchCustomers()
@@ -71,6 +72,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 foreach (var customer in searchResults)
                 {
                     // Filtrera endast lojalitetsmedlemmar för att följa GDPR
+                    // Detta säkerställer att takeaway-bokningar (som inte är kunder) inte visas
                     if (customer.IsLoyaltyMember)
                     {
                         Customers.Add(customer);

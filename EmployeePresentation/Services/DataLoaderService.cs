@@ -301,20 +301,12 @@ namespace EmployeePresentation.Services
             return _statisticsController.GetBookingsPerEmployee(restaurantId, startDate, endDate);
         }
 
-        /// <summary>
-		/// Hämtar bokning utan tracking
-		/// </summary>
-		public Booking GetBookingNoTracking(int bookingId)
-		{
-			return _bookingController.GetBookingNoTracking(bookingId);
-		}
-
 		/// <summary>
 		/// Hämtar bokning med kund-information
 		/// </summary>
-		public Booking GetBookingWithCustomer(int bookingId)
+		public Booking? GetBooking(int bookingId)
 		{
-			return _bookingController.GetBookingWithCustomer(bookingId);
+			return _bookingController.GetBooking(bookingId);
 		}
 
 		/// <summary>
@@ -592,9 +584,9 @@ namespace EmployeePresentation.Services
 		/// <summary>
         /// Hämtar eller skapar en aktiv order
      /// </summary>
-        public Order GetOrCreateActiveOrder(int? tableId, int employeeId, int? bookingId = null)
+        public Order GetOrCreateActiveOrder(Booking booking)
 		{
-			return _orderController.GetOrCreateActiveOrder(tableId, employeeId, bookingId);
+			return _orderController.GetOrCreateActiveOrder(booking);
 		}
 
 		/// <summary>

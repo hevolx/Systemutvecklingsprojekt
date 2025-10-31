@@ -30,6 +30,12 @@ namespace Businesslayer.Controller
         /// <param name="employeeId">ID för anställd som skapar kunden (obligatorisk för spårbarhet)</param>
         public void CreateCustomer(Customer? newCustomer, int employeeId)
         {
+            // VIKTIGT: Beräkna och sätt LoyaltyLevel baserat på IsLoyaltyMember innan sparande
+            if (newCustomer != null)
+            {
+                newCustomer.LoyaltyLevel = newCustomer.CalculateLoyaltyLevel();
+            }
+
             // Automatiskt medlemskap endast om e-postadress finns
             _unitOfWork.Customers.Add(newCustomer);
             _unitOfWork.Save();
@@ -169,21 +175,21 @@ namespace Businesslayer.Controller
         /// <param name="customer">Kunden som ska uppdateras</param>
         /// <param name="employeeId">ID för anställd som uppdaterar kunden (obligatorisk för spårbarhet)</param>
         public void UpdateCustomer(Customer? customer, int employeeId)
-        {
-            // VIKTIGT: Beräkna och uppdatera LoyaltyLevel baserat på aktuella poängen innan sparande
-            if (customer != null)
-            {
-                customer.LoyaltyLevel = customer.CalculateLoyaltyLevel();
-            }
+      {
+          // VIKTIGT: Beräkna och uppdatera LoyaltyLevel baserat på aktuella poängen innan sparande
+         if (customer != null)
+      {
+ customer.LoyaltyLevel = customer.CalculateLoyaltyLevel();
+      }
 
-            _unitOfWork.Customers.Update(customer);
-            _unitOfWork.Save();
+     _unitOfWork.Customers.Update(customer);
+   _unitOfWork.Save();
 
-            // Logga händelsen med anställdnamn
-            var employee = _unitOfWork.Employees.Get(employeeId);
-            string logMessage = $"Kund '{customer?.FirstName} {customer?.LastName}' (ID: {customer?.CustomerId}) uppdaterad av {employee?.FirstName} {employee?.LastName}";
+          // Logga händelsen med anställdnamn
+    var employee = _unitOfWork.Employees.Get(employeeId);
+        string logMessage = $"Kund '{customer?.FirstName} {customer?.LastName}' (ID: {customer?.CustomerId}) uppdaterad av {employee?.FirstName} {employee?.LastName}";
             
-            _unitOfWork.Loggings.SaveLog(employeeId, Logging.LoggingModule.Customer, logMessage);
+  _unitOfWork.Loggings.SaveLog(employeeId, Logging.LoggingModule.Customer, logMessage);
         }
 
         /// <summary>

@@ -17,32 +17,26 @@ namespace Datalayer.Repositories
         {
         }
 
-        public Booking? GetNoTracking(int bookingId)
+        public Booking? GetBooking(int bookingId)
         {
-            return Context.Bookings
+            var booking = Context.Bookings
                 .AsNoTracking()
-                .FirstOrDefault(b => b.BookingId == bookingId);
-        }
-
-        public Booking? GetWithCustomer(int bookingId)
-        {
-            return Context.Bookings
                 .Include(b => b.Customer)
                 .Include(b => b.Table)
+                .Include(b => b.Employee)
+                .Include(b => b.Orders)
+                    .ThenInclude(o => o.OrderItems)
+                        .ThenInclude(oi => oi.MenuItem)
                 .FirstOrDefault(b => b.BookingId == bookingId);
+
+            return booking;
         }
+
+        
 
         public void Update(Booking booking)
         {
-            // Detach any existing tracked entity with the same key
-            var existingEntry = Context.ChangeTracker.Entries<Booking>()
-                .FirstOrDefault(e => e.Entity.BookingId == booking.BookingId);
-            
-            if (existingEntry != null)
-            {
-                existingEntry.State = EntityState.Detached;
-            }
-
+            Context.ChangeTracker.Clear();
             Context.Bookings.Update(booking);
         }
 

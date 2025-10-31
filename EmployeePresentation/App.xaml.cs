@@ -62,7 +62,6 @@ namespace EmployeePresentation
 					services.AddSingleton<IStatisticsSchedulerService, StatisticsSchedulerService>();
 					services.AddSingleton<ITransactionExportService, TransactionExportService>();
 					services.AddSingleton<ICustomerExportService, CustomerExportService>();
-					services.AddSingleton<IPaymentDialogService, PaymentDialogService>();
 
 					// Inactivity Service (Transient - varje ViewModel får sin egen instans)
 					services.AddTransient<IInactivityService>(provider => 

@@ -70,15 +70,14 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             IDataLoaderService dataLoaderService,
             IMessageService messageService,
             IBookingService bookingService,
-            Booking booking,
-            Customer customer)
+            Booking booking)
             : base(navigationService)
         {
             _dataLoaderService = dataLoaderService;
             _messageService = messageService;
             _bookingService = bookingService;
             OriginalBooking = booking;
-            OriginalCustomer = customer;
+            OriginalCustomer = OriginalBooking.Customer;
 
             // Fyll i befintlig information
             CustomerFirstName = OriginalCustomer.FirstName;
@@ -373,58 +372,73 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
                 if (customerChanged)
                 {
+                    // VIKTIGT: Hämta en DETACHAD kopia för att undvika tracking-konflikter
+                    var detachedCustomer = _dataLoaderService.GetCustomerNoTracking(OriginalCustomer.CustomerId);
+
+                    if (detachedCustomer == null)
+                    {
+                        _messageService.ShowErrorMessage("Kunde inte ladda kunddata från databasen.");
+                        return;
+                    }
+
                     // Spara ursprunglig e-poststatus
-                    bool hadEmailBefore = !string.IsNullOrWhiteSpace(OriginalCustomer.Email);
+                    bool hadEmailBefore = !string.IsNullOrWhiteSpace(detachedCustomer.Email);
                     bool hasEmailNow = !string.IsNullOrWhiteSpace(CustomerEmail);
 
-                    // Uppdatera kundfält
-                    OriginalCustomer.FirstName = CustomerFirstName;
-                    OriginalCustomer.LastName = CustomerLastName;
-                    OriginalCustomer.PhoneNumber = CustomerPhoneNumber;
-                    OriginalCustomer.Email = string.IsNullOrWhiteSpace(CustomerEmail) ? null : CustomerEmail;
-                    OriginalCustomer.IsLoyaltyMember = hasEmailNow;
+                    // Uppdatera den DETACHADE kopian
+                    detachedCustomer.FirstName = CustomerFirstName;
+                    detachedCustomer.LastName = CustomerLastName;
+                    detachedCustomer.PhoneNumber = CustomerPhoneNumber;
+                    detachedCustomer.Email = string.IsNullOrWhiteSpace(CustomerEmail) ? null : CustomerEmail;
+                    detachedCustomer.IsLoyaltyMember = hasEmailNow;
 
                     // DYNAMISK UPPDATERING AV LOJALITETSSTATUS
                     // Om kunden INTE hade e-post tidigare men har det nu ? Uppgradera till Bronze
                     if (!hadEmailBefore && hasEmailNow)
                     {
-                        OriginalCustomer.LoyaltyLevel = Customer.Loyalty.Bronze;
+                        detachedCustomer.LoyaltyLevel = Customer.Loyalty.Bronze;
                     }
                     // Om kunden HAR e-post tidigare men tar bort den ? Sätt tillbaka till None
                     else if (hadEmailBefore && !hasEmailNow)
                     {
-                        OriginalCustomer.LoyaltyLevel = Customer.Loyalty.None;
+                        detachedCustomer.LoyaltyLevel = Customer.Loyalty.None;
                     }
                     // Om kunden redan hade e-post och fortfarande har det, behåll nuvarande nivå
                     // men säkerställ att nivån är giltig
                     else if (hadEmailBefore && hasEmailNow)
                     {
-                        // Kontrollera att LoyaltyLevel är en giltig enum-värde
-                        if (!Enum.IsDefined(typeof(Customer.Loyalty), OriginalCustomer.LoyaltyLevel))
-                        {
-                            OriginalCustomer.LoyaltyLevel = Customer.Loyalty.Bronze;
-                        }
+                        // Beräkna nivån dynamiskt baserat på poängen
+                        detachedCustomer.LoyaltyLevel = detachedCustomer.CalculateLoyaltyLevel();
                     }
 
-                    // Spara kundändringar
-                    _dataLoaderService.UpdateCustomer(OriginalCustomer); // Använder LoggingHelper
+                    // Spara kundändringar med den DETACHADE kopian
+                    _dataLoaderService.UpdateCustomer(detachedCustomer); // Använder LoggingHelper
                 }
 
-                // Uppdatera bokningsinformation
-                OriginalBooking.Date = DateOnly.FromDateTime(SelectedDate);
-                OriginalBooking.TimeSlot = SelectedTimeSlot.TimeSlot;
-                OriginalBooking.TableId = SelectedTable.Table.TableId;
-                OriginalBooking.NumberOfGuests = NumberOfGuests;
-                OriginalBooking.SpecialRequests = string.IsNullOrWhiteSpace(SpecialRequests) ? null : SpecialRequests;
+                // VIKTIGT: Hämta en DETACHAD kopia av bokningen för att undvika tracking-konflikter
+                var detachedBooking = _dataLoaderService.GetBooking(OriginalBooking.BookingId);
+
+                if (detachedBooking == null)
+                {
+                    _messageService.ShowErrorMessage("Kunde inte ladda bokningsdata från databasen.");
+                    return;
+                }
+
+                // Uppdatera den DETACHADE kopian av bokningen
+                detachedBooking.Date = DateOnly.FromDateTime(SelectedDate);
+                detachedBooking.TimeSlot = SelectedTimeSlot.TimeSlot;
+                detachedBooking.Table = SelectedTable.Table;
+                detachedBooking.NumberOfGuests = NumberOfGuests;
+                detachedBooking.SpecialRequests = string.IsNullOrWhiteSpace(SpecialRequests) ? null : SpecialRequests;
 
                 // Spara bokningen via controller
-                _dataLoaderService.UpdateBooking(OriginalBooking); // Använder LoggingHelper
+                _dataLoaderService.UpdateBooking(detachedBooking); // Använder LoggingHelper
 
                 DialogResult = true;
                 _messageService.ShowSuccessMessage("Bokningen har uppdaterats!");
 
                 // Notifiera prenumeranter om uppdateringen via BookingService
-                _bookingService.NotifyBookingUpdated(OriginalBooking);
+                _bookingService.NotifyBookingUpdated(detachedBooking);
 
                 // Stäng dialogen (måste hanteras av den anropande koden)
                 Cancel();

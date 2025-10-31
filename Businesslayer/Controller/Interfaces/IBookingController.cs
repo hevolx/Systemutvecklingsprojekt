@@ -16,10 +16,6 @@ namespace Businesslayer.Controller.Interfaces
         void RemoveBooking(Booking? booking, int employeeId);
 
         Booking? GetBooking(int bookingId);
-        
-        Booking? GetBookingNoTracking(int bookingId);
-        
-        Booking? GetBookingWithCustomer(int bookingId);
 
         bool UpdateBookingStatus(int bookingId, Booking.BookingStatus newStatus);
 

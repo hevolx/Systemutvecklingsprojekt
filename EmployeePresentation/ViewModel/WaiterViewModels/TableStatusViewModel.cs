@@ -9,14 +9,13 @@ using System.Collections.ObjectModel;
 namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     /// <summary>
-    /// ViewModel för TableStatus UserControl - hanterar listan av aktiva bord och bekräftade bokningar
+    /// ViewModel fÃ¶r TableStatus UserControl - hanterar listan av aktiva bord och bekrÃ¤ftade bokningar
     /// </summary>
     public partial class TableStatusViewModel : NavigationViewModel
     {
         private readonly IDataLoaderService _dataLoaderService;
         private readonly INavigationService _navigationService;
         private readonly IMessageService _messageService;
-        private readonly IPaymentDialogService _paymentDialogService;
         private readonly IBookingService _bookingService;
         private readonly ICustomerService _customerService;
         private BookingPanelViewModel? _bookingPanelViewModel;
@@ -38,7 +37,6 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             IDataLoaderService dataLoaderService,
             IMessageService messageService,
             INavigationService navigationService,
-            IPaymentDialogService paymentDialogService,
             IBookingService bookingService,
             ICustomerService customerService)
             : base(navigationService)
@@ -46,22 +44,21 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             _dataLoaderService = dataLoaderService;
             _messageService = messageService;
             _navigationService = navigationService;
-            _paymentDialogService = paymentDialogService;
             _bookingService = bookingService;
             _customerService = customerService;
 
-            // Prenumerera på BookingUpdated eventet
+            // Prenumerera pÃ¥ BookingUpdated eventet
             _bookingService.BookingUpdated += OnBookingUpdated;
 
-            // Prenumerera på CustomerUpdated eventet
+            // Prenumerera pÃ¥ CustomerUpdated eventet
             _customerService.CustomerUpdated += OnCustomerUpdated;
 
-            // Prenumerera på CustomerCreated eventet
+            // Prenumerera pÃ¥ CustomerCreated eventet
             //_customerService.CustomerCreated += OnCustomerCreated;
         }
 
         /// <summary>
-        /// Sätter aktuell employeeId för att kunna skapa orders
+        /// SÃ¤tter aktuell employeeId fÃ¶r att kunna skapa orders
         /// </summary>
         public void SetCurrentEmployee(int employeeId)
         {
@@ -69,13 +66,13 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Kopplar BookingPanelViewModel för att möjliggöra bordskarta-refresh och datumsynkronisering
+        /// Kopplar BookingPanelViewModel fÃ¶r att mÃ¶jliggÃ¶ra bordskarta-refresh och datumsynkronisering
         /// </summary>
         public void SetBookingPanelViewModel(BookingPanelViewModel bookingPanelViewModel)
         {
             _bookingPanelViewModel = bookingPanelViewModel;
 
-            // Synka initialt datum från BookingPanelViewModel
+            // Synka initialt datum frÃ¥n BookingPanelViewModel
             if (_bookingPanelViewModel != null)
             {
                 SelectedDate = _bookingPanelViewModel.SelectedDate;
@@ -87,7 +84,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         public bool HasNoPaidTables => PaidTables.Count == 0;
 
         /// <summary>
-        /// Uppdaterar listan över aktiva bord och bekräftade bokningar baserat på bokningar
+        /// Uppdaterar listan Ã¶ver aktiva bord och bekrÃ¤ftade bokningar baserat pÃ¥ bokningar
         /// </summary>
         public void RefreshActiveTables(IEnumerable<Booking> bookings, IEnumerable<Table> tables)
         {
@@ -95,22 +92,22 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             ActiveTables.Clear();
             PaidTables.Clear();
 
-            // Filtrera bekräftade bokningar (inkluderar Takeaway)
+            // Filtrera bekrÃ¤ftade bokningar (inkluderar Takeaway)
             var confirmedBookings = bookings
                 .Where(b => b.Status == Booking.BookingStatus.Bokat)
                 .OrderBy(b => b.TimeSlot);
 
             foreach (var booking in confirmedBookings)
             {
-                // För Takeaway (inget bord) eller vanliga bokningar med bord
+                // FÃ¶r Takeaway (inget bord) eller vanliga bokningar med bord
                 var table = booking.TableId.HasValue
                     ? tables.FirstOrDefault(t => t.TableId == booking.TableId)
                     : null;
 
-                ConfirmedBookings.Add(new ActiveTableViewModel(booking, table));
+                ConfirmedBookings.Add(new ActiveTableViewModel(booking));
             }
 
-            // Filtrera anlända bokningar (aktiva bord) - Takeaway hoppar över detta steg
+            // Filtrera anlÃ¤nda bokningar (aktiva bord) - Takeaway hoppar Ã¶ver detta steg
             var arrivedBookings = bookings
                 .Where(b => b.Status == Booking.BookingStatus.Aktivt && b.Table != null)
                 .OrderBy(b => b.TimeSlot);
@@ -120,7 +117,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 var table = tables.FirstOrDefault(t => t.TableId == booking.TableId);
                 if (table != null)
                 {
-                    ActiveTables.Add(new ActiveTableViewModel(booking, table));
+                    ActiveTables.Add(new ActiveTableViewModel(booking));
                 }
             }
 
@@ -135,7 +132,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     ? tables.FirstOrDefault(t => t.TableId == booking.TableId)
                     : null;
 
-                PaidTables.Add(new ActiveTableViewModel(booking, table));
+                PaidTables.Add(new ActiveTableViewModel(booking));
             }
 
             OnPropertyChanged(nameof(HasNoConfirmedBookings));
@@ -144,8 +141,8 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Alternativ metod för att uppdatera baserat på TableViewModel
-        /// Filtrerar bokningar baserat på det valda datumet (SelectedDate)
+        /// Alternativ metod fÃ¶r att uppdatera baserat pÃ¥ TableViewModel
+        /// Filtrerar bokningar baserat pÃ¥ det valda datumet (SelectedDate)
         /// </summary>
         public void RefreshActiveTablesFromTableViewModels(ObservableCollection<TableViewModel> allTables)
         {
@@ -153,13 +150,13 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             ActiveTables.Clear();
             PaidTables.Clear();
 
-            // Använd SelectedDate istället för DateTime.Today
+            // AnvÃ¤nd SelectedDate istÃ¤llet fÃ¶r DateTime.Today
             DateOnly selectedDateOnly = DateOnly.FromDateTime(SelectedDate);
 
-            // Hämta alla bokningar från borden
+            // HÃ¤mta alla bokningar frÃ¥n borden
             foreach (var tableVm in allTables)
             {
-                // Hämta bokningar för varje bord
+                // HÃ¤mta bokningar fÃ¶r varje bord
                 if (tableVm.Table.Bookings != null)
                 {
                     var confirmedBookings = tableVm.Table.Bookings
@@ -169,7 +166,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
                     foreach (var booking in confirmedBookings)
                     {
-                        ConfirmedBookings.Add(new ActiveTableViewModel(booking, tableVm.Table));
+                        ConfirmedBookings.Add(new ActiveTableViewModel(booking));
                     }
 
                     var arrivedBookings = tableVm.Table.Bookings
@@ -179,7 +176,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
                     foreach (var booking in arrivedBookings)
                     {
-                        ActiveTables.Add(new ActiveTableViewModel(booking, tableVm.Table));
+                        ActiveTables.Add(new ActiveTableViewModel(booking));
                     }
 
                     var paidBookings = tableVm.Table.Bookings
@@ -189,13 +186,13 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
                     foreach (var booking in paidBookings)
                     {
-                        PaidTables.Add(new ActiveTableViewModel(booking, tableVm.Table));
+                        PaidTables.Add(new ActiveTableViewModel(booking));
                     }
                 }
             }
 
-            // Hämta också Takeaway-bokningar (de har inget bord)
-            // Hämta restaurantId från första bordet, annars använd BookingPanelViewModel's CurrentRestaurantId
+            // HÃ¤mta ocksÃ¥ Takeaway-bokningar (de har inget bord)
+            // HÃ¤mta restaurantId frÃ¥n fÃ¶rsta bordet, annars anvÃ¤nd BookingPanelViewModel's CurrentRestaurantId
             int restaurantId = allTables.FirstOrDefault()?.Table.RestaurantId ?? 0;
 
             if (restaurantId > 0)
@@ -204,7 +201,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     restaurantId,
                     selectedDateOnly);
 
-                // Lägg till Takeaway-bokningar
+                // LÃ¤gg till Takeaway-bokningar
                 var takeawayConfirmed = allBookings
                     .Where(b => b.Type == Booking.BookingType.Takeaway
                              && b.Status == Booking.BookingStatus.Bokat)
@@ -212,7 +209,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
                 foreach (var booking in takeawayConfirmed)
                 {
-                    ConfirmedBookings.Add(new ActiveTableViewModel(booking, null));
+                    ConfirmedBookings.Add(new ActiveTableViewModel(booking));
                 }
 
                 var takeawayPaid = allBookings
@@ -222,7 +219,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
                 foreach (var booking in takeawayPaid)
                 {
-                    PaidTables.Add(new ActiveTableViewModel(booking, null));
+                    PaidTables.Add(new ActiveTableViewModel(booking));
                 }
             }
 
@@ -254,16 +251,16 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
             // Uppdatera bokningens status till Avbokad i databasen
             bool success = _dataLoaderService.UpdateBookingStatus(
-                activeTable.Booking.BookingId,
+                activeTable.CurrentBooking.BookingId,
                 Booking.BookingStatus.Avbokad);
 
             if (success)
             {
                 // Uppdatera lokal status
-                activeTable.Booking.Status = Booking.BookingStatus.Avbokad;
+                activeTable.CurrentBooking.Status = Booking.BookingStatus.Avbokad;
                 activeTable.Refresh();
 
-                // Ta bort från listan
+                // Ta bort frÃ¥n listan
                 ConfirmedBookings.Remove(activeTable);
                 OnPropertyChanged(nameof(HasNoConfirmedBookings));
 
@@ -273,7 +270,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Öppnar dialog för att uppdatera bokning
+        /// Ã–ppnar dialog fÃ¶r att uppdatera bokning
         /// </summary>
         [RelayCommand]
         private void UpdateBooking(ActiveTableViewModel? activeTable)
@@ -281,51 +278,44 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             if (activeTable == null)
                 return;
 
-            // Hämta bokningen utan tracking för att undvika EF-konflikter
-            var booking = _dataLoaderService.GetBookingNoTracking(activeTable.Booking.BookingId);
+            // HÃ¤mta bokningen utan tracking fÃ¶r att undvika EF-konflikter
+            var booking = _dataLoaderService.GetBooking(activeTable.CurrentBooking.BookingId);
             if (booking == null)
             {
                 // Visa felmeddelande om bokningen inte hittas
                 return;
             }
 
-            // Hämta kunden utan tracking för att undvika EF-konflikter
-            var customer = _dataLoaderService.GetCustomerNoTracking(booking.CustomerId);
-            if (customer == null)
-            {
-                // Visa felmeddelande om kunden inte hittas
-                return;
-            }
 
-            // Öppna dialogen via navigation service
-            bool result = _navigationService.NavigateToUpdateBookingView(booking, customer);
+            // Ã–ppna dialogen via navigation service
+            bool result = _navigationService.NavigateToUpdateBookingView(booking);
 
-            // Om användaren sparat ändringar, uppdatera UI
+            // Om anvÃ¤ndaren sparat Ã¤ndringar, uppdatera UI
             if (result == true)
             {
-                // Hämta den uppdaterade bokningen från databasen MED Customer och Table
-                var updatedBooking = _dataLoaderService.GetBookingWithCustomer(activeTable.Booking.BookingId);
+                // HÃ¤mta den uppdaterade bokningen frÃ¥n databasen MED Customer och Table
+                var updatedBooking = _dataLoaderService.GetBooking(activeTable.CurrentBooking.BookingId);
 
                 if (updatedBooking != null)
                 {
                     // Uppdatera ActiveTableViewModel med den nya bokningen
                     // Detta triggar automatiskt Refresh() i ActiveTableViewModel
-                    activeTable.Booking = updatedBooking;
+                    activeTable.CurrentBooking = updatedBooking;
 
-                    // Uppdatera Table om det har ändrats
+                    // Uppdatera Table om det har Ã¤ndrats
                     if (updatedBooking.Table != null)
                     {
-                        activeTable.Table = updatedBooking.Table;
+                        activeTable.CurrentBooking.Table = updatedBooking.Table;
                     }
                 }
 
-                // Uppdatera bordskartan (detta laddar om alla bord från databasen)
+                // Uppdatera bordskartan (detta laddar om alla bord frÃ¥n databasen)
                 RefreshTableMap();
             }
         }
 
         /// <summary>
-        /// Markerar att gästen har anlänt
+        /// Markerar att gÃ¤sten har anlÃ¤nt
         /// </summary>
         [RelayCommand]
         private async Task MarkAsArrived(ActiveTableViewModel? activeTable)
@@ -334,20 +324,23 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 return;
 
             // Uppdatera bokningsstatus till Aktivt i databasen
-            bool success = _dataLoaderService.UpdateBookingStatus(activeTable.Booking.BookingId, Booking.BookingStatus.Aktivt);
+            bool success = _dataLoaderService.UpdateBookingStatus(activeTable.CurrentBooking.BookingId, Booking.BookingStatus.Aktivt);
 
             if (success)
             {
                 // Uppdatera lokal status
-                activeTable.Booking.Status = Booking.BookingStatus.Aktivt;
+                activeTable.CurrentBooking.Status = Booking.BookingStatus.Aktivt;
                 activeTable.Refresh();
 
-                // Flytta från bekräftade bokningar till aktiva bord
+                // Flytta frÃ¥n bekrÃ¤ftade bokningar till aktiva bord
                 ConfirmedBookings.Remove(activeTable);
                 ActiveTables.Add(activeTable);
 
                 OnPropertyChanged(nameof(HasNoConfirmedBookings));
                 OnPropertyChanged(nameof(HasNoActiveTables));
+
+                // Trigga bokninguppdaterings-event fÃ¶r att uppdatera Ã¶vriga UI:n
+                _bookingService.NotifyBookingUpdated(activeTable.CurrentBooking);
 
                 // Uppdatera bordskartan
                 RefreshTableMap();
@@ -355,8 +348,8 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Öppnar vy för att lägga till menyobjekt på notan
-        /// För Takeaway-bokningar skickas null istället för tableId
+        /// Ã–ppnar vy fÃ¶r att lÃ¤gga till menyobjekt pÃ¥ notan
+        /// FÃ¶r Takeaway-bokningar skickas null istÃ¤llet fÃ¶r tableId
         /// </summary>
         [RelayCommand]
         private void AddToOrder(ActiveTableViewModel? activeTable)
@@ -364,18 +357,17 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             if (activeTable == null)
                 return;
 
-            var dialog = new OrderDialog(_dataLoaderService, _messageService, _currentEmployeeId, activeTable.Booking.RestaurantId, activeTable.Table, activeTable.Booking);
-            var result = dialog.ShowDialog();
+            var result = _navigationService.NavigateToOrderView(activeTable.CurrentBooking);
 
             if (result == true)
             {
-                // Order sparades, uppdatera bordet om nödvändigt
+                // Order sparades, uppdatera bordet om nÃ¶dvÃ¤ndigt
                 RefreshTableMap();
             }
         }
 
         /// <summary>
-        /// Markerar betalning är genomförd
+        /// Markerar betalning Ã¤r genomfÃ¶rd
         /// </summary>
         [RelayCommand]
         private async Task Pay(ActiveTableViewModel? activeTable)
@@ -383,240 +375,220 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             if (activeTable == null)
                 return;
 
-            // Hämta bokningen från databasen med alla Orders och OrderItems
-            var bookingWithOrders = _dataLoaderService.GetBookingsByRestaurantAndDate(
-                activeTable.Booking.RestaurantId,
-                activeTable.Booking.Date)
-                .FirstOrDefault(b => b.BookingId == activeTable.Booking.BookingId);
+            // Ã–ppna ReceiptView - ReceiptViewModel hanterar resten
+            _navigationService.NavigateToReceiptView(activeTable.CurrentBooking);
 
-            if (bookingWithOrders == null)
+            // Efter att ReceiptDialog Ã¤r stÃ¤ngd, hÃ¤mta den uppdaterade bokningen frÃ¥n databasen
+            var updatedBooking = _dataLoaderService.GetBooking(activeTable.CurrentBooking.BookingId);
+
+            if (updatedBooking != null && updatedBooking.Status == Booking.BookingStatus.Betald)
             {
-                // Fallback till original booking om något gick fel
-                bookingWithOrders = activeTable.Booking;
-            }
+                // Uppdatera lokal status
+                activeTable.CurrentBooking = updatedBooking;
+                activeTable.Refresh();
 
-            // Öppna nota-dialog via PaymentDialogService (följer MVVM och Single Responsibility)
-            var receiptResult = _paymentDialogService.ShowReceiptDialog(activeTable.Table, bookingWithOrders);
-
-            // Om användaren bekräftar betalningen
-            if (receiptResult != null)
-            {
-                // Hämta e-postadress och hittad kund
-                string emailAddress = receiptResult.EmailAddress;
-                Customer? payingCustomer = receiptResult.FoundCustomer;
-
-                // Betalning lyckas alltid (betalar med kort)
-                bool paymentSuccess = true;
-
-                if (!string.IsNullOrWhiteSpace(emailAddress) && payingCustomer != null)
+                // Flytta frÃ¥n bekrÃ¤ftade bokningar eller aktiva bord till betald-fliken
+                if (ConfirmedBookings.Contains(activeTable))
                 {
-                    // Beräkna poäng baserat på bokningstyp och maträtter
-                    // Använd samma instans av DialogService för konsistens
-                    var dialogService = App.ServiceProvider.GetRequiredService<IDialogService>();
-                    var tempViewModel = new ReceiptDialogViewModel(
-                        _dataLoaderService,
-                        dialogService,
-                        _bookingService,
-                        activeTable.Table,
-                        bookingWithOrders);
-
-                    // Dra av poäng som användes för rabatten
-                    if (tempViewModel.PointsToBeUsed > 0)
-                    {
-                        _dataLoaderService.DeductLoyaltyPoints(payingCustomer.CustomerId, tempViewModel.PointsToBeUsed);
-                    }
-
-                    // Lägg till intjänade poäng (från maträtter som kunden betalar för)
-                    int pointsToAdd = tempViewModel.CalculatedLoyaltyPoints;
-                    if (pointsToAdd > 0)
-                    {
-                        _dataLoaderService.AddLoyaltyPoints(payingCustomer.CustomerId, pointsToAdd);
-                    }
+                    ConfirmedBookings.Remove(activeTable);
+                    OnPropertyChanged(nameof(HasNoConfirmedBookings));
                 }
 
-                if (paymentSuccess)
+                if (ActiveTables.Contains(activeTable))
                 {
-                    // Markera alla orders för denna bokning som betalda
-                    _dataLoaderService.MarkBookingOrdersAsPaid(activeTable.Booking.BookingId);
-
-                    // Uppdatera bokningsstatus till Betald i databasen
-                    bool statusSuccess = _dataLoaderService.UpdateBookingStatus(activeTable.Booking.BookingId, Booking.BookingStatus.Betald);
-
-                    if (statusSuccess)
-                    {
-                        // Uppdatera lokal status
-                        activeTable.Booking.Status = Booking.BookingStatus.Betald;
-                        activeTable.Refresh();
-
-                        // Flytta från aktiva bord till betald-fliken
-                        ActiveTables.Remove(activeTable);
-                        PaidTables.Add(activeTable);
-
-                        OnPropertyChanged(nameof(HasNoActiveTables));
-                        OnPropertyChanged(nameof(HasNoPaidTables));
-
-                        // Hämta uppdaterad booking från databasen för att säkerställa att Customer är aktuell
-                        var updatedBooking = _dataLoaderService.GetBookingWithCustomer(activeTable.Booking.BookingId);
-                        if (updatedBooking != null)
-                        {
-                            // Om kunden från betalningsdialogen är en ny kund, uppdatera bokningen i databasen
-                            if (payingCustomer != null && updatedBooking.CustomerId != payingCustomer.CustomerId)
-                            {
-                                updatedBooking.CustomerId = payingCustomer.CustomerId;
-                                updatedBooking.Customer = payingCustomer;
-                                // Spara uppdateringen i databasen
-                                _dataLoaderService.UpdateBooking(updatedBooking);
-                            }
-
-                            // Uppdatera med den senaste informationen från databasen
-                            activeTable.Booking = updatedBooking;
-                            activeTable.Refresh();
-                        }
-
-                        // Trigga customer update event efter att bokningen är i PaidTables
-                        if (activeTable.Booking.Customer != null)
-                        {
-                            _customerService.NotifyCustomerUpdated(activeTable.Booking.Customer);
-                        }
-                    }
+                    ActiveTables.Remove(activeTable);
+                    OnPropertyChanged(nameof(HasNoActiveTables));
                 }
+
+                // LÃ¤gg till i PaidTables
+                PaidTables.Add(activeTable);
+                OnPropertyChanged(nameof(HasNoPaidTables));
+
+                // Uppdatera bordskartan
+                RefreshTableMap();
             }
         }
 
         /// <summary>
-    /// Markerar att gästerna har lämnat och stänger bokningen (från Betald-fliken)
-  /// </summary>
+        /// Markerar att gÃ¤sterna har lÃ¤mnat och stÃ¤nger bokningen (frÃ¥n Betald-fliken)
+        /// </summary>
         [RelayCommand]
-  private async Task GuestsLeft(ActiveTableViewModel? activeTable)
+        private async Task GuestsLeft(ActiveTableViewModel? activeTable)
         {
-  if (activeTable == null)
-return;
+            if (activeTable == null)
+                return;
 
-       // Uppdatera bokningsstatus till Avslutad i databasen
- bool success = _dataLoaderService.UpdateBookingStatus(activeTable.Booking.BookingId, Booking.BookingStatus.Avslutad);
+            // Uppdatera bokningsstatus till Avslutad i databasen
+            bool success = _dataLoaderService.UpdateBookingStatus(activeTable.CurrentBooking.BookingId, Booking.BookingStatus.Avslutad);
 
-          if (success)
+            if (success)
             {
-     // Uppdatera lokal status
-                activeTable.Booking.Status = Booking.BookingStatus.Avslutad;
-     activeTable.Refresh();
+                // Uppdatera lokal status
+                activeTable.CurrentBooking.Status = Booking.BookingStatus.Avslutad;
+                activeTable.Refresh();
 
-       // Ta bort från betalda bord - bordet blir nu ledigt
-        PaidTables.Remove(activeTable);
-     OnPropertyChanged(nameof(HasNoPaidTables));
+                // Ta bort frÃ¥n betalda bord - bordet blir nu ledigt
+                PaidTables.Remove(activeTable);
+                OnPropertyChanged(nameof(HasNoPaidTables));
 
-             // Uppdatera bordskartan så att bordet blir tillgängligt
-         RefreshTableMap();
- }
- }
+                // Uppdatera bordskartan sÃ¥ att bordet blir tillgÃ¤ngligt
+                RefreshTableMap();
+            }
+        }
 
         /// <summary>
-   /// Markerar att takeaway-ordern har hämtats upp (används för Betald-statusen)
+        /// Markerar att takeaway-ordern har hÃ¤mtats upp (anvÃ¤nds fÃ¶r Betald-statusen)
         /// </summary>
         [RelayCommand]
         private async Task TakeawayPickedUp(ActiveTableViewModel? activeTable)
         {
-          if (activeTable == null || activeTable.Booking.Type != Booking.BookingType.Takeaway)
-          return;
+            if (activeTable == null || activeTable.CurrentBooking.Type != Booking.BookingType.Takeaway)
+                return;
 
-        // Uppdatera bokningsstatus till Avslutad i databasen
-       bool success = _dataLoaderService.UpdateBookingStatus(activeTable.Booking.BookingId, Booking.BookingStatus.Avslutad);
+            // Uppdatera bokningsstatus till Avslutad i databasen
+            bool success = _dataLoaderService.UpdateBookingStatus(activeTable.CurrentBooking.BookingId, Booking.BookingStatus.Avslutad);
 
-      if (success)
-   {
-        // Uppdatera lokal status
-           activeTable.Booking.Status = Booking.BookingStatus.Avslutad;
-    activeTable.Refresh();
+            if (success)
+            {
+                // Uppdatera lokal status
+                activeTable.CurrentBooking.Status = Booking.BookingStatus.Avslutad;
+                activeTable.Refresh();
 
-                // Ta bort från betalda bord
+                // Ta bort frÃ¥n betalda bord
                 PaidTables.Remove(activeTable);
-        OnPropertyChanged(nameof(HasNoPaidTables));
+                OnPropertyChanged(nameof(HasNoPaidTables));
 
-             // Ingen bordsuppdatering behövs för takeaway (inget bord involverat)
- RefreshTableMap();
-}
-        }
-
-        /// <summary>
-        /// Uppdateras när SelectedDate ändras - triggrar omfiltrering av bokningar
-        /// </summary>
-        partial void OnSelectedDateChanged(DateTime value)
-        {
-            if (_bookingPanelViewModel != null)
-    {
-      RefreshActiveTablesFromTableViewModels(
-          new ObservableCollection<TableViewModel>(
-             _bookingPanelViewModel.GetAllTables()));
-      }
-    }
-
-        /// <summary>
-        /// Hanterar event när en bokning har uppdaterats från UpdateBookingViewModel
-      /// Triggar omfiltrering av bokningslistan för att reflektera ändringar
-        /// </summary>
-        private void OnBookingUpdated(object? sender, BookingUpdatedEventArgs e)
-        {
-        // Uppdatera bordskartan och bokningslistan när en bokning uppdateras
-      if (_bookingPanelViewModel != null)
-            {
- // Trigga fullständig uppdatering av tabeller och aktiva bokningar
-   RefreshTableMap();
-}
-        }
-
-        /// <summary>
-   /// Hanterar event när en kund har uppdaterats
-        /// </summary>
-        private void OnCustomerUpdated(object? sender, CustomerUpdatedEventArgs e)
-      {
-            UpdateAffectedTables(e.Customer);
-        }
-
-    /// <summary>
-        /// Uppdaterar alla tabeller som är kopplade till den uppdaterade kunden
- /// </summary>
-     private void UpdateAffectedTables(Customer updatedCustomer)
-{
-          // Kontrollera betalda bokningar
-      var affectedPaidTable = PaidTables
-       .FirstOrDefault(t => t.Booking.CustomerId == updatedCustomer.CustomerId);
-
-     if (affectedPaidTable != null)
- {
-         // Uppdatera kundobjektet i bokningen
-            affectedPaidTable.Booking.Customer = updatedCustomer;
-affectedPaidTable.Refresh();
-        }
-
-            // Kontrollera aktiva bord
-var affectedActiveTable = ActiveTables
-         .FirstOrDefault(t => t.Booking.CustomerId == updatedCustomer.CustomerId);
-
-     if (affectedActiveTable != null && affectedActiveTable.Booking.Customer != null)
-            {
-       // Uppdatera kundobjektet i bokningen
-    affectedActiveTable.Booking.Customer = updatedCustomer;
-  affectedActiveTable.Refresh();
-         }
-
-       // Kontrollera bekräftade bokningar
-         var affectedConfirmedTable = ConfirmedBookings
-   .FirstOrDefault(t => t.Booking.CustomerId == updatedCustomer.CustomerId);
-
-            if (affectedConfirmedTable != null && affectedConfirmedTable.Booking.Customer != null)
-          {
-    // Uppdatera kundobjektet i bokningen
- affectedConfirmedTable.Booking.Customer = updatedCustomer;
-          affectedConfirmedTable.Refresh();
+                // Ingen bordsuppdatering behÃ¶vs fÃ¶r takeaway (inget bord involverat)
+                RefreshTableMap();
             }
         }
 
         /// <summary>
-        /// Uppdaterar bordskartan efter statusändringar genom att ladda om alla bord från databasen
+        /// Uppdateras nÃ¤r SelectedDate Ã¤ndras - triggrar omfiltrering av bokningar
         /// </summary>
-   private void RefreshTableMap()
+        partial void OnSelectedDateChanged(DateTime value)
+        {
+            if (_bookingPanelViewModel != null)
+            {
+                RefreshActiveTablesFromTableViewModels(
+                    new ObservableCollection<TableViewModel>(
+                        _bookingPanelViewModel.GetAllTables()));
+            }
+        }
+
+        /// <summary>
+        /// Hanterar event nÃ¤r en bokning har uppdaterats frÃ¥n UpdateBookingViewModel
+        /// Triggar omfiltrering av bokningslistan fÃ¶r att reflektera Ã¤ndringar
+        /// </summary>
+        private void OnBookingUpdated(object? sender, BookingUpdatedEventArgs e)
+        {
+            // Hitta den uppdaterade bokningen i ActiveTables
+            var activeTableVm = ActiveTables.FirstOrDefault(t => t.CurrentBooking.BookingId == e.Booking.BookingId);
+            if (activeTableVm != null)
+            {
+                // Uppdatera det lokala objektet
+                activeTableVm.CurrentBooking = e.Booking;
+                activeTableVm.Refresh();
+            }
+
+            // Hitta i ConfirmedBookings
+            var confirmedTableVm = ConfirmedBookings.FirstOrDefault(t => t.CurrentBooking.BookingId == e.Booking.BookingId);
+            if (confirmedTableVm != null)
+            {
+                // Om status Ã¤ndrats till Betald, flytta frÃ¥n ConfirmedBookings
+                if (e.Booking.Status == Booking.BookingStatus.Betald)
+                {
+                    ConfirmedBookings.Remove(confirmedTableVm);
+                    OnPropertyChanged(nameof(HasNoConfirmedBookings));
+
+                    PaidTables.Add(confirmedTableVm);
+                    confirmedTableVm.CurrentBooking = e.Booking;
+                    confirmedTableVm.Refresh();
+                    OnPropertyChanged(nameof(HasNoPaidTables));
+                }
+                else
+                {
+                    // Uppdatera det lokala objektet fÃ¶r andra Ã¤ndringar (e.g., nya orders)
+                    confirmedTableVm.CurrentBooking = e.Booking;
+                    confirmedTableVm.Refresh();
+                }
+            }
+
+            // Hitta i PaidTables
+            var paidTableVm = PaidTables.FirstOrDefault(t => t.CurrentBooking.BookingId == e.Booking.BookingId);
+            if (paidTableVm != null)
+            {
+                // Uppdatera det lokala objektet
+                paidTableVm.CurrentBooking = e.Booking;
+                paidTableVm.Refresh();
+            }
+
+            // Uppdatera bordskartan
+            RefreshTableMap();
+        }
+
+        /// <summary>
+        /// Hanterar event nÃ¤r en kund har uppdaterats
+        /// </summary>
+        private void OnCustomerUpdated(object? sender, CustomerUpdatedEventArgs e)
+        {
+            UpdateAffectedTables(e.Customer);
+        }
+
+        /// <summary>
+        /// Uppdaterar alla tabeller som Ã¤r kopplade till den uppdaterade kunden
+        /// </summary>
+        private void UpdateAffectedTables(Customer updatedCustomer)
+        {
+            // Kontrollera betalda bokningar
+            var affectedPaidTable = PaidTables
+                .FirstOrDefault(t => t.CurrentBooking.CustomerId == updatedCustomer.CustomerId);
+
+            if (affectedPaidTable != null)
+            {
+                // Uppdatera kundobjektet i bokningen
+                affectedPaidTable.CurrentBooking.Customer = updatedCustomer;
+                affectedPaidTable.Refresh();
+            }
+            else
+            {
+            }
+
+            // Kontrollera aktiva bord
+            var affectedActiveTable = ActiveTables
+                .FirstOrDefault(t => t.CurrentBooking.CustomerId == updatedCustomer.CustomerId);
+
+            if (affectedActiveTable != null)
+            {
+                // Uppdatera kundobjektet i bokningen (Ã¤ven om det var null innan)
+                affectedActiveTable.CurrentBooking.Customer = updatedCustomer;
+                affectedActiveTable.Refresh();
+            }
+            else
+            {
+            }
+
+            // Kontrollera bekrÃ¤ftade bokningar
+            var affectedConfirmedTable = ConfirmedBookings
+                .FirstOrDefault(t => t.CurrentBooking.CustomerId == updatedCustomer.CustomerId);
+
+            if (affectedConfirmedTable != null)
+            {
+                // Uppdatera kundobjektet i bokningen (Ã¤ven om det var null innan)
+                affectedConfirmedTable.CurrentBooking.Customer = updatedCustomer;
+                affectedConfirmedTable.Refresh();
+            }
+            else
+            {
+            }
+        }
+
+        /// <summary>
+        /// Uppdaterar bordskartan efter statusÃ¤ndringar genom att ladda om alla bord frÃ¥n databasen
+        /// </summary>
+        private void RefreshTableMap()
         {
             _bookingPanelViewModel?.RefreshTablesAfterBooking();
- }
+        }
     }
 }

@@ -192,7 +192,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             try
             {
                 // Skapa eller hämta order med bookingId
-                var order = _dataLoaderService.GetOrCreateActiveOrder(_tableId, _employeeId, _bookingId);
+                var order = _dataLoaderService.GetOrCreateActiveOrder(Booking);
 
                 foreach (var item in itemsToAdd)
                 {

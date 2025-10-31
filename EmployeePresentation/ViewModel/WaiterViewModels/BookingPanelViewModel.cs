@@ -321,8 +321,9 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                             PhoneNumber = CustomerPhoneNumber,
                             Email = emailToUse,
                             RestaurantId = SelectedRestaurant.RestaurantId,
-                            LoyaltyLevel = Customer.Loyalty.Bronze,
+                            LoyaltyPoints = 0,
                             IsLoyaltyMember = isLoyaltyMember
+                            // LoyaltyLevel beräknas automatiskt via CalculateLoyaltyLevel() i CustomerController
                         };
 
                         _dataLoaderService.CreateCustomer(newCustomer); // Använder LoggingHelper
@@ -344,36 +345,19 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
                     if (ExistingCustomer == null)
                     {
-                        if (emailToUse != null)
+                        Customer newCustomer = new Customer
                         {
-                            Customer newCustomer = new Customer
-                            {
-                                FirstName = CustomerFirstName,
-                                LastName = CustomerLastName,
-                                PhoneNumber = CustomerPhoneNumber,
-                                Email = emailToUse,
-                                RestaurantId = SelectedRestaurant.RestaurantId,
-                                LoyaltyLevel = Customer.Loyalty.Bronze,
-                                IsLoyaltyMember = isLoyaltyMember
-                            };
-                            _dataLoaderService.CreateCustomer(newCustomer); // Använder LoggingHelper
-                            customerId = newCustomer.CustomerId;
-                        } else
-                        {
-                            Customer newCustomer = new Customer
-                            {
-                                FirstName = CustomerFirstName,
-                                LastName = CustomerLastName,
-                                PhoneNumber = CustomerPhoneNumber,
-                                Email = emailToUse,
-                                RestaurantId = SelectedRestaurant.RestaurantId,
-                                LoyaltyLevel = Customer.Loyalty.None,
-                                IsLoyaltyMember = isLoyaltyMember
-                            };
-                            _dataLoaderService.CreateCustomer(newCustomer); // Använder LoggingHelper
-                            customerId = newCustomer.CustomerId;
-                        }
-                            
+                            FirstName = CustomerFirstName,
+                            LastName = CustomerLastName,
+                            PhoneNumber = CustomerPhoneNumber,
+                            Email = emailToUse,
+                            RestaurantId = SelectedRestaurant.RestaurantId,
+                            LoyaltyPoints = 0,
+                            IsLoyaltyMember = isLoyaltyMember
+                            // LoyaltyLevel beräknas automatiskt via CalculateLoyaltyLevel() i CustomerController
+                        };
+                        _dataLoaderService.CreateCustomer(newCustomer); // Använder LoggingHelper
+                        customerId = newCustomer.CustomerId;
                     }
                     else
                     {
@@ -984,7 +968,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             {
     TimeOnly bookingStart = booking.TimeSlot;
 
-     // För lunch: Blockera endast under lunch-tiderna (10:30-15:00)
+     // För lunch: Blockera endast under lunch-timmar (10:30-15:00)
       if (booking.Type == Booking.BookingType.Lunch)
      {
        // Kontrollera om den nya bokningen startar under lunch-timmar

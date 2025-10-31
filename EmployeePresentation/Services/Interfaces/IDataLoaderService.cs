@@ -52,8 +52,7 @@ namespace EmployeePresentation.Services.Interfaces
 		#region Booking
 
 		Dictionary<int, int> GetBookingsPerEmployee(int restaurantId, DateOnly? startDate, DateOnly? endDate);
-		Booking GetBookingNoTracking(int bookingId);
-		Booking GetBookingWithCustomer(int bookingId);
+		Booking? GetBooking(int bookingId);
 		IEnumerable<Booking> GetBookingsByRestaurantAndDate(int restaurantId, DateOnly today);
 		Table? FindAvailableTableForLunch(int restaurantId, DateOnly date, TimeOnly timeSlot, int numberOfGuests);
 		IEnumerable<TimeOnly> GetAvailableTimeSlots(int restaurantId, DateOnly date, int numberOfGuests);
@@ -108,7 +107,7 @@ namespace EmployeePresentation.Services.Interfaces
 
 		#region Order
 
-		Order GetOrCreateActiveOrder(int? tableId, int employeeId, int? bookingId);
+		Order GetOrCreateActiveOrder(Booking booking);
 		void AddOrderItem(int orderId, int menuItemId, int quantity);
 		IEnumerable<Order> GetUnpaidOrdersByTable(int tableId);
 		decimal CalculateTotalAmount(IEnumerable<Order> unpaidOrders);

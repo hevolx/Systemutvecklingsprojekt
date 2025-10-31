@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <Window x:Class="EmployeePresentation.View.UpdateBookingView"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -21,77 +22,59 @@
             <StackPanel>
                 <!-- Rubrik -->
                 <TextBlock Text="UPPDATERA BOKNING" 
-                           FontSize="20" 
-                           FontWeight="Bold" 
-                           Foreground="#2C3E50"
-                           HorizontalAlignment="Center"
-                           Margin="0,0,0,20"/>
+                           Style="{StaticResource HeaderTitle}"/>
 
                 <!-- Kundinformation -->
-                <Border Background="White" 
-                        CornerRadius="8" 
-                        Padding="15" 
-                        Margin="0,0,0,15">
+                <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <TextBlock Text="KUNDINFORMATION" 
-                                   FontSize="14" 
-                                   FontWeight="Bold" 
-                                   Foreground="#3498DB"
+                                   Style="{StaticResource HeadingText}"
                                    Margin="0,0,0,10"/>
 
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="10"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Fornamn *" FontSize="12"/>
+                            <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                                <TextBlock Text="F&#246;rnamn *" Style="{StaticResource BodyText}"/>
                                 <TextBox Text="{Binding CustomerFirstName, Mode=TwoWay}"
-                                         Height="32"
-                                         FontSize="12"
-                                         Padding="8,0"
-                                         VerticalContentAlignment="Center"/>
+                                         Style="{StaticResource RoundedTextBox}"/>
                             </StackPanel>
 
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="Efternamn *" FontSize="12"/>
+                            <StackPanel Grid.Column="1" Margin="5,0,0,0">
+                                <TextBlock Text="Efternamn *" Style="{StaticResource BodyText}"/>
                                 <TextBox Text="{Binding CustomerLastName, Mode=TwoWay}"
-                                         Height="32"
-                                         FontSize="12"
-                                         Padding="8,0"
-                                         VerticalContentAlignment="Center"/>
+                                         Style="{StaticResource RoundedTextBox}"/>
                             </StackPanel>
                         </Grid>
 
-                        <TextBlock Text="Telefonnummer *" FontSize="12" Margin="0,10,0,0"/>
-                        <TextBox Text="{Binding CustomerPhoneNumber, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                 Height="32"
-                                 FontSize="12"
-                                 Padding="8,0"
-                                 VerticalContentAlignment="Center"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,5,5,0">
+                                <TextBlock Text="Telefonnummer *" Style="{StaticResource BodyText}"/>
+                                <TextBox Text="{Binding CustomerPhoneNumber, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource RoundedTextBox}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="5,5,0,0">
+                                <TextBlock Text="Email (for lojalitetspo&#228;ng)" Style="{StaticResource BodyText}"/>
+                                <TextBox Text="{Binding CustomerEmail, Mode=TwoWay}"
+                                     Style="{StaticResource RoundedTextBox}"/>
+                            </StackPanel>
+                        </Grid>
 
-                        <TextBlock Text="Email (for lojalitetspoang)" FontSize="12" Margin="0,10,0,0"/>
-                        <TextBox Text="{Binding CustomerEmail, Mode=TwoWay}"
-                                 Height="32"
-                                 FontSize="12"
-                                 Padding="8,0"
-                                 VerticalContentAlignment="Center"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Bokningsinformation -->
-                <Border Background="White" 
-                        CornerRadius="8" 
-                        Padding="15" 
-                        Margin="0,0,0,15">
+                <Border Style="{StaticResource Card}">
                     <StackPanel>
                         <TextBlock Text="BOKNINGSINFORMATION" 
-                                   FontSize="14" 
-                                   FontWeight="Bold" 
-                                   Foreground="#3498DB"
-                                   Margin="0,0,0,10"/>
+                                   Style="{StaticResource HeadingText}"/>
 
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -100,8 +83,8 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Datum *" FontSize="12"/>
+                            <StackPanel Grid.Column="0" Margin="0,5,5,0">
+                                <TextBlock Text="Datum *" Style="{StaticResource BodyText}"/>
                                 <DatePicker SelectedDate="{Binding SelectedDate, Mode=TwoWay}"
                                             DisplayDateStart="{Binding MinDate}"
                                             DisplayDateEnd="{Binding MaxDate}"
@@ -109,44 +92,31 @@
                                             FontSize="12"/>
                             </StackPanel>
 
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="Antal gaster *" FontSize="12"/>
+                            <StackPanel Grid.Column="2" Margin="0,5,5,0">
+                                <TextBlock Text="Antal g&#228;ster *" Style="{StaticResource BodyText}"/>
                                 <TextBox Text="{Binding NumberOfGuests, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                         Height="32"
-                                         FontSize="12"
-                                         Padding="8,0"
-                                         VerticalContentAlignment="Center"/>
+                                         Style="{StaticResource RoundedTextBox}"/>
                             </StackPanel>
                         </Grid>
 
-                        <TextBlock Text="Sarskilda onskemaal" FontSize="12" Margin="0,10,0,0"/>
+                        <TextBlock Text="S&#228;rskilda &#246;nskem&#229;l" Style="{StaticResource BodyText}"/>
                         <TextBox Text="{Binding SpecialRequests, Mode=TwoWay}"
                                  TextWrapping="Wrap"
                                  AcceptsReturn="True"
                                  Height="60"
-                                 Padding="8"
-                                 FontSize="12"
-                                 VerticalScrollBarVisibility="Auto"/>
+                                 VerticalScrollBarVisibility="Auto"
+                                 Style="{StaticResource RoundedTextBox}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Valj bord och tid -->
-                <Border Background="White" 
-                        CornerRadius="8" 
-                        Padding="15" 
-                        Margin="0,0,0,15">
+                <Border Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Text="VALJ BORD OCH TID" 
-                                   FontSize="14" 
-                                   FontWeight="Bold" 
-                                   Foreground="#3498DB"
-                                   Margin="0,0,0,10"/>
+                        <TextBlock Text="V&#196;LJ BORD OCH TID" 
+                                   Style="{StaticResource HeadingText}"/>
 
-                        <TextBlock Text="Laddar tillgangliga bord och tider..." 
-                                   FontStyle="Italic"
-                                   Foreground="#7F8C8D"
-                                   FontSize="11"
-                                   Margin="0,0,0,10"
+                        <TextBlock Text="Laddar tillg&#228;ngliga bord och tider..." 
+                                   Style="{StaticResource BodyText}"
                                    Visibility="{Binding IsLoadingTables, Converter={StaticResource BoolToVisibilityConverter}}"/>
 
                         <ScrollViewer MaxHeight="250" VerticalScrollBarVisibility="Auto">
@@ -238,68 +208,13 @@
                     <Button Grid.Column="0"
                             Content="AVBRYT"
                             Command="{Binding CancelCommand}"
-                            Background="#95A5A6"
-                            Foreground="White"
-                            Height="40"
-                            FontSize="13"
-                            FontWeight="Bold"
-                            Cursor="Hand"
-                            BorderThickness="0">
-                        <Button.Style>
-                            <Style TargetType="Button">
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="Button">
-                                            <Border Background="{TemplateBinding Background}" 
-                                                    CornerRadius="5"
-                                                    BorderThickness="0">
-                                                <ContentPresenter HorizontalAlignment="Center" 
-                                                                  VerticalAlignment="Center"/>
-                                            </Border>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                                <Style.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter Property="Background" Value="#7F8C8D"/>
-                                    </Trigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
-                    </Button>
+                            Style="{StaticResource GrayButton}"/>
+
 
                     <Button Grid.Column="2"
-                            Content="SPARA ANDRINGAR"
+                            Content="SPARA &#196;NDRINGAR"
                             Command="{Binding SaveChangesCommand}"
-                            Background="#27AE60"
-                            Foreground="White"
-                            Height="40"
-                            FontSize="13"
-                            FontWeight="Bold"
-                            Cursor="Hand"
-                            BorderThickness="0">
-                        <Button.Style>
-                            <Style TargetType="Button">
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="Button">
-                                            <Border Background="{TemplateBinding Background}" 
-                                                    CornerRadius="5"
-                                                    BorderThickness="0">
-                                                <ContentPresenter HorizontalAlignment="Center" 
-                                                                  VerticalAlignment="Center"/>
-                                            </Border>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                                <Style.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter Property="Background" Value="#229954"/>
-                                    </Trigger>
-                                </Style.Triggers>
-                            </Style>
-                        </Button.Style>
-                    </Button>
+                            Style="{StaticResource GreenButton}"/>
                 </Grid>
             </StackPanel>
         </ScrollViewer>

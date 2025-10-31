@@ -34,6 +34,9 @@
 	<Resource Include="Images\restonation-logo.png">
 		<CopyToOutputDirectory>Never</CopyToOutputDirectory>
 	</Resource>
+	<Resource Include="Images\restonation.png">
+		<CopyToOutputDirectory>Never</CopyToOutputDirectory>
+	</Resource>
 	<Resource Include="Images\kundregister-white.png">
 		<CopyToOutputDirectory>Never</CopyToOutputDirectory>
 	</Resource>
@@ -54,6 +57,7 @@
 
   <ItemGroup>
     <Folder Include="View\Dialogs\" />
+    <Folder Include="View\UserControls\Resources\" />
   </ItemGroup>
 
 </Project>

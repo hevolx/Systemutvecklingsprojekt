@@ -62,7 +62,7 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
 			RestaurantManager = restaurantManager;
 			if (RestaurantManager != null)
 			{
-				WindowTitle = $"Välkommen restaurangchef, {RestaurantManager?.FullName} till din restaurangd {RestaurantManager?.Restaurant.Name}";
+				WindowTitle = $"Välkommen restaurangchef, {RestaurantManager?.FullName}\ntill din restaurang {RestaurantManager?.Restaurant.Name}";
 				LoadStatistics();
 			}
 		}

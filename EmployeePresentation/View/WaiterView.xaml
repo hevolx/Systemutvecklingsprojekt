@@ -48,11 +48,9 @@
                            VerticalAlignment="Center"
                            Margin="0,0,20,0"/>
                 
-                <Border Background="#3498DB" 
-                        CornerRadius="5" 
-                        Padding="12,6">
+                <Border Padding="12,6">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="🕐 " 
+                        <TextBlock Text="🕐" 
                                    FontSize="14" 
                                    Foreground="White"
                                    VerticalAlignment="Center"/>
@@ -68,7 +66,7 @@
            
             <!-- Kundregister -->
             <Border Grid.Column="3" Background="#133B61" Padding="5" Width="120px" Height="60" Margin="0,0,10,0" CornerRadius="10" HorizontalAlignment="Right">
-                <Button Cursor="Hand" Name="CustomerManagement" Command="{Binding CustomerManagementViewCommand}">
+                <Button Cursor="Hand" Name="CustomerManagement" Command="{Binding CustomerManagementViewCommand}" Style="{StaticResource NavyButton}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -82,7 +80,7 @@
 
             <!-- Utloggning -->
             <Border Grid.Column="4" Background="#133B61" Padding="5" Width="120px" Height="60" Margin="0,0,10,0" CornerRadius="10" HorizontalAlignment="Right">
-                <Button Cursor="Hand" Name="LogoutButton" Command="{Binding LogOutCommand}">
+                <Button Cursor="Hand" Name="LogoutButton" Command="{Binding LogOutCommand}" Style="{StaticResource NavyButton}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>

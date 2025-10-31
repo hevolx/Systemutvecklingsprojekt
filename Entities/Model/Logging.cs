@@ -22,6 +22,12 @@ namespace Entities.Model
         [NotMapped]
         public string ModuleName => Module.ToString();
 
+        /// <summary>
+        /// Computed property för att visa anställdens namn
+        /// </summary>
+        [NotMapped]
+        public string EmployeeName => Employee != null ? $"{Employee.FirstName} {Employee.LastName}" : "System";
+
         public enum LoggingModule
         {
             Employee,

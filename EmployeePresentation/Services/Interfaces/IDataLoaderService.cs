@@ -35,7 +35,6 @@ namespace EmployeePresentation.Services.Interfaces
 		Customer? GetCustomerNoTracking(int customerId);
 		Customer? FindCustomerByPhoneNumber(string phoneNumber);
 		Customer? FindCustomerByEmail(string email);
-		IEnumerable<Customer> SearchCustomers(string searchText);
 		void CreateCustomer(Customer customer, int employeeId);
 		void CreateCustomer(Customer customer);
 		void UpdateCustomer(Customer customer, int employeeId);

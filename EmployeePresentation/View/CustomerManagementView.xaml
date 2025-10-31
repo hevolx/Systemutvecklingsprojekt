@@ -172,75 +172,45 @@
 
                     <!-- Lista / registervy -->
       <viewmodels:CustomerRegisterView Grid.Row="1"
-                                       HorizontalAlignment="Center"
-     VerticalAlignment="Top"
-                                       Width="730px"
-         MaxHeight="186"/>
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Top"
+                                        Width="730px"
+                                        MaxHeight="186"/>
 
         <!-- KNAPPAR + STATUS -->
                     <Grid Grid.Row="2">
-                        <StackPanel HorizontalAlignment="Center">
+                        <StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Center"
+                                    Margin="0,0,0,5">
+                            <Button Content="Lägg till"
+                                    Margin="0,0,5,0"
+                                    Width="100"
+                                    Height="35"
+                                    Command="{Binding CreateCustomerCommand}"
+                                    Style="{StaticResource ActionButton}"/>
 
-                            <TextBlock Text="{Binding StatusText, UpdateSourceTrigger=PropertyChanged}"
-                                       HorizontalAlignment="Center"
-                                       Foreground="{StaticResource TextMain}"
-                                       Style="{StaticResource BodyText}"/>
+                            <Button Content="Uppdatera"
+                                    Margin="0,0,5,0"
+                                    Width="100"
+                                    Height="35"
+                                    Command="{Binding UpdateCustomerCommand}"
+                                    Style="{StaticResource ActionButton}"/>
 
-                            <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                                     Width="200"
-                                     Margin="0,0,0,5"
-                                     Style="{StaticResource RoundedTextBox}"/>
+                            <Button Content="Ta bort"
+                                    Margin="0,0,5,0"
+                                    Width="100"
+                                    Height="35"
+                                    Command="{Binding RemoveCustomerCommand}"
+                                    Style="{StaticResource ActionButton}"/>
 
-                            <StackPanel Orientation="Horizontal"
-                                        HorizontalAlignment="Center"
-                                        Margin="0,0,0,5">
-
-                                <Button Content="Sök"
-                                        Margin="0,0,5,0"
-                                        Width="75"
-                                        Height="30"
-                                        Command="{Binding SearchCustomersCommand}"
-                                        Style="{StaticResource ActionButton}"/>
-
-                                <Button Content="Rensa"
-                                        Margin="0,0,5,0"
-                                        Width="75"
-                                        Height="30"
-                                        Command="{Binding ClearSearchCommand}"
-                                        Style="{StaticResource DialogButtonGray}"/>
-
-                                <Button Content="Lägg till"
-                                        Margin="0,0,5,0"
-                                        Width="75"
-                                        Height="30"
-                                        Command="{Binding CreateCustomerCommand}"
-                                        Style="{StaticResource GreenButton}"/>
-
-                                <Button Content="Uppdatera"
-                                        Margin="0,0,5,0"
-                                        Width="75"
-                                        Height="30"
-                                        Command="{Binding UpdateCustomerCommand}"
-                                        Style="{StaticResource ActionButton}"/>
-
-                                <Button Content="Ta bort"
-                                        Margin="0,0,5,0"
-                                        Width="75"
-                                        Height="30"
-                                        Command="{Binding RemoveCustomerCommand}"
-                                        Style="{StaticResource ActionButton}"/>
-
-                                <Button Content="Exportera"
-                                        Margin="0,0,5,0"
-                                        Width="75"
-                                        Height="30"
-                                        Command="{Binding ExportCustomersToCSVCommand}"
-                                        Style="{StaticResource GreenButton}"/>
-                            </StackPanel>
-
+                            <Button Content="Exportera"
+                                    Margin="0,0,5,0"
+                                    Width="100"
+                                    Height="35"
+                                    Command="{Binding ExportCustomersToCSVCommand}"
+                                    Style="{StaticResource ActionButton}"/>
                         </StackPanel>
                     </Grid>
-
                 </Grid>
             </Border>
         </Grid>

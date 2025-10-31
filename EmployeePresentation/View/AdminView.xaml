@@ -174,7 +174,7 @@
 
                 <!-- SERVITÖRER -->
                 <Border Visibility="{Binding IsListVisible, Converter={StaticResource BoolToVis}}"
-                Background="#f7f7f7" CornerRadius="10" Padding="20" BorderBrush="#DADADA" BorderThickness="1">
+                Background="#f7f7f7" CornerRadius="10" Padding="20" BorderBrush="#DADADA" BorderThickness="1" Margin="0,0,0,20">
                     <StackPanel>
                         <TextBlock Text="Servitörer" Style="{StaticResource SectionHeader}"/>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
@@ -185,8 +185,8 @@
                         </StackPanel>
 
                         <DataGrid ItemsSource="{Binding Waiters}" SelectedItem="{Binding SelectedWaiter, Mode=TwoWay}"
-                          AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
-                          BorderBrush="#C0C0C0" BorderThickness="1" Height="480">
+                          AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" GridLinesVisibility="Horizontal"
+                          BorderBrush="#C0C0C0" BorderThickness="1" Height="430">
                             <DataGrid.Resources>
                                 <Style TargetType="DataGridColumnHeader">
                                     <Setter Property="Background" Value="#102c48"/>
@@ -441,32 +441,15 @@
 
                 <!-- KUNDER -->
                 <Border Visibility="{Binding IsCustomerMenuVisible, Converter={StaticResource BoolToVis}}"
-                        Background="#f7f7f7" CornerRadius="10" Padding="20" BorderBrush="#DADADA" BorderThickness="1">
+                        Background="#f7f7f7" CornerRadius="10" Padding="20" Margin="0,0,0,20" BorderBrush="#DADADA" BorderThickness="1">
                     <StackPanel>
                         <TextBlock Text="Kunder" Style="{StaticResource SectionHeader}"/>
 
-                        <!-- Sökfältet -->
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                            <TextBlock Text="Sök:" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold"/>
-                            <TextBox Text="{Binding CustomerSearchText, UpdateSourceTrigger=PropertyChanged}"
-                                     Width="300" Height="32" Padding="8"
-                                     Margin="0,0,8,0" VerticalAlignment="Center"/>
-                            <Button Content="Sök" Width="80" Height="32" Command="{Binding SearchCustomersCommand}" Margin="0,0,8,0"/>
-                            <Button Content="Rensa sökning" Width="120" Height="32" Command="{Binding ClearCustomerSearchCommand}" Margin="0,0,8,0"/>
-                            <Button Content="Ta bort markerad" Width="140" Height="32" Command="{Binding RemoveCustomerCommand}" CommandParameter="{Binding SelectedCustomer}" Margin="0,0,8,0"/>
-                        </StackPanel>
-
-                        <!-- Statusmeddelande -->
-                        <TextBlock Text="{Binding CustomerStatusMessage}" Foreground="#666" Margin="0,0,0,10" FontSize="12"/>
-
-                        <!-- Knapp för att ta bort markerad -->
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                           
-                        </StackPanel>
+                        <Button Content="Ta bort markerad" HorizontalAlignment="Left" Width="140" Height="32" Command="{Binding RemoveCustomerCommand}" CommandParameter="{Binding SelectedCustomer}" Margin="0,0,0,10"/>
 
                         <DataGrid ItemsSource="{Binding Customers}" SelectedItem="{Binding SelectedCustomer, Mode=TwoWay}"
-                                  AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
-                                  BorderBrush="#C0C0C0" BorderThickness="1" Height="480" VerticalScrollBarVisibility="Visible">
+                                  AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True" GridLinesVisibility="Horizontal"
+                                  BorderBrush="#C0C0C0" BorderThickness="1" Height="430" VerticalScrollBarVisibility="Visible">
                             <DataGrid.Resources>
                                 <Style TargetType="DataGridColumnHeader">
                                     <Setter Property="Background" Value="#102c48"/>
@@ -489,16 +472,11 @@
 
                 <!-- ========== COMPLETED BOOKINGS VIEW ========== -->
                 <Grid Visibility="{Binding IsCompletedBookingsVisible, Converter={StaticResource BoolToVis}}"
-      Margin="30,40,30,0"
+      
       HorizontalAlignment="Stretch"
       VerticalAlignment="Top">
 
-                    <Border Background="#F7F7F7"
-            CornerRadius="15"
-            BorderBrush="#DADADA"
-            BorderThickness="1"
-            Padding="10,10,8,8"
-            Margin="0,10,0,0">
+                    <Border Background="#f7f7f7" CornerRadius="10" Padding="20" Margin="0,0,0,20" BorderBrush="#DADADA" BorderThickness="1">
 
                         <StackPanel>
                             <!-- Titel -->
@@ -510,10 +488,10 @@
                       IsReadOnly="True"
                       HeadersVisibility="Column"
                       GridLinesVisibility="Horizontal"
+                                      VerticalScrollBarVisibility="Visible"
+                                      Height="480"
                       RowHeight="30"
                       ColumnHeaderHeight="35"
-                      CanUserAddRows="False"
-                      CanUserDeleteRows="False"
                       BorderBrush="#CCCCCC"
                       BorderThickness="1"
                       AlternatingRowBackground="#FAFAFA"
@@ -569,38 +547,36 @@
 
                 <!-- SYSTEMLOGGAR -->
                 <Border Visibility="{Binding IsLoggingVisible, Converter={StaticResource BoolToVis}}"
-                Background="#f7f7f7" CornerRadius="10" Padding="20" BorderBrush="#DADADA" BorderThickness="1">
+                Background="#f7f7f7" CornerRadius="10" Padding="20" Margin="0,0,0,20" BorderBrush="#DADADA" BorderThickness="1">
                     <StackPanel>
                         <TextBlock Text="Systemloggar" Style="{StaticResource SectionHeader}"/>
-
-                        <Border Background="#F7F4EF" Padding="16" CornerRadius="8" Margin="0,0,0,12">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="200"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="200"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="200"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <TextBlock Grid.Column="0" Text="Från datum:" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <DatePicker Grid.Column="1" SelectedDate="{Binding LoggingViewModel.FilterFromDate, Mode=TwoWay}" Margin="0,0,16,0"/>
-                                <TextBlock Grid.Column="2" Text="Till datum:" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <DatePicker Grid.Column="3" SelectedDate="{Binding LoggingViewModel.FilterToDate, Mode=TwoWay}" Margin="0,0,16,0"/>
-                                <TextBlock Grid.Column="4" Text="Modul:" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <ComboBox Grid.Column="5" ItemsSource="{Binding LoggingViewModel.ModuleOptions}" SelectedItem="{Binding LoggingViewModel.SelectedModule, Mode=TwoWay}"/>
-                            </Grid>
-                        </Border>
-
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                            <Button Content="Visa loggar" Width="120" Command="{Binding LoggingViewModel.ApplyFiltersCommand}" Margin="0,0,8,0" Background="#102c48" Foreground="White"/>
-                            <Button Content="Rensa filter" Width="120" Command="{Binding LoggingViewModel.ClearFiltersCommand}" Background="#F4B942" Foreground="#2E2E2E"/>
-                        </StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Från datum:" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <DatePicker SelectedDate="{Binding LoggingViewModel.FilterFromDate, Mode=TwoWay}" Margin="0,0,16,0"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="Till datum:" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <DatePicker SelectedDate="{Binding LoggingViewModel.FilterToDate, Mode=TwoWay}" Margin="0,0,16,0"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Modul:" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <ComboBox Width="120px" Height="40px" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Margin="0,0,16,0" ItemsSource="{Binding LoggingViewModel.ModuleOptions}" SelectedItem="{Binding LoggingViewModel.SelectedModule, Mode=TwoWay}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="0,12,0,0">
+                                <Button Content="Visa loggar" Width="120" Command="{Binding LoggingViewModel.ApplyFiltersCommand}" Margin="0,0,16,0" Background="#102c48" Foreground="White"/>
+                                <Button Content="Rensa filter" Width="120" Command="{Binding LoggingViewModel.ClearFiltersCommand}" Margin="0,0,16,0" Background="#F4B942" Foreground="#2E2E2E"/>
+                            </StackPanel>
+                        </Grid>
 
                         <DataGrid ItemsSource="{Binding LoggingViewModel.Logs}" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="True"
-                          AlternatingRowBackground="#F7F4EF" BorderBrush="#C0C0C0" BorderThickness="1" Height="480">
+                          AlternatingRowBackground="#F7F4EF" BorderBrush="#C0C0C0" BorderThickness="1" Height="380" GridLinesVisibility="Horizontal" Margin="0,20,0,0">
                             <DataGrid.Resources>
                                 <Style TargetType="DataGridColumnHeader">
                                     <Setter Property="Background" Value="#102c48"/>
@@ -626,36 +602,3 @@
         <usctrl:InactivityView Grid.Row="2"/>
     </Grid>
 </Window>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

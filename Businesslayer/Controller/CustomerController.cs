@@ -100,15 +100,6 @@ namespace Businesslayer.Controller
         }
 
         /// <summary>
-        /// Söker efter kunder baserat på telefonnummer eller e-postadress
-        /// Inkluderar Restaurant och Region för alla resultat
-        /// </summary>
-        public IEnumerable<Customer> SearchCustomers(string searchTerm)
-        {
-            return _unitOfWork.Customers.SearchCustomersWithRestaurantAndRegion(searchTerm);
-        }
-
-        /// <summary>
         /// Lägger till lojalitetspoäng till en kund
         /// Kunder kan samla obegränsat med poäng
         /// Uppdaterar även LoyaltyLevel automatiskt baserat på nya poängen

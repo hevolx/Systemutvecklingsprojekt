@@ -29,9 +29,6 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         private ObservableCollection<OrderMenuItemViewModel> filteredMenuItems = new();
 
         [ObservableProperty]
-        private string searchText = string.Empty;
-
-        [ObservableProperty]
         private MenuItem.MenuItemCategory? selectedCategory = null;
 
         [ObservableProperty]
@@ -114,11 +111,6 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             UpdateTotals();
         }
 
-        partial void OnSearchTextChanged(string value)
-        {
-            FilterMenuItems();
-        }
-
         partial void OnSelectedCategoryChanged(MenuItem.MenuItemCategory? value)
         {
             FilterMenuItems();
@@ -131,12 +123,6 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             if (SelectedCategory.HasValue)
             {
                 filtered = filtered.Where(m => m.Category == SelectedCategory.Value);
-            }
-
-            if (!string.IsNullOrWhiteSpace(SearchText))
-            {
-                filtered = filtered.Where(m => 
-                    m.Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase));
             }
 
             FilteredMenuItems.Clear();
@@ -169,13 +155,6 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             {
                 SelectedCategory = cat;
             }
-        }
-
-        [RelayCommand]
-        private void ClearFilter()
-        {
-            SelectedCategory = null;
-            SearchText = string.Empty;
         }
 
         [RelayCommand]

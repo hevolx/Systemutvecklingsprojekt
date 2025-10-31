@@ -8,8 +8,8 @@
         xmlns:viewmodels="clr-namespace:EmployeePresentation.ViewModel.AdminViewModels"
         mc:Ignorable="d"
         Title="Menyhantering"
-        Height="480"
-        Width="680"
+        Height="540"
+        Width="700"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource BeigeBg}"
         FontFamily="pack://application:,,,/EmployeePresentation;component/Fonts/#Open Sans">
@@ -56,7 +56,9 @@
                       ItemsSource="{Binding Categories}"
                       SelectedItem="{Binding SelectedCategory}"
                       Style="{StaticResource ComboBoxDefault}"
-                      behaviors:PlaceholderBehavior.PlaceholderText="Kategori"/>
+                      behaviors:PlaceholderBehavior.PlaceholderText="Kategori"
+                      HorizontalContentAlignment="Center"
+                      VerticalContentAlignment="Center"/>
 
             <Button Content="{Binding AddOrUpdateButtonText}"
                     Command="{Binding AddOrUpdateCommand}"

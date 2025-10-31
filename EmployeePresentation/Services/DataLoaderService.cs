@@ -193,20 +193,10 @@ namespace EmployeePresentation.Services
 			return _customerController.FindCustomerByEmail(email);
 		}
 
-		/// <summary>
-		/// Söker efter kunder baserat på söktext (telefon eller e-post)
-		/// </summary>
-		public IEnumerable<Customer> SearchCustomers(string searchText)
-		{
-			return _customerController.SearchCustomers(searchText);
-		}
-
         public void AddWaiter(Waiter waiter, string password, int restaurantId)
         {
             
             _employeeController.AddWaiter(waiter, password, restaurantId);
-
-            
         }
 
         /// <summary>

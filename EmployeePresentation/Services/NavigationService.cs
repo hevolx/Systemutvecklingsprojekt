@@ -123,7 +123,7 @@ namespace EmployeePresentation.Services
             }
         }
 
-        /*public void NavigateToAdminView()
+        public void NavigateToAdminView()
         {
             var currentWindow = GetActiveWindow();
             Admin? admin = SessionManagerService.Instance.CurrentUser as Admin;
@@ -155,72 +155,6 @@ namespace EmployeePresentation.Services
                     return;
                 }
             }
-            if (currentWindow is not null)
-            {
-                try
-                {
-                    CloseCurrentWindow(currentWindow);
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Ett fel uppstod vid stängning av fönster: {ex.Message}");
-                }
-            }
-        }*/
-
-        public void NavigateToAdminView()
-        {
-            var currentWindow = GetActiveWindow();
-            Admin? admin = SessionManagerService.Instance.CurrentUser as Admin;
-
-            if (admin is not null)
-            {
-                try
-                {
-                    // Hämta InactivityService från DI (Transient – ny instans)
-                    var inactivityService = App.ServiceProvider.GetRequiredService<IInactivityService>();
-
-                    // ✅ create the ViewModel first
-                    var adminViewModel = new AdminViewModel(
-                        this,                // INavigationService
-                        _messageService,     // IMessageService
-                        inactivityService,   // IInactivityService
-                        _dataLoaderService,  // IDataLoaderService
-                        admin                // Admin
-                    );
-
-                    // ✅ pass the ViewModel to the view
-                    var adminView = new AdminView(adminViewModel);
-
-                    adminView.Show();
-
-                    // Close the current window
-                    currentWindow?.Close();
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show($"Ett fel uppstod vid inloggning till adminvyn: {ex.Message}");
-                }
-            }
-        }
-
-
-        public void NavigateToMenuItemView()
-        {
-            var currentWindow = GetActiveWindow();
-
-            // Skapa MenuItemViewModel med injicerade services
-            var menuItemViewModel = new MenuItemViewModel(
-                this,
-                _dataLoaderService,
-                _messageService);
-
-            var menuItemView = new MenuItemView(menuItemViewModel)
-            {
-                DataContext = menuItemViewModel
-            };
-            menuItemView.Show();
-
             if (currentWindow is not null)
             {
                 try
@@ -278,6 +212,21 @@ namespace EmployeePresentation.Services
                 }
             }
         }
+
+        public void NavigateToMenuItemView()
+        {
+            var currentWindow = GetActiveWindow();
+
+            // Skapa MenuItemViewModel med injicerade services
+            var menuItemViewModel = new MenuItemViewModel(this, _dataLoaderService, _messageService);
+
+            var menuItemView = new MenuItemView(menuItemViewModel)
+            {
+                DataContext = menuItemViewModel
+            };
+            menuItemView.Show();
+        }
+
         public void NavigateToRestaurantMenuItemView()
         {
             var currentWindow = GetActiveWindow();
@@ -312,17 +261,15 @@ namespace EmployeePresentation.Services
         {
             var currentWindow = GetActiveWindow();
 
-            var updateBookingViewModel = new UpdateBookingViewModel(this, _dataLoaderService, _messageService,_bookingService, booking, customer);        // la till_bookingService 10.29
+            var updateBookingViewModel = new UpdateBookingViewModel(this, _dataLoaderService, _messageService, _bookingService, booking, customer);
 
             var updateBookingView = new UpdateBookingView(updateBookingViewModel)
             {
                 DataContext = updateBookingViewModel
             };
-            updateBookingView.Show();
+            updateBookingView.ShowDialog();
 
-            bool result = true;
-
-            return result;
+            return updateBookingViewModel.DialogResult;
         }
 
         public void CloseCurrentWindow(Window currentWindow)
@@ -382,7 +329,5 @@ namespace EmployeePresentation.Services
                 }
             }
         }
-
-        
     }
 }

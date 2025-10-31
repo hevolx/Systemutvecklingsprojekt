@@ -22,16 +22,9 @@ namespace EmployeePresentation.View
     /// </summary>
     public partial class AdminView : Window
     {
-        /*public AdminView()
+        public AdminView()
         {
             InitializeComponent();
-            
-        }*/
-
-        public AdminView(AdminViewModel viewmodel)
-        {
-            InitializeComponent();
-            DataContext = viewmodel;
         }
     }
 }

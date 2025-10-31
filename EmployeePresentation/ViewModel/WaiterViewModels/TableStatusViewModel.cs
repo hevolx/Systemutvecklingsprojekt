@@ -364,10 +364,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             if (activeTable == null)
                 return;
 
-            // För Takeaway-bokningar: skicka null istället för tableId
-            int? tableId = activeTable.Table?.TableId;
-
-            var dialog = new OrderDialog(_dataLoaderService, _messageService, tableId, _currentEmployeeId, activeTable.Booking.BookingId);
+            var dialog = new OrderDialog(_dataLoaderService, _messageService, _currentEmployeeId, activeTable.Booking.RestaurantId, activeTable.Table, activeTable.Booking);
             var result = dialog.ShowDialog();
 
             if (result == true)

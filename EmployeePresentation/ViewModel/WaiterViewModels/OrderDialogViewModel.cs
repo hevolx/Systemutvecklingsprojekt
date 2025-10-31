@@ -18,6 +18,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         private readonly IMessageService _messageService;
         private readonly int? _tableId; // Nullable för Takeaway (inget bord)
         private readonly int _employeeId;
+        private readonly int _restaurantId; // Ny property för att filtrera efter restaurang
         private readonly int? _bookingId;
         private readonly Window _dialogWindow;
 
@@ -42,35 +43,71 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [ObservableProperty]
         private bool hasItems = false;
 
-        public OrderDialogViewModel(IDataLoaderService dataLoaderService, IMessageService messageService, int? tableId, int employeeId, int? bookingId, Window dialogWindow)
+        [ObservableProperty]
+        private Booking booking;
+
+        [ObservableProperty]
+        private Table table;
+
+        public OrderDialogViewModel(IDataLoaderService dataLoaderService, IMessageService messageService, int employeeId, int restaurantId, Window dialogWindow, Table? table, Booking booking)
         {
             _dataLoaderService = dataLoaderService;
             _messageService = messageService;
-            _tableId = tableId;
             _employeeId = employeeId;
-            _bookingId = bookingId;
+            _restaurantId = restaurantId;
             _dialogWindow = dialogWindow;
+            Table = table;
+            Booking = booking;
 
             LoadMenuItems();
         }
 
-        public string TableInfo => _tableId.HasValue && _tableId.Value > 0 
-            ? $"Bord: {_tableId.Value}" 
-            : "Takeaway"; // Visa "Takeaway" istället för bordnummer
+        public string TableInfo => Booking.Type == Booking.BookingType.Takeaway
+            ? "Takeaway"
+            : $"Bord {Table?.TableNumber ?? 0}";
 
         private void LoadMenuItems()
         {
-            var allMenuItems = _dataLoaderService.GetMenuItems();
-            
+            // Hämta menyn för denna restaurang (både lokala och redan kopplade grundmenyobjekt)
+            var restaurantMenuItems = _dataLoaderService.GetMenuForRestaurant(_restaurantId);
+        
             MenuItems.Clear();
-            foreach (var menuItem in allMenuItems.OrderBy(m => m.Category).ThenBy(m => m.Name))
+        
+            // Först, lägg till alla restaurang-specifika menyobjekt som redan är kopplade
+            foreach (var restaurantMenuItem in restaurantMenuItems.OrderBy(m => m.MenuItem.Category).ThenBy(m => m.MenuItem.Name))
             {
-                var menuItemVm = new OrderMenuItemViewModel(menuItem);
-                
-                // Prenumerera på QuantityChanged event
-                menuItemVm.QuantityChanged += (sender, args) => UpdateTotals();
-                
-                MenuItems.Add(menuItemVm);
+                // Om menyobjektet är tillgängligt för denna restaurang
+                if (restaurantMenuItem.IsAvailable)
+                {
+                    var menuItemVm = new OrderMenuItemViewModel(restaurantMenuItem.MenuItem);
+        
+                    // Prenumerera på QuantityChanged event
+                    menuItemVm.QuantityChanged += (sender, args) => UpdateTotals();
+      
+                    MenuItems.Add(menuItemVm);
+                }
+            }
+
+            // Sedan, lägg till grundmenyobjekt som inte är restaurant-specifika
+            // och som inte redan är kopplade till denna restaurang
+            var allGlobalMenuItems = _dataLoaderService.GetMenuItems();
+            var globalNonSpecificItems = allGlobalMenuItems.Where(m => !m.IsRestaurantSpecific);
+
+            foreach (var menuItem in globalNonSpecificItems.OrderBy(m => m.Category).ThenBy(m => m.Name))
+            {
+                // Kontrollera om detta globala objekt redan finns för denna restaurang
+                var alreadyExists = restaurantMenuItems.Any(rmi => rmi.MenuItemId == menuItem.MenuItemId);
+
+                if (!alreadyExists)
+                {
+                    // Lägg till grundmenyobjektet om det inte redan finns
+                    var menuItemVm = new OrderMenuItemViewModel(menuItem);
+
+                    // Prenumerera på QuantityChanged event
+                    menuItemVm.QuantityChanged += (sender, args) => UpdateTotals();
+
+                    MenuItems.Add(menuItemVm);
+                }
             }
 
             FilterMenuItems();
@@ -145,7 +182,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         private void SaveOrder()
         {
             var itemsToAdd = MenuItems.Where(m => m.Quantity > 0).ToList();
-            
+    
             if (!itemsToAdd.Any())
             {
                 _messageService.ShowWarningMessage("Välj minst en artikel att lägga till.", "Ingen artikel vald");

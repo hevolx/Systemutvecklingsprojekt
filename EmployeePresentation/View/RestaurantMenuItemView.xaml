@@ -4,12 +4,17 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:behaviors="clr-namespace:EmployeePresentation.Behaviors"
+    xmlns:converters="clr-namespace:EmployeePresentation.Converter"
     mc:Ignorable="d"
     Title="Restaurangmeny"
     Height="700"
     Width="950"
     WindowStartupLocation="CenterScreen"
     Background="#F7F4EF">
+
+    <Window.Resources>
+      <converters:MenuItemTypeConverter x:Key="MenuItemTypeConverter"/>
+    </Window.Resources>
 
     <Grid Margin="15">
         <Grid.RowDefinitions>
@@ -165,11 +170,6 @@
             CanUserAddRows="False">
             <DataGrid.Columns>
                 <DataGridTextColumn
-                    Width="50"
-                    Binding="{Binding RestaurantMenuItemId}"
-                    Header="Id"
-                    IsReadOnly="True" />
-                <DataGridTextColumn
                     Width="200"
                     Binding="{Binding MenuItem.Name}"
                     Header="Namn"
@@ -199,6 +199,14 @@
                     Binding="{Binding IsAvailable}"
                     Header="Tillgänglig"
                     IsReadOnly="True" />
+                <DataGridTextColumn
+                    Width="100"
+                    Header="Typ"
+                    IsReadOnly="True">
+                    <DataGridTextColumn.Binding>
+    <Binding Path="MenuItem.IsRestaurantSpecific" Converter="{StaticResource MenuItemTypeConverter}"/>
+         </DataGridTextColumn.Binding>
+      </DataGridTextColumn>
             </DataGrid.Columns>
         </DataGrid>
     </Grid>

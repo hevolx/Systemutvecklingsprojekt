@@ -9,7 +9,7 @@ using System.Collections.ObjectModel;
 namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     /// <summary>
-    /// ViewModel för TableStatus UserControl - hanterar listan av aktiva bord och bekräftade bokningar
+    /// ViewModel fÃ¶r TableStatus UserControl - hanterar listan av aktiva bord och bekrÃ¤ftade bokningar
     /// </summary>
     public partial class TableStatusViewModel : NavigationViewModel
     {
@@ -47,18 +47,18 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             _bookingService = bookingService;
             _customerService = customerService;
 
-            // Prenumerera på BookingUpdated eventet
+            // Prenumerera pÃ¥ BookingUpdated eventet
             _bookingService.BookingUpdated += OnBookingUpdated;
 
-            // Prenumerera på CustomerUpdated eventet
+            // Prenumerera pÃ¥ CustomerUpdated eventet
             _customerService.CustomerUpdated += OnCustomerUpdated;
 
-            // Prenumerera på CustomerCreated eventet
+            // Prenumerera pÃ¥ CustomerCreated eventet
             //_customerService.CustomerCreated += OnCustomerCreated;
         }
 
         /// <summary>
-        /// Sätter aktuell employeeId för att kunna skapa orders
+        /// SÃ¤tter aktuell employeeId fÃ¶r att kunna skapa orders
         /// </summary>
         public void SetCurrentEmployee(int employeeId)
         {
@@ -66,13 +66,13 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Kopplar BookingPanelViewModel för att möjliggöra bordskarta-refresh och datumsynkronisering
+        /// Kopplar BookingPanelViewModel fÃ¶r att mÃ¶jliggÃ¶ra bordskarta-refresh och datumsynkronisering
         /// </summary>
         public void SetBookingPanelViewModel(BookingPanelViewModel bookingPanelViewModel)
         {
             _bookingPanelViewModel = bookingPanelViewModel;
 
-            // Synka initialt datum från BookingPanelViewModel
+            // Synka initialt datum frÃ¥n BookingPanelViewModel
             if (_bookingPanelViewModel != null)
             {
                 SelectedDate = _bookingPanelViewModel.SelectedDate;
@@ -84,7 +84,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         public bool HasNoPaidTables => PaidTables.Count == 0;
 
         /// <summary>
-        /// Uppdaterar listan över aktiva bord och bekräftade bokningar baserat på bokningar
+        /// Uppdaterar listan Ã¶ver aktiva bord och bekrÃ¤ftade bokningar baserat pÃ¥ bokningar
         /// </summary>
         public void RefreshActiveTables(IEnumerable<Booking> bookings, IEnumerable<Table> tables)
         {
@@ -92,14 +92,14 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             ActiveTables.Clear();
             PaidTables.Clear();
 
-            // Filtrera bekräftade bokningar (inkluderar Takeaway)
+            // Filtrera bekrÃ¤ftade bokningar (inkluderar Takeaway)
             var confirmedBookings = bookings
                 .Where(b => b.Status == Booking.BookingStatus.Bokat)
                 .OrderBy(b => b.TimeSlot);
 
             foreach (var booking in confirmedBookings)
             {
-                // För Takeaway (inget bord) eller vanliga bokningar med bord
+                // FÃ¶r Takeaway (inget bord) eller vanliga bokningar med bord
                 var table = booking.TableId.HasValue
                     ? tables.FirstOrDefault(t => t.TableId == booking.TableId)
                     : null;
@@ -107,7 +107,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 ConfirmedBookings.Add(new ActiveTableViewModel(booking));
             }
 
-            // Filtrera anlända bokningar (aktiva bord) - Takeaway hoppar över detta steg
+            // Filtrera anlÃ¤nda bokningar (aktiva bord) - Takeaway hoppar Ã¶ver detta steg
             var arrivedBookings = bookings
                 .Where(b => b.Status == Booking.BookingStatus.Aktivt && b.Table != null)
                 .OrderBy(b => b.TimeSlot);
@@ -141,8 +141,8 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Alternativ metod för att uppdatera baserat på TableViewModel
-        /// Filtrerar bokningar baserat på det valda datumet (SelectedDate)
+        /// Alternativ metod fÃ¶r att uppdatera baserat pÃ¥ TableViewModel
+        /// Filtrerar bokningar baserat pÃ¥ det valda datumet (SelectedDate)
         /// </summary>
         public void RefreshActiveTablesFromTableViewModels(ObservableCollection<TableViewModel> allTables)
         {
@@ -150,13 +150,13 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             ActiveTables.Clear();
             PaidTables.Clear();
 
-            // Använd SelectedDate istället för DateTime.Today
+            // AnvÃ¤nd SelectedDate istÃ¤llet fÃ¶r DateTime.Today
             DateOnly selectedDateOnly = DateOnly.FromDateTime(SelectedDate);
 
-            // Hämta alla bokningar från borden
+            // HÃ¤mta alla bokningar frÃ¥n borden
             foreach (var tableVm in allTables)
             {
-                // Hämta bokningar för varje bord
+                // HÃ¤mta bokningar fÃ¶r varje bord
                 if (tableVm.Table.Bookings != null)
                 {
                     var confirmedBookings = tableVm.Table.Bookings
@@ -191,8 +191,8 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 }
             }
 
-            // Hämta också Takeaway-bokningar (de har inget bord)
-            // Hämta restaurantId från första bordet, annars använd BookingPanelViewModel's CurrentRestaurantId
+            // HÃ¤mta ocksÃ¥ Takeaway-bokningar (de har inget bord)
+            // HÃ¤mta restaurantId frÃ¥n fÃ¶rsta bordet, annars anvÃ¤nd BookingPanelViewModel's CurrentRestaurantId
             int restaurantId = allTables.FirstOrDefault()?.Table.RestaurantId ?? 0;
 
             if (restaurantId > 0)
@@ -201,7 +201,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     restaurantId,
                     selectedDateOnly);
 
-                // Lägg till Takeaway-bokningar
+                // LÃ¤gg till Takeaway-bokningar
                 var takeawayConfirmed = allBookings
                     .Where(b => b.Type == Booking.BookingType.Takeaway
                              && b.Status == Booking.BookingStatus.Bokat)
@@ -260,7 +260,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 activeTable.CurrentBooking.Status = Booking.BookingStatus.Avbokad;
                 activeTable.Refresh();
 
-                // Ta bort från listan
+                // Ta bort frÃ¥n listan
                 ConfirmedBookings.Remove(activeTable);
                 OnPropertyChanged(nameof(HasNoConfirmedBookings));
 
@@ -270,7 +270,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Öppnar dialog för att uppdatera bokning
+        /// Ã–ppnar dialog fÃ¶r att uppdatera bokning
         /// </summary>
         [RelayCommand]
         private void UpdateBooking(ActiveTableViewModel? activeTable)
@@ -278,7 +278,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             if (activeTable == null)
                 return;
 
-            // Hämta bokningen utan tracking för att undvika EF-konflikter
+            // HÃ¤mta bokningen utan tracking fÃ¶r att undvika EF-konflikter
             var booking = _dataLoaderService.GetBooking(activeTable.CurrentBooking.BookingId);
             if (booking == null)
             {
@@ -287,13 +287,13 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             }
 
 
-            // Öppna dialogen via navigation service
+            // Ã–ppna dialogen via navigation service
             bool result = _navigationService.NavigateToUpdateBookingView(booking);
 
-            // Om användaren sparat ändringar, uppdatera UI
+            // Om anvÃ¤ndaren sparat Ã¤ndringar, uppdatera UI
             if (result == true)
             {
-                // Hämta den uppdaterade bokningen från databasen MED Customer och Table
+                // HÃ¤mta den uppdaterade bokningen frÃ¥n databasen MED Customer och Table
                 var updatedBooking = _dataLoaderService.GetBooking(activeTable.CurrentBooking.BookingId);
 
                 if (updatedBooking != null)
@@ -302,20 +302,20 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     // Detta triggar automatiskt Refresh() i ActiveTableViewModel
                     activeTable.CurrentBooking = updatedBooking;
 
-                    // Uppdatera Table om det har ändrats
+                    // Uppdatera Table om det har Ã¤ndrats
                     if (updatedBooking.Table != null)
                     {
                         activeTable.CurrentBooking.Table = updatedBooking.Table;
                     }
                 }
 
-                // Uppdatera bordskartan (detta laddar om alla bord från databasen)
+                // Uppdatera bordskartan (detta laddar om alla bord frÃ¥n databasen)
                 RefreshTableMap();
             }
         }
 
         /// <summary>
-        /// Markerar att gästen har anlänt
+        /// Markerar att gÃ¤sten har anlÃ¤nt
         /// </summary>
         [RelayCommand]
         private async Task MarkAsArrived(ActiveTableViewModel? activeTable)
@@ -332,14 +332,14 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 activeTable.CurrentBooking.Status = Booking.BookingStatus.Aktivt;
                 activeTable.Refresh();
 
-                // Flytta från bekräftade bokningar till aktiva bord
+                // Flytta frÃ¥n bekrÃ¤ftade bokningar till aktiva bord
                 ConfirmedBookings.Remove(activeTable);
                 ActiveTables.Add(activeTable);
 
                 OnPropertyChanged(nameof(HasNoConfirmedBookings));
                 OnPropertyChanged(nameof(HasNoActiveTables));
 
-                // Trigga bokninguppdaterings-event för att uppdatera övriga UI:n
+                // Trigga bokninguppdaterings-event fÃ¶r att uppdatera Ã¶vriga UI:n
                 _bookingService.NotifyBookingUpdated(activeTable.CurrentBooking);
 
                 // Uppdatera bordskartan
@@ -348,8 +348,8 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Öppnar vy för att lägga till menyobjekt på notan
-        /// För Takeaway-bokningar skickas null istället för tableId
+        /// Ã–ppnar vy fÃ¶r att lÃ¤gga till menyobjekt pÃ¥ notan
+        /// FÃ¶r Takeaway-bokningar skickas null istÃ¤llet fÃ¶r tableId
         /// </summary>
         [RelayCommand]
         private void AddToOrder(ActiveTableViewModel? activeTable)
@@ -361,13 +361,13 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
             if (result == true)
             {
-                // Order sparades, uppdatera bordet om nödvändigt
+                // Order sparades, uppdatera bordet om nÃ¶dvÃ¤ndigt
                 RefreshTableMap();
             }
         }
 
         /// <summary>
-        /// Markerar betalning är genomförd
+        /// Markerar betalning Ã¤r genomfÃ¶rd
         /// </summary>
         [RelayCommand]
         private async Task Pay(ActiveTableViewModel? activeTable)
@@ -375,10 +375,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             if (activeTable == null)
                 return;
 
-            // Öppna ReceiptView - ReceiptViewModel hanterar resten
+            // Ã–ppna ReceiptView - ReceiptViewModel hanterar resten
             _navigationService.NavigateToReceiptView(activeTable.CurrentBooking);
 
-            // Efter att ReceiptDialog är stängd, hämta den uppdaterade bokningen från databasen
+            // Efter att ReceiptDialog Ã¤r stÃ¤ngd, hÃ¤mta den uppdaterade bokningen frÃ¥n databasen
             var updatedBooking = _dataLoaderService.GetBooking(activeTable.CurrentBooking.BookingId);
 
             if (updatedBooking != null && updatedBooking.Status == Booking.BookingStatus.Betald)
@@ -387,7 +387,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 activeTable.CurrentBooking = updatedBooking;
                 activeTable.Refresh();
 
-                // Flytta från bekräftade bokningar eller aktiva bord till betald-fliken
+                // Flytta frÃ¥n bekrÃ¤ftade bokningar eller aktiva bord till betald-fliken
                 if (ConfirmedBookings.Contains(activeTable))
                 {
                     ConfirmedBookings.Remove(activeTable);
@@ -400,7 +400,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     OnPropertyChanged(nameof(HasNoActiveTables));
                 }
 
-                // Lägg till i PaidTables
+                // LÃ¤gg till i PaidTables
                 PaidTables.Add(activeTable);
                 OnPropertyChanged(nameof(HasNoPaidTables));
 
@@ -410,7 +410,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Markerar att gästerna har lämnat och stänger bokningen (från Betald-fliken)
+        /// Markerar att gÃ¤sterna har lÃ¤mnat och stÃ¤nger bokningen (frÃ¥n Betald-fliken)
         /// </summary>
         [RelayCommand]
         private async Task GuestsLeft(ActiveTableViewModel? activeTable)
@@ -427,17 +427,17 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 activeTable.CurrentBooking.Status = Booking.BookingStatus.Avslutad;
                 activeTable.Refresh();
 
-                // Ta bort från betalda bord - bordet blir nu ledigt
+                // Ta bort frÃ¥n betalda bord - bordet blir nu ledigt
                 PaidTables.Remove(activeTable);
                 OnPropertyChanged(nameof(HasNoPaidTables));
 
-                // Uppdatera bordskartan så att bordet blir tillgängligt
+                // Uppdatera bordskartan sÃ¥ att bordet blir tillgÃ¤ngligt
                 RefreshTableMap();
             }
         }
 
         /// <summary>
-        /// Markerar att takeaway-ordern har hämtats upp (används för Betald-statusen)
+        /// Markerar att takeaway-ordern har hÃ¤mtats upp (anvÃ¤nds fÃ¶r Betald-statusen)
         /// </summary>
         [RelayCommand]
         private async Task TakeawayPickedUp(ActiveTableViewModel? activeTable)
@@ -454,17 +454,17 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 activeTable.CurrentBooking.Status = Booking.BookingStatus.Avslutad;
                 activeTable.Refresh();
 
-                // Ta bort från betalda bord
+                // Ta bort frÃ¥n betalda bord
                 PaidTables.Remove(activeTable);
                 OnPropertyChanged(nameof(HasNoPaidTables));
 
-                // Ingen bordsuppdatering behövs för takeaway (inget bord involverat)
+                // Ingen bordsuppdatering behÃ¶vs fÃ¶r takeaway (inget bord involverat)
                 RefreshTableMap();
             }
         }
 
         /// <summary>
-        /// Uppdateras när SelectedDate ändras - triggrar omfiltrering av bokningar
+        /// Uppdateras nÃ¤r SelectedDate Ã¤ndras - triggrar omfiltrering av bokningar
         /// </summary>
         partial void OnSelectedDateChanged(DateTime value)
         {
@@ -477,8 +477,8 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Hanterar event när en bokning har uppdaterats från UpdateBookingViewModel
-        /// Triggar omfiltrering av bokningslistan för att reflektera ändringar
+        /// Hanterar event nÃ¤r en bokning har uppdaterats frÃ¥n UpdateBookingViewModel
+        /// Triggar omfiltrering av bokningslistan fÃ¶r att reflektera Ã¤ndringar
         /// </summary>
         private void OnBookingUpdated(object? sender, BookingUpdatedEventArgs e)
         {
@@ -495,7 +495,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             var confirmedTableVm = ConfirmedBookings.FirstOrDefault(t => t.CurrentBooking.BookingId == e.Booking.BookingId);
             if (confirmedTableVm != null)
             {
-                // Om status ändrats till Betald, flytta från ConfirmedBookings
+                // Om status Ã¤ndrats till Betald, flytta frÃ¥n ConfirmedBookings
                 if (e.Booking.Status == Booking.BookingStatus.Betald)
                 {
                     ConfirmedBookings.Remove(confirmedTableVm);
@@ -508,7 +508,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 }
                 else
                 {
-                    // Uppdatera det lokala objektet för andra ändringar (e.g., nya orders)
+                    // Uppdatera det lokala objektet fÃ¶r andra Ã¤ndringar (e.g., nya orders)
                     confirmedTableVm.CurrentBooking = e.Booking;
                     confirmedTableVm.Refresh();
                 }
@@ -528,7 +528,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Hanterar event när en kund har uppdaterats
+        /// Hanterar event nÃ¤r en kund har uppdaterats
         /// </summary>
         private void OnCustomerUpdated(object? sender, CustomerUpdatedEventArgs e)
         {
@@ -536,7 +536,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Uppdaterar alla tabeller som är kopplade till den uppdaterade kunden
+        /// Uppdaterar alla tabeller som Ã¤r kopplade till den uppdaterade kunden
         /// </summary>
         private void UpdateAffectedTables(Customer updatedCustomer)
         {
@@ -560,7 +560,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
             if (affectedActiveTable != null)
             {
-                // Uppdatera kundobjektet i bokningen (även om det var null innan)
+                // Uppdatera kundobjektet i bokningen (Ã¤ven om det var null innan)
                 affectedActiveTable.CurrentBooking.Customer = updatedCustomer;
                 affectedActiveTable.Refresh();
             }
@@ -568,13 +568,13 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             {
             }
 
-            // Kontrollera bekräftade bokningar
+            // Kontrollera bekrÃ¤ftade bokningar
             var affectedConfirmedTable = ConfirmedBookings
                 .FirstOrDefault(t => t.CurrentBooking.CustomerId == updatedCustomer.CustomerId);
 
             if (affectedConfirmedTable != null)
             {
-                // Uppdatera kundobjektet i bokningen (även om det var null innan)
+                // Uppdatera kundobjektet i bokningen (Ã¤ven om det var null innan)
                 affectedConfirmedTable.CurrentBooking.Customer = updatedCustomer;
                 affectedConfirmedTable.Refresh();
             }
@@ -584,7 +584,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Uppdaterar bordskartan efter statusändringar genom att ladda om alla bord från databasen
+        /// Uppdaterar bordskartan efter statusÃ¤ndringar genom att ladda om alla bord frÃ¥n databasen
         /// </summary>
         private void RefreshTableMap()
         {

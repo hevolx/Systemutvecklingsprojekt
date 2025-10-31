@@ -267,9 +267,7 @@ namespace EmployeePresentation.Services
         public bool NavigateToUpdateBookingView(Booking booking)
         {
             var currentWindow = GetActiveWindow();
-
             var updateBookingViewModel = new UpdateBookingViewModel(this, _dataLoaderService, _messageService, _bookingService, booking);
-
             var updateBookingView = new UpdateBookingView(updateBookingViewModel)
             {
                 DataContext = updateBookingViewModel

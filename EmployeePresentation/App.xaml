@@ -119,6 +119,55 @@
             <Setter Property="BorderThickness" Value="1"/>
         </Style>
 
+        <!-- Söktextbox med placeholder-text -->
+        <Style x:Key="SearchTextBox" TargetType="TextBox" BasedOn="{StaticResource AppControlFont}">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Tag" Value="Sök..."/>
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Foreground" Value="{StaticResource DarkCharcoal}"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="BorderBrush" Value="{StaticResource NavyBlue}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="{StaticResource SoftBeige}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Grid>
+                            <Border x:Name="Bd" CornerRadius="10"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}">
+                                <ScrollViewer x:Name="PART_ContentHost" Margin="10,0,40,0"/>
+                            </Border>
+                            <TextBlock Text="{TemplateBinding Tag}"
+                                       Margin="10,0,0,0"
+                                       VerticalAlignment="Center"
+                                       Foreground="#95A5A6"
+                                       FontSize="14"
+                                       IsHitTestVisible="False">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource AncestorType=TextBox}}" Value="">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource NavyBlue}"/>
+                                <Setter TargetName="Bd" Property="BorderThickness" Value="2"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- ===================== -->
         <!--       COMBOBOX        -->
         <!-- ===================== -->
@@ -178,20 +227,42 @@
         <!-- ===================== -->
         <!--       DATAGRID        -->
         <!-- ===================== -->
+        <!-- DataGrid column header -->
+        <Style x:Key="DataGridColumnHeaderStyle" TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="{StaticResource NavyBlue}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="5,0,5,0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Height" Value="30px"/>
+        </Style>
+
+        <!-- DataGrid row -->
+        <Style x:Key="DataGridRowStyle" TargetType="DataGridRow">
+            <Setter Property="Foreground" Value="{StaticResource DarkCharcoal}"/>
+        </Style>
+
+        <!-- DataGrid default style -->
         <Style x:Key="DataGridDefault" TargetType="DataGrid">
             <Setter Property="AutoGenerateColumns" Value="False"/>
             <Setter Property="IsReadOnly" Value="True"/>
             <Setter Property="CanUserAddRows" Value="False"/>
             <Setter Property="AlternatingRowBackground" Value="{StaticResource SoftBeige}"/>
             <Setter Property="GridLinesVisibility" Value="Horizontal"/>
+            <Setter Property="CanUserResizeColumns" Value="False"/>
+            <Setter Property="CanUserResizeRows" Value="False"/>
+            <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="RowBackground" Value="White"/>
             <Setter Property="BorderBrush" Value="{StaticResource NavyBlue}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="VerticalScrollBarVisibility" Value="Visible"/>
             <Setter Property="FontFamily" Value="pack://application:,,,/EmployeePresentation;component/Fonts/#Open Sans"/>
             <Setter Property="FontSize" Value="12"/>
+            <Setter Property="ColumnHeaderStyle" Value="{StaticResource DataGridColumnHeaderStyle}"/>
+            <Setter Property="RowStyle" Value="{StaticResource DataGridRowStyle}"/>
         </Style>
-        
+
         <!-- ===================== -->
         <!--     KNAPP-STILAR      -->
         <!-- ===================== -->
@@ -303,10 +374,48 @@
             </Setter>
         </Style>
 
-        <!-- Dialogknapp gra (Avbryt etc) -->
+        <!-- Navy Selectbar -->
+        <Style x:Key="GreenSelectable" TargetType="ToggleButton">
+            <Setter Property="Background" Value="{StaticResource SageGreen}"/>
+            <Setter Property="Foreground" Value="{StaticResource SoftBeige}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="0,0,5,0"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Border"
+                Background="{TemplateBinding Background}"
+                BorderThickness="1"
+                BorderBrush="{StaticResource NavyBlue}"
+                CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="{StaticResource NavyBlue}"/>
+                                <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource NavyBlue}"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="{StaticResource NavyBlue}"/>
+                                <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource NavyBlue}"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Grå knapp (cancel, etc.) -->
         <Style x:Key="GrayButton" TargetType="Button" BasedOn="{StaticResource AppControlFont}">
             <Setter Property="Background" Value="{StaticResource Gray}"/>
-            <Setter Property="Foreground" Value="{StaticResource SoftBeige}"/>
+            <Setter Property="Foreground" Value="White"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Padding" Value="12,8"/>
@@ -316,44 +425,59 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border Background="{TemplateBinding Background}"
-                     CornerRadius="6"
-                     Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+CornerRadius="6"
+ Padding="{TemplateBinding Padding}">
+   <ContentPresenter HorizontalAlignment="Center"
+     VerticalAlignment="Center"/>
+      </Border>
+   </ControlTemplate>
+          </Setter.Value>
+  </Setter>
         </Style>
-
+        
         <!-- ===================== -->
         <!--   CARDS / PANELS      -->
         <!-- ===================== -->
 
-        <!-- Kort/card-container -->
-        <Style x:Key="Card" TargetType="Border">
+      <!-- Kort/card-container -->
+    <Style x:Key="Card" TargetType="Border">
             <Setter Property="Background" Value="{StaticResource SoftBeige}"/>
-            <Setter Property="CornerRadius" Value="16"/>
+ <Setter Property="CornerRadius" Value="16"/>
             <Setter Property="BorderBrush" Value="{StaticResource SageGreen}"/>
-            <Setter Property="BorderThickness" Value="1.5"/>
-            <Setter Property="Margin" Value="0,10,0,10"/>
+        <Setter Property="BorderThickness" Value="1.5"/>
+        <Setter Property="Margin" Value="0,10,0,10"/>
             <Setter Property="Padding" Value="16"/>
             <Setter Property="SnapsToDevicePixels" Value="True"/>
-            <Setter Property="Effect">
-                <Setter.Value>
-                    <DropShadowEffect Opacity="0.15"
-                                      BlurRadius="12"
-                                      ShadowDepth="3"/>
-                </Setter.Value>
-            </Setter>
+         <Setter Property="Effect">
+         <Setter.Value>
+<DropShadowEffect Opacity="0.15"
+                BlurRadius="12"
+       ShadowDepth="3"/>
+       </Setter.Value>
+ </Setter>
         </Style>
 
-        <!-- Ljus ruta for totalsumma etc -->
-        <Style x:Key="TotalPanel" TargetType="Border">
-            <Setter Property="Background" Value="{StaticResource SoftBeige}"/>
+   <!-- Ljus ruta for totalsumma etc -->
+   <Style x:Key="TotalPanel" TargetType="Border">
+   <Setter Property="Background" Value="{StaticResource SoftBeige}"/>
             <Setter Property="CornerRadius" Value="8"/>
             <Setter Property="Padding" Value="15"/>
         </Style>
+
+        <!-- Status / Felmeddelanden och framgångsmeddelanden -->
+        <Style x:Key="StatusMessageBorder" TargetType="Border">
+            <Setter Property="Padding" Value="10"/>
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="Background" Value="#FFEBEE"/>
+            <Setter Property="BorderBrush" Value="#C62828"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Style.Triggers>
+             <DataTrigger Binding="{Binding IsSuccessMessage}" Value="True">
+       <Setter Property="Background" Value="#E8F5E9"/>
+<Setter Property="BorderBrush" Value="{StaticResource SageGreen}"/>
+ </DataTrigger>
+      </Style.Triggers>
+  </Style>
 
     </Application.Resources>
 </Application>

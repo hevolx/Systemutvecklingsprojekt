@@ -41,19 +41,6 @@ namespace EmployeePresentation.Services
             return Application.Current?.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);
         }
 
-        public void CustomerManagementView()
-        {
-            // Hämta nuvarande aktivt fönster
-            var currentWindow = GetActiveWindow();
-
-            var customerManagementView = new CustomerManagementView
-            {
-                DataContext = new CustomerManagementViewModel(this, _dataLoaderService, _messageService)
-            };
-
-            customerManagementView.Show();
-        }
-
         public void NavigateToCustomerManagementView()
         {
             var currentWindow = GetActiveWindow();

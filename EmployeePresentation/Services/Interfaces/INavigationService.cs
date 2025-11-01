@@ -10,12 +10,11 @@ namespace EmployeePresentation.Services.Interfaces
         void NavigateToAdminView();
         void NavigateToWaiterView();
         void NavigateToRestaurantManagerView();
-        void CustomerManagementView();
+        void NavigateToCustomerManagementView();
         void NavigateToMenuItemView();
         void CloseCurrentWindow(Window currentWindow);
         void CloseCurrentWindow();
         void LogOut();
-        void NavigateToCustomerManagementView();
         void NavigateToEmailView();
         bool NavigateToUpdateBookingView(Booking booking);
         void NavigateToRestaurantMenuItemView();

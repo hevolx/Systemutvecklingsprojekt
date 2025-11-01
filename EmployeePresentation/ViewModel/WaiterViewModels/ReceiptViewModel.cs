@@ -85,6 +85,9 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [ObservableProperty]
         private bool useLoyaltyPoints = true; // Standard: använd poäng automatiskt
 
+        [ObservableProperty]
+        private bool showRegisterButton = false; // Visar "Registrera kund"-knapp
+
         public ReceiptViewModel(INavigationService navigationService, IDataLoaderService dataLoaderService, Booking booking)
             : base(navigationService)
         {
@@ -269,25 +272,17 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         /// Meddelande om oregistrerad kund
         /// </summary>
         public string UnregisteredCustomerMessage => FoundCustomer != null && !IsCustomerRegistered
-            ? "Kunden måste vara registrerad för att samla poäng"
+      ? "Kunden måste vara registrerad för att samla poäng"
             : string.Empty;
 
-        /// <summary>
-        /// Visar "Registrera kund"-knapp
-        /// </summary>
-        public bool ShowRegisterButton => !string.IsNullOrWhiteSpace(EmailAddress) &&
-            EmailAddress.Contains("@") &&
-            !IsCustomerRegistered &&
-            !ShowRegistrationFormPanel;
-
-        /// <summary>
-        /// Visar e-postfält (döljs när registreringsformuläret visas)
-        /// </summary>
+     /// <summary>
+     /// Visar e-postfält (döljs när registreringsformuläret visas)
+  /// </summary>
         public bool ShowEmailField => !ShowRegistrationFormPanel;
 
-        /// <summary>
-        /// Beräknar beloppet för drycker (både alkohol och alkoholfritt)
-        /// </summary>
+    /// <summary>
+     /// Beräknar beloppet för drycker (både alkohol och alkoholfritt)
+   /// </summary>
         public decimal BeverageAmount
         {
             get
@@ -534,55 +529,123 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         /// </summary>
         private void LookupCustomerByEmail(string email)
         {
-            if (string.IsNullOrWhiteSpace(email) || !email.Contains("@"))
-            {
-                FoundCustomer = null;
-                UpdateLoyaltyDisplay();
-                return;
+            System.Diagnostics.Debug.WriteLine($"[LookupCustomerByEmail] Called with email: '{email}'");
+
+       if (string.IsNullOrWhiteSpace(email) || !email.Contains("@"))
+  {
+         System.Diagnostics.Debug.WriteLine($"[LookupCustomerByEmail] Invalid email - setting FoundCustomer to null");
+         FoundCustomer = null;
+            UpdateLoyaltyDisplay();
+      return;
             }
 
-            // Sök i databasen efter kund med denna e-post
-            FoundCustomer = _dataLoaderService.FindCustomerByEmail(email);
+    // Sök i databasen efter kund med denna e-post
+       System.Diagnostics.Debug.WriteLine($"[LookupCustomerByEmail] Searching database for email: '{email}'");
+     FoundCustomer = _dataLoaderService.FindCustomerByEmail(email);
+            System.Diagnostics.Debug.WriteLine($"[LookupCustomerByEmail] Search result: {(FoundCustomer != null ? $"Found customer ID {FoundCustomer.CustomerId}" : "NULL")}" );
+            
             UpdateLoyaltyDisplay();
         }
 
-        /// <summary>
+      /// <summary>
         /// Uppdaterar alla lojalitetsrelaterade properties
         /// </summary>
-        private void UpdateLoyaltyDisplay()
+      private void UpdateLoyaltyDisplay()
         {
+       System.Diagnostics.Debug.WriteLine($"[UpdateLoyaltyDisplay] Called - notifying all loyalty properties");
+  
             OnPropertyChanged(nameof(IsLoyaltyMember));
-            OnPropertyChanged(nameof(CustomerLoyaltyPoints));
-            OnPropertyChanged(nameof(LoyaltyPointsInfo));
-            OnPropertyChanged(nameof(CalculatedLoyaltyPoints));
+   OnPropertyChanged(nameof(CustomerLoyaltyPoints));
+     OnPropertyChanged(nameof(LoyaltyPointsInfo));
+     OnPropertyChanged(nameof(CalculatedLoyaltyPoints));
             OnPropertyChanged(nameof(LoyaltyPointsEarnedText));
-            OnPropertyChanged(nameof(CustomerLoyaltyLevel));
-            OnPropertyChanged(nameof(LoyaltyLevelText));
-            OnPropertyChanged(nameof(IsCustomerRegistered));
-            OnPropertyChanged(nameof(UnregisteredCustomerMessage));
-            OnPropertyChanged(nameof(ShowRegisterButton));
+ OnPropertyChanged(nameof(CustomerLoyaltyLevel));
+     OnPropertyChanged(nameof(LoyaltyLevelText));
+   OnPropertyChanged(nameof(IsCustomerRegistered));
+   OnPropertyChanged(nameof(UnregisteredCustomerMessage));
+     
+   System.Diagnostics.Debug.WriteLine($"[UpdateLoyaltyDisplay] About to UPDATE ShowRegisterButton");
+    
+            // ?? VIKTIGT: Uppdatera ShowRegisterButton EXPLICIT baserat på villkoren
+       bool shouldShow = !string.IsNullOrWhiteSpace(EmailAddress) &&
+          EmailAddress.Contains("@") &&
+      !IsCustomerRegistered &&
+  !ShowRegistrationFormPanel;
+  
+      System.Diagnostics.Debug.WriteLine($"[UpdateLoyaltyDisplay] ShowRegisterButton calculation:");
+      System.Diagnostics.Debug.WriteLine($"  - EmailAddress: '{EmailAddress}'");
+   System.Diagnostics.Debug.WriteLine($"  - Has @: {EmailAddress?.Contains("@")}");
+System.Diagnostics.Debug.WriteLine($"  - IsCustomerRegistered: {IsCustomerRegistered}");
+   System.Diagnostics.Debug.WriteLine($"  - ShowRegistrationFormPanel: {ShowRegistrationFormPanel}");
+   System.Diagnostics.Debug.WriteLine($"  ? SETTING ShowRegisterButton to: {shouldShow}");
+            
+    ShowRegisterButton = shouldShow;
 
-            // Uppdatera poängrabatt
-            OnPropertyChanged(nameof(FreeFoodItems));
-            OnPropertyChanged(nameof(PointsToBeUsed));
-            OnPropertyChanged(nameof(PointsDiscount));
-            OnPropertyChanged(nameof(PointsDiscountText));
-            OnPropertyChanged(nameof(HasPointsDiscount));
-            OnPropertyChanged(nameof(PointsDiscountInfoText));
-            OnPropertyChanged(nameof(LoyaltyPointsUsageText));
+    // Uppdatera poängrabatt
+  OnPropertyChanged(nameof(FreeFoodItems));
+         OnPropertyChanged(nameof(PointsToBeUsed));
+   OnPropertyChanged(nameof(PointsDiscount));
+ OnPropertyChanged(nameof(PointsDiscountText));
+  OnPropertyChanged(nameof(HasPointsDiscount));
+    OnPropertyChanged(nameof(PointsDiscountInfoText));
+     OnPropertyChanged(nameof(LoyaltyPointsUsageText));
             OnPropertyChanged(nameof(NumberOfFoodItemsAfterDiscount));
 
-            // Beräkna om totalen
-            RecalculateTotal();
-        }
+    // Beräkna om totalen
+    RecalculateTotal();
+            
+      System.Diagnostics.Debug.WriteLine($"[UpdateLoyaltyDisplay] Complete");
+        System.Diagnostics.Debug.WriteLine("");
+     }
 
         /// <summary>
-        /// Anropas när EmailAddress ändras
+  /// Anropas när EmailAddress ändras
         /// </summary>
         partial void OnEmailAddressChanged(string value)
         {
+     System.Diagnostics.Debug.WriteLine($"[OnEmailAddressChanged] EmailAddress changed to: '{value}'");
             // Sök automatiskt efter kund när e-postadressen ändras
             LookupCustomerByEmail(value);
+    }
+
+        /// <summary>
+        /// Anropas när ShowRegistrationFormPanel ändras
+   /// </summary>
+    partial void OnShowRegistrationFormPanelChanged(bool value)
+        {
+ System.Diagnostics.Debug.WriteLine($"[OnShowRegistrationFormPanelChanged] ShowRegistrationFormPanel changed to: {value}");
+   
+      // ?? VIKTIGT: Uppdatera ShowRegisterButton EXPLICIT
+         bool shouldShow = !string.IsNullOrWhiteSpace(EmailAddress) &&
+  EmailAddress.Contains("@") &&
+   !IsCustomerRegistered &&
+   !ShowRegistrationFormPanel;
+    
+ System.Diagnostics.Debug.WriteLine($"[OnShowRegistrationFormPanelChanged] SETTING ShowRegisterButton to: {shouldShow}");
+            ShowRegisterButton = shouldShow;
+      
+   // Notifiera även ShowEmailField
+   OnPropertyChanged(nameof(ShowEmailField));
+        }
+
+   /// <summary>
+     /// Anropas när FoundCustomer ändras
+        /// </summary>
+   partial void OnFoundCustomerChanged(Customer? value)
+   {
+            System.Diagnostics.Debug.WriteLine($"[OnFoundCustomerChanged] FoundCustomer changed to: {(value != null ? $"Customer ID {value.CustomerId}" : "NULL")}");
+         
+          // Notifiera IsCustomerRegistered först (detta behövs för beräkningen)
+ OnPropertyChanged(nameof(IsCustomerRegistered));
+   
+      // ?? VIKTIGT: Uppdatera ShowRegisterButton EXPLICIT
+   bool shouldShow = !string.IsNullOrWhiteSpace(EmailAddress) &&
+      EmailAddress.Contains("@") &&
+         !IsCustomerRegistered &&
+        !ShowRegistrationFormPanel;
+        
+  System.Diagnostics.Debug.WriteLine($"[OnFoundCustomerChanged] SETTING ShowRegisterButton to: {shouldShow}");
+       ShowRegisterButton = shouldShow;
         }
 
         /// <summary>
@@ -590,7 +653,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         /// </summary>
         partial void OnUseLoyaltyPointsChanged(bool value)
         {
-            // Uppdatera alla beräkningar när användaren ändrar poäng-användning
+            // Uppdatera alla ber?kningar n?r anv?ndaren ?ndrar po?ng-anv?ndning
             UpdateLoyaltyDisplay();
         }
 
@@ -649,13 +712,12 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         /// Avbryter registrering och stänger formuläret
         /// </summary>
         [RelayCommand]
-        private void CancelRegistration()
-        {
-            ShowRegistrationFormPanel = false;
+     private void CancelRegistration()
+{
+          ShowRegistrationFormPanel = false; // Detta triggar OnShowRegistrationFormPanelChanged som uppdaterar ShowRegisterButton
             ClearRegistrationFields();
-            ClearError();
-            OnPropertyChanged(nameof(ShowEmailField));
-            OnPropertyChanged(nameof(ShowRegisterButton));
+         ClearError();
+            // OnPropertyChanged anropas automatiskt av OnShowRegistrationFormPanelChanged
         }
 
         /// <summary>

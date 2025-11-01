@@ -8,40 +8,52 @@
     mc:Ignorable="d"
     Title="Restaurangmeny"
     Height="700"
-    Width="950"
+    Width="1000"
     WindowStartupLocation="CenterScreen"
-    Background="#F5ECD9">
+    Background="{StaticResource SoftBeige}">
 
     <Window.Resources>
       <converters:MenuItemTypeConverter x:Key="MenuItemTypeConverter"/>
     </Window.Resources>
 
-    <Grid Margin="15">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <!-- Rubrik -->
-        <TextBlock Grid.Row="0" Text="LOKAL RESTAURANGMENY" Style="{StaticResource HeaderTitle}"/>
-        
-        <!-- Choose Restaurant -->
-        <Border Grid.Row="1" Style="{StaticResource Card}">
-            <StackPanel>
-                <TextBlock Text="Valj restaurang:" Style="{StaticResource HeadingText}"/>
-                <ComboBox Style="{StaticResource ComboBoxDefault}"
-                    DisplayMemberPath="Name"
-                    ItemsSource="{Binding Restaurants}"
-                    SelectedItem="{Binding SelectedRestaurant, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-            </StackPanel>
+        <Border Grid.Row="0" BorderBrush="{StaticResource SageGreen}" BorderThickness="0,0,0,3">
+            <TextBlock Grid.Row="0" Text="LOKAL RESTAURANGMENY" Style="{StaticResource HeaderTitle}"/>
         </Border>
 
         <!-- Local Modifications -->
-        <Border Grid.Row="2" Style="{StaticResource Card}">
-            <StackPanel>
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="20,20,20,10">
+
+            <WrapPanel Orientation="Vertical">
+                
+
+                <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,5,20">
+                        <TextBlock Text="Valj restaurang:" Style="{StaticResource HeadingText}"/>
+                        <ComboBox Style="{StaticResource ComboBoxDefault}"
+            DisplayMemberPath="Name"
+            ItemsSource="{Binding Restaurants}"
+            SelectedItem="{Binding SelectedRestaurant, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="5,0,0,20">
+                        <TextBlock Text="Valj region:" Style="{StaticResource HeadingText}"/>
+                        <ComboBox Style="{StaticResource ComboBoxDefault}"
+DisplayMemberPath="Name"
+ItemsSource="{Binding Regions}"
+SelectedItem="{Binding SelectedRegion, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </Grid>
                 <TextBlock Text="Anpassa / Lägg till lokala rätter" Style="{StaticResource HeadingText}"/>
                 <StackPanel Orientation="Vertical">
                     <!-- Rad 1: Namn -->
@@ -62,49 +74,36 @@
                                 Text="{Binding EditItemVAT, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                 IsEnabled="{Binding SelectedItem.MenuItem.IsRestaurantSpecific}" Style="{StaticResource RoundedTextBox}"/>
                         </StackPanel>
-						<StackPanel Width="250" Margin="5,0,0,0">
+                        <StackPanel Width="250" Margin="5,0,0,0">
                             <TextBlock Text="Lokal beskrivning (valfritt)" Style="{StaticResource BodyText}"/>
-							<TextBox 
+                            <TextBox 
                                 Text="{Binding LocalDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource RoundedTextBox}"/>
-						</StackPanel>
-						<StackPanel Width="120" Margin="5,0,0,0">
+                        </StackPanel>
+                        <StackPanel Width="120" Margin="5,0,0,0">
                             <TextBlock Text="Kategori" Style="{StaticResource BodyText}"/>
-							<ComboBox 
+                            <ComboBox 
                                 ItemsSource="{Binding Categories}"
                                 SelectedItem="{Binding EditItemCategory, Mode=TwoWay}"
                                 IsEnabled="{Binding SelectedItem.MenuItem.IsRestaurantSpecific}" Style="{StaticResource ComboBoxDefault}"/>
-						</StackPanel>
-						<StackPanel Margin="5,0,0,0">
+                        </StackPanel>
+                        <StackPanel Margin="5,0,0,0">
                             <TextBlock Text="Tillgänglig" Style="{StaticResource BodyText}"/>
-							<CheckBox
+                            <CheckBox
                                 Margin="0,10,0,0"
                                 VerticalAlignment="Center"
                                 FontSize="12"
                                 Content="Tillgänglig"
                                 IsChecked="{Binding IsAvailable, Mode=TwoWay}" />
-						</StackPanel>
-                    </StackPanel>
-					
-                    <!-- Rad 3: Knappar -->
-                    <StackPanel HorizontalAlignment="Center" Orientation="Horizontal">
-                        <Button Style="{StaticResource NavyButton}"
-                            Command="{Binding SaveLocalModificationsCommand}"
-                            Content="Spara ändringar"/>
-                        <Button Style="{StaticResource NavyButton}"
-                            Command="{Binding DeleteSelectedCommand}"
-                            Content="Radera vald ratt"/>
-                        <Button Style="{StaticResource NavyButton}"
-                            Command="{Binding CreateLocalMenuItemCommand}"
-                            Content="Skapa lokal ratt"/>
+                        </StackPanel>
                     </StackPanel>
                 </StackPanel>
-            </StackPanel>
+            </WrapPanel>
         </Border>
 
         <!-- DataGrid -->
-        <DataGrid Grid.Row="3" Style="{StaticResource DataGridDefault}"
+        <DataGrid Grid.Row="2" Style="{StaticResource DataGridDefault}"
             ItemsSource="{Binding AllMenuItems}"
-            SelectedItem="{Binding SelectedItem, Mode=TwoWay}">
+            SelectedItem="{Binding SelectedItem, Mode=TwoWay}" Margin="20" MaxHeight="338px" Height="338px">
             <DataGrid.Columns>
                 <DataGridTextColumn
                     Width="200"
@@ -146,5 +145,17 @@
       </DataGridTextColumn>
             </DataGrid.Columns>
         </DataGrid>
+        <!-- Rad 3: Knappar -->
+        <WrapPanel Grid.Row="3" HorizontalAlignment="Center" Orientation="Horizontal">
+            <Button Style="{StaticResource NavyButton}"
+         Command="{Binding SaveLocalModificationsCommand}"
+         Content="Spara ändringar"/>
+            <Button Style="{StaticResource NavyButton}"
+         Command="{Binding DeleteSelectedCommand}"
+         Content="Radera vald ratt"/>
+            <Button Style="{StaticResource NavyButton}"
+         Command="{Binding CreateLocalMenuItemCommand}"
+         Content="Skapa lokal ratt"/>
+        </WrapPanel>
     </Grid>
 </Window>

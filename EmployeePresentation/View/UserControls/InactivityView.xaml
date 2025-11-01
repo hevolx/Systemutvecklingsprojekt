@@ -8,6 +8,7 @@
              d:DesignHeight="18" d:DesignWidth="1200">
     <Grid>
         <StackPanel Grid.Row="2" Background="{StaticResource SoftBeige}">
+            <Border BorderBrush="{StaticResource SageGreen}" BorderThickness="0,0,0,3"/>
             <!-- Diskret status (alltid synlig) -->
             <TextBlock Text="{Binding InactivityStatus}"  
                FontSize="10"  

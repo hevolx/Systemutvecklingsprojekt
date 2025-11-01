@@ -455,15 +455,21 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         }
 
         [RelayCommand]
-        public void NavigateToMenuItemView()
+        private void NavigateToMenuItem()
         {
             _navigationService.NavigateToMenuItemView();
         }
 
         [RelayCommand]
-        private void NaivgateToRestaurantMenuItemView()
+        private void NavigateToRestaurantMenuItem()
         {
             _navigationService.NavigateToRestaurantMenuItemView();
+        }
+
+        [RelayCommand]
+        private void NavigateToCustomerManagement()
+        {
+            _navigationService.NavigateToCustomerManagementView();
         }
 
         [RelayCommand]

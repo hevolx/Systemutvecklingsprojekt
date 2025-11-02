@@ -152,6 +152,9 @@
                                             <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource AncestorType=TextBox}}" Value="">
                                                 <Setter Property="Visibility" Value="Visible"/>
                                             </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsKeyboardFocused, RelativeSource={RelativeSource AncestorType=TextBox}}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
                                 </TextBlock.Style>
@@ -272,6 +275,7 @@
             <Setter Property="Foreground" Value="{StaticResource SoftBeige}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="5"/>
             <Setter Property="Padding" Value="12,8"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -357,6 +361,7 @@
             <Setter Property="Foreground" Value="{StaticResource SoftBeige}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="5"/>
             <Setter Property="Padding" Value="12,8"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -374,7 +379,7 @@
             </Setter>
         </Style>
 
-        <!-- Navy Selectbar -->
+        <!-- Green Selectbar -->
         <Style x:Key="GreenSelectable" TargetType="ToggleButton">
             <Setter Property="Background" Value="{StaticResource SageGreen}"/>
             <Setter Property="Foreground" Value="{StaticResource SoftBeige}"/>
@@ -418,6 +423,7 @@
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="5"/>
             <Setter Property="Padding" Value="12,8"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -434,7 +440,46 @@ CornerRadius="6"
           </Setter.Value>
   </Setter>
         </Style>
+
+        <Style x:Key="RedButton" TargetType="Button" BasedOn="{StaticResource AppControlFont}">
+            <Setter Property="Background" Value="IndianRed"/>
+            <Setter Property="Foreground" Value="{StaticResource SoftBeige}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                    CornerRadius="6"
+                    Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         
+        <!-- Transparent Button Style: No hover color -->
+        <Style x:Key="TransparentButton" TargetType="Button" BasedOn="{StaticResource AppControlFont}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <!-- ===================== -->
         <!--   CARDS / PANELS      -->
         <!-- ===================== -->
@@ -457,7 +502,25 @@ CornerRadius="6"
  </Setter>
         </Style>
 
-   <!-- Ljus ruta for totalsumma etc -->
+        <!-- Kort/card-container -->
+        <Style x:Key="CardNavy" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource NavyBlue}"/>
+            <Setter Property="CornerRadius" Value="16"/>
+            <Setter Property="BorderBrush" Value="{StaticResource SageGreen}"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="Margin" Value="0,10,0,10"/>
+            <Setter Property="Padding" Value="16"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Effect">
+                <Setter.Value>
+                    <DropShadowEffect Opacity="0.15"
+                BlurRadius="12"
+       ShadowDepth="3"/>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Ljus ruta for totalsumma etc -->
    <Style x:Key="TotalPanel" TargetType="Border">
    <Setter Property="Background" Value="{StaticResource SoftBeige}"/>
             <Setter Property="CornerRadius" Value="8"/>
@@ -478,6 +541,8 @@ CornerRadius="6"
  </DataTrigger>
       </Style.Triggers>
   </Style>
+
+
 
     </Application.Resources>
 </Application>

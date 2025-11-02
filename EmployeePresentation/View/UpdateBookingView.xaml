@@ -11,7 +11,7 @@
         Width="700"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
-        Background="#F5ECD9">
+        Background="{StaticResource SoftBeige}">
     
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
@@ -132,10 +132,10 @@
                                                            Margin="0,0,0,5">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
-                                                            <Setter Property="Foreground" Value="#2C3E50"/>
+                                                            <Setter Property="Foreground" Value="{StaticResource NavyBlue}"/>
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding IsCurrentBooking}" Value="True">
-                                                                    <Setter Property="Foreground" Value="#27AE60"/>
+                                                                    <Setter Property="Foreground" Value="{StaticResource SageGreen}"/>
                                                                 </DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
@@ -151,34 +151,12 @@
                                                     </ItemsControl.ItemsPanel>
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate>
-                                                            <Button Command="{Binding DataContext.SelectTimeSlotCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            <ToggleButton Command="{Binding DataContext.SelectTimeSlotCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                     CommandParameter="{Binding}"
-                                                                    Width="65"
-                                                                    Height="32"
-                                                                    Margin="3"
                                                                     Content="{Binding DisplayText}"
-                                                                    FontSize="11"
-                                                                    FontWeight="Bold"
-                                                                    Cursor="Hand"
-                                                                    BorderThickness="2">
-                                                                <Button.Style>
-                                                                    <Style TargetType="Button">
-                                                                        <Setter Property="Background" Value="White"/>
-                                                                        <Setter Property="BorderBrush" Value="#3498DB"/>
-                                                                        <Setter Property="Foreground" Value="#3498DB"/>
-                                                                        <Style.Triggers>
-                                                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                                                <Setter Property="Background" Value="#3498DB"/>
-                                                                                <Setter Property="Foreground" Value="White"/>
-                                                                            </DataTrigger>
-                                                                            <Trigger Property="IsMouseOver" Value="True">
-                                                                                <Setter Property="Background" Value="#5DADE2"/>
-                                                                                <Setter Property="Foreground" Value="White"/>
-                                                                            </Trigger>
-                                                                        </Style.Triggers>
-                                                                    </Style>
-                                                                </Button.Style>
-                                                            </Button>
+                                                                    Style="{StaticResource NavySelectable}"
+                                                                    Margin="3"
+                                                                    IsChecked="{Binding IsSelected, Mode=TwoWay}"/>
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
@@ -213,6 +191,7 @@
 
                     <Button Grid.Column="2"
                             Content="SPARA &#196;NDRINGAR"
+
                             Command="{Binding SaveChangesCommand}"
                             Style="{StaticResource GreenButton}"/>
                 </Grid>

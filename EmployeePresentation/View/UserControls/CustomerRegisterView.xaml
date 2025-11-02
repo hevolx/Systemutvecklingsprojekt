@@ -15,6 +15,7 @@
     <Grid Margin="10">
         <DataGrid ItemsSource="{Binding Customers}" 
                   SelectedItem="{Binding SelectedCustomer, Mode=TwoWay}"
+                  Style="{StaticResource DataGridDefault}"
                   AutoGenerateColumns="False" 
                   CanUserAddRows="False"
                   IsReadOnly="True"

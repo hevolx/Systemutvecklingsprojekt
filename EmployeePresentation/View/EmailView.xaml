@@ -10,7 +10,7 @@
         Width="700"
         WindowStartupLocation="CenterScreen"
         ResizeMode="NoResize"
-        Background="{StaticResource BeigeBg}"
+        Background="{StaticResource SoftBeige}"
         FontFamily="pack://application:,,,/EmployeePresentation;component/Fonts/#Open Sans">
 
     <Grid Margin="30">
@@ -23,13 +23,13 @@
     <StackPanel Grid.Row="0" Margin="0,0,0,20">
   <TextBlock Text="SKICKA EMAIL MED PDF-RAPPORT"
          Style="{StaticResource HeadingText}"
-      Foreground="{StaticResource Navy}"
+      Foreground="{StaticResource NavyBlue}"
      FontSize="24"
             Margin="0,0,0,10"/>
 
             <TextBlock Text="Fyll i formularet nedan for att skicka PDF-rapporten via email."
           FontSize="13"
-           Foreground="{StaticResource TextMain}"
+           Foreground="{StaticResource DarkCharcoal}"
           TextWrapping="Wrap"/>
 
             <Border Background="#e8f4f8" 
@@ -42,7 +42,7 @@
                <TextBlock Text="Avsandare:" 
             FontWeight="Bold" 
    FontSize="12"
-        Foreground="{StaticResource Navy}"
+        Foreground="{StaticResource NavyBlue}"
 Margin="0,0,5,0"/>
          <TextBlock Text="SystemvetareRestoNation@outlook.com" 
      FontSize="12"
@@ -55,19 +55,19 @@ Margin="0,0,5,0"/>
             <StackPanel>
 
       <TextBlock Text="Till (mottagarens email-adress):"
-        Style="{StaticResource FormLabel}"/>
+        Style="{StaticResource BodyText}"/>
             <TextBox Text="{Binding ToEmail, UpdateSourceTrigger=PropertyChanged}"
               Style="{StaticResource RoundedTextBox}"
                   Margin="0,0,0,15"/>
 
   <TextBlock Text="Amne:"
-      Style="{StaticResource FormLabel}"/>
+      Style="{StaticResource BodyText}"/>
       <TextBox Text="{Binding Subject, UpdateSourceTrigger=PropertyChanged}"
  Style="{StaticResource RoundedTextBox}"
       Margin="0,0,0,15"/>
 
  <TextBlock Text="Meddelande:"
-         Style="{StaticResource FormLabel}"/>
+         Style="{StaticResource BodyText}"/>
         <TextBox Text="{Binding Message, UpdateSourceTrigger=PropertyChanged}"
       Style="{StaticResource RoundedTextBox}"
       TextWrapping="Wrap"
@@ -76,33 +76,30 @@ Margin="0,0,5,0"/>
         VerticalScrollBarVisibility="Auto"
         Margin="0,0,0,15"/>
 
- <TextBlock Text="Bifogad fil:"
-         Style="{StaticResource FormLabel}"/>
 
-    <Border Background="White"
-          BorderBrush="{StaticResource Sage}"
-    BorderThickness="1"
-          CornerRadius="8"
-  Padding="10"
-       Margin="0,0,0,15">
+    <Border Style="{StaticResource Card}">
   <Grid>
  <Grid.ColumnDefinitions>
          <ColumnDefinition Width="*"/>
       <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
-
-    <TextBlock Grid.Column="0"
-   Text="{Binding AttachmentFileName}"
-       FontSize="13"
-         Foreground="{StaticResource TextMain}"
-       VerticalAlignment="Center"
-      TextTrimming="CharacterEllipsis"/>
+                        <StackPanel Grid.Column="0" Orientation="Vertical">
+                            <TextBlock Text="Bifogad fil:" Style="{StaticResource HeadingText}"/>
+                            <TextBlock 
+            
+Text="{Binding AttachmentFileName}"
+    FontSize="13"
+      Foreground="{StaticResource DarkCharcoal}"
+    VerticalAlignment="Center"
+   TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+   
 
         <Button Grid.Column="1"
            Content="Valj fil..."
        Command="{Binding BrowseFileCommand}"
-              Style="{StaticResource ActionButton}"
-    Padding="15,8"
+              Style="{StaticResource NavyButton}"
+                Margin="0"
         MinWidth="100"/>
       </Grid>
                 </Border>
@@ -123,17 +120,17 @@ Margin="0,0,5,0"/>
 
  <TextBlock Text="- Anvand 'Generera PDF' forst for att skapa rapporten"
            FontSize="12"
-     Foreground="{StaticResource TextMain}"
+     Foreground="{StaticResource DarkCharcoal}"
             Margin="0,0,0,3"/>
 
-         <TextBlock Text="- PDF-filer sparas i: C:\RestoNation\Reports\"
+                        <TextBlock Text="- PDF-filer sparas i: C:\Dokument\RestoNation\"
       FontSize="12"
-      Foreground="{StaticResource TextMain}"
+      Foreground="{StaticResource DarkCharcoal}"
    Margin="0,0,0,3"/>
 
           <TextBlock Text="- Emailet skickas fran SystemvetareRestoNation@outlook.com"
              FontSize="12"
-   Foreground="{StaticResource TextMain}"/>
+   Foreground="{StaticResource DarkCharcoal}"/>
      </StackPanel>
            </Border>
             </StackPanel>
@@ -144,15 +141,13 @@ Margin="0,0,5,0"/>
         HorizontalAlignment="Right"
          Margin="0,20,0,0">
             <Button Content="Avbryt"
-          Command="{Binding CancelCommand}"
-          Style="{StaticResource DialogButtonGray}"
-        Width="120"
-                  Margin="0,0,10,0"/>
+Command="{Binding CancelCommand}"
+Style="{StaticResource GrayButton}"
+        Margin="0,0,10,0"/>
 
             <Button Content="Skicka Email"
-        Command="{Binding SendEmailCommand}"
-    Style="{StaticResource GreenButton}"
-       Width="150"/>
-      </StackPanel>
+    Command="{Binding SendEmailCommand}"
+Style="{StaticResource GreenButton}"/>
+        </StackPanel>
   </Grid>
 </Window>

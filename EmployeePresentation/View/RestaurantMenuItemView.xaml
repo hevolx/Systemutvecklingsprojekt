@@ -18,14 +18,14 @@
 
     <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <!-- Rubrik -->
         <Border Grid.Row="0" BorderBrush="{StaticResource SageGreen}" BorderThickness="0,0,0,3">
-            <TextBlock Grid.Row="0" Text="LOKAL RESTAURANGMENY" Style="{StaticResource HeaderTitle}"/>
+            <TextBlock Text="LOKAL RESTAURANGMENY" Style="{StaticResource HeaderTitle}"/>
         </Border>
 
         <!-- Local Modifications -->
@@ -103,7 +103,7 @@ SelectedItem="{Binding SelectedRegion, Mode=TwoWay, UpdateSourceTrigger=Property
         <!-- DataGrid -->
         <DataGrid Grid.Row="2" Style="{StaticResource DataGridDefault}"
             ItemsSource="{Binding AllMenuItems}"
-            SelectedItem="{Binding SelectedItem, Mode=TwoWay}" Margin="20" MaxHeight="338px" Height="338px">
+            SelectedItem="{Binding SelectedItem, Mode=TwoWay}" Margin="20,20,20,0" MaxHeight="338px" Height="338px">
             <DataGrid.Columns>
                 <DataGridTextColumn
                     Width="200"
@@ -146,7 +146,7 @@ SelectedItem="{Binding SelectedRegion, Mode=TwoWay, UpdateSourceTrigger=Property
             </DataGrid.Columns>
         </DataGrid>
         <!-- Rad 3: Knappar -->
-        <WrapPanel Grid.Row="3" HorizontalAlignment="Center" Orientation="Horizontal">
+        <WrapPanel Grid.Row="3" HorizontalAlignment="Center" VerticalAlignment="Center" Orientation="Horizontal">
             <Button Style="{StaticResource NavyButton}"
          Command="{Binding SaveLocalModificationsCommand}"
          Content="Spara ändringar"/>

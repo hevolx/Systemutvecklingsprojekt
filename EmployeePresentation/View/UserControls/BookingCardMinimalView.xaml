@@ -4,19 +4,17 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:EmployeePresentation.View.UserControls"
+             xmlns:converter="clr-namespace:EmployeePresentation.Converter"
              mc:Ignorable="d" 
              d:DesignHeight="60" d:DesignWidth="280">
     <UserControl.Resources>
-        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+        <converter:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+        <converter:BooleanToInverseVisibilityConverter x:Key="BooleanToInverseVisibilityConverter"/>
     </UserControl.Resources>
 
     <Button Command="{Binding DataContext.ToggleExpandCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
         CommandParameter="{Binding}"
-        Background="Transparent"
-        BorderThickness="0"
-        Cursor="Hand"
-        Padding="0"
-        HorizontalAlignment="Left">
+        Style="{StaticResource TransparentButton}">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
@@ -28,7 +26,7 @@
                 <TextBlock Text="{Binding TableName}" 
                        FontSize="14" 
                        FontWeight="Bold"
-                       Foreground="#2C3E50"
+                       Style="{StaticResource BodyText}"
                        VerticalAlignment="Center"/>
 
                 <Border Background="{Binding BookingStatusColor}" 
@@ -36,41 +34,56 @@
                     Padding="6,2"
                     Margin="8,0,0,0">
                     <TextBlock Text="{Binding BookingStatusText}" 
-                           Foreground="White"
+                           Foreground="{StaticResource SoftBeige}"
                            FontWeight="SemiBold"
                            FontSize="10"/>
                 </Border>
-                <Border Visibility="{Binding ShouldShowLoyaltyLevel, Converter={StaticResource BoolToVisibilityConverter}}"
+                <Border Visibility="{Binding ShouldShowLoyaltyLevel, Converter={StaticResource BooleanToVisibilityConverter}}"
                         Background="{Binding LoyaltyLevelColor}" 
                         CornerRadius="3" 
                         Padding="6,2"
-                        Margin="8,0,0,0"
+                        Margin="6,0,0,0"
                         VerticalAlignment="Center">
                     <TextBlock Text="{Binding LoyaltyLevelText}" 
-                                Foreground="White"
+                                Foreground="{StaticResource SoftBeige}"
                                 FontWeight="SemiBold"
                                 FontSize="10"/>
                 </Border>
                 <TextBlock Text="{Binding GuestCountText}"
-                           Foreground="#666"
-                           FontSize="12"
-                           Margin="8,0,0,0"/>
+                           Foreground="{StaticResource DarkCharcoal}"
+                           FontSize="10"
+                           VerticalAlignment="Center"
+                           Margin="4,0,0,0"/>
             </StackPanel>
 
-            <!-- Row 1: Customer Name + Guest Count -->
-            <StackPanel Grid.Row="1" Orientation="Vertical">
-                <TextBlock Text="{Binding ArrivalTimeText}"
-                       FontSize="11" 
-                       Foreground="#2C3E50"
-                       FontWeight="Bold"
-                       VerticalAlignment="Center"
-                       Visibility="{Binding HasArrivalTime, Converter={StaticResource BoolToVisibilityConverter}}"/>
-                <TextBlock Text="{Binding CustomerName}" 
-                       FontSize="12" 
-                       Foreground="#2C3E50"
-                           FontWeight="DemiBold"/>
+            <StackPanel Grid.Row="1">
+                <!-- Row 1: ArrivalTimeText + CustomerName (för icke-betalda bokningar) -->
+                <StackPanel Orientation="Vertical" Visibility="{Binding IsStatusCompleted, Converter={StaticResource BooleanToInverseVisibilityConverter}}">
+                    <TextBlock Text="{Binding ArrivalTimeText}"
+                            Style="{StaticResource BodyText}"
+                            FontSize="12" 
+                            FontWeight="Bold"
+                            Visibility="{Binding HasArrivalTime, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                    <TextBlock Text="{Binding CustomerName}" 
+                            Style="{StaticResource BodyText}"
+                            FontSize="12" 
+                            FontWeight="SemiBold"/>
+                </StackPanel>
+
+                <!-- Row 1: CustomerName + ArrivalTimeText (för betalade bokningar) -->
+                <StackPanel Orientation="Vertical" Visibility="{Binding IsStatusCompleted, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <TextBlock Text="{Binding CustomerName}" 
+                        Style="{StaticResource BodyText}"
+                        FontSize="12" 
+                        FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding ArrivalTimeText}"
+                        Style="{StaticResource BodyText}"
+                        FontSize="12" 
+                        Visibility="{Binding HasArrivalTime, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                </StackPanel>
             </StackPanel>
-            
+           
+
         </Grid>
     </Button>
 </UserControl>

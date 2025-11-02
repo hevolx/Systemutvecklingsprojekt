@@ -110,20 +110,16 @@
                                 </StackPanel>
 
                                 <TextBlock Grid.Column="1" Text="{Binding PriceText}" FontSize="16" FontWeight="Bold"
-                                           Foreground="#27AE60" VerticalAlignment="Center" Margin="0,0,15,0"/>
+                                           Foreground="{StaticResource SageGreen}" VerticalAlignment="Center" Margin="0,0,15,0"/>
 
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                     <Button Content="-" Command="{Binding DataContext.DecrementQuantityCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                            CommandParameter="{Binding}" Width="35" Height="35"
-                                            Background="#E74C3C" Foreground="White" FontSize="18" FontWeight="Bold"
-                                            BorderThickness="0" Cursor="Hand"/>
+                                            CommandParameter="{Binding}" Style="{StaticResource RedButton}" Width="32"/>
                                     <TextBlock Text="{Binding Quantity}" FontSize="18" FontWeight="Bold"
                                                Foreground="{StaticResource DarkCharcoal}" Width="40"
                                                TextAlignment="Center" VerticalAlignment="Center"/>
                                     <Button Content="+" Command="{Binding DataContext.IncrementQuantityCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                            CommandParameter="{Binding}" Width="35" Height="35"
-                                            Background="#27AE60" Foreground="White" FontSize="18" FontWeight="Bold"
-                                            BorderThickness="0" Cursor="Hand"/>
+                                            CommandParameter="{Binding}" Style="{StaticResource GreenButton}"/>
                                 </StackPanel>
 
                                 <TextBlock Grid.Column="3" Text="{Binding TotalPriceText}" FontSize="16" FontWeight="Bold"

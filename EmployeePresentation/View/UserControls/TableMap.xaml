@@ -18,10 +18,7 @@
         <DataTemplate x:Key="RoundTableTemplate" DataType="{x:Type viewmodels:TableViewModel}">
             <Button Command="{Binding DataContext.SelectTableCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                     CommandParameter="{Binding}"
-                    Background="Transparent"
-                    BorderThickness="0"
-                    Cursor="Hand"
-                    Padding="0">
+                    Style="{StaticResource RoundTableButton}">
                 <local:RoundTable DataContext="{Binding}"/>
             </Button>
         </DataTemplate>
@@ -30,10 +27,7 @@
         <DataTemplate x:Key="RectangleTableTemplate" DataType="{x:Type viewmodels:TableViewModel}">
             <Button Command="{Binding DataContext.SelectTableCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                     CommandParameter="{Binding}"
-                    Background="Transparent"
-                    BorderThickness="0"
-                    Cursor="Hand"
-                    Padding="0">
+                    Style="{StaticResource RectangleTableButton}">
                 <local:RectangleTable DataContext="{Binding}"/>
             </Button>
         </DataTemplate>

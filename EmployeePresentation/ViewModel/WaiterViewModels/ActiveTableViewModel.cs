@@ -42,13 +42,12 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
         public Brush BookingStatusColor => CurrentBooking.Status switch
         {
-            Booking.BookingStatus.Bokat => new SolidColorBrush(Color.FromRgb(52, 152, 219)),       // Blå
-            Booking.BookingStatus.Aktivt => new SolidColorBrush(Color.FromRgb(230, 126, 34)),     // Orange
-            Booking.BookingStatus.Betald => new SolidColorBrush(Color.FromRgb(39, 174, 96)),       // Grön
-            Booking.BookingStatus.Avbokad => new SolidColorBrush(Color.FromRgb(192, 57, 43)),      // Röd
-            _ => new SolidColorBrush(Color.FromRgb(127, 140, 141))
+            Booking.BookingStatus.Bokat => new SolidColorBrush(Color.FromRgb(16, 44, 72)),       // Mörkblå (Bokat)
+            Booking.BookingStatus.Aktivt => new SolidColorBrush(Color.FromRgb(230, 126, 34)),      // Gul (Aktivt | Synlig för alla färgblindhetstyper, även tritanopi)
+            Booking.BookingStatus.Betald => new SolidColorBrush(Color.FromRgb(85, 85, 110)),     // Grå med blåton (Gäster har betalt och lämnat | Neutralt "tomt", ingen färgförväxling)
+            _ => new SolidColorBrush(Color.FromRgb(85, 85, 110))                                 // Grå med blåton (Gäster sitter kvar vid bordet | Tydlig status utan färgberoende)
         };
-
+      
         public string ArrivalTimeText
         {
             get

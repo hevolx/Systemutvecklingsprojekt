@@ -34,24 +34,24 @@ namespace Entities.Model
         public int RestaurantId { get; set; }
         public Restaurant Restaurant { get; set; } = null!;
 
- /// <summary>
-/// Beräknar lojalitetsnivå baserat på poäng-intervaller
+        /// <summary>
+        /// Beräknar lojalitetsnivå baserat på poäng-intervaller
         /// -1 = None, 0-39 = Bronze, 40-74 = Silver, 75+ = Gold
         /// Returnerar None om kunden inte är medlem, oavsett poäng
- /// </summary>
+        /// </summary>
         public Loyalty CalculateLoyaltyLevel()
         {
-  // Om kunden inte är medlem, returnera alltid None
-       if (!IsLoyaltyMember)
-       return Loyalty.None;
+            // Om kunden inte är medlem, returnera alltid None
+            if (!IsLoyaltyMember)
+                return Loyalty.None;
 
             return LoyaltyPoints switch
             {
-      >= 0 and < 40 => Loyalty.Bronze,
-      >= 40 and < 75 => Loyalty.Silver,
-         >= 75 => Loyalty.Gold,
-              _ => Loyalty.None
-         };
+                >= 0 and < 40 => Loyalty.Bronze,
+                >= 40 and < 75 => Loyalty.Silver,
+                >= 75 => Loyalty.Gold,
+                _ => Loyalty.None
+            };
         }
     }
 }

@@ -11,27 +11,27 @@ namespace EmployeePresentation.Converter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-     if (value is decimal tipPercentage && parameter is string tipString)
+            if (value is decimal tipPercentage && parameter is string tipString)
             {
-      if (decimal.TryParse(tipString, out var paramTip))
-{
-         return tipPercentage == paramTip;
-        }
+                if (decimal.TryParse(tipString, out var paramTip))
+                {
+                    return tipPercentage == paramTip;
+                }
             }
-      return false;
+            return false;
         }
 
- public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
-   {
-          if (value is bool isChecked && isChecked && parameter is string tipString)
- {
-       if (decimal.TryParse(tipString, out var result))
-{
-         return result;
- }
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        {
+            if (value is bool isChecked && isChecked && parameter is string tipString)
+            {
+                if (decimal.TryParse(tipString, out var result))
+                {
+                    return result;
+                }
             }
             // StandardVärde: ingen dricks
-   return 0m;
+            return 0m;
         }
     }
 }

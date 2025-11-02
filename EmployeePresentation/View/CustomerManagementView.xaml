@@ -141,10 +141,6 @@
                                 </StackPanel>
                             </Grid>
 
-                            
-
-                           
-
                             <TextBlock Text="Gamla stämplar från stämpelkort"
                                        Style="{StaticResource BodyText}"/>
                             <Grid>
@@ -165,14 +161,14 @@
                     </Border>
 
                     <!-- Lista / registervy -->
-      <viewmodels:CustomerRegisterView Grid.Row="1"
-                                        HorizontalAlignment="Center"
-                                        VerticalAlignment="Top"
-                                        Width="730px"
-                                       Height="236px"
-                                        MaxHeight="236"/>
+                    <viewmodels:CustomerRegisterView Grid.Row="1"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            Width="730px"
+                                           Height="236px"
+                                            MaxHeight="236"/>   
 
-        <!-- KNAPPAR + STATUS -->
+                    <!-- KNAPPAR + STATUS -->
                     <Grid Grid.Row="2">
                         <StackPanel Orientation="Horizontal"
                                     HorizontalAlignment="Center"

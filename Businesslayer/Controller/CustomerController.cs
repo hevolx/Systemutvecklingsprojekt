@@ -166,21 +166,21 @@ namespace Businesslayer.Controller
         /// <param name="customer">Kunden som ska uppdateras</param>
         /// <param name="employeeId">ID för anställd som uppdaterar kunden (obligatorisk för spårbarhet)</param>
         public void UpdateCustomer(Customer? customer, int employeeId)
-      {
-          // VIKTIGT: Beräkna och uppdatera LoyaltyLevel baserat på aktuella poängen innan sparande
-         if (customer != null)
-      {
- customer.LoyaltyLevel = customer.CalculateLoyaltyLevel();
-      }
+        {
+            // VIKTIGT: Beräkna och uppdatera LoyaltyLevel baserat på aktuella poängen innan sparande
+            if (customer != null)
+            {
+                customer.LoyaltyLevel = customer.CalculateLoyaltyLevel();
+            }
 
-     _unitOfWork.Customers.Update(customer);
-   _unitOfWork.Save();
+            _unitOfWork.Customers.Update(customer);
+            _unitOfWork.Save();
 
-          // Logga händelsen med anställdnamn
-    var employee = _unitOfWork.Employees.Get(employeeId);
-        string logMessage = $"Kund '{customer?.FirstName} {customer?.LastName}' (ID: {customer?.CustomerId}) uppdaterad av {employee?.FirstName} {employee?.LastName}";
+            // Logga händelsen med anställdnamn
+            var employee = _unitOfWork.Employees.Get(employeeId);
+            string logMessage = $"Kund '{customer?.FirstName} {customer?.LastName}' (ID: {customer?.CustomerId}) uppdaterad av {employee?.FirstName} {employee?.LastName}";
             
-  _unitOfWork.Loggings.SaveLog(employeeId, Logging.LoggingModule.Customer, logMessage);
+            _unitOfWork.Loggings.SaveLog(employeeId, Logging.LoggingModule.Customer, logMessage);
         }
 
         /// <summary>

@@ -512,25 +512,25 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 		[RelayCommand]
 		private void RemoveCustomer()
 		{
-			if (SelectedCustomer is null) 
-			{ 
+			if (SelectedCustomer is null)
+			{
 				_messageService.ShowErrorMessage("Välj en kund från listan för att ta bort.");
-				return; 
+				return;
 			}
 
-       // Visa bekräftelsedialog innan borttagning
-   var result = _messageService.ShowConfirmationMessage(
-      $"Är du säker på att du vill ta bort kunden '{SelectedCustomer.FullName}'?\n\n" +
-       "Kundens personuppgifter kommer att anonymiseras enligt GDPR.",
-   "Bekräfta borttagning av kund");
+			// Visa bekräftelsedialog innan borttagning
+			var result = _messageService.ShowConfirmationMessage(
+				$"Är du säker på att du vill ta bort kunden '{SelectedCustomer.FullName}'?\n\n" +
+				"Kundens personuppgifter kommer att anonymiseras enligt GDPR.",
+				"Bekräfta borttagning av kund");
 
-       // Avbryt om användaren klickade Nej
-  if (result != MessageBoxResult.Yes)
-    {
-  return;
- }
+			// Avbryt om användaren klickade Nej
+			if (result != MessageBoxResult.Yes)
+			{
+				return;
+			}
 
-   try
+			try
 			{
 				string customerName = SelectedCustomer.FullName;
 				int customerIdToRemove = SelectedCustomer.CustomerId; // Spara ID för senare referens
@@ -561,7 +561,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
 				// VIKTIGT: Rensa formuläret och avmarkera kund
 				SelectedCustomer = null;
-				
+
 				// Rensa formuläret
 				ClearForm();
 

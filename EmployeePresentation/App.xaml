@@ -432,14 +432,14 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border Background="{TemplateBinding Background}"
-CornerRadius="6"
- Padding="{TemplateBinding Padding}">
-   <ContentPresenter HorizontalAlignment="Center"
-     VerticalAlignment="Center"/>
-      </Border>
-   </ControlTemplate>
-          </Setter.Value>
-  </Setter>
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <Style x:Key="RedButton" TargetType="Button" BasedOn="{StaticResource AppControlFont}">
@@ -455,8 +455,8 @@ CornerRadius="6"
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border Background="{TemplateBinding Background}"
-                    CornerRadius="6"
-                    Padding="{TemplateBinding Padding}">
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center"
                                   VerticalAlignment="Center"/>
                         </Border>
@@ -549,15 +549,15 @@ CornerRadius="6"
             <Setter Property="Effect">
                 <Setter.Value>
                     <DropShadowEffect Opacity="0.15"
-                BlurRadius="12"
-       ShadowDepth="3"/>
+                                      BlurRadius="12"
+                                      ShadowDepth="3"/>
                 </Setter.Value>
             </Setter>
         </Style>
 
         <!-- Ljus ruta for totalsumma etc -->
-   <Style x:Key="TotalPanel" TargetType="Border">
-   <Setter Property="Background" Value="{StaticResource SoftBeige}"/>
+        <Style x:Key="TotalPanel" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource SoftBeige}"/>
             <Setter Property="CornerRadius" Value="8"/>
             <Setter Property="Padding" Value="15"/>
         </Style>
@@ -565,20 +565,16 @@ CornerRadius="6"
         <!-- Status / Felmeddelanden och framgångsmeddelanden -->
         <Style x:Key="StatusMessageBorder" TargetType="Border">
             <Setter Property="Padding" Value="10"/>
-        <Setter Property="CornerRadius" Value="4"/>
-        <Setter Property="Background" Value="#FFEBEE"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Background" Value="#FFEBEE"/>
             <Setter Property="BorderBrush" Value="#C62828"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Style.Triggers>
-             <DataTrigger Binding="{Binding IsSuccessMessage}" Value="True">
-       <Setter Property="Background" Value="#E8F5E9"/>
-<Setter Property="BorderBrush" Value="{StaticResource SageGreen}"/>
- </DataTrigger>
-      </Style.Triggers>
-  </Style>
-
-
-        
-
+                <DataTrigger Binding="{Binding IsSuccessMessage}" Value="True">
+                    <Setter Property="Background" Value="#E8F5E9"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource SageGreen}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
     </Application.Resources>
 </Application>

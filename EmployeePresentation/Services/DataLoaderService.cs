@@ -69,16 +69,6 @@ namespace EmployeePresentation.Services
 
 
         #region Waiter Management
-        /*
-        /// <summary>
-        /// Lägger till servitör med explicit employeeId
-        /// </summary>
-        public void AddWaiter(Waiter waiter, string plainPassword, int createdByEmployeeId)
-        {
-            _employeeController.AddWaiter(waiter, plainPassword, createdByEmployeeId);
-        }
-        */
-
         /// <summary>
         /// Lägger till servitör (använder inloggad användare automatiskt)
         /// </summary>
@@ -86,10 +76,6 @@ namespace EmployeePresentation.Services
         {
             _employeeController.AddWaiter(waiter, plainPassword, LoggingHelper.GetCurrentEmployeeId());
         }
-        
-
-        
-
 
         public IEnumerable<Waiter> GetAllWaiters()
         {
@@ -573,7 +559,7 @@ namespace EmployeePresentation.Services
 
 		/// <summary>
         /// Hämtar eller skapar en aktiv order
-     /// </summary>
+		/// </summary>
         public Order GetOrCreateActiveOrder(Booking booking)
 		{
 			return _orderController.GetOrCreateActiveOrder(booking);
@@ -801,9 +787,5 @@ namespace EmployeePresentation.Services
         {
             return _loggingController.GetLogsFiltered(startDate, endDate, module, employeeId);
         }
-
-
-
-
     }
 }

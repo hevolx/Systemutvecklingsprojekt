@@ -28,7 +28,6 @@ namespace EmployeePresentation.ViewModel
         #region "Properties"
         [ObservableProperty] 
         private string employeeId = string.Empty;
-
         public SecureString? SecurePassword { private get; set; }
 
         [ObservableProperty]

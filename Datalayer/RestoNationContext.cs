@@ -182,22 +182,20 @@ namespace Datalayer
                 new { RestaurantId = 9, RegionId = 2, Name = "RestoNation O7", Address = "Östervägen 12, Åre", OpeningHours = "10-23" },
             #endregion
 
-            #region Väst
+                #region Väst
                 new { RestaurantId = 10, RegionId = 3, Name = "RestoNation V1", Address = "Bruksbyvägen 22, Bollebygd", OpeningHours = "10-23" },
                 new { RestaurantId = 11, RegionId = 3, Name = "RestoNation V2", Address = "Sturevägen 9, Göteborg", OpeningHours = "10-23" },
                 new { RestaurantId = 12, RegionId = 3, Name = "RestoNation V3", Address = "Gattorget 1, Borås", OpeningHours = "10-23" },
                 new { RestaurantId = 13, RegionId = 3, Name = "RestoNation V4", Address = "Alexandervägen 10, Göteborg", OpeningHours = "10-23" },
                 new { RestaurantId = 14, RegionId = 3, Name = "RestoNation V5", Address = "Västragötegatan 13, Göteborg", OpeningHours = "10-23" },
+                #endregion
 
-            #endregion
-
-            #region Syd
+                #region Syd
                 new { RestaurantId = 15, RegionId = 4, Name = "RestoNation S1", Address = "Citronévägen 55, Malmö", OpeningHours = "10-23" },
                 new { RestaurantId = 16, RegionId = 4, Name = "RestoNation S2", Address = "Sundagatan 12, Ljungby", OpeningHours = "10-23" },
                 new { RestaurantId = 17, RegionId = 4, Name = "RestoNation S3", Address = "Rakelspektakel 2, Kalmar", OpeningHours = "10-23" },
                 new { RestaurantId = 18, RegionId = 4, Name = "RestoNation S4", Address = "Velandagatan 5, Helsingborg", OpeningHours = "10-23" }
-
-            #endregion
+                #endregion
             );
 
             // ------------ Employees (TPH) ------------
@@ -284,20 +282,20 @@ namespace Datalayer
 
             // ------------ Customers ------------
             modelBuilder.Entity<Customer>().HasData(
-        new
-       {
-CustomerId = 1,
-       FirstName = "Drop-in",
-             LastName = "kund",
-       PhoneNumber = "0000000000",
- Email = (string?)null,
-     LoyaltyLevel = Customer.Loyalty.None,
-       LoyaltyPoints = -1,
-     RestaurantId = 1,  // Hemmarestaurang
-         IsLoyaltyMember = false,
-                // Drop-in kunder är inte medlemmar initialt
-      }
-      );
+                new
+                {
+                    CustomerId = 1,
+                    FirstName = "Drop-in",
+                    LastName = "kund",
+                    PhoneNumber = "0000000000",
+                    Email = (string?)null,
+                    LoyaltyLevel = Customer.Loyalty.None,
+                    LoyaltyPoints = -1,
+                    RestaurantId = 1,  // Hemmarestaurang
+                    IsLoyaltyMember = false,
+                    // Drop-in kunder är inte medlemmar initialt
+                }
+            );
 
             // ------------ Tables ------------
             // OBS: Din enum heter Table.Status – inte Table.TableStatus
@@ -688,7 +686,7 @@ CustomerId = 1,
                 new { TableId = 337, RestaurantId = 16, NumberOfSeats = 8, GridRow = 1, GridColumn = 7 },
                 #endregion
 
-       #region RestoNation S3 (RestaurantId = 17) - 13 bord
+                #region RestoNation S3 (RestaurantId = 17) - 13 bord
                 new { TableId = 338, RestaurantId = 17, NumberOfSeats = 2, GridRow = 0, GridColumn = 2 },
                 new { TableId = 339, RestaurantId = 17, NumberOfSeats = 2, GridRow = 2, GridColumn = 4 },
                 new { TableId = 340, RestaurantId = 17, NumberOfSeats = 2, GridRow = 4, GridColumn = 1 },
@@ -704,7 +702,7 @@ CustomerId = 1,
                 new { TableId = 350, RestaurantId = 17, NumberOfSeats = 8, GridRow = 3, GridColumn = 6 },
                 #endregion
 
-     #region RestoNation S4 (RestaurantId = 18) - 16 bord
+                #region RestoNation S4 (RestaurantId = 18) - 16 bord
                 new { TableId = 351, RestaurantId = 18, NumberOfSeats = 2, GridRow = 1, GridColumn = 2 },
                 new { TableId = 352, RestaurantId = 18, NumberOfSeats = 2, GridRow = 3, GridColumn = 4 },
                 new { TableId = 353, RestaurantId = 18, NumberOfSeats = 2, GridRow = 5, GridColumn = 1 },

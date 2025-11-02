@@ -139,16 +139,16 @@ namespace EmployeePresentation.Services
                 {
                     Subject = $"Bokföringsfil - {DateTime.Today:yyyy-MM-dd}",
                     Body = @"
-    <html>
-        <body style='font-family: Arial, sans-serif;'>
-    <h2 style='color: #3498db;'>Bokföringsfil - Dagens transaktioner</h2>
-        <p>Hej,</p>
-            <p>Bifogat finner du dagens bokföringsfil med alla transaktioner.</p>
-        <p><strong>Datum:</strong> " + DateTime.Today.ToString("yyyy-MM-dd") + @"</p>
-       <hr style='border: 1px solid #ecf0f1;'/>
-             <p style='color: #7f8c8d; font-size: 12px;'>Detta är ett automatiskt email från RestoNation-systemet.</p>
-      </body>
-        </html>",
+                        <html>
+                        <body style='font-family: Arial, sans-serif;'>
+                        <h2 style='color: #3498db;'>Bokföringsfil - Dagens transaktioner</h2>
+                        <p>Hej,</p>
+                        <p>Bifogat finner du dagens bokföringsfil med alla transaktioner.</p>
+                        <p><strong>Datum:</strong> " + DateTime.Today.ToString("yyyy-MM-dd") + @"</p>
+                        <hr style='border: 1px solid #ecf0f1;'/>
+                        <p style='color: #7f8c8d; font-size: 12px;'>Detta är ett automatiskt email från RestoNation-systemet.</p>
+                        </body>
+                        </html>",
                     IsBodyHtml = true
                 };
 
@@ -172,27 +172,27 @@ namespace EmployeePresentation.Services
         private string CreateEmailBody(string restaurantName, string period)
         {
             return $@"
-    <html>
-     <body style='font-family: Arial, sans-serif;'>
-          <div style='max-width: 600px; margin: 0 auto; padding: 20px;'>
-    <h2 style='color: #3498db;'>Statistikrapport - {restaurantName}</h2>
-      <p>Hej,</p>
-    <p>Bifogat finner du statistikrapporten för <strong>{period}</strong>.</p>
-      <p>Rapporten innehåller:</p>
-        <ul>
-     <li>Bokningsstatistik</li>
-    <li>Produktförsäljning (Mat, Alkohol, Alkoholfritt)</li>
-                <li>Försäljningsöversikt</li>
-            <li>Servitörsstatistik</li>
-             </ul>
-        <hr style='border: 1px solid #ecf0f1; margin: 20px 0;'/>
-          <p style='color: #7f8c8d; font-size: 12px;'>
-         Detta är ett automatiskt genererat email från RestoNation-systemet.<br/>
-             Genererad: {DateTime.Now:yyyy-MM-dd HH:mm:ss}
-            </p>
-   </div>
-       </body>
-       </html>";
+                    <html>
+                    <body style='font-family: Arial, sans-serif;'>
+                    <div style='max-width: 600px; margin: 0 auto; padding: 20px;'>
+                    <h2 style='color: #3498db;'>Statistikrapport - {restaurantName}</h2>
+                    <p>Hej,</p>
+                    <p>Bifogat finner du statistikrapporten för <strong>{period}</strong>.</p>
+                    <p>Rapporten innehåller:</p>
+                    <ul>
+                    <li>Bokningsstatistik</li>
+                    <li>Produktförsäljning (Mat, Alkohol, Alkoholfritt)</li>
+                    <li>Försäljningsöversikt</li>
+                    <li>Servitörsstatistik</li>
+                    </ul>
+                    <hr style='border: 1px solid #ecf0f1; margin: 20px 0;'/>
+                    <p style='color: #7f8c8d; font-size: 12px;'>
+                    Detta är ett automatiskt genererat email från RestoNation-systemet.<br/>
+                    Genererad: {DateTime.Now:yyyy-MM-dd HH:mm:ss}
+                    </p>
+                    </div>
+                    </body>
+                    </html>";
         }
     }
 }

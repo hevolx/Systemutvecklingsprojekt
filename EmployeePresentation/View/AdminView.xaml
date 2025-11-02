@@ -173,17 +173,17 @@
                                 </Grid.ColumnDefinitions>
 
                                 <Button Grid.Column="0"
-      Width="140" Height="40"
-      Style="{StaticResource GreenButton}"
-      Content="Spara"
-      Command="{Binding AddWaiterCommand}"
-      CommandParameter="{Binding ElementName=PwdBox}"/>
+                                      Width="140" Height="40"
+                                      Style="{StaticResource GreenButton}"
+                                      Content="Spara"
+                                      Command="{Binding AddWaiterCommand}"
+                                      CommandParameter="{Binding ElementName=PwdBox}"/>
 
                                 <Button Grid.Column="2"
-      Width="140" Height="40"
-      Style="{StaticResource GrayButton}"
-      Content="← Tillbaka"
-      Command="{Binding ShowListCommand}"/>
+                                      Width="140" Height="40"
+                                      Style="{StaticResource GrayButton}"
+                                      Content="← Tillbaka"
+                                      Command="{Binding ShowListCommand}"/>
                             </Grid>
 
                         </WrapPanel>

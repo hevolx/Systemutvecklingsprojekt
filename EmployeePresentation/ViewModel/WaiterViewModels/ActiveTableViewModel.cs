@@ -125,7 +125,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
                 return $"{CurrentBooking.Customer.LoyaltyPoints} poäng";
             }
-  }
+        }
 
         public string LoyaltyLevelText => CurrentBooking.Customer?.CalculateLoyaltyLevel() switch
         {

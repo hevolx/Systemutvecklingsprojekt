@@ -82,8 +82,6 @@
                         Visibility="{Binding HasArrivalTime, Converter={StaticResource BooleanToVisibilityConverter}}"/>
                 </StackPanel>
             </StackPanel>
-           
-
         </Grid>
     </Button>
 </UserControl>

@@ -11,18 +11,18 @@ namespace EmployeePresentation.Services.Interfaces
     {
         /// <summary>
         /// Event som triggas när en kund har skapats
-   /// </summary>
+        /// </summary>
         event EventHandler<CustomerCreatedEventArgs>? CustomerCreated;
 
         /// <summary>
-/// Event som triggas när en kund har uppdaterats
+        /// Event som triggas när en kund har uppdaterats
         /// </summary>
         event EventHandler<CustomerUpdatedEventArgs>? CustomerUpdated;
 
-    /// <summary>
+        /// <summary>
         /// Notifierar prenumeranter om att en kund har skapats
         /// </summary>
-   void NotifyCustomerCreated(Customer customer);
+        void NotifyCustomerCreated(Customer customer);
 
         /// <summary>
         /// Notifierar prenumeranter om att en kund har uppdaterats
@@ -30,7 +30,7 @@ namespace EmployeePresentation.Services.Interfaces
         void NotifyCustomerUpdated(Customer customer);
     }
 
-  /// <summary>
+    /// <summary>
     /// Event args för CustomerCreated event
     /// </summary>
     public class CustomerCreatedEventArgs : EventArgs
@@ -39,9 +39,9 @@ namespace EmployeePresentation.Services.Interfaces
 
         public CustomerCreatedEventArgs(Customer customer)
         {
-       Customer = customer;
+            Customer = customer;
         }
-}
+    }
 
     /// <summary>
     /// Event args för CustomerUpdated event
@@ -51,7 +51,7 @@ namespace EmployeePresentation.Services.Interfaces
         public Customer Customer { get; }
 
         public CustomerUpdatedEventArgs(Customer customer)
-  {
+        {
             Customer = customer;
         }
     }

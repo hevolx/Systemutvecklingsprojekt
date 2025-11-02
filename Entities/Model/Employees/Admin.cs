@@ -12,7 +12,6 @@ namespace Entities.Model.Employees
         // hanterar menyer, grunduppgifter, kan ta bort kunder
         public Admin()
         {
-            GrantEmployeeManagement();
         }
     }
 }

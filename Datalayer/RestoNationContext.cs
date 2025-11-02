@@ -39,10 +39,6 @@ namespace Datalayer
             .HasValue<Admin>("Admin");
 
             modelBuilder.Entity<Employee>()
-                .Property(e => e.CanManageEmployees)
-                .HasDefaultValue(false);
-
-            modelBuilder.Entity<Employee>()
             .HasOne(e => e.Restaurant)
             .WithMany(r => r.Employees)
             .HasForeignKey(e => e.RestaurantId)
@@ -209,7 +205,6 @@ namespace Datalayer
                     Email = "petra.mede@restonation.se",
                     RestaurantId = 1,
                     EmployeeType = "RestaurantManager",
-                    CanManageEmployees = false,
                     PasswordSalt = Convert.FromBase64String("t+Il6zeMctlQZ89LxYwtOw=="),
                     PasswordHash = Convert.FromBase64String("PbfTTdUek4fQXhjCfufO5AV4MDalMsiOvbVnEn1FWm4=")
                 },
@@ -222,7 +217,6 @@ namespace Datalayer
                     Email = "lars.nilsson@restonation.se",
                     RestaurantId = 1,
                     EmployeeType = "RestaurantManager",
-                    CanManageEmployees = false,
                     PasswordSalt = Convert.FromBase64String("oECpZvG2GhEL4pJDbyq3Gg=="),
                     PasswordHash = Convert.FromBase64String("GRkEvlLlolzmVRwo37ChsU7KhyhlrjUmQXhy94pFmbc=")
                 },
@@ -235,7 +229,6 @@ namespace Datalayer
                     Email = "eva.johansson@restonation.se",
                     RestaurantId = 1,
                     EmployeeType = "RestaurantManager",
-                    CanManageEmployees = false,
                     PasswordSalt = Convert.FromBase64String("Ipim5wnagGBvD5rMPKi/VQ=="),
                     PasswordHash = Convert.FromBase64String("ZKlmWr3YoIW2xIzfTp19d5JEnLnGvTOygYEnY8Kbn6o=")
                 },
@@ -248,7 +241,6 @@ namespace Datalayer
                     Email = "oskar.lind@restonation.se",
                     RestaurantId = 1,
                     EmployeeType = "Waiter",
-                    CanManageEmployees = false,
                     PasswordSalt = Convert.FromBase64String("In0GqYwXeAuF5/dFKgR2Lg=="),
                     PasswordHash = Convert.FromBase64String("4/yVgccoXa5lDtX+6VbR+LMDSaG5jtVVEPEMdEtVmRA=")
                 },
@@ -261,7 +253,6 @@ namespace Datalayer
                     Email = "maria.svensson@restonation.se",
                     RestaurantId = 1,
                     EmployeeType = "Waiter",
-                    CanManageEmployees = false,
                     PasswordSalt = Convert.FromBase64String("nRe899hbs9oecgIUxPA4GA=="),
                     PasswordHash = Convert.FromBase64String("2qSs0ILFJ37jGBKKtSGRfPYrpxv1QgLmsWFr6HIvl0k=")
                 },
@@ -274,7 +265,6 @@ namespace Datalayer
                     Email = "love@restonation.se",
                     RestaurantId = 2,
                     EmployeeType = "Admin",
-                    CanManageEmployees = true,
                     PasswordSalt = Convert.FromBase64String("BtMtYZY4UrOidpch3dsGzQ=="),
                     PasswordHash = Convert.FromBase64String("VnlBH58U6MK3cCp5b1d6fRNG5iQKNXbSBUgSoeKEhto="),
                 }

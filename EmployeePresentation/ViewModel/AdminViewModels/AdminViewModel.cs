@@ -125,6 +125,8 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 
             RefreshCustomerList();
             LoadWaiters();
+            LoadRestaurants();
+
 
             ShowListCommand.Execute(null); // Visa Hantera servitörer som startvy
         }
@@ -491,5 +493,13 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             CompletedBookings = new ObservableCollection<Booking>(bookings);
         }
         #endregion
+
+        private void LoadRestaurants()
+        {
+            var restaurantsFromDb = _dataLoaderService.LoadAllRestaurants();
+
+            Restaurants = new ObservableCollection<Restaurant>(restaurantsFromDb);
+        }
+
     }
 }

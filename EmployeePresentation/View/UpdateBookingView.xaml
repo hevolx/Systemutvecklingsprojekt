@@ -88,6 +88,8 @@
                                 <DatePicker SelectedDate="{Binding SelectedDate, Mode=TwoWay}"
                                             DisplayDateStart="{Binding MinDate}"
                                             DisplayDateEnd="{Binding MaxDate}"
+                                            Background="White"
+                                            VerticalContentAlignment="Center"
                                             Height="32"
                                             FontSize="12"/>
                             </StackPanel>

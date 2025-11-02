@@ -93,7 +93,7 @@
                                 <DataGridTextColumn Header="Efternamn" Binding="{Binding LastName}" Width="*"/>
                                 <DataGridTextColumn Header="E-post" Binding="{Binding Email}" Width="2*"/>
                                 <DataGridTextColumn Header="Telefon" Binding="{Binding PhoneNumber}" Width="*"/>
-                                <DataGridTextColumn Header="RestaurangID" Binding="{Binding RestaurantId}" Width="*"/>
+                                <DataGridTextColumn Header="Restaurang" Binding="{Binding Restaurant.Name}" Width="*"/>
                             </DataGrid.Columns>
                         </DataGrid>
                         <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,15,0,0">
@@ -147,11 +147,17 @@
                             <PasswordBox x:Name="PwdBox" Height="40px" VerticalContentAlignment="Center" 
                                Margin="0,0,0,8"/>
 
+                            
+                            <TextBlock Text="Region:" Style="{StaticResource BodyText}"/>
+                            <ComboBox ItemsSource="{Binding Regions}"
+                             DisplayMemberPath="Name"
+                             SelectedItem="{Binding SelectedRegion, Mode=TwoWay}"
+                             Style="{StaticResource ComboBoxDefault}"/>
+
                             <TextBlock Text="Restaurang:" Style="{StaticResource BodyText}"/>
                             <ComboBox ItemsSource="{Binding Restaurants}"
                              DisplayMemberPath="Name"
-                             SelectedValuePath="RestaurantId"
-                             SelectedValue="{Binding NewWaiterRestaurantId, Mode=TwoWay}"
+                             SelectedItem="{Binding SelectedRestaurant, Mode=TwoWay}"
                              Style="{StaticResource ComboBoxDefault}"/>
 
 
@@ -226,14 +232,19 @@
                             <TextBox Text="{Binding EditableWaiter.PhoneNumber}" Style="{StaticResource TextBoxDefault}" Background="White" Margin="0,0,0,8"/>
 
                             <TextBlock Text="Lösenord:" Style="{StaticResource BodyText}"/>
-                            <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding NewPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxDefault}" Background="White" Margin="0,0,0,8"/>
+                            <TextBox Text="{Binding NewPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxDefault}" Background="White" Margin="0,0,0,8"/>
+
+                            <TextBlock Text="Region:" Style="{StaticResource BodyText}"/>
+                            <ComboBox ItemsSource="{Binding Regions}"
+                             DisplayMemberPath="Name"
+                             SelectedItem="{Binding SelectedRegion, Mode=TwoWay}"
+                             Style="{StaticResource ComboBoxDefault}"/>
 
                             <TextBlock Text="Restaurang:" Style="{StaticResource BodyText}"/>
                             <ComboBox ItemsSource="{Binding Restaurants}"
-                                    DisplayMemberPath="Name"
-                                    SelectedValuePath="RestaurantId"
-                                    SelectedValue="{Binding EditableWaiter.RestaurantId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                    Style="{StaticResource ComboBoxDefault}"/>
+                             DisplayMemberPath="Name"
+                             SelectedItem="{Binding SelectedRestaurant, Mode=TwoWay}"
+                             Style="{StaticResource ComboBoxDefault}"/>
 
 
                             <!-- Knappar – lägg dem i kolumn 1 (samma som textfälten) -->
@@ -251,7 +262,8 @@
 Width="160"
 Height="35"
 Style="{StaticResource GreenButton}"
-Command="{Binding SaveEditedWaiterCommand}" />
+Command="{Binding SaveEditedWaiterCommand}" 
+CommandParameter="{Binding EditableWaiter}"/>
 
                                 <!-- Tillbaka-knappen -->
                                 <Button Content="← Tillbaka" Grid.Column="2"
@@ -334,18 +346,17 @@ Command="{Binding ShowListCommand}"/>
                         <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
                             <StackPanel Grid.Column="0">
                                 <TextBlock Text="Från datum:" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <DatePicker SelectedDate="{Binding LoggingViewModel.FilterFromDate, Mode=TwoWay}" Margin="0,0,16,0"/>
+                                <DatePicker SelectedDate="{Binding LoggingViewModel.FilterFromDate, Mode=TwoWay}" Height="40px" VerticalContentAlignment="Center" Background="White" Margin="0,0,16,0"/>
                             </StackPanel>
                             <StackPanel Grid.Column="1">
                                 <TextBlock Text="Till datum:" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <DatePicker SelectedDate="{Binding LoggingViewModel.FilterToDate, Mode=TwoWay}" Margin="0,0,16,0"/>
+                                <DatePicker SelectedDate="{Binding LoggingViewModel.FilterToDate, Mode=TwoWay}" Height="40px" VerticalContentAlignment="Center" Background="White" Margin="0,0,16,0"/>
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="Modul:" Margin="0,0,10,0" VerticalAlignment="Center"/>
-                                <ComboBox Width="120px" Height="40px" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Margin="0,0,16,0" ItemsSource="{Binding LoggingViewModel.ModuleOptions}" SelectedItem="{Binding LoggingViewModel.SelectedModule, Mode=TwoWay}" Style="{StaticResource ComboBoxDefault}"/>
+                                <ComboBox Width="120px" Height="40px" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" Margin="0,0,16,0" ItemsSource="{Binding LoggingViewModel.ModuleOptionsWithAll}" SelectedItem="{Binding LoggingViewModel.SelectedModuleString, Mode=TwoWay}" Style="{StaticResource ComboBoxDefault}"/>
                             </StackPanel>
                             <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="0,12,0,0">
-                                <Button Content="Visa loggar" Width="120" Style="{StaticResource NavyButton}" Command="{Binding LoggingViewModel.ApplyFiltersCommand}" Margin="0,0,16,0"/>
                                 <Button Content="Rensa filter" Width="120" Style="{StaticResource YellowButton}" Command="{Binding LoggingViewModel.ClearFiltersCommand}" Margin="0,0,16,0"/>
                             </StackPanel>
                         </WrapPanel>

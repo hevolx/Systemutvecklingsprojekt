@@ -71,9 +71,10 @@
                             <DatePicker SelectedDate="{Binding SelectedDate, Mode=TwoWay}"
                                 DisplayDateStart="{Binding MinDate}"
                                 DisplayDateEnd="{Binding MaxDate}"
+                                VerticalContentAlignment="Center" 
+                                Background="White"
                                 Height="32"
-                                FontSize="12"
-                                BorderBrush="{StaticResource BorderNeutral}"/>
+                                FontSize="12"/>
                         </StackPanel>
 
                         <!-- Datum för lunch (låst till idag) -->

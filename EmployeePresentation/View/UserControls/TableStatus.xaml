@@ -352,13 +352,13 @@
 
                                                 <!-- Expanded View -->
                                                 <StackPanel Grid.Row="1" 
-                                                            Margin="0,4,0,0"
+                                                            Margin="0,2,0,0"
                                                             Visibility="{Binding IsExpanded, Converter={StaticResource BooleanToVisibilityConverter}}">
                                                     <TextBlock Text="{Binding PaymentTimeText}" 
                                                                Style="{StaticResource BodyText}"
                                                                Foreground="{StaticResource DarkCharcoal}"
                                                                FontSize="12"
-                                                               Margin="0,0,0,4"
+                                                               Margin="0,0,0,2"
                                                                HorizontalAlignment="Left"
                                                                Visibility="{Binding IsNotTakeawayBooking, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
@@ -366,7 +366,7 @@
                                                                Style="{StaticResource BodyText}"
                                                                Foreground="{StaticResource DarkCharcoal}"
                                                                FontSize="12"
-                                                               Margin="0,0,0,8"
+                                                               Margin="0,0,0,2"
                                                                HorizontalAlignment="Left"
                                                                Visibility="{Binding IsNotTakeawayBooking, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 

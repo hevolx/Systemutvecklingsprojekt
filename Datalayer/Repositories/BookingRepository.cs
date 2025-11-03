@@ -36,7 +36,11 @@ namespace Datalayer.Repositories
 
         public void Update(Booking booking)
         {
-            Context.ChangeTracker.Clear();
+            var existingEntry = Context.ChangeTracker.Entries<Booking>().FirstOrDefault(e => e.Entity.BookingId == booking.BookingId);
+            if (existingEntry != null)
+            {
+                existingEntry.State = EntityState.Detached;
+            }
             Context.Bookings.Update(booking);
         }
 

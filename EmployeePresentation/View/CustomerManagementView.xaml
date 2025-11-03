@@ -11,10 +11,10 @@
         Title="{Binding WindowTitle}"
         Height="700"
         Width="800"
-        Background="{StaticResource BeigeBg}">
+        Background="{StaticResource SoftBeige}">
 
     <!-- ====== LAYOUT ====== -->
-    <Grid Background="{StaticResource BeigeBg}">
+    <Grid Background="{StaticResource SoftBeige}">
         <Grid.RowDefinitions>
             <RowDefinition Height="80"/>
             <RowDefinition Height="*"/>
@@ -22,8 +22,8 @@
 
         <!-- HEADER -->
         <Border Grid.Row="0"
-                Background="{StaticResource BeigeHeader}"
-                BorderBrush="{StaticResource Sage}"
+                Background="{StaticResource SoftBeige}"
+                BorderBrush="{StaticResource SageGreen}"
                 BorderThickness="0,0,0,2">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -39,8 +39,7 @@
                          HorizontalAlignment="Left"
                          Margin="5,0,0,0">
                     <Ellipse.Fill>
-                        <ImageBrush ImageSource="/Images/restonation-logo.png"
-                                    Stretch="UniformToFill"/>
+                        <ImageBrush ImageSource="/Images/restonation.png" Stretch="UniformToFill"/>
                     </Ellipse.Fill>
                 </Ellipse>
 
@@ -48,7 +47,7 @@
                 <TextBlock Grid.Column="1"
                            Text="KUNDHANTERING"
                            Style="{StaticResource HeadingText}"
-                           Foreground="{StaticResource Navy}"
+                           Foreground="{StaticResource NavyBlue}"
                            FontSize="26"
                            Margin="0,0,0,0"
                            VerticalAlignment="Center"
@@ -58,10 +57,7 @@
 
         <!-- INNEHÅLL -->
         <Grid Grid.Row="1" Margin="20">
-            <Border Background="{StaticResource CardBg}"
-                    CornerRadius="16"
-                    BorderBrush="{StaticResource Sage}"
-                    BorderThickness="1"
+            <Border Style="{StaticResource Card}"
                     Padding="16">
                 <Grid>
                     <Grid.RowDefinitions>
@@ -74,16 +70,16 @@
                     <!-- Sektionstitel -->
                     <TextBlock Text="Kunduppgifter"
                                Style="{StaticResource HeadingText}"
-                               Foreground="{StaticResource Navy}"
+                               Foreground="{StaticResource NavyBlue}"
                                FontSize="18"
                                Margin="0,0,0,12"/>
 
                     <!-- FORM -->
                     <Border Grid.Row="0"
-                            Background="{StaticResource BeigeBg}"
+                            Background="{StaticResource SoftBeige}"
                             CornerRadius="8"
                             Padding="12"
-                            BorderBrush="{StaticResource Sage}"
+                            BorderBrush="{StaticResource SageGreen}"
                             BorderThickness="1">
                         <StackPanel>
 
@@ -93,12 +89,12 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" Margin="0,0,5,0">
-                                    <TextBlock Text="Förnamn" Grid.Row="0" Style="{StaticResource FormLabel}"/>
+                                    <TextBlock Text="Förnamn" Grid.Row="0" Style="{StaticResource BodyText}"/>
                                     <TextBox Text="{Binding CustomerFirstName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource RoundedTextBox}"/>
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="1" Margin="5,0,0,0">
-                                    <TextBlock Grid.Row="0" Text="Efternamn" Style="{StaticResource FormLabel}"/>
+                                    <TextBlock Grid.Row="0" Text="Efternamn" Style="{StaticResource BodyText}"/>
                                     <TextBox Grid.Row="1" Text="{Binding CustomerLastName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource RoundedTextBox}"/>
                                 </StackPanel>
                             </Grid>
@@ -109,12 +105,12 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" Margin="0,0,5,0">
-                                    <TextBlock Text="Telefonnummer" Style="{StaticResource FormLabel}"/>
+                                    <TextBlock Text="Telefonnummer" Style="{StaticResource BodyText}"/>
                                     <TextBox Text="{Binding CustomerPhoneNumber, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource RoundedTextBox}"/>
                                 </StackPanel>
                                 
                                 <StackPanel Grid.Column="1" Margin="5,0,0,0">
-                                    <TextBlock Text="Email" Style="{StaticResource FormLabel}"/>
+                                    <TextBlock Text="Email" Style="{StaticResource BodyText}"/>
                                     <TextBox Text="{Binding CustomerEmail, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource RoundedTextBox}"/>
                                 </StackPanel>
                             </Grid>
@@ -125,7 +121,7 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" Margin="0,0,5,0">
-                                    <TextBlock Text="Region" Style="{StaticResource FormLabel}"/>
+                                    <TextBlock Text="Region" Style="{StaticResource BodyText}"/>
                                     <ComboBox ItemsSource="{Binding Regions}"
                                               SelectedItem="{Binding SelectedRegion, Mode=TwoWay}"
                                               DisplayMemberPath="Name"
@@ -135,7 +131,7 @@
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="1" Margin="5,0,0,0">
-                                    <TextBlock Text="Restaurang" Style="{StaticResource FormLabel}"/>
+                                    <TextBlock Text="Restaurang" Style="{StaticResource BodyText}"/>
                                     <ComboBox ItemsSource="{Binding Restaurants}"
                                                SelectedItem="{Binding SelectedRestaurant, Mode=TwoWay}"
                                                DisplayMemberPath="Name"
@@ -145,12 +141,8 @@
                                 </StackPanel>
                             </Grid>
 
-                            
-
-                           
-
                             <TextBlock Text="Gamla stämplar från stämpelkort"
-                                       Style="{StaticResource FormLabel}"/>
+                                       Style="{StaticResource BodyText}"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -161,9 +153,7 @@
                                          Style="{StaticResource RoundedTextBox}"
                                          Margin="0,0,5,0"/>
                                 <Button Grid.Column="1"
-                                        Content="Byt in kort"
-                                        Width="80"
-                                        Height="30"
+                                        Content="Byt in kupong"
                                         Command="{Binding RedeemStampCardCommand}"
                                         Style="{StaticResource GreenButton}"/>
                             </Grid>
@@ -171,76 +161,47 @@
                     </Border>
 
                     <!-- Lista / registervy -->
-      <viewmodels:CustomerRegisterView Grid.Row="1"
-                                       HorizontalAlignment="Center"
-     VerticalAlignment="Top"
-                                       Width="730px"
-         MaxHeight="186"/>
+                    <viewmodels:CustomerRegisterView Grid.Row="1"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Top"
+                                            Width="730px"
+                                           Height="236px"
+                                            MaxHeight="236"/>   
 
-        <!-- KNAPPAR + STATUS -->
+                    <!-- KNAPPAR + STATUS -->
                     <Grid Grid.Row="2">
-                        <StackPanel HorizontalAlignment="Center">
+                        <StackPanel Orientation="Horizontal"
+                                    HorizontalAlignment="Center"
+                                    Margin="0,0,0,5">
+                            <Button Content="Lägg till"
+                                    Margin="0,0,5,0"
+                                    Width="100"
+                                    Height="35"
+                                    Command="{Binding CreateCustomerCommand}"
+                                    Style="{StaticResource NavyButton}"/>
 
-                            <TextBlock Text="{Binding StatusText, UpdateSourceTrigger=PropertyChanged}"
-                                       HorizontalAlignment="Center"
-                                       Foreground="{StaticResource TextMain}"
-                                       Style="{StaticResource BodyText}"/>
+                            <Button Content="Uppdatera"
+                                    Margin="0,0,5,0"
+                                    Width="100"
+                                    Height="35"
+                                    Command="{Binding UpdateCustomerCommand}"
+                                    Style="{StaticResource NavyButton}"/>
 
-                            <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                                     Width="200"
-                                     Margin="0,0,0,5"
-                                     Style="{StaticResource RoundedTextBox}"/>
+                            <Button Content="Ta bort"
+                                    Margin="0,0,5,0"
+                                    Width="100"
+                                    Height="35"
+                                    Command="{Binding RemoveCustomerCommand}"
+                                    Style="{StaticResource NavyButton}"/>
 
-                            <StackPanel Orientation="Horizontal"
-                                        HorizontalAlignment="Center"
-                                        Margin="0,0,0,5">
-
-                                <Button Content="Sök"
-                                        Margin="0,0,5,0"
-                                        Width="75"
-                                        Height="30"
-                                        Command="{Binding SearchCustomersCommand}"
-                                        Style="{StaticResource ActionButton}"/>
-
-                                <Button Content="Rensa"
-                                        Margin="0,0,5,0"
-                                        Width="75"
-                                        Height="30"
-                                        Command="{Binding ClearSearchCommand}"
-                                        Style="{StaticResource DialogButtonGray}"/>
-
-                                <Button Content="Lägg till"
-                                        Margin="0,0,5,0"
-                                        Width="75"
-                                        Height="30"
-                                        Command="{Binding CreateCustomerCommand}"
-                                        Style="{StaticResource GreenButton}"/>
-
-                                <Button Content="Uppdatera"
-                                        Margin="0,0,5,0"
-                                        Width="75"
-                                        Height="30"
-                                        Command="{Binding UpdateCustomerCommand}"
-                                        Style="{StaticResource ActionButton}"/>
-
-                                <Button Content="Ta bort"
-                                        Margin="0,0,5,0"
-                                        Width="75"
-                                        Height="30"
-                                        Command="{Binding RemoveCustomerCommand}"
-                                        Style="{StaticResource ActionButton}"/>
-
-                                <Button Content="Exportera"
-                                        Margin="0,0,5,0"
-                                        Width="75"
-                                        Height="30"
-                                        Command="{Binding ExportCustomersToCSVCommand}"
-                                        Style="{StaticResource GreenButton}"/>
-                            </StackPanel>
-
+                            <Button Content="Exportera"
+                                    Margin="0,0,5,0"
+                                    Width="100"
+                                    Height="35"
+                                    Command="{Binding ExportCustomersToCSVCommand}"
+                                    Style="{StaticResource NavyButton}"/>
                         </StackPanel>
                     </Grid>
-
                 </Grid>
             </Border>
         </Grid>

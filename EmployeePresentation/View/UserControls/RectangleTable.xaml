@@ -9,9 +9,10 @@
     <Grid>
         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
             <Border Background="{Binding StatusColor}" 
+                    BorderBrush="{Binding BorderBrush}"
                     CornerRadius="14" 
-                    Width="67" 
-                    Height="55">
+                    Width="63" 
+                    Height="50">
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="{Binding TableNumber, StringFormat='Bord {0}'}" 
                                FontSize="10" 
@@ -30,7 +31,6 @@
                                FontWeight="SemiBold"
                                Foreground="White"
                                HorizontalAlignment="Center"/>
-                    
                 </StackPanel>
             </Border>
         </StackPanel>

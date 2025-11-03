@@ -1,18 +1,17 @@
-ï»¿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 namespace Entities.Model.Employees
 {
-    public class Admin : Employee
+    public class Admin : Employee, IEmployeeRole
     {
         // hanterar menyer, grunduppgifter, kan ta bort kunder
-        public Admin()
-        {
-            GrantEmployeeManagement();
-        }
+
+        /// <summary>
+        /// Visningsnamn för Admin-rollen
+        /// </summary>
+        public string DisplayName => "Admin";
+
+        /// <summary>
+        /// Rolltyp för denna anställd
+        /// </summary>
+        public EmployeeRoleType RoleType => EmployeeRoleType.Admin;
     }
 }

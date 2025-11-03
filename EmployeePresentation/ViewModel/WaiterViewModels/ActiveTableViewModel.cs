@@ -42,13 +42,12 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
         public Brush BookingStatusColor => CurrentBooking.Status switch
         {
-            Booking.BookingStatus.Bokat => new SolidColorBrush(Color.FromRgb(52, 152, 219)),       // Blå
-            Booking.BookingStatus.Aktivt => new SolidColorBrush(Color.FromRgb(230, 126, 34)),     // Orange
-            Booking.BookingStatus.Betald => new SolidColorBrush(Color.FromRgb(39, 174, 96)),       // Grön
-            Booking.BookingStatus.Avbokad => new SolidColorBrush(Color.FromRgb(192, 57, 43)),      // Röd
-            _ => new SolidColorBrush(Color.FromRgb(127, 140, 141))
+            Booking.BookingStatus.Bokat => new SolidColorBrush(Color.FromRgb(16, 44, 72)),       // Mörkblå (Bokat)
+            Booking.BookingStatus.Aktivt => new SolidColorBrush(Color.FromRgb(230, 126, 34)),      // Gul (Aktivt | Synlig för alla färgblindhetstyper, även tritanopi)
+            Booking.BookingStatus.Betald => new SolidColorBrush(Color.FromRgb(85, 85, 110)),     // Grå med blåton (Gäster har betalt och lämnat | Neutralt "tomt", ingen färgförväxling)
+            _ => new SolidColorBrush(Color.FromRgb(85, 85, 110))                                 // Grå med blåton (Gäster sitter kvar vid bordet | Tydlig status utan färgberoende)
         };
-
+      
         public string ArrivalTimeText
         {
             get
@@ -79,15 +78,25 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                         _ => string.Empty
                     };
                 }
-                
-                // För middag: visa endast när status är Bokat
-                return CurrentBooking.Status == Booking.BookingStatus.Bokat 
-                    ? $"Ankomst: {CurrentBooking.TimeSlot:HH:mm} (2h)" 
-                    : string.Empty;
+
+                // För lunch: visa alltid tiden (i alla stadier)
+                if (CurrentBooking.Type == Booking.BookingType.Dinner)
+                {
+                    return CurrentBooking.Status switch
+                    {
+                        Booking.BookingStatus.Bokat => $"Ankomst: {CurrentBooking.TimeSlot:HH:mm} (2h)",
+                        Booking.BookingStatus.Aktivt => $"Sittning: {CurrentBooking.TimeSlot:HH:mm} (2h)",
+                        Booking.BookingStatus.Betald => $"Sittning: {CurrentBooking.TimeSlot:HH:mm} (2h)",
+                        _ => string.Empty
+                    };
+                }
+
+                // Lägg till en default return för att hantera oväntade typer
+                return string.Empty;
             }
         }
 
-        public bool HasArrivalTime => CurrentBooking.Type == Booking.BookingType.Lunch || CurrentBooking.Status == Booking.BookingStatus.Bokat;
+        public bool HasArrivalTime => CurrentBooking.Type == Booking.BookingType.Lunch || CurrentBooking.Type == Booking.BookingType.Dinner || CurrentBooking.Type == Booking.BookingType.Takeaway;
 
         public string CustomerName => CurrentBooking.Customer?.FullName ?? "Okänd kund";
 
@@ -116,7 +125,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
                 return $"{CurrentBooking.Customer.LoyaltyPoints} poäng";
             }
-  }
+        }
 
         public string LoyaltyLevelText => CurrentBooking.Customer?.CalculateLoyaltyLevel() switch
         {
@@ -237,6 +246,39 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             CurrentBooking.Status == Booking.BookingStatus.Bokat || 
             CurrentBooking.Status == Booking.BookingStatus.Aktivt;
 
+        public string PaymentTimeText
+        {
+            get
+            {
+                if (CurrentBooking.Status != Booking.BookingStatus.Betald || CurrentBooking.Type == Booking.BookingType.Takeaway)
+                    return string.Empty;
+
+                var relevantOrders = GetRelevantOrders();
+                var paymentTime = relevantOrders.Where(o => o.ClosedAt.HasValue).Select(o => o.ClosedAt.Value).DefaultIfEmpty().Max();
+                
+                if (paymentTime != default(DateTime))
+                {
+                    return $"Betald: {paymentTime:HH:mm}";
+                }
+                else
+                {
+                    return $"Betald: {CurrentBooking.TimeSlot:HH:mm}";
+                }
+            }
+        }
+
+        public string EndTimeText
+        {
+            get
+            {
+                if (CurrentBooking.Status != Booking.BookingStatus.Betald || CurrentBooking.Type == Booking.BookingType.Takeaway)
+                    return string.Empty;
+
+                int hours = CurrentBooking.Type == Booking.BookingType.Dinner ? 2 : 1;
+                return $"Slut: {CurrentBooking.TimeSlot.AddHours(hours):HH:mm}";
+            }
+        }
+
         // ============ METODER ============
 
         /// <summary>
@@ -272,6 +314,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             
             // Property för att visa/dölja lojalitetsnivå
             OnPropertyChanged(nameof(ShouldShowLoyaltyLevel));
+
+            // Nya properties för betalning och slut
+            OnPropertyChanged(nameof(PaymentTimeText));
+            OnPropertyChanged(nameof(EndTimeText));
      
             // Extra notifiering för computed properties som kan vara cachade
             OnPropertyChanged(nameof(TableName));

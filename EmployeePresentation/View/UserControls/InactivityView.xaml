@@ -7,11 +7,13 @@
              mc:Ignorable="d" 
              d:DesignHeight="18" d:DesignWidth="1200">
     <Grid>
-        <StackPanel Grid.Row="2" Background="#F5ECD9">
+        <StackPanel Grid.Row="2" Background="{StaticResource SoftBeige}">
+            <Border BorderBrush="{StaticResource SageGreen}" BorderThickness="0,0,0,3"/>
             <!-- Diskret status (alltid synlig) -->
             <TextBlock Text="{Binding InactivityStatus}"  
                FontSize="10"  
-               Foreground="Gray"  
+               Foreground="{StaticResource DarkCharcoal}" 
+               Opacity="0.6"
                HorizontalAlignment="Left"  
                Margin="5,0,0,5"/>
         </StackPanel>

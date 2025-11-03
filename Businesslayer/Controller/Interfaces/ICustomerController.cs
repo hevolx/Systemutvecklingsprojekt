@@ -30,10 +30,6 @@ namespace Businesslayer.Controller.Interfaces
 
          Customer? FindCustomerByEmail(string email);
 
-
-         IEnumerable<Customer> SearchCustomers(string searchTerm);
-
-
          bool AddLoyaltyPoints(int customerId, int points);
 
 

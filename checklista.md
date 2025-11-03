@@ -82,7 +82,7 @@
 - [X] Ett textfält behöver finnas på bokningen för att notera ev. specialkost eller annan information om bokningen.
 - [X] Catering är samma som avhämtning eller utkörning. Vi har ingen personal som kan följa med ut och t ex sköta servering. Det är avhämtning i restaurangen eller utkörning med någon kurir som kallas catering
 - [X] Ur ett säkerhetsperspektiv är det bra om man som användare bli utloggad efter en tidsperiod av inaktivitet. 
-- [ ] RestoNations grafiska profil skall används så länge den inte motverkar användbarhet/kontrast/tydlighet i systemet. Dokumentera avvikelser och motivera avvikelsen.
-- [ ] Om en kund har ett gammalt stämpelkort med stämplar på skall dessa gå att mata in i systemet manuellt. Man får 10 poäng för varje stämpel på de gamla korten.
+- [X] RestoNations grafiska profil skall används så länge den inte motverkar användbarhet/kontrast/tydlighet i systemet. Dokumentera avvikelser och motivera avvikelsen.
+- [X] Om en kund har ett gammalt stämpelkort med stämplar på skall dessa gå att mata in i systemet manuellt. Man får 10 poäng för varje stämpel på de gamla korten.
 - [X] Det är bra om alla personal har en ”hemmarestaurang” som de tillhör så de automatiskt loggas in med den som ”förval”.
 - [X] Hela menyn skall ingå i statistik för mest/minst sålda, även lokalt tillagda rätter skall vara med i statistiken

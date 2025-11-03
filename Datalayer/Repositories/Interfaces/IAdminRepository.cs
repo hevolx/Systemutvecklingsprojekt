@@ -8,5 +8,9 @@ namespace Datalayer.Repositories.Interfaces
         void UpdateWaiter(Waiter waiter);
 
         void DeleteCustomer(int customerId, int deletedByEmployeeId);
+
+        IEnumerable<Admin> GetAllWithRestaurant();
+
+        void UpdateAdmin(Admin admin);
     }
 }

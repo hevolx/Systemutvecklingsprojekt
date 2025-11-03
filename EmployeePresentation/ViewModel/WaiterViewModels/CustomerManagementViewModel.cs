@@ -61,11 +61,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 		[ObservableProperty]
 		private Restaurant? selectedRestaurant;
 
-		[ObservableProperty] 
-		private string? statusText;
 
-		[ObservableProperty]
-		private string? searchText;
 
 		[ObservableProperty]
 		private string? stampCount;
@@ -516,25 +512,25 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 		[RelayCommand]
 		private void RemoveCustomer()
 		{
-			if (SelectedCustomer is null) 
-			{ 
+			if (SelectedCustomer is null)
+			{
 				_messageService.ShowErrorMessage("Välj en kund från listan för att ta bort.");
-				return; 
+				return;
 			}
 
-       // Visa bekräftelsedialog innan borttagning
-   var result = _messageService.ShowConfirmationMessage(
-      $"Är du säker på att du vill ta bort kunden '{SelectedCustomer.FullName}'?\n\n" +
-       "Kundens personuppgifter kommer att anonymiseras enligt GDPR.",
-   "Bekräfta borttagning av kund");
+			// Visa bekräftelsedialog innan borttagning
+			var result = _messageService.ShowConfirmationMessage(
+				$"Är du säker på att du vill ta bort kunden '{SelectedCustomer.FullName}'?\n\n" +
+				"Kundens personuppgifter kommer att anonymiseras enligt GDPR.",
+				"Bekräfta borttagning av kund");
 
-       // Avbryt om användaren klickade Nej
-  if (result != MessageBoxResult.Yes)
-    {
-  return;
- }
+			// Avbryt om användaren klickade Nej
+			if (result != MessageBoxResult.Yes)
+			{
+				return;
+			}
 
-   try
+			try
 			{
 				string customerName = SelectedCustomer.FullName;
 				int customerIdToRemove = SelectedCustomer.CustomerId; // Spara ID för senare referens
@@ -565,7 +561,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
 				// VIKTIGT: Rensa formuläret och avmarkera kund
 				SelectedCustomer = null;
-				
+
 				// Rensa formuläret
 				ClearForm();
 
@@ -611,62 +607,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 			SelectedRestaurant = null;
 			SelectedRegion = null;
 			_originalCustomer = null;
-			StatusText = string.Empty;
 			StampCount = string.Empty;
 		}
 		#endregion
 
-		#region "Search Commands"
-		/// <summary>
-		/// Söker efter kunder baserat på telefonnummer eller e-postadress
-		/// Använder den nya SearchCustomers-metoden som inkluderar Restaurant och Region
-		/// </summary>
-		[RelayCommand]
-		private void SearchCustomers()
-		{
-			if (string.IsNullOrWhiteSpace(SearchText))
-			{
-				// Om sökfältet är tomt, visa alla kunder
-				RefreshCustomerList();
-				StatusText = string.Empty;
-				return;
-			}
-
-			try
-			{
-				// Använd den nya sökmetoden från repository
-				var searchResults = _dataLoaderService.SearchCustomers(SearchText);
-				
-				Customers.Clear();
-				foreach (var customer in searchResults)
-				{
-					Customers.Add(customer);
-				}
-
-				StatusText = $"Hittade {Customers.Count} kund(er) som matchar '{SearchText}'";
-				
-				if (Customers.Count == 0)
-				{
-					_messageService.ShowErrorMessage($"Inga kunder hittades för '{SearchText}'");
-				}
-			}
-			catch (Exception ex)
-			{
-				_messageService.ShowErrorMessage($"Sökningen misslyckades: {ex.Message}");
-			}
-		}
-
-		/// <summary>
-		/// Rensar sökningen och visar alla kunder igen
-		/// </summary>
-		[RelayCommand]
-		private void ClearSearch()
-		{
-			SearchText = string.Empty;
-			RefreshCustomerList();
-			StatusText = string.Empty;
-		}
-		#endregion
 
 		#region "Export Commands"
 		/// <summary>
@@ -694,8 +638,6 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 				_messageService.ShowInformationMessage(
 					$"E-postlista exporterad!\n\nFilen sparades på:\n{filePath}",
 					"Export lyckad");
-
-				StatusText = $"Exporterade {Customers.Count} kund(er) till CSV";
 			}
 			catch (Exception ex)
 			{
@@ -770,8 +712,6 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 					$"Löste in {stampCount} stämpel(ar) för {customerFullName}.\n" +
 					$"Lade till {pointsToAdd} poäng.\n" +
 					$"Totalt poäng: {SelectedCustomer?.LoyaltyPoints}, Nivå: {SelectedCustomer?.LoyaltyLevel}");
-
-				StatusText = $"Löst in stämpelkort: {stampCount} stämplar = {pointsToAdd} poäng för {customerFullName}";
 
 				// Rensa stämpelkort-fältet
 				StampCount = string.Empty;

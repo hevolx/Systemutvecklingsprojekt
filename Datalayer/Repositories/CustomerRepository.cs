@@ -22,7 +22,11 @@ namespace Datalayer.Repositories
 
         public void Update(Customer customer)
         {
-            Context.ChangeTracker.Clear();
+            var existingEntry = Context.ChangeTracker.Entries<Customer>().FirstOrDefault(e => e.Entity.CustomerId == customer.CustomerId);
+            if (existingEntry != null)
+            {
+                existingEntry.State = EntityState.Detached;
+            }
             Context.Customers.Update(customer);
         }
 

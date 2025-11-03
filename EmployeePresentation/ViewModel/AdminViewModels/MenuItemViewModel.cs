@@ -41,9 +41,6 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 		[ObservableProperty]
 		private MenuItem.MenuItemCategory _selectedCategory;
 
-		[ObservableProperty]
-		private string addOrUpdateButtonText = "Lägg till";
-
 		public MenuItemViewModel(
 			INavigationService navigationService,
 			IDataLoaderService dataLoaderService,
@@ -88,7 +85,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 
 		#region "Commands"
 		[RelayCommand]
-		private void AddOrUpdate()
+		private void Add()
 		{
 			if (!TryParseDecimal(InputPrice, out decimal price) || !TryParseDecimal(VAT, out decimal vat))
 			{
@@ -96,34 +93,18 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 				return;
 			}
 
-			if (SelectedItem == null)
+			var newItem = new MenuItem
 			{
-				var newItem = new MenuItem
-				{
-					Name = InputName,
-					Price = price,
-					VAT = vat,
-					Category = SelectedCategory
-				};
+				Name = InputName,
+				Price = price,
+				VAT = vat,
+				Category = SelectedCategory
+			};
 
-				_dataLoaderService.AddMenuItem(newItem);
-				MenuItems.Add(newItem);
-				_messageService.ShowSuccessMessage("Ny rätt tillagd!");
-			}
-			else
-			{
-				SelectedItem.Name = InputName;
-				SelectedItem.Price = price;
-				SelectedItem.VAT = vat;
-				SelectedItem.Category = SelectedCategory;
+			_dataLoaderService.AddMenuItem(newItem);
+			MenuItems.Add(newItem);
 
-				_dataLoaderService.UpdateMenuItem(SelectedItem);
-				_messageService.ShowSuccessMessage("Rätt uppdaterad!");
-				AddOrUpdateButtonText = "Lägg till";
-				SelectedItem = null;
-			}
-
-			ClearFields();
+            ClearFields();
 			LoadMenuItems();
 		}
 
@@ -133,22 +114,45 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 			if (SelectedItem == null) return;
 			_dataLoaderService.DeleteMenuItem(SelectedItem);
 			MenuItems.Remove(SelectedItem);
-			_messageService.ShowSuccessMessage("Rätt borttagen!");
-			ClearFields();
-		}
+            LoadMenuItems();
+        }
 
-		[RelayCommand]
-		private void Edit()
+        [RelayCommand]
+		private void Update()
 		{
-			if (SelectedItem == null) return;
+            if (SelectedItem == null) return;
 
-			InputName = SelectedItem.Name;
-			InputPrice = SelectedItem.Price.ToString(CultureInfo.CurrentCulture);
-			VAT = SelectedItem.VAT.ToString(CultureInfo.CurrentCulture);
-			SelectedCategory = SelectedItem.Category;
+            if (!TryParseDecimal(InputPrice, out decimal price) || !TryParseDecimal(VAT, out decimal vat))
+            {
+                _messageService.ShowErrorMessage("Felaktigt nummerformat! Använd t.ex. 129, 50 eller 129.50");
+                return;
+            }
 
-			AddOrUpdateButtonText = "Spara ändring";
+            SelectedItem.Name = InputName;
+            SelectedItem.Price = price;
+            SelectedItem.VAT = vat;
+            SelectedItem.Category = SelectedCategory;
+
+            _dataLoaderService.UpdateMenuItem(SelectedItem);
+            ClearFields();
+            LoadMenuItems();
+            SelectedItem = null;
 		}
 		#endregion
+
+        partial void OnSelectedItemChanged(MenuItem? value)
+        {
+            if (value != null)
+            {
+                InputName = value.Name;
+                InputPrice = value.Price.ToString(CultureInfo.CurrentCulture);
+                VAT = value.VAT.ToString(CultureInfo.CurrentCulture);
+                SelectedCategory = value.Category;
+            }
+            else
+            {
+                ClearFields();
+            }
+        }
 	}
 }

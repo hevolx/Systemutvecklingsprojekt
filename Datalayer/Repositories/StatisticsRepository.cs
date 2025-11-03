@@ -525,30 +525,30 @@ namespace Datalayer.Repositories
 
             ordersQuery = ApplyDateFilterOrders(ordersQuery, startDate, endDate);
 
-  // Materialisera data först för att undvika EF-översättningsproblem
-var orders = ordersQuery
-.Where(o => o.Employee != null)
-     .Select(o => new
-        {
-        WaiterName = o.Employee!.FirstName + " " + o.Employee.LastName,
-      TotalAmount = o.OrderItems.Sum(oi => oi.Quantity * oi.MenuItem.Price),
-         TipAmount = o.TipAmount
-      })
-  .ToList();
+            // Materialisera data först för att undvika EF-översättningsproblem
+            var orders = ordersQuery
+                .Where(o => o.Employee != null)
+                .Select(o => new
+                {
+                    WaiterName = o.Employee!.FirstName + " " + o.Employee.LastName,
+                    TotalAmount = o.OrderItems.Sum(oi => oi.Quantity * oi.MenuItem.Price),
+                    TipAmount = o.TipAmount
+                })
+                .ToList();
 
             // Gruppera och beräkna i minnet
             return orders
-     .GroupBy(o => o.WaiterName)
-      .Select(g => new
-       {
-             WaiterName = g.Key,
-        TotalSales = g.Sum(o => o.TotalAmount),
-        TotalTips = g.Sum(o => o.TipAmount)
-    })
-    .OrderByDescending(x => x.TotalSales)
-         .ToDictionary(
-       x => x.WaiterName,
-   x => (x.TotalSales, x.TotalTips)
+                .GroupBy(o => o.WaiterName)
+                .Select(g => new
+                {
+                    WaiterName = g.Key,
+                    TotalSales = g.Sum(o => o.TotalAmount),
+                    TotalTips = g.Sum(o => o.TipAmount)
+                })
+                .OrderByDescending(x => x.TotalSales)
+                .ToDictionary(
+                    x => x.WaiterName,
+                    x => (x.TotalSales, x.TotalTips)
                 );
         }
 

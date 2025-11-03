@@ -1,14 +1,17 @@
-ï»¿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 namespace Entities.Model.Employees
 {
-    public class Waiter : Employee
+    public class Waiter : Employee, IEmployeeRole
     {
-        // GrundlÃ¤ggande behÃ¶righeter
+        // Grundläggande behörigheter
+      
+        /// <summary>
+        /// Visningsnamn för Waiter-rollen
+        /// </summary>
+        public string DisplayName => "Servitör";
+
+        /// <summary>
+        /// Rolltyp för denna anställd
+        /// </summary>
+        public EmployeeRoleType RoleType => EmployeeRoleType.Waiter;
     }
 }

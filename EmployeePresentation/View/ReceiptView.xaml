@@ -1,44 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Window x:Class="EmployeePresentation.View.ReceiptView"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:converters="clr-namespace:EmployeePresentation.Converter"
-      mc:Ignorable="d"
-        Title="Nota" 
-  Height="600" 
-    Width="500"
+        mc:Ignorable="d"
+        Title="Nota"
+        Height="600"
+        Width="500"
         WindowStartupLocation="CenterScreen"
-      ResizeMode="NoResize"
-        Background="{StaticResource BeigeBg}"
-      FontFamily="pack://application:,,,/EmployeePresentation;component/Fonts/#Open Sans">
+        ResizeMode="NoResize"
+        Background="{StaticResource SoftBeige}"
+        FontFamily="pack://application:,,,/EmployeePresentation;component/Fonts/#Open Sans">
 
     <Window.Resources>
         <!-- Använd din custom converter explicit -->
         <converters:BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+        <converters:BooleanToInverseVisibilityConverter x:Key="BoolToInverseVisibilityConverter"/>
+        <converters:TipPercentageConverter x:Key="TipPercentageConverter"/>
 
-     <!-- Dolj element nar LoyaltyPointsEarnedText ar tom -->
-     <Style x:Key="VisibleWhenNotEmpty" TargetType="FrameworkElement">
-         <Style.Triggers>
-         <DataTrigger Binding="{Binding LoyaltyPointsEarnedText}" Value="">
-       <Setter Property="Visibility" Value="Collapsed"/>
-    </DataTrigger>
-        </Style.Triggers>
+        <!-- Dolj element nar LoyaltyPointsEarnedText ar tom -->
+        <Style x:Key="VisibleWhenNotEmpty" TargetType="FrameworkElement">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding LoyaltyPointsEarnedText}" Value="">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
     </Window.Resources>
 
-    <DockPanel Margin="20" Background="{StaticResource BeigeBg}">
+    <DockPanel Margin="20" Background="{StaticResource SoftBeige}">
         <!-- KNAPPAR NEDTILL -->
-        <StackPanel DockPanel.Dock="Bottom" 
-                    Orientation="Horizontal" 
+        <StackPanel DockPanel.Dock="Bottom"
+                    Orientation="Horizontal"
                     HorizontalAlignment="Center"
                     Margin="0,10,0,0">
 
             <!-- Avbryt = gra knapp -->
-            <Button Content="Avbryt" 
+            <Button Content="Avbryt"
                     Command="{Binding CancelCommand}"
-                    Style="{StaticResource DialogButtonGray}"
+                    Style="{StaticResource GrayButton}"
                     Width="150"
                     Height="45"
                     FontSize="16"
@@ -46,7 +48,7 @@
                     Margin="0,0,15,0"/>
 
             <!-- Bekrafta betalning = gron knapp -->
-            <Button Content="Bekrafta betalning" 
+            <Button Content="Bekrafta betalning"
                     Command="{Binding ConfirmCommand}"
                     Style="{StaticResource GreenButton}"
                     Width="170"
@@ -60,22 +62,22 @@
             <StackPanel>
 
                 <!-- RUBRIK / BORDET -->
-                <Border Background="{StaticResource BeigeHeader}" 
+                <Border Background="{StaticResource SoftBeige}"
                         CornerRadius="8"
-                        BorderBrush="{StaticResource Sage}"
+                        BorderBrush="{StaticResource SageGreen}"
                         BorderThickness="1"
                         Padding="16"
                         Margin="0,0,0,15">
                     <StackPanel>
                         <TextBlock Text="NOTA"
                                    Style="{StaticResource HeadingText}"
-                                   Foreground="{StaticResource Navy}"
+                                   Foreground="{StaticResource NavyBlue}"
                                    FontSize="24"
                                    FontWeight="Bold"
                                    HorizontalAlignment="Center"/>
 
-                        <TextBlock Text="{Binding TableInfo}" 
-                                   Foreground="{StaticResource Navy}"
+                        <TextBlock Text="{Binding TableInfo}"
+                                   Foreground="{StaticResource NavyBlue}"
                                    FontSize="16"
                                    FontWeight="SemiBold"
                                    HorizontalAlignment="Center"
@@ -84,56 +86,55 @@
                 </Border>
 
                 <!-- KUNDINFO -->
-                <Border Background="White" 
+                <Border Background="{StaticResource SoftBeige}"
                         Padding="15"
                         CornerRadius="8"
-                        BorderBrush="{StaticResource Sage}"
+                        BorderBrush="{StaticResource SageGreen}"
                         BorderThickness="1"
                         Margin="0,0,0,15">
                     <StackPanel>
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
-                            <TextBlock Text="Kund: " 
-                                       FontSize="14" 
+                            <TextBlock Text="Kund: "
+                                       FontSize="14"
                                        FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextMain}"/>
-                            <TextBlock Text="{Binding CustomerName}" 
-                                       FontSize="14" 
-                                       Foreground="{StaticResource TextMain}"/>
+                                       Foreground="{StaticResource DarkCharcoal}"/>
+                            <TextBlock Text="{Binding CustomerName}"
+                                       FontSize="14"
+                                       Foreground="{StaticResource DarkCharcoal}"/>
                         </StackPanel>
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,5"
                                     Visibility="{Binding ShowGuestCount, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <TextBlock Text="Antal gaster: " 
-                                       FontSize="14" 
+                            <TextBlock Text="Antal gaster: "
+                                       FontSize="14"
                                        FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextMain}"/>
-                            <TextBlock Text="{Binding GuestCount}" 
-                                       FontSize="14" 
-                                       Foreground="{StaticResource TextMain}"/>
+                                       Foreground="{StaticResource DarkCharcoal}"/>
+                            <TextBlock Text="{Binding GuestCount}"
+                                       FontSize="14"
+                                       Foreground="{StaticResource DarkCharcoal}"/>
                         </StackPanel>
 
                         <StackPanel Orientation="Horizontal"
                                     Visibility="{Binding IsTakeawayBooking, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <TextBlock Text="Leveranssatt: " 
-                                       FontSize="14" 
+                            <TextBlock Text="Leveranssatt: "
+                                       FontSize="14"
                                        FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextMain}"/>
-                            <TextBlock Text="{Binding DeliveryMethod}" 
-                                       FontSize="14" 
-                                       Foreground="{StaticResource TextMain}"/>
+                                       Foreground="{StaticResource DarkCharcoal}"/>
+                            <TextBlock Text="{Binding DeliveryMethod}"
+                                       FontSize="14"
+                                       Foreground="{StaticResource DarkCharcoal}"/>
                         </StackPanel>
 
                     </StackPanel>
                 </Border>
 
                 <!-- RUBRIK FOR PRODUKTLISTA -->
-                <Border Background="{StaticResource BeigeHeader}" 
+                <Border Background="{StaticResource SageGreen}"
                         Padding="10"
-                        CornerRadius="4"
-                        BorderBrush="{StaticResource Sage}"
-                        BorderThickness="1"
-                        Margin="0,0,0,10">
+                        CornerRadius="4,4,0,0"
+                        BorderBrush="{StaticResource SageGreen}"
+                        BorderThickness="1,1,1,1">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
@@ -141,39 +142,39 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <TextBlock Grid.Column="0" 
-                                   Text="Antal" 
-                                   FontSize="12" 
+                        <TextBlock Grid.Column="0"
+                                   Text="Antal"
+                                   FontSize="12"
                                    FontWeight="Bold"
-                                   Foreground="{StaticResource Navy}"/>
+                                   Foreground="{StaticResource SoftBeige}"/>
 
-                        <TextBlock Grid.Column="1" 
-                                   Text="Produkt" 
-                                   FontSize="12" 
+                        <TextBlock Grid.Column="1"
+                                   Text="Produkt"
+                                   FontSize="12"
                                    FontWeight="Bold"
-                                   Foreground="{StaticResource Navy}"
+                                   Foreground="{StaticResource SoftBeige}"
                                    Margin="15,0,0,0"/>
 
-                        <TextBlock Grid.Column="2" 
-                                   Text="Pris" 
-                                   FontSize="12" 
+                        <TextBlock Grid.Column="2"
+                                   Text="Pris"
+                                   FontSize="12"
                                    FontWeight="Bold"
-                                   Foreground="{StaticResource Navy}"/>
+                                   Foreground="{StaticResource SoftBeige}"/>
                     </Grid>
                 </Border>
 
                 <!-- ORDERITEMS -->
-                <Border Background="White" 
+                <Border Background="{StaticResource SoftBeige}"
                         Padding="15"
-                        CornerRadius="8"
-                        BorderBrush="{StaticResource Sage}"
-                        BorderThickness="1"
+                        CornerRadius="0,0,4,4"
+                        BorderBrush="{StaticResource SageGreen}"
+                        BorderThickness="1,0,1,1"
                         Margin="0,0,0,15">
                     <ItemsControl ItemsSource="{Binding OrderItems}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border BorderBrush="{StaticResource BeigeHeader}" 
-                                        BorderThickness="0,0,0,1" 
+                                <Border BorderBrush="{StaticResource SoftBeige}"
+                                        BorderThickness="0,0,0,1"
                                         Padding="0,8">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
@@ -182,23 +183,23 @@
                                             <ColumnDefinition Width="100"/>
                                         </Grid.ColumnDefinitions>
 
-                                        <TextBlock Grid.Column="0" 
-                                                   Text="{Binding Quantity}" 
-                                                   FontSize="14" 
-                                                   Foreground="{StaticResource TextMain}"
+                                        <TextBlock Grid.Column="0"
+                                                   Text="{Binding Quantity}"
+                                                   FontSize="14"
+                                                   Foreground="{StaticResource DarkCharcoal}"
                                                    FontWeight="SemiBold"
                                                    HorizontalAlignment="Left"/>
 
-                                        <TextBlock Grid.Column="1" 
-                                                   Text="{Binding ItemName}" 
-                                                   FontSize="14" 
-                                                   Foreground="{StaticResource TextMain}"
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding ItemName}"
+                                                   FontSize="14"
+                                                   Foreground="{StaticResource DarkCharcoal}"
                                                    TextWrapping="Wrap"/>
 
-                                        <TextBlock Grid.Column="2" 
-                                                   Text="{Binding Price, StringFormat='{}{0:F2} kr'}" 
-                                                   FontSize="14" 
-                                                   Foreground="{StaticResource TextMain}"
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding Price, StringFormat='{}{0:F2} kr'}"
+                                                   FontSize="14"
+                                                   Foreground="{StaticResource DarkCharcoal}"
                                                    FontWeight="SemiBold"
                                                    HorizontalAlignment="Right"/>
                                     </Grid>
@@ -209,37 +210,37 @@
                 </Border>
 
                 <!-- TOTALDEL (delsumma, poängrabatt, dricks, total) -->
-                <Border Background="{StaticResource Sage}" 
-                        Padding="20" 
+                <Border Background="{StaticResource SageGreen}"
+                        Padding="20"
                         CornerRadius="8"
                         Margin="0,0,0,15">
                     <StackPanel>
-                        <TextBlock Text="{Binding OrderSubtotalText}" 
-                                   FontSize="18" 
+                        <TextBlock Text="{Binding OrderSubtotalText}"
+                                   FontSize="18"
                                    FontWeight="SemiBold"
                                    Foreground="White"
                                    HorizontalAlignment="Right"
                                    Margin="0,0,0,5"/>
 
                         <!-- Poängrabatt -->
-                        <TextBlock Text="{Binding PointsDiscountText}" 
-                                   FontSize="16" 
+                        <TextBlock Text="{Binding PointsDiscountText}"
+                                   FontSize="16"
                                    FontWeight="SemiBold"
-                                   Foreground="#FFD700"
+                                   Foreground="{StaticResource MustardYellow}"
                                    HorizontalAlignment="Right"
                                    Margin="0,0,0,5"
                                    Visibility="{Binding HasPointsDiscount, Converter={StaticResource BoolToVisibilityConverter}}"/>
 
-                        <TextBlock Text="{Binding TipAmountText}" 
-                                   FontSize="16" 
+                        <TextBlock Text="{Binding TipAmountText}"
+                                   FontSize="16"
                                    FontWeight="Normal"
                                    Foreground="White"
                                    HorizontalAlignment="Right"
                                    Margin="0,0,0,5"
                                    Visibility="{Binding HasTip, Converter={StaticResource BoolToVisibilityConverter}}"/>
 
-                        <TextBlock Text="{Binding TotalAmountText}" 
-                                   FontSize="24" 
+                        <TextBlock Text="{Binding TotalAmountText}"
+                                   FontSize="24"
                                    FontWeight="Bold"
                                    Foreground="White"
                                    HorizontalAlignment="Right"/>
@@ -247,241 +248,121 @@
                 </Border>
 
                 <!-- DRICKSVAL -->
-                <Border Background="White" 
+                <Border Background="{StaticResource SoftBeige}"
                         Padding="15"
                         CornerRadius="8"
-                        BorderBrush="{StaticResource Sage}"
+                        BorderBrush="{StaticResource SageGreen}"
                         BorderThickness="1"
                         Margin="0,0,0,15">
                     <StackPanel>
-                        <TextBlock Text="Valj dricks:" 
-                                   FontSize="14" 
-                                   FontWeight="Bold"
-                                   Foreground="{StaticResource TextMain}"
-                                   Margin="0,0,0,10"/>
+                        <TextBlock Text="Valj dricks:"
+                                   Style="{StaticResource HeadingText}"
+                                   Margin="0,0,0,10"
+                                   FontSize="14"/>
 
-                        <!-- % knappar -->
-                        <Grid Margin="0,0,0,10">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
+                        <!-- % knappar - nu med TipPercentageConverter -->
+                        <WrapPanel Orientation="Horizontal">
                             <!-- 5% -->
-                            <Button Grid.Column="0" 
-                                    Content="5%" 
-                                    Command="{Binding SelectTipPercentageCommand}"
-                                    CommandParameter="5"
-                                    Height="45"
-                                    Margin="0,0,3,0"
-                                    FontSize="14"
-                                    FontWeight="SemiBold"
-                                    BorderThickness="2"
-                                    Cursor="Hand">
-                                <Button.Style>
-                                    <Style TargetType="Button">
-                                        <Setter Property="Background" Value="White"/>
-                                        <Setter Property="Foreground" Value="{StaticResource Navy}"/>
-                                        <Setter Property="BorderBrush" Value="{StaticResource Navy}"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding TipPercentage}" Value="5">
-                                                <Setter Property="Background" Value="{StaticResource Navy}"/>
-                                                <Setter Property="Foreground" Value="White"/>
-                                                <Setter Property="BorderBrush" Value="{StaticResource Navy}"/>
-                                            </DataTrigger>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Background" Value="{StaticResource Navy}"/>
-                                                <Setter Property="Foreground" Value="White"/>
-                                            </Trigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Button.Style>
-                            </Button>
+                            <ToggleButton Content="5%"
+                                          Command="{Binding SelectTipPercentageCommand}"
+                                          CommandParameter="5"
+                                          IsChecked="{Binding TipPercentage, Converter={StaticResource TipPercentageConverter}, ConverterParameter=5}"
+                                          Style="{StaticResource NavySelectable}"
+                                          Width="94px"/>
 
                             <!-- 10% -->
-                            <Button Grid.Column="1" 
-                                    Content="10%" 
-                                    Command="{Binding SelectTipPercentageCommand}"
-                                    CommandParameter="10"
-                                    Height="45"
-                                    Margin="3,0,3,0"
-                                    FontSize="14"
-                                    FontWeight="SemiBold"
-                                    BorderThickness="2"
-                                    Cursor="Hand">
-                                <Button.Style>
-                                    <Style TargetType="Button">
-                                        <Setter Property="Background" Value="White"/>
-                                        <Setter Property="Foreground" Value="{StaticResource Navy}"/>
-                                        <Setter Property="BorderBrush" Value="{StaticResource Navy}"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding TipPercentage}" Value="10">
-                                                <Setter Property="Background" Value="{StaticResource Navy}"/>
-                                                <Setter Property="Foreground" Value="White"/>
-                                                <Setter Property="BorderBrush" Value="{StaticResource Navy}"/>
-                                            </DataTrigger>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Background" Value="{StaticResource Navy}"/>
-                                                <Setter Property="Foreground" Value="White"/>
-                                            </Trigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Button.Style>
-                            </Button>
+                            <ToggleButton Content="10%"
+                                          Command="{Binding SelectTipPercentageCommand}"
+                                          CommandParameter="10"
+                                          IsChecked="{Binding TipPercentage, Converter={StaticResource TipPercentageConverter}, ConverterParameter=10}"
+                                          Style="{StaticResource NavySelectable}"
+                                          Width="94px"/>
 
                             <!-- 15% -->
-                            <Button Grid.Column="2" 
-                                    Content="15%" 
-                                    Command="{Binding SelectTipPercentageCommand}"
-                                    CommandParameter="15"
-                                    Height="45"
-                                    Margin="3,0,3,0"
-                                    FontSize="14"
-                                    FontWeight="SemiBold"
-                                    BorderThickness="2"
-                                    Cursor="Hand">
-                                <Button.Style>
-                                    <Style TargetType="Button">
-                                        <Setter Property="Background" Value="White"/>
-                                        <Setter Property="Foreground" Value="{StaticResource Navy}"/>
-                                        <Setter Property="BorderBrush" Value="{StaticResource Navy}"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding TipPercentage}" Value="15">
-                                                <Setter Property="Background" Value="{StaticResource Navy}"/>
-                                                <Setter Property="Foreground" Value="White"/>
-                                                <Setter Property="BorderBrush" Value="{StaticResource Navy}"/>
-                                            </DataTrigger>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Background" Value="{StaticResource Navy}"/>
-                                                <Setter Property="Foreground" Value="White"/>
-                                            </Trigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Button.Style>
-                            </Button>
+                            <ToggleButton Content="15%"
+                                          Command="{Binding SelectTipPercentageCommand}"
+                                          CommandParameter="15"
+                                          IsChecked="{Binding TipPercentage, Converter={StaticResource TipPercentageConverter}, ConverterParameter=15}"
+                                          Style="{StaticResource NavySelectable}"
+                                          Width="94px"/>
 
                             <!-- 20% -->
-                            <Button Grid.Column="3" 
-                                    Content="20%" 
-                                    Command="{Binding SelectTipPercentageCommand}"
-                                    CommandParameter="20"
-                                    Height="45"
-                                    Margin="3,0,0,0"
-                                    FontSize="14"
-                                    FontWeight="SemiBold"
-                                    BorderThickness="2"
-                                    Cursor="Hand">
-                                <Button.Style>
-                                    <Style TargetType="Button">
-                                        <Setter Property="Background" Value="White"/>
-                                        <Setter Property="Foreground" Value="{StaticResource Navy}"/>
-                                        <Setter Property="BorderBrush" Value="{StaticResource Navy}"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding TipPercentage}" Value="20">
-                                                <Setter Property="Background" Value="{StaticResource Navy}"/>
-                                                <Setter Property="Foreground" Value="White"/>
-                                                <Setter Property="BorderBrush" Value="{StaticResource Navy}"/>
-                                            </DataTrigger>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Background" Value="{StaticResource Navy}"/>
-                                                <Setter Property="Foreground" Value="White"/>
-                                            </Trigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Button.Style>
-                            </Button>
-                        </Grid>
+                            <ToggleButton Content="20%"
+                                          Command="{Binding SelectTipPercentageCommand}"
+                                          CommandParameter="20"
+                                          IsChecked="{Binding TipPercentage, Converter={StaticResource TipPercentageConverter}, ConverterParameter=20}"
+                                          Style="{StaticResource NavySelectable}"
+                                          Width="94px"/>
+                        </WrapPanel>
 
                         <!-- Ingen dricks -->
-                        <Button Content="Ingen dricks" 
-                                Command="{Binding SelectNoTipCommand}"
-                                Height="50"
-                                FontSize="14"
-                                FontWeight="SemiBold"
-                                BorderThickness="2"
-                                Cursor="Hand">
-                            <Button.Style>
-                                <Style TargetType="Button">
-                                    <Setter Property="Background" Value="White"/>
-                                    <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
-                                    <Setter Property="BorderBrush" Value="{StaticResource TextMain}"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding TipPercentage}" Value="0">
-                                            <Setter Property="Background" Value="{StaticResource TextMain}"/>
-                                            <Setter Property="Foreground" Value="White"/>
-                                            <Setter Property="BorderBrush" Value="{StaticResource TextMain}"/>
-                                        </DataTrigger>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter Property="Background" Value="{StaticResource TextMain}"/>
-                                            <Setter Property="Foreground" Value="White"/>
-                                        </Trigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Button.Style>
-                        </Button>
+                        <ToggleButton Content="Ingen dricks"
+                                      Command="{Binding SelectNoTipCommand}"
+                                      IsChecked="{Binding TipPercentage, Converter={StaticResource TipPercentageConverter}, ConverterParameter=0}"
+                                      Height="50"
+                                      Width="392"
+                                      HorizontalAlignment="Left"
+                                      Margin="0,5,0,0"
+                                      Style="{StaticResource NavySelectable}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- E-POST + LOJALITET -->
-                <Border Background="White" 
+                <Border Background="{StaticResource SoftBeige}"
                         Padding="15"
                         CornerRadius="8"
-                        BorderBrush="{StaticResource Sage}"
+                        BorderBrush="{StaticResource SageGreen}"
                         BorderThickness="1"
                         Margin="0,0,0,15">
                     <StackPanel>
 
-                        <!-- E-postfält -->
-                        <StackPanel Visibility="{Binding ShowEmailField, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <TextBlock Text="Betalning" 
-                                       FontSize="14" 
-                                       FontWeight="Bold"
-                                       Foreground="{StaticResource Navy}"
+                        <!-- Tíllgängliga poäng -->
+                        <StackPanel Visibility="{Binding ShowRegistrationFormPanel, Converter={StaticResource BoolToInverseVisibilityConverter}}">
+                            <TextBlock Text="Betalning"
+                                       FontSize="14"
+                                       Style="{StaticResource HeadingText}"
                                        Margin="0,0,0,10"/>
 
                             <!-- Poängrabatt info -->
-                            <Border Background="#E8F5E9" 
+                            <Border Background="{StaticResource SoftBeige}"
                                     Padding="10"
                                     CornerRadius="4"
-                                    BorderBrush="{StaticResource Sage}"
+                                    BorderBrush="{StaticResource SageGreen}"
                                     BorderThickness="1"
                                     Margin="0,0,0,10"
                                     Visibility="{Binding HasPointsDiscount, Converter={StaticResource BoolToVisibilityConverter}}">
-                                <TextBlock Text="{Binding PointsDiscountInfoText}" 
-                                           FontSize="13" 
+                                <TextBlock Text="{Binding PointsDiscountInfoText}"
+                                           FontSize="13"
                                            FontWeight="SemiBold"
-                                           Foreground="{StaticResource Sage}"
+                                           Foreground="{StaticResource SoftBeige}"
                                            TextWrapping="Wrap"/>
                             </Border>
 
                             <!-- Kundens poäng -->
-                            <Border Background="{StaticResource BeigeHeader}" 
+                            <Border Background="{StaticResource SageGreen}"
                                     Padding="10"
                                     CornerRadius="4"
-                                    BorderBrush="{StaticResource Sage}"
                                     BorderThickness="1"
                                     Margin="0,0,0,10"
                                     Visibility="{Binding IsLoyaltyMember, Converter={StaticResource BoolToVisibilityConverter}}">
                                 <StackPanel>
-                                    <TextBlock Text="{Binding LoyaltyPointsInfo}" 
-                                               FontSize="13" 
+                                    <TextBlock Text="{Binding LoyaltyPointsInfo}"
+                                               FontSize="13"
                                                FontWeight="SemiBold"
-                                               Foreground="{StaticResource Navy}"/>
+                                               Foreground="{StaticResource SoftBeige}"/>
 
                                     <!-- Checkbox för att använda poäng -->
-                                    <CheckBox Content="Använd poäng för rabatt" 
+                                    <CheckBox Content="Använd poäng för rabatt"
                                               IsChecked="{Binding UseLoyaltyPoints, Mode=TwoWay}"
                                               Margin="0,8,0,0"
                                               FontSize="12"
-                                              Foreground="{StaticResource Navy}"
+                                              Foreground="{StaticResource SoftBeige}"
                                               Visibility="{Binding IsLoyaltyMember, Converter={StaticResource BoolToVisibilityConverter}}"/>
 
                                     <!-- Förklaring av poäng-användning -->
-                                    <TextBlock Text="{Binding LoyaltyPointsUsageText}" 
-                                               FontSize="11" 
-                                               Foreground="{StaticResource Sage}"
+                                    <TextBlock Text="{Binding LoyaltyPointsUsageText}"
+                                               FontSize="11"
+                                               Foreground="{StaticResource SageGreen}"
                                                Margin="0,4,0,0"
                                                TextWrapping="Wrap"
                                                Visibility="{Binding IsLoyaltyMember, Converter={StaticResource BoolToVisibilityConverter}}"/>
@@ -489,35 +370,35 @@
                             </Border>
 
                             <!-- Intjanade poang -->
-                            <Border Background="{StaticResource BeigeHeader}" 
+                            <Border Background="{StaticResource SoftBeige}"
                                     Padding="10"
                                     CornerRadius="4"
-                                    BorderBrush="{StaticResource Sage}"
+                                    BorderBrush="{StaticResource SageGreen}"
                                     BorderThickness="1"
                                     Margin="0,0,0,10"
                                     Style="{StaticResource VisibleWhenNotEmpty}">
-                                <TextBlock Text="{Binding LoyaltyPointsEarnedText}" 
-                                           FontSize="13" 
+                                <TextBlock Text="{Binding LoyaltyPointsEarnedText}"
+                                           FontSize="13"
                                            FontWeight="SemiBold"
-                                           Foreground="{StaticResource Navy}"
+                                           Foreground="{StaticResource NavyBlue}"
                                            TextWrapping="Wrap"/>
                             </Border>
 
-                            <TextBlock Text="E-postadress (frivilligt)" 
-                                       FontSize="12" 
+                            <TextBlock Text="E-postadress (frivilligt)"
+                                       FontSize="12"
                                        FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextMain}"
+                                       Foreground="{StaticResource DarkCharcoal}"
                                        Margin="0,0,0,5"/>
-                            <TextBox Text="{Binding EmailAddress, UpdateSourceTrigger=PropertyChanged}" 
+                            <TextBox Text="{Binding EmailAddress, UpdateSourceTrigger=PropertyChanged}"
                                      FontSize="14"
                                      Padding="10"
                                      Background="White"
-                                     BorderBrush="{StaticResource Sage}"
+                                     BorderBrush="{StaticResource SageGreen}"
                                      BorderThickness="1"/>
 
                             <!-- Varning om ej registrerad -->
-                            <TextBlock Text="{Binding UnregisteredCustomerMessage}" 
-                                       FontSize="11" 
+                            <TextBlock Text="{Binding UnregisteredCustomerMessage}"
+                                       FontSize="11"
                                        Foreground="#E74C3C"
                                        FontWeight="SemiBold"
                                        Margin="0,5,0,0"
@@ -525,7 +406,7 @@
                                        Style="{StaticResource VisibleWhenNotEmpty}"/>
 
                             <!-- Registrera kund -->
-                            <Button Content="Registrera kund" 
+                            <Button Content="Registrera kund"
                                     Command="{Binding ShowRegistrationFormCommand}"
                                     Style="{StaticResource GreenButton}"
                                     Height="40"
@@ -534,109 +415,94 @@
                                     FontWeight="SemiBold"
                                     Visibility="{Binding ShowRegisterButton, Converter={StaticResource BoolToVisibilityConverter}}"/>
 
-                            <TextBlock Text="Ange e-post for att anvanda poang eller samla poang" 
-                                       FontSize="10" 
-                                       Foreground="#666"
+                            <TextBlock Text="Ange e-post for att anvanda poang eller samla poang"
+                                       FontSize="10"
+                                       Foreground="{StaticResource Gray}"
                                        FontStyle="Italic"
                                        Margin="0,5,0,0"/>
                         </StackPanel>
 
                         <!-- Registreringsformular -->
                         <StackPanel Visibility="{Binding ShowRegistrationFormPanel, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <TextBlock Text="Registrera ny kund" 
-                                       FontSize="14" 
+                            <TextBlock Text="Registrera ny kund"
+                                       FontSize="14"
                                        FontWeight="Bold"
-                                       Foreground="{StaticResource Navy}"
+                                       Foreground="{StaticResource NavyBlue}"
                                        Margin="0,0,0,15"/>
 
-                            <Border Background="{StaticResource BeigeHeader}" 
+                            <Border Background="{StaticResource SageGreen}"
                                     Padding="10"
                                     CornerRadius="4"
-                                    BorderBrush="{StaticResource Sage}"
+                                    BorderBrush="{StaticResource SageGreen}"
                                     BorderThickness="1"
                                     Margin="0,0,0,15">
-                                <TextBlock Text="Fyll i kundens information for att registrera dem i lojalitetsprogrammet" 
-                                           FontSize="12" 
-                                           Foreground="{StaticResource Navy}"
+                                <TextBlock Text="Fyll i kundens information for att registrera dem i lojalitetsprogrammet"
+                                           FontSize="12"
+                                           Foreground="{StaticResource SoftBeige}"
                                            TextWrapping="Wrap"/>
                             </Border>
 
                             <!-- Fornamn -->
-                            <TextBlock Text="Fornamn *" 
-                                       FontSize="12" 
-                                       FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextMain}"
-                                       Margin="0,0,0,5"/>
-                            <TextBox Text="{Binding RegistrationFirstName, UpdateSourceTrigger=PropertyChanged}" 
+                            <TextBlock Text="Fornamn *"
+                                       Style="{StaticResource BodyText}"/>
+                            <TextBox Text="{Binding RegistrationFirstName, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource RoundedTextBox}"
                                      FontSize="14"
                                      Padding="10"
                                      Background="White"
-                                     BorderBrush="{StaticResource Sage}"
+                                     BorderBrush="{StaticResource SageGreen}"
                                      BorderThickness="1"
                                      Margin="0,0,0,10"/>
 
                             <!-- Efternamn -->
-                            <TextBlock Text="Efternamn *" 
-                                       FontSize="12" 
-                                       FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextMain}"
-                                       Margin="0,0,0,5"/>
-                            <TextBox Text="{Binding RegistrationLastName, UpdateSourceTrigger=PropertyChanged}" 
+                            <TextBlock Text="Efternamn *"
+                                       Style="{StaticResource BodyText}"/>
+                            <TextBox Text="{Binding RegistrationLastName, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource RoundedTextBox}"
                                      FontSize="14"
                                      Padding="10"
                                      Background="White"
-                                     BorderBrush="{StaticResource Sage}"
+                                     BorderBrush="{StaticResource SageGreen}"
                                      BorderThickness="1"
                                      Margin="0,0,0,10"/>
 
                             <!-- Telefonnummer -->
-                            <TextBlock Text="Telefonnummer *" 
-                                       FontSize="12" 
-                                       FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextMain}"
-                                       Margin="0,0,0,5"/>
-                            <TextBox Text="{Binding RegistrationPhoneNumber, UpdateSourceTrigger=PropertyChanged}" 
+                            <TextBlock Text="Telefonnummer *"
+                                       Style="{StaticResource BodyText}"/>
+                            <TextBox Text="{Binding RegistrationPhoneNumber, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource RoundedTextBox}"
                                      FontSize="14"
                                      Padding="10"
                                      Background="White"
-                                     BorderBrush="{StaticResource Sage}"
+                                     BorderBrush="{StaticResource SageGreen}"
                                      BorderThickness="1"
                                      Margin="0,0,0,10"/>
 
                             <!-- E-post -->
-                            <TextBlock Text="E-postadress *" 
-                                       FontSize="12" 
-                                       FontWeight="SemiBold"
-                                       Foreground="{StaticResource TextMain}"
-                                       Margin="0,0,0,5"/>
-                            <TextBox Text="{Binding RegistrationEmail, UpdateSourceTrigger=PropertyChanged}" 
+                            <TextBlock Text="E-postadress *"
+                                       Style="{StaticResource BodyText}"/>
+                            <TextBox Text="{Binding RegistrationEmail, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource RoundedTextBox}"
                                      FontSize="14"
                                      Padding="10"
                                      Background="White"
-                                     BorderBrush="{StaticResource Sage}"
+                                     BorderBrush="{StaticResource SageGreen}"
                                      BorderThickness="1"
                                      Margin="0,0,0,10"/>
 
                             <!-- Registrera + Avbryt -->
-                            <StackPanel Orientation="Horizontal" 
-                                        HorizontalAlignment="Right"
-                                        Margin="0,10,0,0">
-                                <Button Content="Avbryt" 
+                            <StackPanel Orientation="Horizontal"
+                                        HorizontalAlignment="Center"
+                                        Margin="15,10,0,0">
+                                <Button Content="Avbryt"
                                         Command="{Binding CancelRegistrationCommand}"
-                                        Style="{StaticResource DialogButtonGray}"
-                                        Width="100"
-                                        Height="35"
-                                        FontSize="13"
-                                        FontWeight="SemiBold"
-                                        Margin="0,0,10,0"/>
+                                        Style="{StaticResource GrayButton}"
+                                        Margin="0,0,5,0"/>
 
-                                <Button Content="Registrera" 
+                                <Button Content="Registrera"
                                         Command="{Binding RegisterCustomerCommand}"
                                         Style="{StaticResource GreenButton}"
-                                        Width="110"
-                                        Height="35"
-                                        FontSize="13"
-                                        FontWeight="SemiBold"/>
+                                        Margin="5,0,0,0"/>
                             </StackPanel>
                         </StackPanel>
                     </StackPanel>
@@ -645,25 +511,10 @@
                 <!-- STATUS / FEL / OK -->
                 <Border Padding="10"
                         CornerRadius="4"
-                        Margin="0,0,0,0"
+                        Style="{StaticResource StatusMessageBorder}"
                         Visibility="{Binding HasError, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <Border.Style>
-                        <Style TargetType="Border">
-                            <!-- error default -->
-                            <Setter Property="Background" Value="#FFEBEE"/>
-                            <Setter Property="BorderBrush" Value="#C62828"/>
-                            <Setter Property="BorderThickness" Value="1"/>
-                            <Style.Triggers>
-                                <!-- success case -->
-                                <DataTrigger Binding="{Binding IsSuccessMessage}" Value="True">
-                                    <Setter Property="Background" Value="#E8F5E9"/>
-                                    <Setter Property="BorderBrush" Value="{StaticResource Sage}"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Border.Style>
 
-                    <TextBlock Text="{Binding ErrorMessage}" 
+                    <TextBlock Text="{Binding ErrorMessage}"
                                FontSize="12"
                                TextWrapping="Wrap"
                                FontWeight="SemiBold">
@@ -672,14 +523,13 @@
                                 <Setter Property="Foreground" Value="#C62828"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsSuccessMessage}" Value="True">
-                                        <Setter Property="Foreground" Value="{StaticResource Sage}"/>
+                                        <Setter Property="Foreground" Value="{StaticResource SageGreen}"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </TextBlock.Style>
                     </TextBlock>
                 </Border>
-
             </StackPanel>
         </ScrollViewer>
     </DockPanel>

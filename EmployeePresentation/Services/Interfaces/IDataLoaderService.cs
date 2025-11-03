@@ -35,7 +35,6 @@ namespace EmployeePresentation.Services.Interfaces
 		Customer? GetCustomerNoTracking(int customerId);
 		Customer? FindCustomerByPhoneNumber(string phoneNumber);
 		Customer? FindCustomerByEmail(string email);
-		IEnumerable<Customer> SearchCustomers(string searchText);
 		void CreateCustomer(Customer customer, int employeeId);
 		void CreateCustomer(Customer customer);
 		void UpdateCustomer(Customer customer, int employeeId);
@@ -227,6 +226,30 @@ namespace EmployeePresentation.Services.Interfaces
 		void UpdateRestaurantMenuItem(RestaurantMenuItem selectedItem);
 		void DeleteLocalMenuItem(MenuItem menuItem);
 		void DeleteRestaurantMenuItem(RestaurantMenuItem selectedItem);
+
+		#endregion
+
+		#region RestaurantManager
+
+		void AddRestaurantManager(RestaurantManager manager, string plainPassword, int createdByEmployeeId);
+		void AddRestaurantManager(RestaurantManager manager, string plainPassword);
+		IEnumerable<RestaurantManager> GetAllRestaurantManagers();
+		void DeleteRestaurantManager(int employeeId, int deletedByEmployeeId);
+		void DeleteRestaurantManager(int employeeId);
+		void UpdateRestaurantManager(RestaurantManager manager, int updatedByEmployeeId);
+		void UpdateRestaurantManager(RestaurantManager manager);
+
+		#endregion
+
+		#region Admin
+
+		void AddAdmin(Admin admin, string plainPassword, int createdByEmployeeId);
+		void AddAdmin(Admin admin, string plainPassword);
+		IEnumerable<Admin> GetAllAdmins();
+		void DeleteAdmin(int employeeId, int deletedByEmployeeId);
+		void DeleteAdmin(int employeeId);
+		void UpdateAdmin(Admin admin, int updatedByEmployeeId);
+		void UpdateAdmin(Admin admin);
 
 		#endregion
     }

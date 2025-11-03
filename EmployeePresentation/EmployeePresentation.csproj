@@ -9,6 +9,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="View\Dialogs\**" />
+    <EmbeddedResource Remove="View\Dialogs\**" />
+    <None Remove="View\Dialogs\**" />
+    <Page Remove="View\Dialogs\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Remove="Fonts\Montserrat-Bold.ttf" />
   </ItemGroup>
 
@@ -34,6 +41,9 @@
 	<Resource Include="Images\restonation-logo.png">
 		<CopyToOutputDirectory>Never</CopyToOutputDirectory>
 	</Resource>
+	<Resource Include="Images\restonation.png">
+		<CopyToOutputDirectory>Never</CopyToOutputDirectory>
+	</Resource>
 	<Resource Include="Images\kundregister-white.png">
 		<CopyToOutputDirectory>Never</CopyToOutputDirectory>
 	</Resource>
@@ -50,10 +60,6 @@
     </PackageReference>
     <PackageReference Include="OxyPlot.Wpf" Version="2.2.0" />
     <PackageReference Include="QuestPDF" Version="2024.12.3" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="View\Dialogs\" />
   </ItemGroup>
 
 </Project>

@@ -7,15 +7,15 @@ namespace EmployeePresentation.Converter
     /// Konverterar IsRestaurantSpecific boolean till läslig menytyp-sträng
     /// </summary>
     public class MenuItemTypeConverter : IValueConverter
- {
-    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-      if (value is bool isRestaurantSpecific)
+            if (value is bool isRestaurantSpecific)
             {
-              return isRestaurantSpecific ? "Lokal rätt" : "Grundmeny";
-      }
-return "Okänd";
- }
+                return isRestaurantSpecific ? "Lokal rätt" : "Grundmeny";
+            }
+            return "Okänd";
+        }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         {

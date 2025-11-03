@@ -18,10 +18,7 @@
         <DataTemplate x:Key="RoundTableTemplate" DataType="{x:Type viewmodels:TableViewModel}">
             <Button Command="{Binding DataContext.SelectTableCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                     CommandParameter="{Binding}"
-                    Background="Transparent"
-                    BorderThickness="0"
-                    Cursor="Hand"
-                    Padding="0">
+                    Style="{StaticResource RoundTableButton}">
                 <local:RoundTable DataContext="{Binding}"/>
             </Button>
         </DataTemplate>
@@ -30,10 +27,7 @@
         <DataTemplate x:Key="RectangleTableTemplate" DataType="{x:Type viewmodels:TableViewModel}">
             <Button Command="{Binding DataContext.SelectTableCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                     CommandParameter="{Binding}"
-                    Background="Transparent"
-                    BorderThickness="0"
-                    Cursor="Hand"
-                    Padding="0">
+                    Style="{StaticResource RectangleTableButton}">
                 <local:RectangleTable DataContext="{Binding}"/>
             </Button>
         </DataTemplate>
@@ -49,7 +43,7 @@
         </Style>
     </UserControl.Resources>
     
-    <Grid Background="White">
+    <Grid Background="{StaticResource SoftBeige}">
         <Grid.RowDefinitions>
             <RowDefinition Height="auto"/>
             <RowDefinition Height="*"/>
@@ -57,11 +51,10 @@
         <StackPanel>
             <!-- Header -->
             <TextBlock Text="BORDSVY" 
-                       FontSize="28" 
-                       FontWeight="Bold" 
+                       Style="{StaticResource HeaderTitle}"
+                       Foreground="{StaticResource NavyBlue}"
                        HorizontalAlignment="Center"
-                       Margin="0,10,0,0"
-                       Foreground="#2C3E50"/>
+                       Margin="0,10,0,0"/>
         </StackPanel>
         
 

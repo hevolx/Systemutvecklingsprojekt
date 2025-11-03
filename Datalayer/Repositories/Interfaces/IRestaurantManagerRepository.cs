@@ -9,5 +9,7 @@ namespace Datalayer.Repositories.Interfaces
 {
     public interface IRestaurantManagerRepository : IRepository<RestaurantManager>
     {
+        IEnumerable<RestaurantManager> GetAllWithRestaurant();
+        void UpdateRestaurantManager(RestaurantManager manager);
     }
 }

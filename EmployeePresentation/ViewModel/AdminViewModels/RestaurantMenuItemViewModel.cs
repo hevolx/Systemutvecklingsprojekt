@@ -57,6 +57,12 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         [ObservableProperty]
         private MenuItem.MenuItemCategory? editItemCategory;
 
+        public ObservableCollection<Region> Regions { get; set; } = new();
+
+        [ObservableProperty]
+        private Region? selectedRegion;
+       
+
         public RestaurantMenuItemViewModel(
             INavigationService navigationService,
             IDataLoaderService dataLoaderService,
@@ -71,6 +77,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
                 Enum.GetValues<MenuItem.MenuItemCategory>()
             );
 
+            Regions = new ObservableCollection<Region>(_dataLoaderService.GetAllRegions());
             LoadRestaurants();
             // Förvälja första restaurangen när systemet startas
             SelectedRestaurant = Restaurants.FirstOrDefault();
@@ -110,6 +117,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             if (value != null)
             {
                 LoadRestaurantMenu(value.RestaurantId);
+                SelectedRegion = Regions.FirstOrDefault(reg => reg.RegionId == value.RegionId);
             }
         }
 
@@ -118,14 +126,20 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             ItemSelected();
         }
 
+        partial void OnSelectedRegionChanged(Region? value)
+        {
+            LoadRestaurants(value?.RegionId);
+            SelectedRestaurant = Restaurants.FirstOrDefault();
+        }
+
         #region Load Methods
 
-        private void LoadRestaurants()
+        private void LoadRestaurants(int? regionId = null)
         {
             Restaurants.Clear();
             try
             {
-                var restaurants = _dataLoaderService.GetAllRestaurants();
+                var restaurants = _dataLoaderService.GetRestaurantsWithinRegion(regionId);
                 foreach (var restaurant in restaurants)
                 {
                     Restaurants.Add(restaurant);

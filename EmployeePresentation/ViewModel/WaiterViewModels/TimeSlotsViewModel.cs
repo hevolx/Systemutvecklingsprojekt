@@ -6,7 +6,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
     /// ViewModel for att representera en tidsslot i bokningssystemet
     /// Foljer MVVM-monstret for att separera presentation fran logik
     /// </summary>
-    public class TimeSlotsViewModel : ViewModelBase
+    public partial class TimeSlotsViewModel : ViewModelBase
     {
         private TimeOnly _timeSlot;
         private string _displayText = string.Empty;
@@ -33,11 +33,8 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         /// <summary>
         /// Om denna tidsslot ar vald av anvandaren
         /// </summary>
-        public bool IsSelected
-        {
-            get => _isSelected;
-            set => SetProperty(ref _isSelected, value);
-        }
+        [ObservableProperty]
+        public bool isSelected;
 
         /// <summary>
         /// Konstruktor for TimeSlotViewModel

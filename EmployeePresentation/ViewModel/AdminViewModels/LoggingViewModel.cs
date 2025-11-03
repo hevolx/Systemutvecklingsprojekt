@@ -18,28 +18,88 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 	{
 		private readonly IDataLoaderService _dataLoaderService;
 
-		[ObservableProperty]
-		private ObservableCollection<Logging> logs;
+		private ObservableCollection<Logging> _logs;
+		public ObservableCollection<Logging> Logs
+		{
+			get => _logs;
+			set
+			{
+				_logs = value;
+				OnPropertyChanged();
+			}
+		}
 
-		[ObservableProperty]
-		private DateTime? filterFromDate;
+		private DateTime? _filterFromDate;
+		public DateTime? FilterFromDate
+		{
+			get => _filterFromDate;
+			set
+			{
+				if (_filterFromDate != value)
+				{
+					_filterFromDate = value;
+					OnPropertyChanged();
+					ApplyFilters();
+				}
+			}
+		}
 
-		[ObservableProperty]
-		private DateTime? filterToDate;
+		private DateTime? _filterToDate;
+		public DateTime? FilterToDate
+		{
+			get => _filterToDate;
+			set
+			{
+				if (_filterToDate != value)
+				{
+					_filterToDate = value;
+					OnPropertyChanged();
+					ApplyFilters();
+				}
+			}
+		}
 
-		[ObservableProperty]
-		private Logging.LoggingModule? selectedModule;
+		private Logging.LoggingModule? _selectedModule;
+		public Logging.LoggingModule? SelectedModule
+		{
+			get => _selectedModule;
+			set
+			{
+				_selectedModule = value;
+				OnPropertyChanged();
+			}
+		}
 
-		public Array ModuleOptions => Enum.GetValues(typeof(Logging.LoggingModule));
+		private string _selectedModuleString;
+		public string SelectedModuleString
+		{
+			get => _selectedModuleString;
+			set
+			{
+				if (_selectedModuleString != value)
+				{
+					_selectedModuleString = value;
+					OnPropertyChanged();
+					if (value == "Alla")
+						SelectedModule = null;
+					else
+						SelectedModule = (Logging.LoggingModule)Enum.Parse(typeof(Logging.LoggingModule), value);
+					ApplyFilters();
+				}
+			}
+		}
+
+		public ObservableCollection<string> ModuleOptionsWithAll { get; } = new() { "Alla", "Employee", "Customer", "Order", "Booking", "MenuItem" };
 
 		public LoggingViewModel(IDataLoaderService dataLoaderService)
 		{
 			_dataLoaderService = dataLoaderService;
-			logs = new ObservableCollection<Logging>();
+			_logs = new ObservableCollection<Logging>();
 
 			// Sätt default datumfilter till senaste 7 dagarna
-			filterFromDate = DateTime.Now.AddDays(-7);
-			filterToDate = DateTime.Now;
+			_filterFromDate = DateTime.Now.AddDays(-7);
+			_filterToDate = DateTime.Now;
+			_selectedModuleString = "Alla";
 		}
 
 		[RelayCommand]
@@ -66,7 +126,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 		{
 			FilterFromDate = DateTime.Now.AddDays(-7);
 			FilterToDate = DateTime.Now;
-			SelectedModule = null;
+			SelectedModuleString = "Alla";
 			ApplyFilters();
 		}
 

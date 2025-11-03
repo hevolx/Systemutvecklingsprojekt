@@ -17,14 +17,18 @@ namespace Datalayer.Repositories
         public AdminRepository(RestoNationContext context)
             : base(context)
         {
-
-
         }
         // Add Admin specific query methods here if needed, using strongly typed Context.
         // Example:
         // public IEnumerable<Admin> GetActiveAdmins() => Context.Set<Admin>().Where(a => a.IsActive);
 
-        
+        public IEnumerable<Admin> GetAllWithRestaurant()
+        {
+            return Context.Set<Admin>()
+                .Include(a => a.Restaurant)
+                .ThenInclude(r => r.Region)
+                .ToList();
+        }
 
         // Only Admins can update waiters
         public void UpdateWaiter(Waiter waiter)
@@ -100,6 +104,21 @@ namespace Datalayer.Repositories
             Context.SaveChanges();
         }
 
-    }
+        public void UpdateAdmin(Admin admin)
+        {
+            if (admin == null)
+                throw new ArgumentNullException(nameof(admin));
 
+            // Detach any existing tracked entity with the same key
+            var existingEntity = Context.Set<Admin>().Local
+                .FirstOrDefault(e => e.EmployeeId == admin.EmployeeId);
+
+            if (existingEntity != null)
+                Context.Entry(existingEntity).State = EntityState.Detached;
+
+            // Attach and mark as modified
+            Context.Attach(admin);
+            Context.Entry(admin).State = EntityState.Modified;
+        }
+    }
 }

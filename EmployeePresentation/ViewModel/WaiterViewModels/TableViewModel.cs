@@ -1,17 +1,17 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+Ôªøusing CommunityToolkit.Mvvm.ComponentModel;
 using Entities.Model;
 using System.Windows.Media;
 
 namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     /// <summary>
-    /// ViewModel wrapper fˆr Table med UI-specifika egenskaper
+    /// ViewModel wrapper f√∂r Table med UI-specifika egenskaper
     /// </summary>
     public partial class TableViewModel : ObservableObject
     {
         private readonly Table _table;
 
-        // UI-specifika properties fˆr filtrering
+        // UI-specifika properties f√∂r filtrering
         [ObservableProperty]
         private bool? isAvailableForSlot;
 
@@ -26,7 +26,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             _table = table;
         }
 
-        // Exponera underliggande Table fˆr kommandoparametrar
+        // Exponera underliggande Table f√∂r kommandoparametrar
         public Table Table => _table;
 
         // Delegera alla Table-properties
@@ -45,34 +45,36 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         public string StatusText => IsSelectedForBooking ? "Valt" :
             IsAvailableForSlot switch
             {
-                true when IsMatchingCapacity => "Tillg‰nglig",
-                true when !IsMatchingCapacity => "Fˆr litet",
-                false => "Upptagen",
+                true when IsMatchingCapacity => "Tillg√§nglig ‚úì",
+                true when !IsMatchingCapacity => "F√∂r litet ‚àí",
+                false => "Upptagen ‚úï",
                 _ => _table.Status switch
                 {
                     Table.TableStatus.Ledigt => "Ledigt",
-                    Table.TableStatus.Bokat => "Bokat",
-                    Table.TableStatus.Aktivt => "Aktivt",
-                    Table.TableStatus.Betalt => "Betalt",
-                    _ => "Ok‰nd"
+                    Table.TableStatus.Bokat => "Bokat‚è≥",
+                    Table.TableStatus.Aktivt => "Aktivt‚ö°",
+                    Table.TableStatus.Betalt => "Betalt $",
+                    _ => "Ok√§nd"
                 }
             };
 
-        public Brush StatusColor => IsSelectedForBooking ? new SolidColorBrush(Color.FromRgb(155, 89, 182)) : // Lila fˆr valt bord
+        public Brush StatusColor => IsSelectedForBooking ? new SolidColorBrush(Color.FromRgb(163, 177, 138)) : // Olivgr√∂n f√∂r valt bord
             IsAvailableForSlot switch
             {
-                true when IsMatchingCapacity => new SolidColorBrush(Color.FromRgb(39, 174, 96)),    // Grˆn fˆr tillg‰nglig och r‰tt storlek
-                true when !IsMatchingCapacity => new SolidColorBrush(Color.FromRgb(241, 196, 15)), // Gul fˆr tillg‰nglig men fel storlek
-                false => new SolidColorBrush(Color.FromRgb(192, 57, 43)),                         // Rˆd fˆr upptagen
+                true when IsMatchingCapacity => new SolidColorBrush(Color.FromRgb(163, 177, 138)),    // Gr√∂n f√∂r tillg√§nglig och r√§tt storlek
+                true when !IsMatchingCapacity => new SolidColorBrush(Color.FromRgb(230, 126, 34)), // Gul f√∂r tillg√§nglig men fel storlek
+                false => new SolidColorBrush(Color.FromRgb(192, 57, 43)),                         // R√∂d f√∂r upptagen
                 _ => _table.Status switch                                                        // Annars, visa normal status
                 {
-                    Table.TableStatus.Ledigt => new SolidColorBrush(Color.FromRgb(39, 174, 96)), // Grˆnt
-                    Table.TableStatus.Bokat => new SolidColorBrush(Color.FromRgb(52, 152, 219)), // BlÂtt
-                    Table.TableStatus.Aktivt => new SolidColorBrush(Color.FromRgb(230, 126, 34)), // Orange
-                    Table.TableStatus.Betalt => new SolidColorBrush(Color.FromRgb(149, 165, 166)), // GrÂtt
-                    _ => new SolidColorBrush(Color.FromRgb(127, 140, 141))
+                    Table.TableStatus.Ledigt => new SolidColorBrush(Color.FromRgb(163, 177, 138)), // Olivgr√∂n
+                    Table.TableStatus.Bokat => new SolidColorBrush(Color.FromRgb(16, 44, 72)), // M√∂rkbl√•
+                    Table.TableStatus.Aktivt => new SolidColorBrush(Color.FromRgb(230, 126, 34)), // M√∂rk orange
+                    Table.TableStatus.Betalt => new SolidColorBrush(Color.FromRgb(85, 85, 110)), // Gr√• med bl√•ton
+                    _ => new SolidColorBrush(Color.FromRgb(85, 85, 110))
                 }
             };
+
+        public Brush BorderBrush => IsSelectedForBooking ? new SolidColorBrush(Color.FromRgb(46, 46, 46)) : Brushes.Transparent;
 
         public string SeatsInfo => $"Platser: {_table.NumberOfSeats}";
 
@@ -83,8 +85,8 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 var activeOrder = _table.Orders?.FirstOrDefault(o => !o.IsPaid);
                 if (activeOrder == null) return string.Empty;
 
-                // Om det finns en aktiv order, visa g‰stinformation
-                return "G‰ster n‰rvarande";
+                // Om det finns en aktiv order, visa g√§stinformation
+                return "G√§ster n√§rvarande";
             }
         }
 
@@ -95,7 +97,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             get
             {
                 var activeOrder = _table.Orders?.FirstOrDefault(o => !o.IsPaid);
-                if (activeOrder == null) return "Ingen aktiv best‰llning";
+                if (activeOrder == null) return "Ingen aktiv best√§llning";
 
                 var elapsed = DateTime.UtcNow - activeOrder.CreatedAt;
                 return $"Tid: {elapsed.Hours:D2}:{elapsed.Minutes:D2}";
@@ -108,17 +110,17 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             {
                 return _table.Status switch
                 {
-                    Entities.Model.Table.TableStatus.Ledigt => "Redo fˆr g‰ster",
+                    Entities.Model.Table.TableStatus.Ledigt => "Redo f√∂r g√§ster",
                     Entities.Model.Table.TableStatus.Bokat => GetBookingDetails(),
                     Entities.Model.Table.TableStatus.Aktivt => $"Order total: {(_table.Orders?.Where(o => !o.IsPaid).Sum(o => o.TotalAmount) ?? 0):C}",
-                    Entities.Model.Table.TableStatus.Betalt => "V‰ntar pÂ att l‰mna",
+                    Entities.Model.Table.TableStatus.Betalt => "V√§ntar p√• att l√§mna",
                     _ => string.Empty
                 };
             }
         }
 
         /// <summary>
-        /// H‰mtar bokningsdetaljer fˆr bordet
+        /// H√§mtar bokningsdetaljer f√∂r bordet
         /// </summary>
         private string GetBookingDetails()
         {
@@ -132,13 +134,13 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             if (todaysBookings == null || !todaysBookings.Any())
                 return "Reservation aktiv";
 
-            // Hitta n‰sta bokning
+            // Hitta n√§sta bokning
             TimeOnly now = TimeOnly.FromDateTime(DateTime.Now);
             var nextBooking = todaysBookings.FirstOrDefault(b => b.TimeSlot > now);
 
             if (nextBooking != null)
             {
-                return $"Bokad kl {nextBooking.TimeSlot:HH:mm} ({nextBooking.NumberOfGuests} g‰ster)";
+                return $"Bokad kl {nextBooking.TimeSlot:HH:mm} ({nextBooking.NumberOfGuests} g√§ster)";
             }
 
             return "Reservation aktiv";
@@ -148,9 +150,9 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         {
             get
             {
-                // Detta ‰r en placeholder - du kan implementera logik
-                // fˆr att hitta allergiinformation frÂn kundens bokning/order
-                // Returerar tom str‰ng om ingen allergi finns
+                // Detta √§r en placeholder - du kan implementera logik
+                // f√∂r att hitta allergiinformation fr√•n kundens bokning/order
+                // Returerar tom str√§ng om ingen allergi finns
                 return string.Empty;
             }
         }
@@ -158,7 +160,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         public bool HasAllergy => !string.IsNullOrEmpty(AllergyInfo);
 
         /// <summary>
-        /// Indikerar om bordet ‰r klickbart fˆr bokning (endast tillg‰ngliga bord med r‰tt kapacitet)
+        /// Indikerar om bordet √§r klickbart f√∂r bokning (endast tillg√§ngliga bord med r√§tt kapacitet)
         /// </summary>
         public bool IsClickableForBooking => IsAvailableForSlot switch
         {
@@ -167,7 +169,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         };
 
         /// <summary>
-        /// Uppdaterar status fˆr bordet baserat pÂ tillg‰nglighet fˆr en tidsslot
+        /// Uppdaterar status f√∂r bordet baserat p√• tillg√§nglighet f√∂r en tidsslot
         /// </summary>
         public void UpdateAvailabilityStatus(bool isAvailable, int requiredSeats)
         {
@@ -179,14 +181,14 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Uppdatera alla properties n‰r underliggande Table ‰ndras
+        /// Uppdatera alla properties n√§r underliggande Table √§ndras
         /// </summary>
         public void Refresh()
         {
-            // ≈terst‰ll filtreringsstatus
+            // √Öterst√§ll filtreringsstatus
             IsAvailableForSlot = null;
             IsMatchingCapacity = false;
-            IsSelectedForBooking = false; // ≈terst‰ll valstatus
+            IsSelectedForBooking = false; // √Öterst√§ll valstatus
 
             OnPropertyChanged(nameof(Status));
             OnPropertyChanged(nameof(StatusText));
@@ -204,6 +206,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         {
             OnPropertyChanged(nameof(StatusText));
             OnPropertyChanged(nameof(StatusColor));
+            OnPropertyChanged(nameof(BorderBrush));
         }
     }
 }

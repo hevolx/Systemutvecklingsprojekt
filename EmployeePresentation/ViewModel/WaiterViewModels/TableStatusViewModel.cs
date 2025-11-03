@@ -550,9 +550,6 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 affectedPaidTable.CurrentBooking.Customer = updatedCustomer;
                 affectedPaidTable.Refresh();
             }
-            else
-            {
-            }
 
             // Kontrollera aktiva bord
             var affectedActiveTable = ActiveTables
@@ -564,9 +561,6 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 affectedActiveTable.CurrentBooking.Customer = updatedCustomer;
                 affectedActiveTable.Refresh();
             }
-            else
-            {
-            }
 
             // Kontrollera bekräftade bokningar
             var affectedConfirmedTable = ConfirmedBookings
@@ -577,9 +571,6 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 // Uppdatera kundobjektet i bokningen (även om det var null innan)
                 affectedConfirmedTable.CurrentBooking.Customer = updatedCustomer;
                 affectedConfirmedTable.Refresh();
-            }
-            else
-            {
             }
         }
 

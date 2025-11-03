@@ -14,136 +14,34 @@
         Height="800"
         Width="1400"
         WindowState="Maximized"
-        Background="{StaticResource BeigeBg}"
+        Background="{StaticResource SoftBeige}"
         FontFamily="pack://application:,,,/EmployeePresentation;component/Assets/Fonts/#Open Sans">
 
     <Window.Resources>
         <converters:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
-
-        <!-- Primär knappstil i den här viewen (blå tidigare) -> vår Navy -->
-        <Style x:Key="FilterButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="{StaticResource Navy}"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Padding" Value="15,8"/>
-            <Setter Property="Margin" Value="5"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}"
-                                CornerRadius="8"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#193B5F"/>
-                    <!-- lite ljusare Navy-hover -->
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
-        <!-- Kort / "card" runt sektioner -->
-        <Style x:Key="StatCardStyle" TargetType="Border">
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="CornerRadius" Value="12"/>
-            <Setter Property="Padding" Value="20"/>
-            <Setter Property="Margin" Value="10"/>
-            <Setter Property="BorderBrush" Value="{StaticResource Sage}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-        </Style>
-
-        <!-- Flikar -->
-        <Style x:Key="TabItemStyle" TargetType="TabItem">
-            <Setter Property="FontSize" Value="16"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Padding" Value="20,10"/>
-            <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
-            <Setter Property="Background" Value="{StaticResource BeigeHeader}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TabItem">
-                        <Border x:Name="Border"
-                                Background="{TemplateBinding Background}"
-                                BorderThickness="1"
-                                BorderBrush="{StaticResource Sage}"
-                                CornerRadius="8,8,0,0"
-                                Margin="2,0">
-                            <ContentPresenter x:Name="ContentSite"
-                                              VerticalAlignment="Center"
-                                              HorizontalAlignment="Center"
-                                              ContentSource="Header"
-                                              Margin="{TemplateBinding Padding}"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Border" Property="Background" Value="{StaticResource Navy}"/>
-                                <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource Navy}"/>
-                                <Setter Property="Foreground" Value="White"/>
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Border" Property="Background" Value="#1A3B5C"/>
-                                <Setter Property="Foreground" Value="White"/>
-                                <Setter TargetName="Border" Property="BorderBrush" Value="#1A3B5C"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- Checkboxar, brandade -->
-        <Style x:Key="ColoredCheckBoxStyle" TargetType="CheckBox">
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Cursor" Value="Hand"/>
-        </Style>
-
-        <!-- Navy = primär info -->
+        <converters:TimeFilterToBoolConverter x:Key="TimeFilterToBoolConverter"/>
         <Style x:Key="BlueCheckBox"
-               TargetType="CheckBox"
-               BasedOn="{StaticResource ColoredCheckBoxStyle}">
-            <Setter Property="Foreground" Value="{StaticResource Navy}"/>
+       TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{StaticResource NavyBlue}"/>
         </Style>
 
-        <!-- Sage = vår gröna -->
         <Style x:Key="GreenCheckBox"
-               TargetType="CheckBox"
-               BasedOn="{StaticResource ColoredCheckBoxStyle}">
-            <Setter Property="Foreground" Value="{StaticResource Sage}"/>
+       TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{StaticResource SageGreen}"/>
         </Style>
 
-        <!-- Gul callout -->
         <Style x:Key="OrangeCheckBox"
-               TargetType="CheckBox"
-               BasedOn="{StaticResource ColoredCheckBoxStyle}">
-            <Setter Property="Foreground" Value="#F4B942"/>
+       TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{StaticResource MustardYellow}"/>
         </Style>
 
-        <!-- Lila behövs ej i brand, men vi lämnar den mer neutral mörkgrå istället för lila -->
         <Style x:Key="PurpleCheckBox"
-               TargetType="CheckBox"
-               BasedOn="{StaticResource ColoredCheckBoxStyle}">
-            <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+       TargetType="CheckBox">
+            <Setter Property="Foreground" Value="Purple"/>
         </Style>
-
-        <!-- Röd = varningar. Vi kan låta röd vara röd -->
-        <Style x:Key="RedCheckBox"
-               TargetType="CheckBox"
-               BasedOn="{StaticResource ColoredCheckBoxStyle}">
-            <Setter Property="Foreground" Value="#C62828"/>
-        </Style>
-
     </Window.Resources>
 
-    <Grid Background="{StaticResource BeigeBg}">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -153,82 +51,75 @@
 
         <!-- HEADER TOPP -->
         <Border Grid.Row="0"
-                Background="{StaticResource BeigeHeader}"
-                Padding="15">
+                Background="{StaticResource SoftBeige}"
+                Padding="10"
+                BorderBrush="{StaticResource SageGreen}"
+                BorderThickness="0,0,0,3">
             <Grid>
+                <!-- RestoNation Logga -->
+                <Ellipse Grid.Column="0" Width="100" Height="80" HorizontalAlignment="Left" Margin="5,0,0,0">
+                    <Ellipse.Fill>
+                        <ImageBrush ImageSource="/Images/restonation.png" Stretch="UniformToFill"/>
+                    </Ellipse.Fill>
+                </Ellipse>
+                
                 <TextBlock Text="{Binding WindowTitle}" 
-                           Foreground="#102c48" 
-                           FontSize="20" 
-                           FontWeight="Bold"
-                           VerticalAlignment="Center"
-                           FontFamily="pack://application:,,,/EmployeePresentation;component/Assets/Fonts/#Montserrat"/>
+                           Style="{StaticResource HeaderTitle}"
+                           FontSize="16px"/>
 
-                <!-- Logga ut-knapp = grå dialogknapp i toppen -->
+                <!-- Logga ut-knapp = gråButton i toppen -->
                 <Button HorizontalAlignment="Right" 
                         Command="{Binding LogoutCommand}"
-                        Style="{StaticResource DialogButtonGray}"
-                        Height="36"
-                        Padding="12,6">
-                    <TextBlock Text="Logga ut"
-                               FontSize="14"
-                               FontWeight="SemiBold"/>
+                        Style="{StaticResource NavyButton}">
+                    <TextBlock Text="Logga ut" Style="{StaticResource ButtonText}"/>
                 </Button>
             </Grid>
         </Border>
 
         <!-- TIDSFILTER -->
-        <Border Grid.Row="1"
-                Style="{StaticResource StatCardStyle}"
-                Margin="20,20,20,10"
-                Background="White">
-            <StackPanel>
-                <TextBlock Text="Tidsfilter"
-                           FontSize="18"
-                           FontWeight="Bold"
-                           Foreground="{StaticResource Navy}"
-                           Margin="0,0,0,15"
-                           FontFamily="pack://application:,,,/EmployeePresentation;component/Assets/Fonts/#Montserrat"/>
+        <StackPanel Grid.Row="1" Margin="20,0,20,0">
 
-                <WrapPanel HorizontalAlignment="Left">
-                    <Button Content="Idag" 
-                            Command="{Binding StatisticsViewModel.SetFilterTodayCommand}"
-                            Style="{StaticResource FilterButtonStyle}"/>
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Tidsfilter" Style="{StaticResource HeadingText}" FontSize="25px"/>
 
-                    <Button Content="Denna veckan" 
-                            Command="{Binding StatisticsViewModel.SetFilterThisWeekCommand}"
-                            Style="{StaticResource FilterButtonStyle}"/>
+                    <WrapPanel HorizontalAlignment="Left">
+                        <RadioButton Content="Idag" 
+                                     GroupName="FilterGroup"
+                                     Command="{Binding StatisticsViewModel.SetFilterTodayCommand}"
+                                    Style="{StaticResource NavySelectable}" IsChecked="{Binding StatisticsViewModel.SelectedFilter, Converter={StaticResource TimeFilterToBoolConverter}, ConverterParameter=Today}" Height="45px"/>
 
-                    <Button Content="Denna månaden" 
-                            Command="{Binding StatisticsViewModel.SetFilterThisMonthCommand}"
-                            Style="{StaticResource FilterButtonStyle}"/>
+                        <RadioButton Content="Denna veckan" 
+                                     GroupName="FilterGroup"
+                                    Command="{Binding StatisticsViewModel.SetFilterThisWeekCommand}"
+                                    Style="{StaticResource NavySelectable}" IsChecked="{Binding StatisticsViewModel.SelectedFilter, Converter={StaticResource TimeFilterToBoolConverter}, ConverterParameter=ThisWeek}" Height="45px"/>
 
-                    <StackPanel Orientation="Horizontal"
-                                Margin="10,0,0,0"
-                                VerticalAlignment="Center">
-                        <TextBlock Text="Välj månad:" 
-                                   VerticalAlignment="Center" 
-                                   FontWeight="SemiBold" 
-                                   Foreground="{StaticResource TextMain}"
-                                   Margin="0,0,10,0"/>
-                        <ComboBox ItemsSource="{Binding StatisticsViewModel.AvailableMonths}"
-                                  SelectedItem="{Binding StatisticsViewModel.SelectedMonth, Mode=TwoWay}"
-                                  DisplayMemberPath="DisplayName"
-                                  Width="200"
-                                  VerticalAlignment="Center"/>
-                    </StackPanel>
-                </WrapPanel>
+                        <RadioButton Content="Denna m&#229;naden" 
+                                     GroupName="FilterGroup"
+                                    Command="{Binding StatisticsViewModel.SetFilterThisMonthCommand}"
+                                    Style="{StaticResource NavySelectable}" IsChecked="{Binding StatisticsViewModel.SelectedFilter, Converter={StaticResource TimeFilterToBoolConverter}, ConverterParameter=ThisMonth}" Height="45px"/>
 
-                <TextBlock Text="{Binding StatisticsViewModel.FilterDescription}" 
-                           FontStyle="Italic" 
-                           Foreground="{StaticResource TextMain}"
-                           Opacity="0.7"
-                           Margin="0,10,0,0"/>
-            </StackPanel>
-        </Border>
+                        <StackPanel Orientation="Vertical"
+                Margin="10,0,0,0"
+                VerticalAlignment="Center">
+                            <TextBlock Text="Välj m&#229;nad:" 
+                   Style="{StaticResource BodyText}"/>
+                            <ComboBox ItemsSource="{Binding StatisticsViewModel.AvailableMonths}"
+                  SelectedItem="{Binding StatisticsViewModel.SelectedMonth, Mode=TwoWay}"
+                  Style="{StaticResource ComboBoxDefault}"
+                  DisplayMemberPath="DisplayName"
+                  Width="200"
+                  VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
 
         <!-- HUVUDINNEHÅLL MED FLIKAR -->
         <TabControl Grid.Row="2"
-                    Margin="20,0,20,20"
+                    Margin="20,0,20,0"
                     Background="Transparent"
                     BorderThickness="0"
                     FontFamily="pack://application:,,,/EmployeePresentation;component/Assets/Fonts/#Open Sans">
@@ -241,49 +132,39 @@
             <!-- FLIK 1: FÖRSÄLJNINGSÖVERSIKT -->
             <TabItem Header="Försäljningsöversikt">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="0,20,0,0">
-                        <Border Style="{StaticResource StatCardStyle}">
-                            <StackPanel>
-                                <TextBlock Text="Total försäljning (SEK)"
-                                           FontSize="18"
-                                           FontWeight="Bold"
-                                           Foreground="{StaticResource Navy}"
-                                           Margin="0,0,0,15"
-                                           FontFamily="pack://application:,,,/EmployeePresentation;component/Assets/Fonts/#Montserrat"/>
-                                <oxy:PlotView Model="{Binding StatisticsViewModel.SalesOverviewChartModel}" 
-                                              Height="400" 
-                                              Background="White"/>
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
+                    <Border Style="{StaticResource Card}" Background="White">
+                        <StackPanel>
+                            <TextBlock Text="Total försäljning (SEK)" Style="{StaticResource HeadingText}"/>
+                            <oxy:PlotView Model="{Binding StatisticsViewModel.SalesOverviewChartModel}" 
+                      Height="400" 
+                      Background="{StaticResource SoftBeige}"/>
+                        </StackPanel>
+                    </Border>
                 </ScrollViewer>
             </TabItem>
 
             <!-- FLIK 2: BELÄGGNING -->
             <TabItem Header="Beläggning">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="0,20,0,0">
-
+                    <StackPanel>
                         <!-- Beläggning chart -->
-                        <Border Style="{StaticResource StatCardStyle}">
+                        <Border Style="{StaticResource Card}" Background="White">
                             <StackPanel>
                                 <TextBlock Text="Beläggning"
-                                           FontSize="18"
-                                           FontWeight="Bold"
-                                           Foreground="{StaticResource Navy}"
-                                           Margin="0,0,0,15"
-                                           FontFamily="pack://application:,,,/EmployeePresentation;component/Assets/Fonts/#Montserrat"/>
+                                           Style="{StaticResource HeadingText}"
+                                           Margin="0,0,0,15"/>
 
-                                <WrapPanel Margin="0,0,0,15">
+                                <WrapPanel>
                                     <CheckBox Content="Bokningar" 
+                                              Margin="0,0,10,0"
                                               IsChecked="{Binding StatisticsViewModel.ShowBookingsOccupancy}"
-                                              Margin="0,0,20,0"
-                                              Style="{StaticResource BlueCheckBox}"/>
+                                              Foreground="Navy"/>
                                     <CheckBox Content="Bord" 
                                               IsChecked="{Binding StatisticsViewModel.ShowTables}"
-                                              Margin="0,0,20,0"
-                                              Style="{StaticResource PurpleCheckBox}"/>
+                                              Margin="0,0,10,0"
+                                              Foreground="Purple"/>
                                     <CheckBox Content="Gäster" 
+                                              Margin="0,0,10,0"
                                               IsChecked="{Binding StatisticsViewModel.ShowGuests}"
                                               Style="{StaticResource GreenCheckBox}"/>
                                 </WrapPanel>
@@ -295,38 +176,21 @@
                         </Border>
 
                         <!-- Bokningar per personal -->
-                        <Border Style="{StaticResource StatCardStyle}">
+                        <Border Style="{StaticResource Card}">
                             <StackPanel>
                                 <TextBlock Text="Bokningar per personal"
-                                           FontSize="18"
-                                           FontWeight="Bold"
-                                           Foreground="{StaticResource Navy}"
-                                           Margin="0,0,0,15"
-                                           FontFamily="pack://application:,,,/EmployeePresentation;component/Assets/Fonts/#Montserrat"/>
+                                           Style="{StaticResource HeadingText}"/>
 
                                 <DataGrid ItemsSource="{Binding StatisticsViewModel.StaffBookings}"
-                                          AutoGenerateColumns="False"
-                                          IsReadOnly="True"
-                                          HeadersVisibility="Column"
-                                          GridLinesVisibility="None"
-                                          Background="White"
-                                          BorderBrush="{StaticResource Sage}"
-                                          BorderThickness="1"
-                                          AlternatingRowBackground="{StaticResource BeigeHeader}">
+                                          Style="{StaticResource DataGridDefault}">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="Personal"
-                                                            Binding="{Binding StaffName}"
-                                                            Width="*"
-                                                            FontSize="14"/>
-                                        <DataGridTextColumn Header="Antal bokningar"
-                                                            Binding="{Binding BookingCount}"
-                                                            Width="150"
-                                                            FontSize="14"/>
+                                        <DataGridTextColumn Header="Personal" Binding="{Binding StaffName}" Width="*"/>
+                                        <DataGridTextColumn Header="Antal bokningar" Binding="{Binding BookingCount}" Width="100"/>
                                     </DataGrid.Columns>
                                 </DataGrid>
+
                             </StackPanel>
                         </Border>
-
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -334,64 +198,46 @@
             <!-- FLIK 3: PRODUKTÖVERSIKT -->
             <TabItem Header="Produktöversikt">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="0,20,0,0">
+                    <StackPanel>
 
                         <!-- Produktförsäljning per kategori -->
-                        <Border Style="{StaticResource StatCardStyle}">
+                        <Border Style="{StaticResource Card}" Background="White">
                             <StackPanel>
                                 <TextBlock Text="Produktförsäljning per kategori"
-                                           FontSize="18"
-                                           FontWeight="Bold"
-                                           Foreground="{StaticResource Navy}"
-                                           Margin="0,0,0,15"
-                                           FontFamily="pack://application:,,,/EmployeePresentation;component/Assets/Fonts/#Montserrat"/>
+                                           Style="{StaticResource HeadingText}"
+                                           Margin="0,0,0,15"/>
 
-                                <WrapPanel Margin="0,0,0,15">
+                                <WrapPanel>
                                     <CheckBox Content="Mat" 
                                               IsChecked="{Binding StatisticsViewModel.ShowFood}"
-                                              Margin="0,0,20,0"
-                                              Style="{StaticResource GreenCheckBox}"/>
+                                              Margin="0,0,10,0"
+                                              Foreground="{StaticResource SageGreen}"/>
 
                                     <CheckBox Content="Alkoholdryck" 
                                               IsChecked="{Binding StatisticsViewModel.ShowAlcoholic}"
-                                              Margin="0,0,20,0"
-                                              Style="{StaticResource RedCheckBox}"/>
+                                              Margin="0,0,10,0"
+                                              Foreground="Red"/>
 
                                     <CheckBox Content="Alkoholfri dryck" 
                                               IsChecked="{Binding StatisticsViewModel.ShowNonAlcoholic}"
-                                              Style="{StaticResource BlueCheckBox}"/>
+                                              Margin="0,0,10,0"
+                                              Foreground="Navy"/>
                                 </WrapPanel>
 
                                 <oxy:PlotView Model="{Binding StatisticsViewModel.ProductSalesChartModel}" 
                                               Height="400" 
-                                              Background="White"/>
+                                              Background="{StaticResource SoftBeige}"/>
                             </StackPanel>
                         </Border>
-
-                        <!-- Mest / minst sålda maträtter -->
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <Border Grid.Column="0" Style="{StaticResource StatCardStyle}">
+                        
+                        <!-- Sålda maträtter -->
+                        <WrapPanel>
+                            <Border Style="{StaticResource Card}" Margin="0,10,5,10">
                                 <StackPanel>
-                                    <TextBlock Text="Mest sålda maträtter"
-                                               Foreground="{StaticResource Navy}"
-                                               FontSize="16"
-                                               FontWeight="Bold"
-                                               Margin="0,0,0,10"
-                                               FontFamily="pack://application:,,,/EmployeePresentation;component/Assets/Fonts/#Montserrat"/>
+                                    <TextBlock Text="Sålda maträtter"
+                                               Style="{StaticResource HeadingText}"/>
                                     <DataGrid ItemsSource="{Binding StatisticsViewModel.TopFoodItems}"
-                                              AutoGenerateColumns="False"
-                                              IsReadOnly="True"
-                                              HeadersVisibility="Column"
-                                              GridLinesVisibility="None"
-                                              Background="White"
-                                              BorderBrush="{StaticResource Sage}"
-                                              BorderThickness="1"
-                                              AlternatingRowBackground="{StaticResource BeigeHeader}">
+                                              Style="{StaticResource DataGridDefault}">
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="Maträtt" Binding="{Binding ItemName}" Width="*"/>
                                             <DataGridTextColumn Header="Antal" Binding="{Binding SoldCount}" Width="60"/>
@@ -401,7 +247,7 @@
                                                 <DataGridTextColumn.ElementStyle>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="FontWeight" Value="SemiBold"/>
-                                                        <Setter Property="Foreground" Value="{StaticResource Sage}"/>
+                                                        <Setter Property="Foreground" Value="{StaticResource SageGreen}"/>
                                                     </Style>
                                                 </DataGridTextColumn.ElementStyle>
                                             </DataGridTextColumn>
@@ -409,7 +255,7 @@
                                                 <DataGridTextColumn.ElementStyle>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="FontWeight" Value="SemiBold"/>
-                                                        <Setter Property="Foreground" Value="#F4B942"/>
+                                                        <Setter Property="Foreground" Value="{StaticResource MustardYellow}"/>
                                                     </Style>
                                                 </DataGridTextColumn.ElementStyle>
                                             </DataGridTextColumn>
@@ -418,74 +264,13 @@
                                 </StackPanel>
                             </Border>
 
-                            <Border Grid.Column="1" Style="{StaticResource StatCardStyle}">
+                            <!-- Alkoholfria drycker -->
+                            <Border Style="{StaticResource Card}" Margin="0,10,5,10">
                                 <StackPanel>
-                                    <TextBlock Text="Minst sålda maträtter"
-                                               Foreground="{StaticResource Navy}"
-                                               FontSize="16"
-                                               FontWeight="Bold"
-                                               Margin="0,0,0,10"
-                                               FontFamily="pack://application:,,,/EmployeePresentation;component/Assets/Fonts/#Montserrat"/>
-                                    <DataGrid ItemsSource="{Binding StatisticsViewModel.BottomFoodItems}"
-                                              AutoGenerateColumns="False"
-                                              IsReadOnly="True"
-                                              HeadersVisibility="Column"
-                                              GridLinesVisibility="None"
-                                              Background="White"
-                                              BorderBrush="{StaticResource Sage}"
-                                              BorderThickness="1"
-                                              AlternatingRowBackground="{StaticResource BeigeHeader}">
-                                        <DataGrid.Columns>
-                                            <DataGridTextColumn Header="Maträtt" Binding="{Binding ItemName}" Width="*"/>
-                                            <DataGridTextColumn Header="Antal" Binding="{Binding SoldCount}" Width="60"/>
-                                            <DataGridTextColumn Header="Pris/st" Binding="{Binding FormattedPricePerUnit}" Width="80"/>
-                                            <DataGridTextColumn Header="Moms/st" Binding="{Binding FormattedVATPerUnit}" Width="80"/>
-                                            <DataGridTextColumn Header="Total kostnad" Binding="{Binding FormattedTotalCost}" Width="110">
-                                                <DataGridTextColumn.ElementStyle>
-                                                    <Style TargetType="TextBlock">
-                                                        <Setter Property="FontWeight" Value="SemiBold"/>
-                                                        <Setter Property="Foreground" Value="{StaticResource Sage}"/>
-                                                    </Style>
-                                                </DataGridTextColumn.ElementStyle>
-                                            </DataGridTextColumn>
-                                            <DataGridTextColumn Header="Total moms" Binding="{Binding FormattedTotalVAT}" Width="100">
-                                                <DataGridTextColumn.ElementStyle>
-                                                    <Style TargetType="TextBlock">
-                                                        <Setter Property="FontWeight" Value="SemiBold"/>
-                                                        <Setter Property="Foreground" Value="#F4B942"/>
-                                                    </Style>
-                                                </DataGridTextColumn.ElementStyle>
-                                            </DataGridTextColumn>
-                                        </DataGrid.Columns>
-                                    </DataGrid>
-                                </StackPanel>
-                            </Border>
-                        </Grid>
-
-                        <!-- Alkoholfria drycker -->
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <Border Grid.Column="0" Style="{StaticResource StatCardStyle}">
-                                <StackPanel>
-                                    <TextBlock Text="Mest sålda alkoholfria drycker"
-                                               Foreground="{StaticResource Navy}"
-                                               FontSize="16"
-                                               FontWeight="Bold"
-                                               Margin="0,0,0,10"
-                                               FontFamily="pack://application:,,,/EmployeePresentation;component/Assets/Fonts/#Montserrat"/>
+                                    <TextBlock Text="Sålda alkoholfria drycker"
+                                               Style="{StaticResource HeadingText}"/>
                                     <DataGrid ItemsSource="{Binding StatisticsViewModel.TopNonAlcoholicDrinkItems}"
-                                              AutoGenerateColumns="False"
-                                              IsReadOnly="True"
-                                              HeadersVisibility="Column"
-                                              GridLinesVisibility="None"
-                                              Background="White"
-                                              BorderBrush="{StaticResource Sage}"
-                                              BorderThickness="1"
-                                              AlternatingRowBackground="{StaticResource BeigeHeader}">
+                                              Style="{StaticResource DataGridDefault}">
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="Alkoholfri dryck" Binding="{Binding ItemName}" Width="*"/>
                                             <DataGridTextColumn Header="Antal" Binding="{Binding SoldCount}" Width="60"/>
@@ -495,7 +280,7 @@
                                                 <DataGridTextColumn.ElementStyle>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="FontWeight" Value="SemiBold"/>
-                                                        <Setter Property="Foreground" Value="{StaticResource Navy}"/>
+                                                        <Setter Property="Foreground" Value="{StaticResource NavyBlue}"/>
                                                     </Style>
                                                 </DataGridTextColumn.ElementStyle>
                                             </DataGridTextColumn>
@@ -503,7 +288,7 @@
                                                 <DataGridTextColumn.ElementStyle>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="FontWeight" Value="SemiBold"/>
-                                                        <Setter Property="Foreground" Value="#F4B942"/>
+                                                        <Setter Property="Foreground" Value="{StaticResource MustardYellow}"/>
                                                     </Style>
                                                 </DataGridTextColumn.ElementStyle>
                                             </DataGridTextColumn>
@@ -512,74 +297,13 @@
                                 </StackPanel>
                             </Border>
 
-                            <Border Grid.Column="1" Style="{StaticResource StatCardStyle}">
+                            <!-- Alkoholdrycker -->
+                            <Border Style="{StaticResource Card}" Margin="0,10,5,10">
                                 <StackPanel>
-                                    <TextBlock Text="Minst sålda alkoholfria drycker"
-                                               Foreground="{StaticResource Navy}"
-                                               FontSize="16"
-                                               FontWeight="Bold"
-                                               Margin="0,0,0,10"
-                                               FontFamily="pack://application:,,,/EmployeePresentation;component/Assets/Fonts/#Montserrat"/>
-                                    <DataGrid ItemsSource="{Binding StatisticsViewModel.BottomNonAlcoholicDrinkItems}"
-                                              AutoGenerateColumns="False"
-                                              IsReadOnly="True"
-                                              HeadersVisibility="Column"
-                                              GridLinesVisibility="None"
-                                              Background="White"
-                                              BorderBrush="{StaticResource Sage}"
-                                              BorderThickness="1"
-                                              AlternatingRowBackground="{StaticResource BeigeHeader}">
-                                        <DataGrid.Columns>
-                                            <DataGridTextColumn Header="Alkoholfri dryck" Binding="{Binding ItemName}" Width="*"/>
-                                            <DataGridTextColumn Header="Antal" Binding="{Binding SoldCount}" Width="60"/>
-                                            <DataGridTextColumn Header="Pris/st" Binding="{Binding FormattedPricePerUnit}" Width="80"/>
-                                            <DataGridTextColumn Header="Moms/st" Binding="{Binding FormattedVATPerUnit}" Width="80"/>
-                                            <DataGridTextColumn Header="Total kostnad" Binding="{Binding FormattedTotalCost}" Width="110">
-                                                <DataGridTextColumn.ElementStyle>
-                                                    <Style TargetType="TextBlock">
-                                                        <Setter Property="FontWeight" Value="SemiBold"/>
-                                                        <Setter Property="Foreground" Value="{StaticResource Navy}"/>
-                                                    </Style>
-                                                </DataGridTextColumn.ElementStyle>
-                                            </DataGridTextColumn>
-                                            <DataGridTextColumn Header="Total moms" Binding="{Binding FormattedTotalVAT}" Width="100">
-                                                <DataGridTextColumn.ElementStyle>
-                                                    <Style TargetType="TextBlock">
-                                                        <Setter Property="FontWeight" Value="SemiBold"/>
-                                                        <Setter Property="Foreground" Value="#F4B942"/>
-                                                    </Style>
-                                                </DataGridTextColumn.ElementStyle>
-                                            </DataGridTextColumn>
-                                        </DataGrid.Columns>
-                                    </DataGrid>
-                                </StackPanel>
-                            </Border>
-                        </Grid>
-
-                        <!-- Alkoholdrycker -->
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <Border Grid.Column="0" Style="{StaticResource StatCardStyle}">
-                                <StackPanel>
-                                    <TextBlock Text="Mest sålda alkoholdrycker"
-                                               Foreground="{StaticResource Navy}"
-                                               FontSize="16"
-                                               FontWeight="Bold"
-                                               Margin="0,0,0,10"
-                                               FontFamily="pack://application:,,,/EmployeePresentation;component/Assets/Fonts/#Montserrat"/>
+                                    <TextBlock Text="Sålda alkoholdrycker"
+                                                Style="{StaticResource HeadingText}"/>
                                     <DataGrid ItemsSource="{Binding StatisticsViewModel.TopAlcoholicDrinkItems}"
-                                              AutoGenerateColumns="False"
-                                              IsReadOnly="True"
-                                              HeadersVisibility="Column"
-                                              GridLinesVisibility="None"
-                                              Background="White"
-                                              BorderBrush="{StaticResource Sage}"
-                                              BorderThickness="1"
-                                              AlternatingRowBackground="{StaticResource BeigeHeader}">
+                                              Style="{StaticResource DataGridDefault}">
                                         <DataGrid.Columns>
                                             <DataGridTextColumn Header="Alkoholdryck" Binding="{Binding ItemName}" Width="*"/>
                                             <DataGridTextColumn Header="Antal" Binding="{Binding SoldCount}" Width="60"/>
@@ -589,7 +313,7 @@
                                                 <DataGridTextColumn.ElementStyle>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="FontWeight" Value="SemiBold"/>
-                                                        <Setter Property="Foreground" Value="{StaticResource Sage}"/>
+                                                        <Setter Property="Foreground" Value="{StaticResource SageGreen}"/>
                                                     </Style>
                                                 </DataGridTextColumn.ElementStyle>
                                             </DataGridTextColumn>
@@ -597,7 +321,7 @@
                                                 <DataGridTextColumn.ElementStyle>
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="FontWeight" Value="SemiBold"/>
-                                                        <Setter Property="Foreground" Value="#F4B942"/>
+                                                        <Setter Property="Foreground" Value="{StaticResource MustardYellow}"/>
                                                     </Style>
                                                 </DataGridTextColumn.ElementStyle>
                                             </DataGridTextColumn>
@@ -606,78 +330,23 @@
                                 </StackPanel>
                             </Border>
 
-                            <Border Grid.Column="1" Style="{StaticResource StatCardStyle}">
+                            <!-- Försäljning per servitör -->
+                            <Border Style="{StaticResource Card}">
                                 <StackPanel>
-                                    <TextBlock Text="Minst sålda alkoholdrycker"
-                                               Foreground="{StaticResource Navy}"
-                                               FontSize="16"
-                                               FontWeight="Bold"
-                                               Margin="0,0,0,10"
-                                               FontFamily="pack://application:,,,/EmployeePresentation;component/Assets/Fonts/#Montserrat"/>
-                                    <DataGrid ItemsSource="{Binding StatisticsViewModel.BottomAlcoholicDrinkItems}"
-                                              AutoGenerateColumns="False"
-                                              IsReadOnly="True"
-                                              HeadersVisibility="Column"
-                                              GridLinesVisibility="None"
-                                              Background="White"
-                                              BorderBrush="{StaticResource Sage}"
-                                              BorderThickness="1"
-                                              AlternatingRowBackground="{StaticResource BeigeHeader}">
+                                    <TextBlock Text="Försäljning per servitör"
+                                               Style="{StaticResource HeadingText}"/>
+                                    <DataGrid ItemsSource="{Binding StatisticsViewModel.WaiterSalesAndTips}" 
+                                              Style="{StaticResource DataGridDefault}">
                                         <DataGrid.Columns>
-                                            <DataGridTextColumn Header="Alkoholdryck" Binding="{Binding ItemName}" Width="*"/>
-                                            <DataGridTextColumn Header="Antal" Binding="{Binding SoldCount}" Width="60"/>
-                                            <DataGridTextColumn Header="Pris/st" Binding="{Binding FormattedPricePerUnit}" Width="80"/>
-                                            <DataGridTextColumn Header="Moms/st" Binding="{Binding FormattedVATPerUnit}" Width="80"/>
-                                            <DataGridTextColumn Header="Total kostnad" Binding="{Binding FormattedTotalCost}" Width="110">
-                                                <DataGridTextColumn.ElementStyle>
-                                                    <Style TargetType="TextBlock">
-                                                        <Setter Property="FontWeight" Value="SemiBold"/>
-                                                        <Setter Property="Foreground" Value="{StaticResource Sage}"/>
-                                                    </Style>
-                                                </DataGridTextColumn.ElementStyle>
-                                            </DataGridTextColumn>
-                                            <DataGridTextColumn Header="Total moms" Binding="{Binding FormattedTotalVAT}" Width="100">
-                                                <DataGridTextColumn.ElementStyle>
-                                                    <Style TargetType="TextBlock">
-                                                        <Setter Property="FontWeight" Value="SemiBold"/>
-                                                        <Setter Property="Foreground" Value="#F4B942"/>
-                                                    </Style>
-                                                </DataGridTextColumn.ElementStyle>
-                                            </DataGridTextColumn>
+                                            <DataGridTextColumn Header="Servitör" Binding="{Binding WaiterName}" Width="*"/>
+                                            <DataGridTextColumn Header="Försäljning" Binding="{Binding FormattedSales}" Width="200"/>
+                                            <DataGridTextColumn Header="Dricks" Binding="{Binding FormattedTips}" Width="100" />
+                                            <DataGridTextColumn Header="Totalt" Binding="{Binding FormattedGrandTotal}"  Width="100"/>
                                         </DataGrid.Columns>
                                     </DataGrid>
                                 </StackPanel>
                             </Border>
-                        </Grid>
-
-                        <!-- Försäljning per servitör/säljare -->
-                        <Border Style="{StaticResource StatCardStyle}">
-                            <StackPanel>
-                                <TextBlock Text="Försäljning per servitör/säljare"
-                                           FontSize="18"
-                                           FontWeight="Bold"
-                                           Foreground="{StaticResource Navy}"
-                                           Margin="0,0,0,15"
-                                           FontFamily="pack://application:,,,/EmployeePresentation;component/Assets/Fonts/#Montserrat"/>
-                                <DataGrid ItemsSource="{Binding StatisticsViewModel.WaiterSalesAndTips}" 
-                                          AutoGenerateColumns="False"
-                                          IsReadOnly="True"
-                                          HeadersVisibility="Column"
-                                          GridLinesVisibility="None"
-                                          Background="White"
-                                          BorderBrush="{StaticResource Sage}"
-                                          BorderThickness="1"
-                                          AlternatingRowBackground="{StaticResource BeigeHeader}">
-                                    <DataGrid.Columns>
-                                        <DataGridTextColumn Header="Servitör" Binding="{Binding WaiterName}" Width="*"/>
-                                        <DataGridTextColumn Header="Försäljning" Binding="{Binding FormattedSales}" Width="200"/>
-                                        <DataGridTextColumn Header="Dricks" Binding="{Binding FormattedTips}" Width="100" />
-                                        <DataGridTextColumn Header="Totalt" Binding="{Binding FormattedGrandTotal}"  Width="100"/>
-                                    </DataGrid.Columns>
-                                </DataGrid>
-                            </StackPanel>
-                        </Border>
-
+                        </WrapPanel>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -685,160 +354,125 @@
             <!-- FLIK 4: RAPPORTER & UTSKICK -->
             <TabItem Header="Rapporter &amp; Utskick">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel Margin="0,20,0,0">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <!-- PDF-RAPPORTER -->
+                            <Border Style="{StaticResource Card}" Grid.Column="0" Margin="0,10,10,10">
+                                <StackPanel>
+                                    <TextBlock Text="📊 PDF-rapporter"
+                                               Style="{StaticResource HeadingText}"/>
 
-                        <!-- PDF-RAPPORTER -->
-                        <Border Style="{StaticResource StatCardStyle}">
-                            <StackPanel>
-                                <TextBlock Text="📊 PDF-rapporter"
-                                           FontSize="20"
-                                           FontWeight="Bold"
-                                           Foreground="{StaticResource Navy}"
-                                           Margin="0,0,0,10"
-                                           FontFamily="pack://application:,,,/EmployeePresentation;component/Assets/Fonts/#Montserrat"/>
+                                    <TextBlock Text="Generera och skicka statistikrapporter i PDF-format baserat på vald tidsperiod."
+                                               Style="{StaticResource BodyText}" FontSize="12"/>
 
-                                <TextBlock Text="Generera och skicka statistikrapporter i PDF-format baserat på vald tidsperiod."
-                                           FontSize="14"
-                                           Foreground="{StaticResource TextMain}"
-                                           Opacity="0.8"
-                                           TextWrapping="Wrap"
-                                           Margin="0,0,0,20"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <!-- Generera PDF = grön action -->
+                                        <Button Content="📊 Generera PDF"
+                                                Command="{Binding GeneratePDFReportCommand}"
+                                                Style="{StaticResource YellowButton}"
+                                                Margin="0,5,15,5"
+                                                Width="250"
+                                                Height="50"/>
 
-                                <StackPanel Orientation="Horizontal">
-                                    <!-- Generera PDF = grön action -->
-                                    <Button Content="📊 Generera PDF"
-                                            Command="{Binding GeneratePDFReportCommand}"
-                                            Style="{StaticResource GreenButton}"
-                                            Width="200"
-                                            Height="50"
-                                            FontSize="16"
-                                            FontWeight="SemiBold"
-                                            Margin="0,0,15,0"/>
-
-                                    <!-- Skicka PDF via Email = gul action -->
-                                    <Button Content="📧 Skicka PDF via Email"
-                                            Command="{Binding SendPDFReportCommand}"
-                                            Style="{StaticResource ActionButton}"
-                                            Width="220"
-                                            Height="50"
-                                            FontSize="16"
-                                            FontWeight="SemiBold"/>
+                                        <!-- Skicka PDF via Email = gul action -->
+                                        <Button Content="📧 Skicka PDF via Email"
+                                                Command="{Binding SendPDFReportCommand}"
+                                                Style="{StaticResource YellowButton}" 
+                                                Margin="0,5,15,5"
+                                                Width="250"
+                                                Height="50"/>
+                                    </StackPanel>
+                                    <TextBlock Text="💡 Tips: Välj tidsperiod i tidsfilter-sektionen ovan innan du genererar rapporter."
+                                               Style="{StaticResource BodyText}" FontSize="12" FontStyle="Italic" Opacity="0.6"/>
                                 </StackPanel>
+                            </Border>
 
-                                <TextBlock Text="💡 Tips: Välj tidsperiod i tidsfilter-sektionen ovan innan du genererar rapporter."
-                                           FontSize="12"
-                                           FontStyle="Italic"
-                                           Foreground="{StaticResource TextMain}"
-                                           Opacity="0.6"
-                                           Margin="0,15,0,0"/>
-                            </StackPanel>
-                        </Border>
+                            <!-- BOKFÖRING -->
+                            <Border Style="{StaticResource Card}" Grid.Column="1" Margin="10,10,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="💾 Bokföringsfiler"
+                                               Style="{StaticResource HeadingText}"/>
 
-                        <!-- BOKFÖRING -->
-                        <Border Style="{StaticResource StatCardStyle}">
-                            <StackPanel>
-                                <TextBlock Text="💾 Bokföringsfiler"
-                                           FontSize="20"
-                                           FontWeight="Bold"
-                                           Foreground="{StaticResource Navy}"
-                                           Margin="0,0,0,10"
-                                           FontFamily="pack://application:,,,/EmployeePresentation;component/Assets/Fonts/#Montserrat"/>
+                                    <TextBlock Text="Exportera dagens transaktioner till CSV-format för bokföringssystem."
+                                               Style="{StaticResource BodyText}"
+                                               FontSize="12"/>
 
-                                <TextBlock Text="Exportera dagens transaktioner till CSV-format för bokföringssystem."
-                                           FontSize="14"
-                                           Foreground="{StaticResource TextMain}"
-                                           Opacity="0.8"
-                                           TextWrapping="Wrap"
-                                           Margin="0,0,0,20"/>
+                                    <!-- Exportera CSV = Navy primär knapp -->
+                                    <Button Content="💾 Exportera CSV (Bokföring)"
+                                            Command="{Binding ExportTransactionsToCSVCommand}"
+                                            Style="{StaticResource YellowButton}"
+                                            Margin="0,5,15,5"
+                                            Width="250"
+                                            Height="50"
+                                            HorizontalAlignment="Left"/>
 
-                                <!-- Exportera CSV = Navy primär knapp -->
-                                <Button Content="💾 Exportera CSV (Bokföring)"
-                                        Command="{Binding ExportTransactionsToCSVCommand}"
-                                        Style="{StaticResource FilterButtonStyle}"
-                                        Width="250"
-                                        Height="50"
-                                        FontSize="16"
-                                        FontWeight="SemiBold"
-                                        HorizontalAlignment="Left"/>
-
-                                <TextBlock Text="💡 Tips: CSV-filen exporterar alla transaktioner från dagens datum."
-                                           FontSize="12"
-                                           FontStyle="Italic"
-                                           Foreground="{StaticResource TextMain}"
-                                           Opacity="0.6"
-                                           Margin="0,15,0,0"/>
-                            </StackPanel>
-                        </Border>
+                                    <TextBlock Text="💡 Tips: CSV-filen exporterar alla transaktioner från dagens datum."
+                                               Style="{StaticResource BodyText}"
+                                               FontSize="12"
+                                               FontStyle="Italic"
+                                               Opacity="0.6"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
 
                         <!-- SCHEMALÄGGNING -->
-                        <Border Style="{StaticResource StatCardStyle}">
+                        <Border Style="{StaticResource Card}">
                             <StackPanel>
                                 <TextBlock Text="⏰ Automatisk schemaläggning"
-                                           FontSize="20"
-                                           FontWeight="Bold"
-                                           Foreground="{StaticResource Navy}"
-                                           Margin="0,0,0,10"
-                                           FontFamily="pack://application:,,,/EmployeePresentation;component/Assets/Fonts/#Montserrat"/>
+                                           Style="{StaticResource HeadingText}"/>
 
                                 <TextBlock Text="Aktivera automatisk utskick av rapporter vid schemalagda tidpunkter (15:00, 20:00, 23:00)."
-                                           FontSize="14"
-                                           Foreground="{StaticResource TextMain}"
-                                           Opacity="0.8"
-                                           TextWrapping="Wrap"
-                                           Margin="0,0,0,20"/>
+                                           Style="{StaticResource BodyText}" FontSize="12"/>
 
                                 <StackPanel Orientation="Horizontal">
                                     <!-- Start schema = grön -->
                                     <Button Content="⏰ Aktivera Schemaläggning"
                                             Command="{Binding StartSchedulerCommand}"
-                                            Style="{StaticResource GreenButton}"
-                                            Width="240"
+                                            Style="{StaticResource YellowButton}"
+                                            Margin="0,5,15,5"
+                                            Width="250"
                                             Height="50"
-                                            FontSize="16"
-                                            FontWeight="SemiBold"
-                                            Margin="0,0,15,0"
                                             Visibility="{Binding IsSchedulerActive, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Inverted}"/>
 
-                                    <!-- Stop schema = grå/röd-ish? vi använder DialogButtonGray men kan färga text röd -->
+                                    <!-- Stop schema = grå -->
                                     <Button Command="{Binding StopSchedulerCommand}"
-                                            Width="240"
+                                            Style="{StaticResource NavyButton}"
+                                            Margin="0,5,15,5"
+                                            Width="250"
                                             Height="50"
-                                            FontSize="16"
-                                            FontWeight="SemiBold"
-                                            Style="{StaticResource DialogButtonGray}"
                                             Visibility="{Binding IsSchedulerActive, Converter={StaticResource BooleanToVisibilityConverter}}">
                                         <TextBlock Text="⏸️ Stoppa Schemaläggning"
-                                                   Foreground="#C62828"
-                                                   FontWeight="SemiBold"
-                                                   FontSize="16"
-                                                   HorizontalAlignment="Center"
-                                                   VerticalAlignment="Center"/>
+                                                   Style="{StaticResource ButtonText}"/>
                                     </Button>
                                 </StackPanel>
 
                                 <!-- Statusruta -->
-                                <Border Background="{StaticResource BeigeHeader}" 
+                                <Border Background="{StaticResource SoftBeige}" 
                                         CornerRadius="8" 
                                         Padding="15" 
-                                        BorderBrush="{StaticResource Sage}"
+                                        BorderBrush="{StaticResource SageGreen}"
                                         BorderThickness="1"
                                         Margin="0,20,0,0">
                                     <StackPanel>
                                         <TextBlock Text="Status:"
                                                    FontWeight="Bold"
                                                    FontSize="14"
-                                                   Foreground="{StaticResource TextMain}"
+                                                   Foreground="{StaticResource DarkCharcoal}"
                                                    Margin="0,0,0,5"/>
 
                                         <TextBlock Text="Aktiv - Rapporter skickas automatiskt"
-                                                   FontSize="13"
+                                                   FontSize="12"
                                                    FontWeight="SemiBold"
-                                                   Foreground="{StaticResource Sage}"
+                                                   Foreground="{StaticResource SageGreen}"
                                                    Visibility="{Binding IsSchedulerActive, Converter={StaticResource BooleanToVisibilityConverter}}"/>
 
                                         <TextBlock Text="Inaktiv - Ingen automatisk schemaläggning"
-                                                   FontSize="13"
-                                                   Foreground="{StaticResource TextMain}"
+                                                   FontSize="12"
+                                                   Foreground="{StaticResource DarkCharcoal}"
                                                    Opacity="0.6"
                                                    Visibility="{Binding IsSchedulerActive, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Inverted}"/>
                                     </StackPanel>
@@ -847,7 +481,7 @@
                                 <TextBlock Text="💡 Tips: Rapporter skickas automatiskt via email till restaurangchef@restonation.se."
                                            FontSize="12"
                                            FontStyle="Italic"
-                                           Foreground="{StaticResource TextMain}"
+                                           Foreground="{StaticResource DarkCharcoal}"
                                            Opacity="0.6"
                                            Margin="0,15,0,0"/>
                             </StackPanel>

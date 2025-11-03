@@ -80,23 +80,5 @@ namespace Datalayer.Repositories
                 Context.Set<TEntity>().RemoveRange(entities);
             }
         }
-
-        
-
-        /*public virtual void Update(TEntity entity)  //2025-10-12  use later for generic purpose
-        {
-            if (entity == null)
-                throw new ArgumentNullException(nameof(entity));
-
-            Context.Attach(entity);
-            Context.Entry(entity).State = EntityState.Modified;
-        }*/
-
-
-
-        
-
-
-
     }
 }

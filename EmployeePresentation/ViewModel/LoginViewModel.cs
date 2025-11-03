@@ -28,7 +28,6 @@ namespace EmployeePresentation.ViewModel
         #region "Properties"
         [ObservableProperty] 
         private string employeeId = string.Empty;
-
         public SecureString? SecurePassword { private get; set; }
 
         [ObservableProperty]
@@ -242,20 +241,27 @@ namespace EmployeePresentation.ViewModel
 
         private void NavigateByRole(Employee employee)
         {
-            switch (employee)
+            if (employee is IEmployeeRole roleEmployee)
             {
-                case Waiter:
-                    _navigationService.NavigateToWaiterView();
-                    break;
-                case RestaurantManager:
-                    _navigationService.NavigateToRestaurantManagerView();
-                    break;
-                case Admin:
-                    _navigationService.NavigateToAdminView();
-                    break;
-                default:
-                    _messageService.ShowErrorMessage($"{employee.FullName} saknar behörighet");
-                    break;
+                switch (roleEmployee.RoleType)
+                {
+                    case EmployeeRoleType.Waiter:
+                        _navigationService.NavigateToWaiterView();
+                        break;
+                    case EmployeeRoleType.RestaurantManager:
+                        _navigationService.NavigateToRestaurantManagerView();
+                        break;
+                    case EmployeeRoleType.Admin:
+                        _navigationService.NavigateToAdminView();
+                        break;
+                    default:
+                        _messageService.ShowErrorMessage($"{employee.FullName} saknar behörighet");
+                        break;
+                }
+            }
+            else
+            {
+                _messageService.ShowErrorMessage($"{employee.FullName} saknar behörighet");
             }
         }
 

@@ -11,6 +11,7 @@
         WindowStartupLocation="CenterScreen"
         WindowState="Maximized"
         ResizeMode="NoResize"
+        Background="{StaticResource SoftBeige}"
         Title="{Binding WindowTitle}" Height="700" Width="1200">
 
     
@@ -20,80 +21,64 @@
             <RowDefinition Height="*"/>
             <RowDefinition Height="auto"/>
         </Grid.RowDefinitions>
-        <Grid Grid.Row="0" Background="#0E2B47">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="0.2*"/>
-                <ColumnDefinition Width="0.2*"/>
+        <Border Grid.Row="0" BorderBrush="{StaticResource SageGreen}" BorderThickness="0,0,0,3">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="0.2*"/>
+                    <ColumnDefinition Width="0.2*"/>
+                    <!-- RestoNation Logga -->
+                    <ColumnDefinition Width="*"/>
+                    <!-- Välkommen, Anställd -->
+                    <ColumnDefinition Width="0.2*"/>
+                    <ColumnDefinition Width="0.2*"/>
+                    <!-- Utloggning -->
+                </Grid.ColumnDefinitions>
+
                 <!-- RestoNation Logga -->
-                <ColumnDefinition Width="*"/>
-                <!-- Välkommen, Anställd -->
-                <ColumnDefinition Width="0.2*"/>
-                <ColumnDefinition Width="0.2*"/>
+                <Ellipse Grid.Column="0" Width="80" Height="80" HorizontalAlignment="Left" Margin="5,0,0,0">
+                    <Ellipse.Fill>
+                        <ImageBrush ImageSource="/Images/restonation.png" Stretch="UniformToFill"/>
+                    </Ellipse.Fill>
+                </Ellipse>
+
+                <!-- Välkommen meddelande och tid -->
+                <StackPanel Grid.Column="2" Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding WindowTitle}" Style="{StaticResource HeaderTitle}" FontSize="16px"/>
+
+                    <Border>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Text="🕐" Style="{StaticResource HeaderTitle}" FontSize="16px"/>
+                            <TextBlock Text="{Binding WorkspaceViewModel.CurrentTime}" Style="{StaticResource HeaderTitle}" FontSize="16px"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+
+                <!-- Kundregister -->
+                <Button Grid.Column="3" Cursor="Hand" Name="CustomerManagement" Command="{Binding CustomerManagementViewCommand}" Style="{StaticResource NavyButton}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Image Grid.Column="0" Source="/Images/kundregister-white.png" Width="25" Height="20" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="Kundregister" Foreground="White" VerticalAlignment="Center"/>
+                    </Grid>
+                </Button>
+
                 <!-- Utloggning -->
-            </Grid.ColumnDefinitions>
-
-            <!-- RestoNation Logga -->
-            <Ellipse Grid.Column="0" Width="75" Height="75" HorizontalAlignment="Left" Margin="5,0,0,0">
-                <Ellipse.Fill>
-                    <ImageBrush ImageSource="/Images/restonation-logo.png" Stretch="UniformToFill"/>
-                </Ellipse.Fill>
-            </Ellipse>
-
-            <!-- Välkommen meddelande och tid -->
-            <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock Text="{Binding WindowTitle}" 
-                           FontSize="16" 
-                           FontWeight="SemiBold"
-                           Foreground="White"
-                           VerticalAlignment="Center"
-                           Margin="0,0,20,0"/>
-                
-                <Border Background="#3498DB" 
-                        CornerRadius="5" 
-                        Padding="12,6">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="🕐 " 
-                                   FontSize="14" 
-                                   Foreground="White"
-                                   VerticalAlignment="Center"/>
-                        <TextBlock Text="{Binding WorkspaceViewModel.CurrentTime}" 
-                                   FontSize="14" 
-                                   FontWeight="Bold"
-                                   Foreground="White"
-                                   VerticalAlignment="Center"/>
-                    </StackPanel>
-                </Border>
-            </StackPanel>
-
-           
-            <!-- Kundregister -->
-            <Border Grid.Column="3" Background="#133B61" Padding="5" Width="120px" Height="60" Margin="0,0,10,0" CornerRadius="10" HorizontalAlignment="Right">
-                <Button Cursor="Hand" Name="CustomerManagement" Command="{Binding CustomerManagementViewCommand}">
+                <Button Grid.Column="4" Cursor="Hand" Name="LogoutButton" Command="{Binding LogOutCommand}" Style="{StaticResource NavyButton}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Image Grid.Column="0" Source="/Images/kundregister-white.png" Width="25" Height="25" Margin="5" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Column="1" Text="Kundregister" Foreground="White" VerticalAlignment="Center" Margin="0,5,5,5"/>
+                        <Image Grid.Column="0" Source="/Images/logout-white.png" Width="25" Height="20" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="Logout" Foreground="White" VerticalAlignment="Center"/>
                     </Grid>
                 </Button>
-            </Border>
-
-            <!-- Utloggning -->
-            <Border Grid.Column="4" Background="#133B61" Padding="5" Width="120px" Height="60" Margin="0,0,10,0" CornerRadius="10" HorizontalAlignment="Right">
-                <Button Cursor="Hand" Name="LogoutButton" Command="{Binding LogOutCommand}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <Image Grid.Column="0" Source="/Images/logout-white.png" Width="25" Height="25" Margin="5" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Column="1" Text="Logout" Foreground="White" VerticalAlignment="Center" Margin="0,5,5,5"/>
-                    </Grid>
-                </Button>
-            </Border>
-        </Grid>
+            </Grid>
+        </Border>
         <usctrl:WaiterWorkspaceTemplate Grid.Row="1" DataContext="{Binding WorkspaceViewModel}"/>
         <usctrl:InactivityView Grid.Row="2"/>
     </Grid>

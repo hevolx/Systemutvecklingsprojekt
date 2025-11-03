@@ -17,7 +17,7 @@ namespace EmployeePresentation.Services
 
         /// <summary>
         /// Event som triggas när en kund har uppdaterats
-      /// </summary>
+        /// </summary>
         public event EventHandler<CustomerUpdatedEventArgs>? CustomerUpdated;
 
         /// <summary>

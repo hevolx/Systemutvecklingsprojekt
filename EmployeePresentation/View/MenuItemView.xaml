@@ -8,95 +8,70 @@
         xmlns:viewmodels="clr-namespace:EmployeePresentation.ViewModel.AdminViewModels"
         mc:Ignorable="d"
         Title="Menyhantering"
-        Height="480"
-        Width="680"
+        Height="700"
+        Width="1000"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource BeigeBg}"
+        Background="{StaticResource SoftBeige}"
         FontFamily="pack://application:,,,/EmployeePresentation;component/Fonts/#Open Sans">
 
-    <Grid Margin="20">
+    <Grid>
         <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <!-- RUBRIK -->
-        <TextBlock Grid.Row="0"
-                   Text="MENYHANTERING"
-                   Style="{StaticResource HeadingText}"
-                   Foreground="{StaticResource Navy}"
-                   FontSize="26"
-                   FontWeight="Bold"
-                   Margin="0,0,0,16"/>
+        <Border Grid.Row="0" BorderBrush="{StaticResource SageGreen}" BorderThickness="0,0,0,3">
+            <TextBlock Grid.Row="0" Text="GRUNDMENY" Style="{StaticResource HeaderTitle}"/>
+        </Border>
 
         <!-- FORMULÄR -->
         <StackPanel Grid.Row="1"
                     Orientation="Horizontal"
-                    Margin="0,0,0,16"
-                    HorizontalAlignment="Left">
+                    Margin="0,20,0,20"
+                    HorizontalAlignment="Center">
 
-            <TextBox Width="140" Margin="3"
+            <TextBox Width="auto"
+                     MaxWidth="560px"
                      Text="{Binding InputName, UpdateSourceTrigger=PropertyChanged}"
                      Style="{StaticResource RoundedTextBox}"
+                     Margin="0,0,5,0"
+                     VerticalContentAlignment="Center"
                      behaviors:PlaceholderBehavior.PlaceholderText="Namn på rätt"/>
 
-            <TextBox Width="90" Margin="3"
+            <TextBox Width="90" 
                      Text="{Binding InputPrice, UpdateSourceTrigger=PropertyChanged}"
                      Style="{StaticResource RoundedTextBox}"
+                     Margin="0,0,5,0"
+                     VerticalContentAlignment="Center"
                      behaviors:PlaceholderBehavior.PlaceholderText="Pris (kr)"/>
 
-            <TextBox Width="90" Margin="3"
+            <TextBox Width="90" 
                      Text="{Binding VAT, UpdateSourceTrigger=PropertyChanged}"
                      Style="{StaticResource RoundedTextBox}"
+                     Margin="0,0,5,0"
+                     VerticalContentAlignment="Center"
                      behaviors:PlaceholderBehavior.PlaceholderText="Moms (%)"/>
 
-            <ComboBox Width="150" Margin="3"
+            <ComboBox Width="150"
                       ItemsSource="{Binding Categories}"
                       SelectedItem="{Binding SelectedCategory}"
                       Style="{StaticResource ComboBoxDefault}"
-                      behaviors:PlaceholderBehavior.PlaceholderText="Kategori"/>
+                      Margin="0,0,5,0"
+                      behaviors:PlaceholderBehavior.PlaceholderText="Kategori"
+                      HorizontalContentAlignment="Center"
+                      VerticalContentAlignment="Center"/>
 
-            <Button Content="{Binding AddOrUpdateButtonText}"
-                    Command="{Binding AddOrUpdateCommand}"
-                    Style="{StaticResource ActionButton}"
-                    Width="130"
-                    Margin="6,3,0,3"/>
+            
         </StackPanel>
 
         <!-- LISTA MED RÄTTER -->
         <DataGrid Grid.Row="2"
                   ItemsSource="{Binding MenuItems}"
                   SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
-                  AutoGenerateColumns="False"
-                  IsReadOnly="True"
-                  CanUserAddRows="False"
-                  AlternatingRowBackground="#F7F4EF"
-                  RowBackground="White"
-                  GridLinesVisibility="Horizontal"
-                  BorderBrush="{StaticResource Navy}"
-                  BorderThickness="1"
-                  Margin="0,0,0,16">
-
-            <DataGrid.InputBindings>
-                <MouseBinding MouseAction="LeftDoubleClick"
-                              Command="{Binding EditCommand}"/>
-            </DataGrid.InputBindings>
-
-            <DataGrid.Resources>
-                <Style TargetType="DataGridColumnHeader">
-                    <Setter Property="Background" Value="{StaticResource Navy}"/>
-                    <Setter Property="Foreground" Value="White"/>
-                    <Setter Property="FontWeight" Value="SemiBold"/>
-                    <Setter Property="Padding" Value="8"/>
-                    <Setter Property="HorizontalContentAlignment" Value="Left"/>
-                </Style>
-                <Style TargetType="DataGridRow">
-                    <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
-                </Style>
-            </DataGrid.Resources>
-
+                  Style="{StaticResource DataGridDefault}" Margin="40,0,40,0" Height="466px" MaxHeight="466px" VerticalAlignment="Top">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Id" Binding="{Binding MenuItemId}" Width="40"/>
                 <DataGridTextColumn Header="Namn" Binding="{Binding Name}" Width="*"/>
@@ -109,12 +84,27 @@
         <!-- KNAPPAR NEDTILL -->
         <StackPanel Grid.Row="3"
                     Orientation="Horizontal"
-                    HorizontalAlignment="Right">
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
             <Button Content="Ta bort vald"
                     Command="{Binding DeleteCommand}"
-                    Style="{StaticResource DialogButtonGray}"
-                    Width="120"
-                    Margin="5"/>
+                    Style="{StaticResource NavyButton}"
+                    Margin="0,5,5,0"
+                    Width="130"
+                    Height="40"/>
+
+            <Button Content="Redigera vald"
+                    Command="{Binding UpdateCommand}"
+                    Style="{StaticResource NavyButton}"
+                    Margin="0,5,5,0"
+                    Width="130"
+                    Height="40"/>
+
+            <Button Content="Lägg till"
+                    Command="{Binding AddCommand}"
+                    Style="{StaticResource NavyButton}"
+                    Width="130"
+                    Height="40"
+                    Margin="0,5,5,0"/>
         </StackPanel>
     </Grid>
 </Window>

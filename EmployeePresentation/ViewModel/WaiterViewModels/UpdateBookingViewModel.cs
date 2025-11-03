@@ -304,6 +304,9 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         [RelayCommand]
         private void SaveChanges()
         {
+            // DEBUG: Logga start av SaveChanges
+            System.Diagnostics.Debug.WriteLine("SaveChanges: Starting save process");
+
             // Validering - grundläggande fält
             if (string.IsNullOrWhiteSpace(CustomerFirstName))
             {
@@ -363,6 +366,9 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
             try
             {
+                // DEBUG: Logga innan kunduppdatering
+                System.Diagnostics.Debug.WriteLine("SaveChanges: Checking if customer changed");
+
                 // Kontrollera om kundinformation har ändrats
                 bool customerChanged =
                     OriginalCustomer.FirstName != CustomerFirstName ||
@@ -372,6 +378,9 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
                 if (customerChanged)
                 {
+                    // DEBUG: Logga kunduppdatering
+                    System.Diagnostics.Debug.WriteLine("SaveChanges: Customer changed, updating customer");
+
                     // VIKTIGT: Hämta en DETACHAD kopia för att undvika tracking-konflikter
                     var detachedCustomer = _dataLoaderService.GetCustomerNoTracking(OriginalCustomer.CustomerId);
 
@@ -413,7 +422,13 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
                     // Spara kundändringar med den DETACHADE kopian
                     _dataLoaderService.UpdateCustomer(detachedCustomer); // Använder LoggingHelper
+
+                    // DEBUG: Logga efter kunduppdatering
+                    System.Diagnostics.Debug.WriteLine("SaveChanges: Customer updated successfully");
                 }
+
+                // DEBUG: Logga innan bokningsuppdatering
+                System.Diagnostics.Debug.WriteLine("SaveChanges: Preparing to update booking");
 
                 // VIKTIGT: Hämta en DETACHAD kopia av bokningen för att undvika tracking-konflikter
                 var detachedBooking = _dataLoaderService.GetBooking(OriginalBooking.BookingId);
@@ -424,15 +439,36 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     return;
                 }
 
+                // DEBUG: Logga detachedBooking info
+                System.Diagnostics.Debug.WriteLine($"SaveChanges: Detached booking loaded - ID: {detachedBooking.BookingId}, TableId: {detachedBooking.TableId}");
+
+                // För att undvika tracking-konflikter, nollställ navigation properties innan uppdatering
+                detachedBooking.Customer = null;
+                detachedBooking.Table = null;
+                detachedBooking.Employee = null;
+                detachedBooking.Orders = null;
+
                 // Uppdatera den DETACHADE kopian av bokningen
                 detachedBooking.Date = DateOnly.FromDateTime(SelectedDate);
                 detachedBooking.TimeSlot = SelectedTimeSlot.TimeSlot;
-                detachedBooking.Table = SelectedTable.Table;
+                detachedBooking.TableId = SelectedTable.Table.TableId;
                 detachedBooking.NumberOfGuests = NumberOfGuests;
                 detachedBooking.SpecialRequests = string.IsNullOrWhiteSpace(SpecialRequests) ? null : SpecialRequests;
 
+                // DEBUG: Logga uppdaterade värden
+                System.Diagnostics.Debug.WriteLine($"SaveChanges: Updated booking - Date: {detachedBooking.Date}, TimeSlot: {detachedBooking.TimeSlot}, TableId: {detachedBooking.TableId}");
+
                 // Spara bokningen via controller
                 _dataLoaderService.UpdateBooking(detachedBooking); // Använder LoggingHelper
+
+                // DEBUG: Logga efter bokningsuppdatering
+                System.Diagnostics.Debug.WriteLine("SaveChanges: Booking updated successfully");
+
+                // Ladda om bokningen med alla relationer för att säkerställa att navigation properties är korrekta
+                detachedBooking = _dataLoaderService.GetBooking(detachedBooking.BookingId);
+
+                // DEBUG: Logga efter reload
+                System.Diagnostics.Debug.WriteLine("SaveChanges: Booking reloaded with relations");
 
                 DialogResult = true;
                 _messageService.ShowSuccessMessage("Bokningen har uppdaterats!");
@@ -445,6 +481,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             }
             catch (Exception ex)
             {
+                // DEBUG: Logga exception
+                System.Diagnostics.Debug.WriteLine($"SaveChanges: Exception occurred - {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"SaveChanges: StackTrace - {ex.StackTrace}");
+
                 _messageService.ShowErrorMessage($"Ett fel uppstod vid uppdatering: {ex.Message}");
             }
         }

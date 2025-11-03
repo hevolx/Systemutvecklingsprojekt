@@ -20,6 +20,30 @@ namespace Businesslayer.Controller.Interfaces
             
         void UpdateWaiter(Waiter waiter, int updatedByEmployeeId);
         
+        #region RestaurantManager
+
+        void AddRestaurantManager(RestaurantManager manager, string plainPassword, int createdByEmployeeId);
+
+        IEnumerable<RestaurantManager> GetAllRestaurantManagers();
+
+        void DeleteRestaurantManager(int employeeId, int deletedByEmployeeId);
+
+        void UpdateRestaurantManager(RestaurantManager manager, int updatedByEmployeeId);
+
+        #endregion
+
+        #region Admin
+
+        void AddAdmin(Admin admin, string plainPassword, int createdByEmployeeId);
+
+        IEnumerable<Admin> GetAllAdmins();
+
+        void DeleteAdmin(int employeeId, int deletedByEmployeeId);
+
+        void UpdateAdmin(Admin admin, int updatedByEmployeeId);
+
+        #endregion
+        
         IEnumerable<Customer> GetAllCustomers();
 
         void DeleteCustomer(int customerId, int deletedByEmployeeId);

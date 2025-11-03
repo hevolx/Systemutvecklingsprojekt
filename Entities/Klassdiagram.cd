@@ -62,8 +62,8 @@
     </AssociationLine>
     <AssociationLine Name="RestaurantMenuItems" Type="Entities.Model.RestaurantMenuItem" FixedFromPoint="true">
       <Path>
-        <Point X="15" Y="12.562" />
-        <Point X="13.5" Y="12.562" />
+        <Point X="15" Y="12.938" />
+        <Point X="13.5" Y="12.938" />
       </Path>
     </AssociationLine>
     <TypeIdentifier>
@@ -92,6 +92,12 @@
   </Class>
   <Class Name="Entities.Model.OrderItem">
     <Position X="6.25" Y="11.75" Width="1.5" />
+    <AssociationLine Name="Order" Type="Entities.Model.Order" FixedFromPoint="true">
+      <Path>
+        <Point X="6.25" Y="13" />
+        <Point X="4.75" Y="13" />
+      </Path>
+    </AssociationLine>
     <TypeIdentifier>
       <HashCode>EAEAAAAAAAAAABAAAAAAAAAAAQQAAAAAAAAAgAAAEAA=</HashCode>
       <FileName>Model\OrderItem.cs</FileName>
@@ -162,7 +168,7 @@
     </ShowAsCollectionAssociation>
   </Class>
   <Class Name="Entities.Model.Logging">
-    <Position X="21" Y="11.75" Width="1.5" />
+    <Position X="22.25" Y="11.75" Width="1.5" />
     <NestedTypes>
       <Enum Name="Entities.Model.Logging.LoggingModule">
         <TypeIdentifier>
@@ -176,7 +182,7 @@
     </TypeIdentifier>
   </Class>
   <Class Name="Entities.Model.Employee">
-    <Position X="18.25" Y="11.75" Width="1.5" />
+    <Position X="18.5" Y="11.75" Width="1.75" />
     <InheritanceLine Type="Entities.Model.User" ManuallyRouted="true" FixedFromPoint="true">
       <Path>
         <Point X="20.75" Y="8.812" />
@@ -184,6 +190,12 @@
         <Point X="19" Y="11.75" />
       </Path>
     </InheritanceLine>
+    <AssociationLine Name="Restaurant" Type="Entities.Model.Restaurant" FixedFromPoint="true">
+      <Path>
+        <Point X="18.5" Y="12.737" />
+        <Point X="16.5" Y="12.737" />
+      </Path>
+    </AssociationLine>
     <TypeIdentifier>
       <HashCode>MAKAAAAAAACgAAAAAAAigAAAAAAAAAAAEAAEgAACAAA=</HashCode>
       <FileName>Model\Employee.cs</FileName>
@@ -261,13 +273,21 @@
   </Class>
   <Class Name="Entities.Model.Employees.Waiter" Collapsed="true">
     <Position X="16.5" Y="17.75" Width="1.5" />
+    <InheritanceLine Type="Entities.Model.Employee" ManuallyRouted="true">
+      <Path>
+        <Point X="19.375" Y="14.588" />
+        <Point X="19.375" Y="17.178" />
+        <Point X="17.25" Y="17.178" />
+        <Point X="17.25" Y="17.75" />
+      </Path>
+    </InheritanceLine>
     <TypeIdentifier>
       <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
       <FileName>Model\Employees\Waiter.cs</FileName>
     </TypeIdentifier>
   </Class>
   <Class Name="Entities.Model.Employees.RestaurantManager" Collapsed="true">
-    <Position X="18.5" Y="17.75" Width="1.5" />
+    <Position X="18.5" Y="17.75" Width="1.75" />
     <TypeIdentifier>
       <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
       <FileName>Model\Employees\RestaurantManager.cs</FileName>

@@ -99,7 +99,7 @@
                         <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,15,0,0">
                             <Button Content="Lägg till servitör" Width="160" Height="34" Style="{StaticResource NavyButton}" Command="{Binding ShowAddCommand}" Margin="0,0,8,0"/>
                             <Button Content="Ta bort markerad" Width="160" Height="34" Style="{StaticResource NavyButton}" Command="{Binding DeleteWaiterCommand}" CommandParameter="{Binding SelectedWaiter}" Margin="0,0,8,0"/>
-                            <Button Content="Redigera markerad" Width="160" Height="34" Style="{StaticResource NavyButton}" Command="{Binding EditWaiterCommand}"/>
+                            <Button Content="Redigera markerad" Width="160" Height="34" Style="{StaticResource NavyButton}" Command="{Binding ShowEditCommand}"/>
                         </WrapPanel>
                     </StackPanel>
                 </Border>

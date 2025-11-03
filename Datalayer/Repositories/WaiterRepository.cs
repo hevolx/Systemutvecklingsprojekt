@@ -1,6 +1,7 @@
 ﻿using Datalayer.Repositories.Interfaces;
 using Entities.Model;
 using Entities.Model.Employees;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +15,11 @@ namespace Datalayer.Repositories
         public WaiterRepository(RestoNationContext context)
             : base(context)
         {
+        }
+
+        public IEnumerable<Waiter> GetAllWithRestaurant()
+        {
+            return Context.Set<Waiter>().Include(w => w.Restaurant).ThenInclude(r => r.Region).ToList();
         }
     }
 }

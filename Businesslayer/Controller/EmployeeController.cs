@@ -2,6 +2,7 @@
 using Datalayer;
 using Entities.Model;
 using Entities.Model.Employees;
+using Microsoft.EntityFrameworkCore;
 using System.Runtime.InteropServices;
 using System.Security;
 using static Entities.Model.Booking;
@@ -49,7 +50,7 @@ namespace Businesslayer.Controller
 
         public IEnumerable<Waiter> GetAllWaiters()
         {
-            return _unitOfWork.Waiters.GetAll().OfType<Waiter>(); 
+            return _unitOfWork.Waiters.GetAllWithRestaurant().OfType<Waiter>();
         }
 
         public void DeleteWaiter(int employeeId, int deletedByEmployeeId)

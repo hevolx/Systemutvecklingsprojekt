@@ -37,19 +37,30 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 
         // Fields for the new waiter
         [ObservableProperty]
-        private string? newWaiterFirstName;
+        private string? newFirstName;
 
         [ObservableProperty]
-        private string? newWaiterLastName;
+        private string? newLastName;
 
         [ObservableProperty]
-        private string? newWaiterEmail;
+        private string? newEmail;
 
         [ObservableProperty]
-        private string? newWaiterPhone;
+        private string? newPhoneNumber;
 
         [ObservableProperty]
-        private int newWaiterRestaurantId;
+        private int newRestaurantId;
+
+        [ObservableProperty]
+        private ObservableCollection<EmployeeRoleType> availableRoles = new()
+        {
+            EmployeeRoleType.Waiter,
+            EmployeeRoleType.RestaurantManager,
+            EmployeeRoleType.Admin
+        };
+
+        [ObservableProperty]
+        private EmployeeRoleType selectedEmployeeRole = EmployeeRoleType.Waiter;
 
         [ObservableProperty]
         private bool isAddVisible;
@@ -62,16 +73,19 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 
         [ObservableProperty]
         private bool isCompletedBookingsVisible;  //Kunna se genomförda bokningar
+                                                  // Ny lösenord för Update/editWaiter
+        [ObservableProperty]
+        private string newPassword;
 
         [ObservableProperty]
-        private Waiter? selectedWaiter;
+        private Employee? selectedEmployee;
 
         [ObservableProperty]
-        private Waiter? editableWaiter;
-
+        private Employee? editableEmployee;
+        
         // New property for editable waiter restaurant ID
         [ObservableProperty]
-        private int editableWaiterRestaurantId;
+        private int editableEmployeeRestaurantId;
 
         [ObservableProperty]
         private bool isMenuVisible;
@@ -90,6 +104,18 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         private ObservableCollection<Waiter> waiters;
 
         [ObservableProperty]
+        private ObservableCollection<RestaurantManager> restaurantManagers;
+
+        [ObservableProperty]
+        private ObservableCollection<Admin> admins;
+
+        /// <summary>
+        /// Kombinerad kollektion av alla anställdtyper
+        /// </summary>
+        [ObservableProperty]
+        private ObservableCollection<Employee> allEmployees = new();
+
+        [ObservableProperty]
         private ObservableCollection<Restaurant> restaurants;
 
         [ObservableProperty]
@@ -98,33 +124,9 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         [ObservableProperty]
         private Region? selectedRegion;
 
-        private Restaurant? _selectedRestaurant;
-        public Restaurant? SelectedRestaurant
-        {
-            get => _selectedRestaurant;
-            set
-            {
-                if (_selectedRestaurant != value)
-                {
-                    _selectedRestaurant = value;
-                    OnPropertyChanged();
-                    if (value != null)
-                    {
-                        // Automatiskt sätt region baserat på restaurangens region
-                        var region = Regions.FirstOrDefault(r => r.RegionId == value.RegionId);
-                        if (region != null && region != SelectedRegion)
-                        {
-                            SelectedRegion = region;
-                        }
-                    }
-                }
-            }
-        }
-
-        // Ny lösenord för Update/editWaiter
         [ObservableProperty]
-        private string newPassword;
-
+        private Restaurant? selectedRestaurant;
+        
         // Kunder
         [ObservableProperty]
         private ObservableCollection<Customer> customers = new();
@@ -157,7 +159,6 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             if (Admin != null)
                 WindowTitle = $"Välkommen {Admin.FullName} till din adminvy";
 
-            RefreshCustomerList();
             LoadInitialData();
 
             // Set default restaurant based on admin's home restaurant
@@ -199,49 +200,80 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         [RelayCommand]
         private void ShowEdit()
         {
-            if (SelectedWaiter is null)
+            if (SelectedEmployee is null)
                 return;
 
-            EditableWaiter = new Waiter
+            // Kopiera data från vald anställd OCH sätt rätt roll
+            EditableEmployee = SelectedEmployee switch
             {
-                EmployeeId = SelectedWaiter.EmployeeId,
-                FirstName = SelectedWaiter.FirstName,
-                LastName = SelectedWaiter.LastName,
-                Email = SelectedWaiter.Email,
-                PhoneNumber = SelectedWaiter.PhoneNumber,
-                RestaurantId = SelectedWaiter.RestaurantId
+                Waiter w => new Waiter
+                {
+                    EmployeeId = w.EmployeeId,
+                    FirstName = w.FirstName,
+                    LastName = w.LastName,
+                    Email = w.Email,
+                    PhoneNumber = w.PhoneNumber,
+                    RestaurantId = w.RestaurantId
+                },
+                RestaurantManager rm => new RestaurantManager
+                {
+                    EmployeeId = rm.EmployeeId,
+                    FirstName = rm.FirstName,
+                    LastName = rm.LastName,
+                    Email = rm.Email,
+                    PhoneNumber = rm.PhoneNumber,
+                    RestaurantId = rm.RestaurantId
+                },
+                Admin a => new Admin
+                {
+                    EmployeeId = a.EmployeeId,
+                    FirstName = a.FirstName,
+                    LastName = a.LastName,
+                    Email = a.Email,
+                    PhoneNumber = a.PhoneNumber,
+                    RestaurantId = a.RestaurantId
+                },
+                _ => null
             };
 
-            EditableWaiterRestaurantId = SelectedWaiter.RestaurantId;
+            if (EditableEmployee is null)
+                return;
 
-            // Sätt region och restaurang baserat på servitörens RestaurantId
-            if (SelectedWaiter.RestaurantId > 0)
+            // Sätt rätt roll baserat på typ
+            SelectedEmployeeRole = SelectedEmployee switch
             {
-                // Hitta restaurangen baserat på RestaurantId
-                var restaurant = Restaurants.FirstOrDefault(r => r.RestaurantId == SelectedWaiter.RestaurantId);
-                
-                // Om restaurangen inte finns i listan, ladda om alla restauranger först
+                Waiter _ => EmployeeRoleType.Waiter,
+                RestaurantManager _ => EmployeeRoleType.RestaurantManager,
+                Admin _ => EmployeeRoleType.Admin,
+                _ => EmployeeRoleType.Waiter
+            };
+
+            EditableEmployeeRestaurantId = SelectedEmployee.RestaurantId;
+
+            // Sätt region och restaurang baserat på anställdens RestaurantId
+            if (SelectedEmployee.RestaurantId > 0)
+            {
+                var restaurant = Restaurants.FirstOrDefault(r => r.RestaurantId == SelectedEmployee.RestaurantId);
+
                 if (restaurant == null)
                 {
                     var allRestaurants = _dataLoaderService.GetRestaurantsWithinRegion(null);
                     Restaurants.Clear();
                     foreach (var r in allRestaurants)
                         Restaurants.Add(r);
-                    
-                    restaurant = Restaurants.FirstOrDefault(r => r.RestaurantId == SelectedWaiter.RestaurantId);
+
+                    restaurant = Restaurants.FirstOrDefault(r => r.RestaurantId == SelectedEmployee.RestaurantId);
                 }
-                
+
                 if (restaurant != null)
                 {
-                    // Sätt region (detta kommer trigga OnSelectedRegionChanged och ladda om restauranger)
                     var targetRegion = Regions.FirstOrDefault(reg => reg.RegionId == restaurant.RegionId);
                     if (targetRegion != null && targetRegion != SelectedRegion)
                     {
                         SelectedRegion = targetRegion;
                     }
-                    
-                    // Sätt restaurang (efter att rätt regions restauranger är laddade)
-                    var updatedRestaurant = Restaurants.FirstOrDefault(r => r.RestaurantId == SelectedWaiter.RestaurantId);
+
+                    var updatedRestaurant = Restaurants.FirstOrDefault(r => r.RestaurantId == SelectedEmployee.RestaurantId);
                     if (updatedRestaurant != null)
                     {
                         SelectedRestaurant = updatedRestaurant;
@@ -268,12 +300,12 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         }
 
         // Update CanExecute when selection changes
-        partial void OnSelectedWaiterChanged(Waiter? value)
+        partial void OnSelectedEmployeeChanged(Employee? value)
         {
-            DeleteWaiterCommand.NotifyCanExecuteChanged();
+            DeleteEmployeeCommand.NotifyCanExecuteChanged();
         }
 
-        private bool CanDelete(Waiter? w) => w is not null;
+        private bool CanDelete(Employee? e) => e is not null;
 
         [RelayCommand]
         private void ShowCustomerMenu()
@@ -286,7 +318,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             IsCompletedBookingsVisible = false;
 
             // Ladda kunder automatiskt när man öppnar menyn
-            RefreshCustomerList();
+            LoadInitialData();
         }
 
         [RelayCommand]
@@ -311,26 +343,6 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         }
 
         #region "Helper Methods"
-        /// <summary>
-        /// Laddar om kundlistan från databasen
-        /// </summary>
-        private void RefreshCustomerList()
-        {
-            try
-            {
-                var customerList = new ObservableCollection<Customer>(_dataLoaderService.GetAllCustomers());
-                Customers.Clear();
-                foreach (var customer in customerList)
-                {
-                    Customers.Add(customer);
-                }
-            }
-            catch (Exception ex)
-            {
-                _messageService.ShowErrorMessage($"Kunde inte uppdatera kundlistan: {ex.Message}");
-            }
-        }
-
         public void LoadInitialData()
         {
             try
@@ -344,11 +356,32 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
                 IEnumerable<Waiter> waiterList = _dataLoaderService.GetAllWaiters();
                 Waiters = new ObservableCollection<Waiter>(waiterList);
 
+                IEnumerable<RestaurantManager> managerList = _dataLoaderService.GetAllRestaurantManagers();
+                RestaurantManagers = new ObservableCollection<RestaurantManager>(managerList);
+
+                IEnumerable<Admin> adminList = _dataLoaderService.GetAllAdmins();
+                Admins = new ObservableCollection<Admin>(adminList);
+
                 IEnumerable<Customer> customerList = _dataLoaderService.GetAllCustomers();
                 Customers = new ObservableCollection<Customer>(customerList);
 
                 IEnumerable<Booking> bookings = _dataLoaderService.LoadCompletedBookings();
                 CompletedBookings = new ObservableCollection<Booking>(bookings);
+
+                // Kombinera alla anställdtyper
+                AllEmployees.Clear();
+    
+                // Lägg till alla Waiters
+                foreach (var waiter in waiterList)
+                    AllEmployees.Add(waiter);
+  
+                // Lägg till alla RestaurantManagers
+                foreach (var manager in managerList)
+                    AllEmployees.Add(manager);
+         
+                // Lägg till alla Admins
+                foreach (var admin in adminList)
+                    AllEmployees.Add(admin);
             }
             catch (Exception ex)
             {
@@ -371,15 +404,15 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 
 
         [RelayCommand]
-        private void AddWaiter(PasswordBox? pwdBox)
+        private void AddEmployee(PasswordBox? pwdBox)
         {
             try
             {
                 var password = pwdBox?.Password ?? string.Empty;
 
-                if (string.IsNullOrWhiteSpace(NewWaiterFirstName) ||
-                    string.IsNullOrWhiteSpace(NewWaiterLastName) ||
-                    string.IsNullOrWhiteSpace(NewWaiterEmail) ||
+                if (string.IsNullOrWhiteSpace(NewFirstName) ||
+                    string.IsNullOrWhiteSpace(NewLastName) ||
+                    string.IsNullOrWhiteSpace(NewEmail) ||
                     string.IsNullOrWhiteSpace(password))
                 {
                     _messageService.ShowErrorMessage("Fyll i alla obligatoriska fält. (Validering)");
@@ -392,26 +425,66 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
                     return;
                 }
 
-                var waiter = new Waiter
+                // Skapa rätt anställdtyp baserat på vald roll
+                Employee newEmployee = SelectedEmployeeRole switch
                 {
-                    FirstName = NewWaiterFirstName!,
-                    LastName = NewWaiterLastName!,
-                    Email = NewWaiterEmail!,
-                    PhoneNumber = NewWaiterPhone ?? "",
-                    RestaurantId = SelectedRestaurant.RestaurantId
+                    EmployeeRoleType.Waiter => new Waiter
+                    {
+                        FirstName = NewFirstName!,
+                        LastName = NewLastName!,
+                        Email = NewEmail!,
+                        PhoneNumber = NewPhoneNumber ?? "",
+                        RestaurantId = SelectedRestaurant.RestaurantId
+                    },
+                    EmployeeRoleType.RestaurantManager => new RestaurantManager
+                    {
+                        FirstName = NewFirstName!,
+                        LastName = NewLastName!,
+                        Email = NewEmail!,
+                        PhoneNumber = NewPhoneNumber ?? "",
+                        RestaurantId = SelectedRestaurant.RestaurantId
+                    },
+                    EmployeeRoleType.Admin => new Admin
+                    {
+                        FirstName = NewFirstName!,
+                        LastName = NewLastName!,
+                        Email = NewEmail!,
+                        PhoneNumber = NewPhoneNumber ?? "",
+                        RestaurantId = SelectedRestaurant.RestaurantId
+                    },
+                    _ => throw new InvalidOperationException("Okänd anställdroll")
                 };
 
-                _dataLoaderService.AddWaiter(waiter, password); // Använder LoggingHelper automatiskt
+                // Lägg till anställd baserat på typ
+                if (newEmployee is Waiter waiter)
+                {
+                    _dataLoaderService.AddWaiter(waiter, password);
+                    Waiters.Add(waiter);
+                }
+                else if (newEmployee is RestaurantManager manager)
+                {
+                    _dataLoaderService.AddRestaurantManager(manager, password);
+                    RestaurantManagers.Add(manager);
 
-                Waiters.Add(waiter); //  Lägg till i listan direkt så att UI uppdateras
+                }
+                else if (newEmployee is Admin admin)
+                {
+                    _dataLoaderService.AddAdmin(admin, password);
+                    Admins.Add(admin);
+                }
+                // För RestaurantManager och Admin behövs motsvarande Add-metoder
+                
+ 
 
                 LoadInitialData();
                 IsAddVisible = false;
-                IsListVisible = true;   //  Växla tillbaka till listvyn
+                IsListVisible = true;
 
                 // Clear fields and password box
-                NewWaiterFirstName = NewWaiterLastName = NewWaiterEmail = NewWaiterPhone = string.Empty;
-                NewWaiterRestaurantId = 0;
+                NewFirstName = NewLastName = NewEmail = NewPhoneNumber = string.Empty;
+                NewRestaurantId = 0;
+                SelectedEmployeeRole = EmployeeRoleType.Waiter; // Reset to default
+                SelectedEmployee = null; // Töm urval för att tvinga uppdatering
                 pwdBox?.Clear();
             }
             catch (Exception ex)
@@ -421,25 +494,39 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         }
 
         [RelayCommand(CanExecute = nameof(CanDelete))]
-        private void DeleteWaiter(Waiter? w)
+        private void DeleteEmployee(Employee? employee)
         {
-            if (w is null) return;
+            if (employee is null) return;
 
             try
             {
-                // Anonymisera istället för hard delete för att undvika foreign key constraints
-                w.FirstName = "RADERAD";
-                w.LastName = "SERVITÖR";
-                w.Email = "raderad@exempel.com";
-                w.PhoneNumber = "00000000000";
+                // Anonymisera istället för hard delete
+                employee.FirstName = "RADERAD";
+                employee.LastName = "ANSTÄLLD";
+                employee.Email = "raderad@exempel.com";
+                employee.PhoneNumber = "00000000000";
+                employee.PlainPassword = "000000-00000";
 
-                // Uppdatera servitören med anonymiserad data
-                _dataLoaderService.UpdateWaiter(w);
+                // Uppdatera baserat på typ
+                if (employee is Waiter waiter)
+                {
+                    _dataLoaderService.UpdateWaiter(waiter);
+                    Waiters.Remove(waiter);
+                }
+                else if (employee is RestaurantManager manager)
+                {
+                    _dataLoaderService.UpdateRestaurantManager(manager);
+                    RestaurantManagers.Remove(manager);
+                }
+                else if (employee is Admin admin)
+                {
+                    _dataLoaderService.UpdateAdmin(admin);
+                    Admins.Remove(admin);
+                }
 
-                Waiters.Remove(w);
                 LoadInitialData();
-                SelectedWaiter = null;
-                _messageService.ShowSuccessMessage("Servitören togs bort (anonymiserad).");
+                SelectedEmployee = null;
+                _messageService.ShowSuccessMessage("Anställd togs bort (anonymiserad).");
             }
             catch (Exception ex)
             {
@@ -448,45 +535,24 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         }
 
         [RelayCommand]
-        private void EditWaiter()
+        private void EditEmployee()
         {
-            if (SelectedWaiter == null)
+            if (SelectedEmployee == null)
             {
-                _messageService.ShowErrorMessage("Välj en servitör att redigera.");
+                _messageService.ShowErrorMessage("Välj en anställd att redigera.");
                 return;
             }
 
-            EditableWaiter = new Waiter
-            {
-                EmployeeId = SelectedWaiter.EmployeeId,
-                FirstName = SelectedWaiter.FirstName,
-                LastName = SelectedWaiter.LastName,
-                Email = SelectedWaiter.Email,
-                PhoneNumber = SelectedWaiter.PhoneNumber,
-                RestaurantId = SelectedWaiter.RestaurantId
-            };
-
-            LoadInitialData();
-
-            // Set selected region and restaurant based on the waiter's restaurant
-            var restaurant = Restaurants.FirstOrDefault(r => r.RestaurantId == EditableWaiter.RestaurantId);
-            if (restaurant != null)
-            {
-                SelectedRegion = Regions.FirstOrDefault(reg => reg.RegionId == restaurant.RegionId);
-                SelectedRestaurant = restaurant;
-            }
-
-            IsEditVisible = true;
-            IsAddVisible = false;
-            IsListVisible = false;
+            // ShowEdit gör det här redan
+            ShowEditCommand.Execute(null);
         }
 
         [RelayCommand]
-        private void SaveEditedWaiter(Waiter waiter)
+        private void SaveEditedEmployee(Employee? employee)
         {
-            if (waiter == null)
+            if (employee == null)
             {
-                _messageService.ShowErrorMessage("Ingen servitör att spara.");
+                _messageService.ShowSuccessMessage("Ingen anställd att spara.");
                 return;
             }
 
@@ -496,23 +562,129 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
                 return;
             }
 
-            waiter.RestaurantId = SelectedRestaurant.RestaurantId;
+            employee.RestaurantId = SelectedRestaurant.RestaurantId;
 
-            // Hasha och spara nytt lösenord
+            // Kontrollera om rollen har ändrats
+            bool roleChanged = false;
+            EmployeeRoleType currentRole = EmployeeRoleType.Waiter; // default
+      
+            if (SelectedEmployee is Waiter)
+                currentRole = EmployeeRoleType.Waiter;
+            else if (SelectedEmployee is RestaurantManager)
+                currentRole = EmployeeRoleType.RestaurantManager;
+            else if (SelectedEmployee is Admin)
+                currentRole = EmployeeRoleType.Admin;
+
+            roleChanged = currentRole != SelectedEmployeeRole;
+
+            // Om roll har ändrats, kräv lösenord
+            if (roleChanged && string.IsNullOrWhiteSpace(NewPassword))
+            {
+                _messageService.ShowErrorMessage("Lösenord krävs när du ändrar en anställds roll.");
+                return;
+            }
+
+            // Hasha och spara nytt lösenord (om angivet)
             if (!string.IsNullOrWhiteSpace(NewPassword))
-                waiter.SetPassword(NewPassword);
+                employee.SetPassword(NewPassword);
 
-            // Skicka till BusinessLayer
-            _dataLoaderService.UpdateWaiter(waiter);
+            try
+            {
+                if (roleChanged)
+                {
+                    // Rollen har ändrats - måste radera och skapa ny entitet
+                    int oldEmployeeId = employee.EmployeeId;
+                    string password = NewPassword!; // Vi vet att det finns pga validering ovan
+  
+                    // Skapa ny anställd med rätt typ
+                    Employee newEmployee = SelectedEmployeeRole switch
+                    {
+                        EmployeeRoleType.Waiter => new Waiter
+                        {
+                            FirstName = employee.FirstName,
+                            LastName = employee.LastName,
+                            Email = employee.Email,
+                            PhoneNumber = employee.PhoneNumber,
+                            RestaurantId = employee.RestaurantId
+                        },
+                        EmployeeRoleType.RestaurantManager => new RestaurantManager
+                        {
+                            FirstName = employee.FirstName,
+                            LastName = employee.LastName,
+                            Email = employee.Email,
+                            PhoneNumber = employee.PhoneNumber,
+                            RestaurantId = employee.RestaurantId
+                        },
+                        EmployeeRoleType.Admin => new Admin
+                        {
+                            FirstName = employee.FirstName,
+                            LastName = employee.LastName,
+                            Email = employee.Email,
+                            PhoneNumber = employee.PhoneNumber,
+                            RestaurantId = employee.RestaurantId
+                        },
+                        _ => throw new InvalidOperationException("Okänd anställdroll")
+                    };
 
-            _messageService.ShowSuccessMessage("Ändringar sparade.");
+                    // Sätt lösenord på nya anställd
+                    newEmployee.SetPassword(password);
 
-            LoadInitialData();
-            // Rensa fältet
-            NewPassword = string.Empty;
+                    // Ta bort gamla anställd baserat på typ
+                    if (SelectedEmployee is Waiter)
+                        _dataLoaderService.DeleteWaiter(oldEmployeeId);
+                    else if (SelectedEmployee is RestaurantManager)
+                        _dataLoaderService.DeleteRestaurantManager(oldEmployeeId);
+                    else if (SelectedEmployee is Admin)
+                        _dataLoaderService.DeleteAdmin(oldEmployeeId);
 
-            IsListVisible = true;
-            IsEditVisible = false;
+                    // Lägg till nya anställd baserat på ny typ
+                    if (newEmployee is Waiter waiter)
+                        _dataLoaderService.AddWaiter(waiter, password);
+                    else if (newEmployee is RestaurantManager manager)
+                        _dataLoaderService.AddRestaurantManager(manager, password);
+                    else if (newEmployee is Admin admin)
+                        _dataLoaderService.AddAdmin(admin, password);
+
+                    _messageService.ShowSuccessMessage($"Anställd uppdaterad och roll ändrad till {SelectedEmployeeRole}.");
+                }
+                else
+                {
+                    // Ingen rolländring - uppdatera bara befintlig entitet
+                    if (employee is Waiter waiter)
+                    {
+                        _dataLoaderService.UpdateWaiter(waiter);
+                    }
+                    else if (employee is RestaurantManager manager)
+                    {
+                        _dataLoaderService.UpdateRestaurantManager(manager);
+                    }
+                    else if (employee is Admin admin)
+                    {
+                        _dataLoaderService.UpdateAdmin(admin);
+                    }
+                    else
+                    {
+                        _messageService.ShowErrorMessage("Okänd anställdtyp.");
+                        return;
+                    }
+
+                    _messageService.ShowSuccessMessage("Ändringar sparade.");
+                }
+
+                // Ladda om ALL data för att säkerställa DataGrid uppdateras korrekt
+                LoadInitialData();
+ 
+                NewPassword = string.Empty;
+                SelectedEmployeeRole = EmployeeRoleType.Waiter; // Reset roll
+                SelectedEmployee = null; // Töm urval för att tvinga uppdatering
+
+                IsListVisible = true;
+                IsEditVisible = false;
+            }
+            catch (Exception ex)
+            {
+                _messageService.ShowErrorMessage($"Kunde inte spara ändringar: {ex.Message}");
+            }
         }
 
         [RelayCommand]
@@ -555,12 +727,6 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 
             // Load data
             LoadInitialData();
-        }
-
-        partial void OnNewWaiterRestaurantIdChanged(int value)
-        {
-            var restaurant = Restaurants.FirstOrDefault(r => r.RestaurantId == value);
-            SelectedRegion = restaurant?.Region;
         }
 
         partial void OnSelectedRegionChanged(Region? value)

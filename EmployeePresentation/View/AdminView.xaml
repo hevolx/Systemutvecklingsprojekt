@@ -6,6 +6,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:viewmodels="clr-namespace:EmployeePresentation.ViewModel.AdminViewModels"
         xmlns:usctrl="clr-namespace:EmployeePresentation.View.UserControls"
+        xmlns:converter="clr-namespace:EmployeePresentation.Converter"
         mc:Ignorable="d"
         Title="{Binding WindowTitle}"
         WindowStartupLocation="CenterScreen"
@@ -14,6 +15,11 @@
         Height="800"
         Width="1200"
         Background="{StaticResource SoftBeige}">
+
+    <Window.Resources>
+        <converter:EmployeeRoleConverter  x:Key="EmployeeRoleConverter"/>
+    </Window.Resources>
+    
 
     <!-- ========== MAIN LAYOUT ========== -->
     <Grid>
@@ -67,7 +73,7 @@
             <Border Grid.Column="0" Background="{StaticResource SageGreen}" Padding="20">
                 <StackPanel>
                     <TextBlock Text="Åtgärder" Style="{StaticResource HeaderTitle}" Foreground="{StaticResource SoftBeige}" HorizontalAlignment="Left"/>
-                    <RadioButton Content="Hantera servitörer" Style="{StaticResource GreenSelectable}" Command="{Binding ShowListCommand}" Margin="0,8,0,0"/>
+                    <RadioButton Content="Hantera anställda" Style="{StaticResource GreenSelectable}" Command="{Binding ShowListCommand}" Margin="0,8,0,0"/>
                     <RadioButton Content="Hantera kunder" Style="{StaticResource GreenSelectable}" Command="{Binding NavigateToCustomerManagementCommand}" Margin="0,8,0,0"/>
                     <RadioButton Content="Visa bokningar" Style="{StaticResource GreenSelectable}" Command="{Binding ShowCompletedBookingsCommand}" Margin="0,8,0,0"/>
                     <RadioButton Content="Visa systemloggar" Style="{StaticResource GreenSelectable}" Command="{Binding ShowLoggingCommand}" Margin="0,8,0,0"/>
@@ -83,23 +89,28 @@
                 <Border Visibility="{Binding IsListVisible, Converter={StaticResource BooleanToVisibilityConverter}}"
                 Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Text="Hantera servitörer" Style="{StaticResource HeaderTitle}" Margin="0,0,0,10"/>
+                        <TextBlock Text="Hantera anställda" Style="{StaticResource HeaderTitle}" Margin="0,0,0,10"/>
 
-                        <DataGrid ItemsSource="{Binding Waiters}" SelectedItem="{Binding SelectedWaiter, Mode=TwoWay}"
-                          Style="{StaticResource DataGridDefault}" Height="400px" MaxHeight="400">
+                        <DataGrid ItemsSource="{Binding AllEmployees}" SelectedItem="{Binding SelectedEmployee, Mode=TwoWay}"
+                        Style="{StaticResource DataGridDefault}" Height="400px" MaxHeight="400">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="ID" Binding="{Binding EmployeeId}" Width="60"/>
+                                <DataGridTextColumn Header="ID" Binding="{Binding EmployeeId}" Width="60" SortDirection="Ascending"/>
                                 <DataGridTextColumn Header="Förnamn" Binding="{Binding FirstName}" Width="*"/>
                                 <DataGridTextColumn Header="Efternamn" Binding="{Binding LastName}" Width="*"/>
                                 <DataGridTextColumn Header="E-post" Binding="{Binding Email}" Width="2*"/>
                                 <DataGridTextColumn Header="Telefon" Binding="{Binding PhoneNumber}" Width="*"/>
+                                <DataGridTextColumn Header="Roll" Width="120">
+                                    <DataGridTextColumn.Binding>
+                                        <Binding Path="." Converter="{StaticResource EmployeeRoleConverter}" />
+                                    </DataGridTextColumn.Binding>
+                                </DataGridTextColumn>
                                 <DataGridTextColumn Header="Restaurang" Binding="{Binding Restaurant.Name}" Width="*"/>
                             </DataGrid.Columns>
                         </DataGrid>
                         <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,15,0,0">
-                            <Button Content="Lägg till servitör" Width="160" Height="34" Style="{StaticResource NavyButton}" Command="{Binding ShowAddCommand}" Margin="0,0,8,0"/>
-                            <Button Content="Ta bort markerad" Width="160" Height="34" Style="{StaticResource NavyButton}" Command="{Binding DeleteWaiterCommand}" CommandParameter="{Binding SelectedWaiter}" Margin="0,0,8,0"/>
-                            <Button Content="Redigera markerad" Width="160" Height="34" Style="{StaticResource NavyButton}" Command="{Binding ShowEditCommand}"/>
+                            <Button Content="Lägg till anställd" Width="160" Height="34" Style="{StaticResource NavyButton}" Command="{Binding ShowAddCommand}" Margin="0,0,8,0"/>
+                            <Button Content="Ta bort markerad" Width="160" Height="34" Style="{StaticResource NavyButton}" Command="{Binding DeleteEmployeeCommand}" CommandParameter="{Binding SelectedEmployee}" Margin="0,0,8,0"/>
+                            <Button Content="Redigera markerad" Width="160" Height="34" Style="{StaticResource NavyButton}" Command="{Binding EditEmployeeCommand}"/>
                         </WrapPanel>
                     </StackPanel>
                 </Border>
@@ -115,7 +126,7 @@
                         </Grid.RowDefinitions>
 
                         <!-- Titel -->
-                        <TextBlock Grid.Row="0" Text="Lägg till servitör" Style="{StaticResource HeaderTitle}"/>
+                        <TextBlock Grid.Row="0" Text="Lägg till anställd" Style="{StaticResource HeaderTitle}"/>
 
                         <!-- Formulär -->
                         <WrapPanel Grid.Row="1" HorizontalAlignment="Center" Orientation="Vertical">
@@ -128,26 +139,36 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" Margin="0,0,5,0">
                                     <TextBlock Text="Förnamn:" Style="{StaticResource BodyText}"/>
-                                    <TextBox Text="{Binding NewWaiterFirstName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxDefault}" Background="White" Width="300px"/>
+                                    <TextBox Text="{Binding NewFirstName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxDefault}" Background="White" Width="300px"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Margin="5,0,0,0">
                                     <TextBlock Text="Efternamn:" Style="{StaticResource BodyText}"/>
-                                    <TextBox Text="{Binding NewWaiterLastName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxDefault}" Background="White" Width="300px"/>
+                                    <TextBox Text="{Binding NewLastName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxDefault}" Background="White" Width="300px"/>
                                 </StackPanel>
                                 
                             </Grid>
                             
                             <TextBlock Text="E-post:" Style="{StaticResource BodyText}"/>
-                            <TextBox Text="{Binding NewWaiterEmail, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxDefault}" Background="White" Margin="0,0,0,8"/>
+                            <TextBox Text="{Binding NewEmail, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxDefault}" Background="White" Margin="0,0,0,8"/>
 
                             <TextBlock Text="Telefon:" Style="{StaticResource BodyText}"/>
-                            <TextBox Text="{Binding NewWaiterPhone, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxDefault}" Background="White" Margin="0,0,0,8"/>
+                            <TextBox Text="{Binding NewPhoneNumber, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxDefault}" Background="White" Margin="0,0,0,8"/>
 
                             <TextBlock Text="Lösenord:" Style="{StaticResource BodyText}"/>
                             <PasswordBox x:Name="PwdBox" Height="40px" VerticalContentAlignment="Center" 
                                Margin="0,0,0,8"/>
 
-                            
+                            <TextBlock Text="Roll:" Style="{StaticResource BodyText}"/>
+                            <ComboBox ItemsSource="{Binding AvailableRoles}"
+                              SelectedItem="{Binding SelectedEmployeeRole, Mode=TwoWay}"
+                              Style="{StaticResource ComboBoxDefault}" Margin="0,0,0,8">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={StaticResource EmployeeRoleConverter}}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+
                             <TextBlock Text="Region:" Style="{StaticResource BodyText}"/>
                             <ComboBox ItemsSource="{Binding Regions}"
                              DisplayMemberPath="Name"
@@ -176,7 +197,7 @@
                                       Width="140" Height="40"
                                       Style="{StaticResource GreenButton}"
                                       Content="Spara"
-                                      Command="{Binding AddWaiterCommand}"
+                                      Command="{Binding AddEmployeeCommand}"
                                       CommandParameter="{Binding ElementName=PwdBox}"/>
 
                                 <Button Grid.Column="2"
@@ -204,7 +225,7 @@
                         </Grid.RowDefinitions>
 
                         <!-- Titel -->
-                        <TextBlock Grid.Row="0" Text="Redigera servitör" Style="{StaticResource HeaderTitle}"/>
+                        <TextBlock Grid.Row="0" Text="Redigera anställd" Style="{StaticResource HeaderTitle}"/>
 
                         <!-- Formulär -->
                         <WrapPanel Grid.Row="1" HorizontalAlignment="Center" Orientation="Vertical">
@@ -217,22 +238,39 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" Margin="0,0,5,0">
                                     <TextBlock Text="Förnamn:" Style="{StaticResource BodyText}"/>
-                                    <TextBox Text="{Binding EditableWaiter.FirstName}" Style="{StaticResource TextBoxDefault}" Background="White" Width="300px"/>
+                                    <TextBox Text="{Binding EditableEmployee.FirstName}" Style="{StaticResource TextBoxDefault}" Background="White" Width="300px"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Margin="5,0,0,0">
                                     <TextBlock Text="Efternamn:" Style="{StaticResource BodyText}"/>
-                                    <TextBox Text="{Binding EditableWaiter.LastName}" Style="{StaticResource TextBoxDefault}" Background="White" Width="300px"/>
+                                    <TextBox Text="{Binding EditableEmployee.LastName}" Style="{StaticResource TextBoxDefault}" Background="White" Width="300px"/>
                                 </StackPanel>
                             </Grid>
 
                             <TextBlock Text="E-post:" Style="{StaticResource BodyText}"/>
-                            <TextBox Text="{Binding EditableWaiter.Email}" Style="{StaticResource TextBoxDefault}" Background="White" Margin="0,0,0,8"/>
+                            <TextBox Text="{Binding EditableEmployee.Email}" Style="{StaticResource TextBoxDefault}" Background="White" Margin="0,0,0,8"/>
 
                             <TextBlock Text="Telefon:" Style="{StaticResource BodyText}"/>
-                            <TextBox Text="{Binding EditableWaiter.PhoneNumber}" Style="{StaticResource TextBoxDefault}" Background="White" Margin="0,0,0,8"/>
+                            <TextBox Text="{Binding EditableEmployee.PhoneNumber}" Style="{StaticResource TextBoxDefault}" Background="White" Margin="0,0,0,8"/>
 
                             <TextBlock Text="Lösenord:" Style="{StaticResource BodyText}"/>
-                            <TextBox Text="{Binding NewPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxDefault}" Background="White" Margin="0,0,0,8"/>
+                            <TextBox Text="{Binding NewPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxDefault}" Background="White" Margin="0,0,0,2"/>
+                            <TextBlock Text="(Krävs endast vid ändring av roll eller för att ändra lösenord)" 
+                            FontSize="10" 
+                            FontStyle="Italic" 
+                            Foreground="Gray" 
+                            Margin="0,0,0,8"
+                            TextWrapping="Wrap"/>
+
+                            <TextBlock Text="Roll:" Style="{StaticResource BodyText}"/>
+                            <ComboBox ItemsSource="{Binding AvailableRoles}"
+                              SelectedItem="{Binding SelectedEmployeeRole, Mode=TwoWay}"
+                              Style="{StaticResource ComboBoxDefault}" Margin="0,0,0,8">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={StaticResource EmployeeRoleConverter}}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
 
                             <TextBlock Text="Region:" Style="{StaticResource BodyText}"/>
                             <ComboBox ItemsSource="{Binding Regions}"
@@ -258,20 +296,20 @@
                                     <!-- Tillbaka -->
                                 </Grid.ColumnDefinitions>
                                 <!-- Spara ändringar-knappen -->
-                                <Button Content="Redigera servitör" Grid.Column="0"
-Width="160"
-Height="35"
-Style="{StaticResource GreenButton}"
-Command="{Binding SaveEditedWaiterCommand}" 
-CommandParameter="{Binding EditableWaiter}"/>
+                                <Button Content="Spara ändringar" Grid.Column="0"
+                                        Width="160"
+                                        Height="35"
+                                        Style="{StaticResource GreenButton}"
+                                        Command="{Binding SaveEditedEmployeeCommand}" 
+                                        CommandParameter="{Binding EditableEmployee}"/>
 
                                 <!-- Tillbaka-knappen -->
                                 <Button Content="← Tillbaka" Grid.Column="2"
-Width="140"
-Height="35"
-Style="{StaticResource GrayButton}"
-Margin="15,0,0,0"
-Command="{Binding ShowListCommand}"/>
+                                        Width="140"
+                                        Height="35"
+                                        Style="{StaticResource GrayButton}"
+                                        Margin="15,0,0,0"
+                                        Command="{Binding ShowListCommand}"/>
                             </Grid>
                         </WrapPanel>
                     </Grid>
@@ -280,8 +318,8 @@ Command="{Binding ShowListCommand}"/>
                 <!-- ========== COMPLETED BOOKINGS VIEW ========== -->
                 <Grid Visibility="{Binding IsCompletedBookingsVisible, Converter={StaticResource BooleanToVisibilityConverter}}"
       
-      HorizontalAlignment="Stretch"
-      VerticalAlignment="Top">
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Top">
 
                     <Border Style="{StaticResource Card}">
 
@@ -291,7 +329,7 @@ Command="{Binding ShowListCommand}"/>
 
                             <!-- Bokningslista -->
                             <DataGrid ItemsSource="{Binding CompletedBookings}"
-                      Style="{StaticResource DataGridDefault}" MaxHeight="449px" Height="449px">
+                                      Style="{StaticResource DataGridDefault}" MaxHeight="449px" Height="449px">
                                 <!-- Kolumner -->
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="ID"

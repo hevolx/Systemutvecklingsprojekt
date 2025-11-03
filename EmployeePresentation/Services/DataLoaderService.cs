@@ -116,6 +116,118 @@ namespace EmployeePresentation.Services
 
 		#endregion
 
+		#region RestaurantManager Management
+		/// <summary>
+		/// Lägger till restaurangchef med explicit employeeId
+		/// </summary>
+		public void AddRestaurantManager(RestaurantManager manager, string plainPassword, int createdByEmployeeId)
+		{
+			_employeeController.AddRestaurantManager(manager, plainPassword, createdByEmployeeId);
+		}
+
+		/// <summary>
+		/// Lägger till restaurangchef (använder inloggad användare automatiskt)
+		/// </summary>
+		public void AddRestaurantManager(RestaurantManager manager, string plainPassword)
+		{
+			_employeeController.AddRestaurantManager(manager, plainPassword, LoggingHelper.GetCurrentEmployeeId());
+		}
+
+		public IEnumerable<RestaurantManager> GetAllRestaurantManagers()
+		{
+			return _employeeController.GetAllRestaurantManagers();
+		}
+
+		/// <summary>
+		/// Tar bort restaurangchef med explicit employeeId
+		/// </summary>
+		public void DeleteRestaurantManager(int employeeId, int deletedByEmployeeId)
+		{
+			_employeeController.DeleteRestaurantManager(employeeId, deletedByEmployeeId);
+		}
+
+		/// <summary>
+		/// Tar bort restaurangchef (använder inloggad användare automatiskt)
+		/// </summary>
+		public void DeleteRestaurantManager(int employeeId)
+		{
+			DeleteRestaurantManager(employeeId, LoggingHelper.GetCurrentEmployeeId());
+		}
+
+		/// <summary>
+		/// Uppdaterar restaurangchef med explicit employeeId
+		/// </summary>
+		public void UpdateRestaurantManager(RestaurantManager manager, int updatedByEmployeeId)
+		{
+			_employeeController.UpdateRestaurantManager(manager, updatedByEmployeeId);
+		}
+
+		/// <summary>
+		/// Uppdaterar restaurangchef (använder inloggad användare automatiskt)
+		/// </summary>
+		public void UpdateRestaurantManager(RestaurantManager manager)
+		{
+			UpdateRestaurantManager(manager, LoggingHelper.GetCurrentEmployeeId());
+		}
+
+		#endregion
+
+		#region Admin Management
+		/// <summary>
+		/// Lägger till admin med explicit employeeId
+		/// </summary>
+		public void AddAdmin(Admin admin, string plainPassword, int createdByEmployeeId)
+		{
+			_employeeController.AddAdmin(admin, plainPassword, createdByEmployeeId);
+		}
+
+		/// <summary>
+		/// Lägger till admin (använder inloggad användare automatiskt)
+		/// </summary>
+		public void AddAdmin(Admin admin, string plainPassword)
+		{
+			_employeeController.AddAdmin(admin, plainPassword, LoggingHelper.GetCurrentEmployeeId());
+		}
+
+		public IEnumerable<Admin> GetAllAdmins()
+		{
+			return _employeeController.GetAllAdmins();
+		}
+
+		/// <summary>
+		/// Tar bort admin med explicit employeeId
+		/// </summary>
+		public void DeleteAdmin(int employeeId, int deletedByEmployeeId)
+		{
+			_employeeController.DeleteAdmin(employeeId, deletedByEmployeeId);
+		}
+
+		/// <summary>
+		/// Tar bort admin (använder inloggad användare automatiskt)
+		/// </summary>
+		public void DeleteAdmin(int employeeId)
+		{
+			DeleteAdmin(employeeId, LoggingHelper.GetCurrentEmployeeId());
+		}
+
+		/// <summary>
+		/// Uppdaterar admin med explicit employeeId
+		/// </summary>
+		public void UpdateAdmin(Admin admin, int updatedByEmployeeId)
+		{
+			_employeeController.UpdateAdmin(admin, updatedByEmployeeId);
+		}
+
+		/// <summary>
+		/// Uppdaterar admin (använder inloggad användare automatiskt)
+		/// </summary>
+		public void UpdateAdmin(Admin admin)
+		{
+			UpdateAdmin(admin, LoggingHelper.GetCurrentEmployeeId());
+		}
+
+		#endregion
+
 		#region Employee
 
 		/// <summary>

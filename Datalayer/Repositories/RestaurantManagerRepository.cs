@@ -1,5 +1,6 @@
 ﻿using Datalayer.Repositories.Interfaces;
 using Entities.Model.Employees;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,6 +14,28 @@ namespace Datalayer.Repositories
         public RestaurantManagerRepository(RestoNationContext context)
             : base(context)
         {
+        }
+
+        public IEnumerable<RestaurantManager> GetAllWithRestaurant()
+        {
+            return Context.Set<RestaurantManager>().Include(rm => rm.Restaurant).ThenInclude(r => r.Region).ToList();
+        }
+
+        public void UpdateRestaurantManager(RestaurantManager manager)
+        {
+            if (manager == null)
+                throw new ArgumentNullException(nameof(manager));
+
+            // Detach any existing tracked entity with the same key
+            var existingEntity = Context.Set<RestaurantManager>().Local
+                .FirstOrDefault(e => e.EmployeeId == manager.EmployeeId);
+
+            if (existingEntity != null)
+                Context.Entry(existingEntity).State = EntityState.Detached;
+
+            // Attach and mark as modified
+            Context.Attach(manager);
+            Context.Entry(manager).State = EntityState.Modified;
         }
     }
 }

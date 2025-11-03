@@ -1,14 +1,17 @@
-ï»¿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 namespace Entities.Model.Employees
 {
-    public class RestaurantManager : Employee
+    public class RestaurantManager : Employee, IEmployeeRole
     {
-        // UtÃ¶kade behÃ¶righeter sÃ¥som; tillgÃ¥ng till statistik (fÃ¶r sin egen restaurang), ej bokningar.
+        // Utökade behörigheter såsom; tillgång till statistik (för sin egen restaurang), ej bokningar.
+     
+        /// <summary>
+        /// Visningsnamn för RestaurantManager-rollen
+        /// </summary>
+        public string DisplayName => "Restaurangchef";
+
+        /// <summary>
+        /// Rolltyp för denna anställd
+        /// </summary>
+        public EmployeeRoleType RoleType => EmployeeRoleType.RestaurantManager;
     }
 }

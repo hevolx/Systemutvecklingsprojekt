@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Datalayer.Migrations
 {
     [DbContext(typeof(RestoNationContext))]
-    [Migration("20251030074311_InitialCreate")]
+    [Migration("20251104195829_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -141,11 +141,6 @@ namespace Datalayer.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EmployeeId"));
 
-                    b.Property<bool>("CanManageEmployees")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bit")
-                        .HasDefaultValue(false);
-
                     b.Property<string>("Email")
                         .HasColumnType("nvarchar(max)");
 
@@ -190,7 +185,6 @@ namespace Datalayer.Migrations
                         new
                         {
                             EmployeeId = 1,
-                            CanManageEmployees = false,
                             Email = "petra.mede@restonation.se",
                             EmployeeType = "RestaurantManager",
                             FirstName = "Petra",
@@ -203,7 +197,6 @@ namespace Datalayer.Migrations
                         new
                         {
                             EmployeeId = 2,
-                            CanManageEmployees = false,
                             Email = "lars.nilsson@restonation.se",
                             EmployeeType = "RestaurantManager",
                             FirstName = "Lars",
@@ -216,7 +209,6 @@ namespace Datalayer.Migrations
                         new
                         {
                             EmployeeId = 3,
-                            CanManageEmployees = false,
                             Email = "eva.johansson@restonation.se",
                             EmployeeType = "RestaurantManager",
                             FirstName = "Eva",
@@ -229,7 +221,6 @@ namespace Datalayer.Migrations
                         new
                         {
                             EmployeeId = 4,
-                            CanManageEmployees = false,
                             Email = "oskar.lind@restonation.se",
                             EmployeeType = "Waiter",
                             FirstName = "Oskar",
@@ -242,7 +233,6 @@ namespace Datalayer.Migrations
                         new
                         {
                             EmployeeId = 5,
-                            CanManageEmployees = false,
                             Email = "maria.svensson@restonation.se",
                             EmployeeType = "Waiter",
                             FirstName = "Maria",
@@ -255,7 +245,6 @@ namespace Datalayer.Migrations
                         new
                         {
                             EmployeeId = 6,
-                            CanManageEmployees = true,
                             Email = "love@restonation.se",
                             EmployeeType = "Admin",
                             FirstName = "Love",
@@ -491,7 +480,7 @@ namespace Datalayer.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("EmployeeId")
+                    b.Property<int?>("EmployeeId")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsPaid")
@@ -3843,8 +3832,7 @@ namespace Datalayer.Migrations
                     b.HasOne("Entities.Model.Employee", "Employee")
                         .WithMany()
                         .HasForeignKey("EmployeeId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Entities.Model.Table", "Table")
                         .WithMany("Orders")

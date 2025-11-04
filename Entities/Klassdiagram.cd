@@ -108,6 +108,16 @@
   </Class>
   <Class Name="Entities.Model.Order">
     <Position X="3.25" Y="11.75" Width="1.5" />
+    <AssociationLine Name="Employee" Type="Entities.Model.Employee" ManuallyRouted="true">
+      <Path>
+        <Point X="4.75" Y="14.459" />
+        <Point X="9.288" Y="14.459" />
+        <Point X="9.288" Y="16.85" />
+        <Point X="17.301" Y="16.85" />
+        <Point X="17.301" Y="14.459" />
+        <Point X="18.5" Y="14.459" />
+      </Path>
+    </AssociationLine>
     <AssociationLine Name="Table" Type="Entities.Model.Table" ManuallyRouted="true" FixedFromPoint="true" FixedToPoint="true">
       <Path>
         <Point X="4.25" Y="11.75" />

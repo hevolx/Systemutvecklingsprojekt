@@ -323,20 +323,7 @@
                                        Style="{StaticResource HeadingText}"
                                        Margin="0,0,0,10"/>
 
-                            <!-- Poängrabatt info -->
-                            <Border Background="{StaticResource SoftBeige}"
-                                    Padding="10"
-                                    CornerRadius="4"
-                                    BorderBrush="{StaticResource SageGreen}"
-                                    BorderThickness="1"
-                                    Margin="0,0,0,10"
-                                    Visibility="{Binding HasPointsDiscount, Converter={StaticResource BoolToVisibilityConverter}}">
-                                <TextBlock Text="{Binding PointsDiscountInfoText}"
-                                           FontSize="13"
-                                           FontWeight="SemiBold"
-                                           Foreground="{StaticResource SoftBeige}"
-                                           TextWrapping="Wrap"/>
-                            </Border>
+                            
 
                             <!-- Kundens poäng -->
                             <Border Background="{StaticResource SageGreen}"

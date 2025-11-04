@@ -121,7 +121,7 @@
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <!-- Titel -->
-                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
                             <!-- Form + knappar -->
                         </Grid.RowDefinitions>
 
@@ -132,7 +132,7 @@
                         <WrapPanel Grid.Row="1" HorizontalAlignment="Center" Orientation="Vertical">
 
                             <!-- Fält -->
-                            <Grid Margin="0,40,0,8">
+                            <Grid Margin="0,5,0,8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="*"/>
@@ -260,17 +260,6 @@
                             Foreground="Gray" 
                             Margin="0,0,0,8"
                             TextWrapping="Wrap"/>
-
-                            <TextBlock Text="Roll:" Style="{StaticResource BodyText}"/>
-                            <ComboBox ItemsSource="{Binding AvailableRoles}"
-                              SelectedItem="{Binding SelectedEmployeeRole, Mode=TwoWay}"
-                              Style="{StaticResource ComboBoxDefault}" Margin="0,0,0,8">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding Converter={StaticResource EmployeeRoleConverter}}" />
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
 
                             <TextBlock Text="Region:" Style="{StaticResource BodyText}"/>
                             <ComboBox ItemsSource="{Binding Regions}"

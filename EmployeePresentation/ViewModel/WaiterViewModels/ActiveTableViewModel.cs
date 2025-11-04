@@ -62,7 +62,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     return CurrentBooking.Status switch
                     {
                         Booking.BookingStatus.Bokat => $"Upphämtning: {CurrentBooking.TimeSlot:HH:mm}{deliveryText}",
-                        Booking.BookingStatus.Betald => $"Upphämtad: {CurrentBooking.TimeSlot:HH:mm}{deliveryText}",
+                        Booking.BookingStatus.Betald => $"Betald vid: {CurrentBooking.TimeSlot:HH:mm}{deliveryText}",
                         _ => $"Tid: {CurrentBooking.TimeSlot:HH:mm}{deliveryText}"
                     };
                 }
@@ -140,7 +140,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         {
             Customer.Loyalty.Bronze => new SolidColorBrush(Color.FromRgb(205, 127, 50)),   // Brons
             Customer.Loyalty.Silver => new SolidColorBrush(Color.FromRgb(192, 192, 192)),  // Silver
-            Customer.Loyalty.Gold => new SolidColorBrush(Color.FromRgb(255, 215, 0)),      // Guld
+            Customer.Loyalty.Gold => new SolidColorBrush(Color.FromRgb(255, 193, 7)),      // Guld
             _ => new SolidColorBrush(Color.FromRgb(149, 165, 166))                          // Grå för ingen
         };
 

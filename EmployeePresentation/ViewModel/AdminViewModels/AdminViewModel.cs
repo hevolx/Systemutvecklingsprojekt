@@ -550,6 +550,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
         [RelayCommand]
         private void SaveEditedEmployee(Employee? employee)
         {
+            System.Diagnostics.Debug.WriteLine("SaveEditedEmployee called");
             if (employee == null)
             {
                 _messageService.ShowSuccessMessage("Ingen anställd att spara.");
@@ -576,6 +577,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
                 currentRole = EmployeeRoleType.Admin;
 
             roleChanged = currentRole != SelectedEmployeeRole;
+            System.Diagnostics.Debug.WriteLine($"Role changed: {roleChanged}, Current role: {currentRole}, Selected role: {SelectedEmployeeRole}");
 
             // Om roll har ändrats, kräv lösenord
             if (roleChanged && string.IsNullOrWhiteSpace(NewPassword))
@@ -584,72 +586,70 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
                 return;
             }
 
-            // Hasha och spara nytt lösenord (om angivet)
-            if (!string.IsNullOrWhiteSpace(NewPassword))
-                employee.SetPassword(NewPassword);
-
             try
             {
                 if (roleChanged)
                 {
-                    // Rollen har ändrats - måste radera och skapa ny entitet
-                    int oldEmployeeId = employee.EmployeeId;
-                    string password = NewPassword!; // Vi vet att det finns pga validering ovan
-  
-                    // Skapa ny anställd med rätt typ
+                    System.Diagnostics.Debug.WriteLine("Creating new employee object for role change");
+                    // Rollen har ändrats - skapa nytt objekt med rätt typ och uppdatera
                     Employee newEmployee = SelectedEmployeeRole switch
                     {
                         EmployeeRoleType.Waiter => new Waiter
                         {
+                            EmployeeId = employee.EmployeeId,
                             FirstName = employee.FirstName,
                             LastName = employee.LastName,
                             Email = employee.Email,
                             PhoneNumber = employee.PhoneNumber,
-                            RestaurantId = employee.RestaurantId
+                            RestaurantId = SelectedRestaurant.RestaurantId
                         },
                         EmployeeRoleType.RestaurantManager => new RestaurantManager
                         {
+                            EmployeeId = employee.EmployeeId,
                             FirstName = employee.FirstName,
                             LastName = employee.LastName,
                             Email = employee.Email,
                             PhoneNumber = employee.PhoneNumber,
-                            RestaurantId = employee.RestaurantId
+                            RestaurantId = SelectedRestaurant.RestaurantId
                         },
                         EmployeeRoleType.Admin => new Admin
                         {
+                            EmployeeId = employee.EmployeeId,
                             FirstName = employee.FirstName,
                             LastName = employee.LastName,
                             Email = employee.Email,
                             PhoneNumber = employee.PhoneNumber,
-                            RestaurantId = employee.RestaurantId
+                            RestaurantId = SelectedRestaurant.RestaurantId
                         },
                         _ => throw new InvalidOperationException("Okänd anställdroll")
                     };
 
-                    // Sätt lösenord på nya anställd
-                    newEmployee.SetPassword(password);
+                    System.Diagnostics.Debug.WriteLine($"New employee created: {newEmployee.GetType().Name}, EmployeeId: {newEmployee.EmployeeId}");
 
-                    // Ta bort gamla anställd baserat på typ
-                    if (SelectedEmployee is Waiter)
-                        _dataLoaderService.DeleteWaiter(oldEmployeeId);
-                    else if (SelectedEmployee is RestaurantManager)
-                        _dataLoaderService.DeleteRestaurantManager(oldEmployeeId);
-                    else if (SelectedEmployee is Admin)
-                        _dataLoaderService.DeleteAdmin(oldEmployeeId);
+                    // Hasha och spara nytt lösenord (om angivet)
+                    if (!string.IsNullOrWhiteSpace(NewPassword))
+                        newEmployee.SetPassword(NewPassword);
 
-                    // Lägg till nya anställd baserat på ny typ
-                    if (newEmployee is Waiter waiter)
-                        _dataLoaderService.AddWaiter(waiter, password);
-                    else if (newEmployee is RestaurantManager manager)
-                        _dataLoaderService.AddRestaurantManager(manager, password);
-                    else if (newEmployee is Admin admin)
-                        _dataLoaderService.AddAdmin(admin, password);
+                    System.Diagnostics.Debug.WriteLine("Updating employee based on new role");
+                    // Uppdatera baserat på ny roll
+                    if (SelectedEmployeeRole == EmployeeRoleType.Waiter)
+                        _dataLoaderService.UpdateWaiter((Waiter)newEmployee);
+                    else if (SelectedEmployeeRole == EmployeeRoleType.RestaurantManager)
+                        _dataLoaderService.UpdateRestaurantManager((RestaurantManager)newEmployee);
+                    else if (SelectedEmployeeRole == EmployeeRoleType.Admin)
+                        _dataLoaderService.UpdateAdmin((Admin)newEmployee);
 
                     _messageService.ShowSuccessMessage($"Anställd uppdaterad och roll ändrad till {SelectedEmployeeRole}.");
                 }
                 else
                 {
+                    System.Diagnostics.Debug.WriteLine("No role change, updating existing employee");
                     // Ingen rolländring - uppdatera bara befintlig entitet
+                    if (!string.IsNullOrWhiteSpace(NewPassword))
+                        employee.SetPassword(NewPassword);
+
+                    employee.RestaurantId = SelectedRestaurant.RestaurantId;
+
                     if (employee is Waiter waiter)
                     {
                         _dataLoaderService.UpdateWaiter(waiter);
@@ -683,6 +683,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
             }
             catch (Exception ex)
             {
+                System.Diagnostics.Debug.WriteLine($"Exception in SaveEditedEmployee: {ex.Message}");
                 _messageService.ShowErrorMessage($"Kunde inte spara ändringar: {ex.Message}");
             }
         }

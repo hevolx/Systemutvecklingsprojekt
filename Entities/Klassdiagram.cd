@@ -108,13 +108,14 @@
   </Class>
   <Class Name="Entities.Model.Order">
     <Position X="3.25" Y="11.75" Width="1.5" />
-    <AssociationLine Name="Employee" Type="Entities.Model.Employee" ManuallyRouted="true" FixedFromPoint="true" FixedToPoint="true">
+    <AssociationLine Name="Employee" Type="Entities.Model.Employee" ManuallyRouted="true">
       <Path>
-        <Point X="3.875" Y="14.776" />
-        <Point X="3.875" Y="16.685" />
-        <Point X="17.095" Y="16.685" />
-        <Point X="17.095" Y="14.508" />
-        <Point X="18.25" Y="14.508" />
+        <Point X="4.75" Y="14.459" />
+        <Point X="9.288" Y="14.459" />
+        <Point X="9.288" Y="16.85" />
+        <Point X="17.301" Y="16.85" />
+        <Point X="17.301" Y="14.459" />
+        <Point X="18.5" Y="14.459" />
       </Path>
     </AssociationLine>
     <AssociationLine Name="Table" Type="Entities.Model.Table" ManuallyRouted="true" FixedFromPoint="true" FixedToPoint="true">
@@ -177,7 +178,7 @@
       </Enum>
     </NestedTypes>
     <TypeIdentifier>
-      <HashCode>AAAAAAAAAAAgAAAAAAAAAAAACgAAAAQCAAAACAACAAA=</HashCode>
+      <HashCode>AAAIAAAAAAAgAAAAAAAAAAAACgAAAAQCAAAACAACAAA=</HashCode>
       <FileName>Model\Logging.cs</FileName>
     </TypeIdentifier>
   </Class>
@@ -192,12 +193,12 @@
     </InheritanceLine>
     <AssociationLine Name="Restaurant" Type="Entities.Model.Restaurant" FixedFromPoint="true">
       <Path>
-        <Point X="18.5" Y="12.737" />
-        <Point X="16.5" Y="12.737" />
+        <Point X="18.5" Y="12.57" />
+        <Point X="16.5" Y="12.57" />
       </Path>
     </AssociationLine>
     <TypeIdentifier>
-      <HashCode>MAKAAAAAAACgAAAAAAAigAAAAAAAAAAAEAAEgAACAAA=</HashCode>
+      <HashCode>MACAAAAAAACgAAAAAAAiAAAAAAAAAAAAAAAEgAACAAA=</HashCode>
       <FileName>Model\Employee.cs</FileName>
     </TypeIdentifier>
     <ShowAsAssociation>
@@ -273,25 +274,19 @@
   </Class>
   <Class Name="Entities.Model.Employees.Waiter" Collapsed="true">
     <Position X="16.5" Y="17.75" Width="1.5" />
-    <InheritanceLine Type="Entities.Model.Employee" ManuallyRouted="true">
-      <Path>
-        <Point X="19.375" Y="14.588" />
-        <Point X="19.375" Y="17.178" />
-        <Point X="17.25" Y="17.178" />
-        <Point X="17.25" Y="17.75" />
-      </Path>
-    </InheritanceLine>
     <TypeIdentifier>
-      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <HashCode>AAIAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
       <FileName>Model\Employees\Waiter.cs</FileName>
     </TypeIdentifier>
+    <Lollipop Position="0.2" />
   </Class>
   <Class Name="Entities.Model.Employees.RestaurantManager" Collapsed="true">
     <Position X="18.5" Y="17.75" Width="1.75" />
     <TypeIdentifier>
-      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <HashCode>AAIAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
       <FileName>Model\Employees\RestaurantManager.cs</FileName>
     </TypeIdentifier>
+    <Lollipop Position="0.2" />
   </Class>
   <Class Name="Entities.Model.User">
     <Position X="20.75" Y="7.75" Width="1.5" />
@@ -303,9 +298,10 @@
   <Class Name="Entities.Model.Employees.Admin" Collapsed="true">
     <Position X="20.75" Y="17.75" Width="1.5" />
     <TypeIdentifier>
-      <HashCode>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
+      <HashCode>AAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</HashCode>
       <FileName>Model\Employees\Admin.cs</FileName>
     </TypeIdentifier>
+    <Lollipop Position="0.2" />
   </Class>
   <Font Name="Segoe UI" Size="9" />
 </ClassDiagram>

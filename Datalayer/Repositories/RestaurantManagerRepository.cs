@@ -1,4 +1,5 @@
 ﻿using Datalayer.Repositories.Interfaces;
+using Entities.Model;
 using Entities.Model.Employees;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -26,12 +27,14 @@ namespace Datalayer.Repositories
             if (manager == null)
                 throw new ArgumentNullException(nameof(manager));
 
-            // Detach any existing tracked entity with the same key
-            var existingEntity = Context.Set<RestaurantManager>().Local
-                .FirstOrDefault(e => e.EmployeeId == manager.EmployeeId);
-
-            if (existingEntity != null)
-                Context.Entry(existingEntity).State = EntityState.Detached;
+            // Detach any existing tracked entity with the same EmployeeId
+            var trackedEntities = Context.ChangeTracker.Entries<Entities.Model.Employee>()
+                .Where(e => e.Entity.EmployeeId == manager.EmployeeId)
+                .ToList();
+            foreach (var entry in trackedEntities)
+            {
+                entry.State = EntityState.Detached;
+            }
 
             // Attach and mark as modified
             Context.Attach(manager);

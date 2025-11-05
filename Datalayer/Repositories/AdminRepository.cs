@@ -36,25 +36,13 @@ namespace Datalayer.Repositories
             if (waiter == null)
                 throw new ArgumentNullException(nameof(waiter));
 
-            var keyName = Context.Model.FindEntityType(typeof(Waiter))?
-                .FindPrimaryKey()?
-                .Properties
-                .Select(x => x.Name)
-                .SingleOrDefault();
-
-            if (keyName != null)
+            // Detach any existing tracked entity with the same EmployeeId
+            var trackedEntities = Context.ChangeTracker.Entries<Entities.Model.Employee>()
+                .Where(e => e.Entity.EmployeeId == waiter.EmployeeId)
+                .ToList();
+            foreach (var entry in trackedEntities)
             {
-                var keyValue = typeof(Waiter).GetProperty(keyName)?.GetValue(waiter);
-
-                var existingEntity = Context.Set<Waiter>().Local
-                    .FirstOrDefault(e =>
-                    {
-                        var existingKey = typeof(Waiter).GetProperty(keyName)?.GetValue(e);
-                        return existingKey != null && existingKey.Equals(keyValue);
-                    });
-
-                if (existingEntity != null)
-                    Context.Entry(existingEntity).State = EntityState.Detached;
+                entry.State = EntityState.Detached;
             }
 
             Context.Attach(waiter);
@@ -109,12 +97,14 @@ namespace Datalayer.Repositories
             if (admin == null)
                 throw new ArgumentNullException(nameof(admin));
 
-            // Detach any existing tracked entity with the same key
-            var existingEntity = Context.Set<Admin>().Local
-                .FirstOrDefault(e => e.EmployeeId == admin.EmployeeId);
-
-            if (existingEntity != null)
-                Context.Entry(existingEntity).State = EntityState.Detached;
+            // Detach any existing tracked entity with the same EmployeeId
+            var trackedEntities = Context.ChangeTracker.Entries<Entities.Model.Employee>()
+                .Where(e => e.Entity.EmployeeId == admin.EmployeeId)
+                .ToList();
+            foreach (var entry in trackedEntities)
+            {
+                entry.State = EntityState.Detached;
+            }
 
             // Attach and mark as modified
             Context.Attach(admin);

@@ -10,7 +10,7 @@ using System.Windows;
 namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     /// <summary>
-    /// ViewModel fˆr UpdateBookingDialog - hanterar redigering av befintlig bokning
+    /// ViewModel f√∂r UpdateBookingDialog - hanterar redigering av befintlig bokning
     /// </summary>
     public partial class UpdateBookingViewModel : NavigationViewModel
     {
@@ -88,12 +88,12 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             NumberOfGuests = OriginalBooking.NumberOfGuests;
             SpecialRequests = OriginalBooking.SpecialRequests ?? string.Empty;
 
-            // Ladda tillg‰ngliga bord och tider
+            // Ladda tillg√§ngliga bord och tider
             LoadTablesWithAvailableTimeSlots();
         }
 
         /// <summary>
-        /// Laddar alla bord fˆr restaurangen och deras tillg‰ngliga tider
+        /// Laddar alla bord f√∂r restaurangen och deras tillg√§ngliga tider
         /// </summary>
         private void LoadTablesWithAvailableTimeSlots()
         {
@@ -104,13 +104,13 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             {
                 DateOnly bookingDate = DateOnly.FromDateTime(SelectedDate);
 
-                // H‰mta alla bord fˆr restaurangen
+                // H√§mta alla bord f√∂r restaurangen
                 var allTables = _dataLoaderService.GetTablesByRestaurantId(OriginalBooking.RestaurantId)
                     .OrderBy(t => t.GridRow)
                     .ThenBy(t => t.GridColumn)
                     .ToList();
 
-                // Tilldela bordsnummer baserat pÂ position
+                // Tilldela bordsnummer baserat p√• position
                 int tableNumber = 1;
                 foreach (var table in allTables)
                 {
@@ -121,21 +121,21 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 {
                     var tableVm = new TableWithTimeSlotsViewModel(table);
 
-                    // Markera om detta ‰r det nuvarande bordet
+                    // Markera om detta √§r det nuvarande bordet
                     if (table.TableId == OriginalBooking.TableId)
                     {
                         tableVm.IsCurrentBooking = true;
                         tableVm.CurrentBookingTime = OriginalBooking.TimeSlot;
                     }
 
-                    // H‰mta tillg‰ngliga tidslots fˆr detta bord (skicka table-objektet direkt)
+                    // H√§mta tillg√§ngliga tidslots f√∂r detta bord (skicka table-objektet direkt)
                     var availableSlots = GetAvailableTimeSlotsForTable(table, bookingDate, NumberOfGuests);
 
                     foreach (var slot in availableSlots)
                     {
                         var timeSlotVm = new TimeSlotsViewModel(slot);
                         
-                        // Markera den nuvarande tiden om det ‰r det nuvarande bordet
+                        // Markera den nuvarande tiden om det √§r det nuvarande bordet
                         if (tableVm.IsCurrentBooking && slot == OriginalBooking.TimeSlot)
                         {
                             timeSlotVm.Select();
@@ -144,17 +144,17 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                         tableVm.AvailableTimeSlots.Add(timeSlotVm);
                     }
 
-                    // L‰gg bara till bord som har tillg‰ngliga tider (eller ‰r det nuvarande bordet)
+                    // L√§gg bara till bord som har tillg√§ngliga tider (eller √§r det nuvarande bordet)
                     if (tableVm.HasAvailableSlots || tableVm.IsCurrentBooking)
                     {
                         TablesWithTimeSlots.Add(tableVm);
 
-                        // S‰tt det nuvarande bordet som valt
+                        // S√§tt det nuvarande bordet som valt
                         if (tableVm.IsCurrentBooking)
                         {
                             SelectedTable = tableVm;
                             
-                            // Hitta och s‰tt den nuvarande tidsloten som vald
+                            // Hitta och s√§tt den nuvarande tidsloten som vald
                             foreach (var timeSlot in tableVm.AvailableTimeSlots)
                             {
                                 if (timeSlot.TimeSlot == OriginalBooking.TimeSlot)
@@ -170,6 +170,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             catch (Exception ex)
             {
                 // Logga fel men visa ingen MessageBox
+                _messageService.ShowErrorMessage($"Kunde inte ladda bord, kontakta IT-avdelningen");
                 System.Diagnostics.Debug.WriteLine($"LoadTablesWithAvailableTimeSlots error: {ex.Message}");
             }
             finally
@@ -179,11 +180,11 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// H‰mtar tillg‰ngliga tidslots fˆr ett specifikt bord
+        /// H√§mtar tillg√§ngliga tidslots f√∂r ett specifikt bord
         /// </summary>
         private List<TimeOnly> GetAvailableTimeSlotsForTable(Table table, DateOnly date, int numberOfGuests)
         {
-            // Definiera alla mˆjliga tidslots
+            // Definiera alla m√∂jliga tidslots
             List<TimeOnly> allTimeSlots = new List<TimeOnly>
             {
                 new TimeOnly(16, 0),
@@ -210,7 +211,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             {
                 TimeOnly endTime = timeSlot.AddHours(2);
 
-                // Kontrollera om bordet ‰r tillg‰ngligt
+                // Kontrollera om bordet √§r tillg√§ngligt
                 bool isAvailable = IsTableAvailableAtTime(table, date, timeSlot, endTime);
 
                 if (isAvailable)
@@ -223,16 +224,16 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Kontrollerar om ett bord ‰r tillg‰ngligt vid en viss tid
-        /// Tar h‰nsyn till att den nuvarande bokningen ska ignoreras
-        /// En bokning blockerar endast tider som B÷RJAR inom dess 2-timmars fˆnster
+        /// Kontrollerar om ett bord √§r tillg√§ngligt vid en viss tid
+        /// Tar h√§nsyn till att den nuvarande bokningen ska ignoreras
+        /// En bokning blockerar endast tider som B√ñRJAR inom dess 2-timmars f√∂nster
         /// </summary>
         private bool IsTableAvailableAtTime(Table table, DateOnly date, TimeOnly startTime, TimeOnly endTime)
         {
             if (table.Bookings == null)
                 return true;
 
-            // H‰mta alla relevanta bokningar
+            // H√§mta alla relevanta bokningar
             var relevantBookings = table.Bookings
                 .Where(b => b.Date == date &&
                            b.BookingId != OriginalBooking.BookingId && // Ignorera den nuvarande bokningen
@@ -240,14 +241,14 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                             b.Status == Booking.BookingStatus.Aktivt))
                 .ToList();
 
-            // Kontrollera varje bokning fˆr konflikt
+            // Kontrollera varje bokning f√∂r konflikt
             foreach (var booking in relevantBookings)
             {
                 TimeOnly bookingStart = booking.TimeSlot;
                 TimeOnly bookingEnd = booking.TimeSlot.AddHours(2);
 
-                // Konflikt sker endast om den nya bokningen B÷RJAR inom den befintliga bokningens tidsperiod
-                // Detta tillÂter bokningar som slutar strax innan eller precis n‰r en ny bˆrjar
+                // Konflikt sker endast om den nya bokningen B√ñRJAR inom den befintliga bokningens tidsperiod
+                // Detta till√•ter bokningar som slutar strax innan eller precis n√§r en ny b√∂rjar
                 bool startsWithinBooking = startTime >= bookingStart && startTime < bookingEnd;
 
                 if (startsWithinBooking)
@@ -260,7 +261,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Kommando fˆr att v‰lja en tidslot
+        /// Kommando f√∂r att v√§lja en tidslot
         /// </summary>
         [RelayCommand]
         private void SelectTimeSlot(TimeSlotsViewModel? timeSlot)
@@ -268,7 +269,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             if (timeSlot == null)
                 return;
 
-            // Hitta vilket bord denna tidslot tillhˆr
+            // Hitta vilket bord denna tidslot tillh√∂r
             TableWithTimeSlotsViewModel? parentTable = null;
             foreach (var tableVm in TablesWithTimeSlots)
             {
@@ -295,202 +296,172 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             timeSlot.Select();
             SelectedTimeSlot = timeSlot;
             
-            // S‰tt det valda bordet
+            // S√§tt det valda bordet
             SelectedTable = parentTable;
         }
 
         /// <summary>
-        /// Kommando fˆr att spara ‰ndringar
+        /// Kommando f√∂r att spara √§ndringar
         /// </summary>
         [RelayCommand]
-     private void SaveChanges()
+        private void SaveChanges()
         {
-  // DEBUG: Logga start av SaveChanges
-System.Diagnostics.Debug.WriteLine("SaveChanges: Starting save process");
-
-            // Validering - grundl‰ggande f‰lt
-   if (string.IsNullOrWhiteSpace(CustomerFirstName))
-          {
-           _messageService.ShowErrorMessage("Fˆrnamn mÂste anges.");
-           return;
-}
-
-  if (string.IsNullOrWhiteSpace(CustomerLastName))
-  {
-      _messageService.ShowErrorMessage("Efternamn mÂste anges.");
-       return;
+            // Validering - grundl√§ggande f√§lt
+            if (string.IsNullOrWhiteSpace(CustomerFirstName))
+            {
+                _messageService.ShowErrorMessage("F√∂rnamn m√•ste anges.");
+                return;
             }
-
+        
+            if (string.IsNullOrWhiteSpace(CustomerLastName))
+            {
+                _messageService.ShowErrorMessage("Efternamn m√•ste anges.");
+                return;
+            }
+        
             if (string.IsNullOrWhiteSpace(CustomerPhoneNumber))
             {
-                _messageService.ShowErrorMessage("Telefonnummer mÂste anges.");
- return;
-  }
-
-       // Validera e-postformat
-        if (!IsValidEmail(CustomerEmail))
+                _messageService.ShowErrorMessage("Telefonnummer m√•ste anges.");
+                return;
+            }
+        
+            // Validera e-postformat
+            if (!IsValidEmail(CustomerEmail))
             {
-        _messageService.ShowErrorMessage("Ogiltig e-postadress (t.ex. namn@example.com)");
-      return;
-       }
-
-      // Kontrollera om N≈GON ANNAN kund med samma telefonnummer redan finns
+                _messageService.ShowErrorMessage("Ogiltig e-postadress (t.ex. namn@example.com)");
+                return;
+            }
+        
+            // Kontrollera om N√ÖGON ANNAN kund med samma telefonnummer redan finns
             // (ignorera den nuvarande kunden)
-  if (CustomerPhoneNumber != OriginalCustomer.PhoneNumber)
-     {
-      var existingCustomer = _dataLoaderService.FindCustomerByPhoneNumber(CustomerPhoneNumber);
-       if (existingCustomer != null && existingCustomer.CustomerId != OriginalCustomer.CustomerId)
-      {
-           _messageService.ShowErrorMessage("En annan kund med detta telefonnummer finns redan");
-           return;
-       }
-       // Kontrollera om kund med e-post redan finns (ignorera den nuvarande kunden)
-    var existingEmailCustomer = _dataLoaderService.FindCustomerByEmail(CustomerEmail);
-  if (existingEmailCustomer != null && existingEmailCustomer.CustomerId != OriginalCustomer.CustomerId)
-  {
-      _messageService.ShowErrorMessage("En annan kund med denna e-postadress finns redan");
-return;
-          }
-     }
-
-            if (NumberOfGuests <= 0)
- {
-      _messageService.ShowErrorMessage("Antal g‰ster mÂste vara minst 1.");
-         return;
-            }
-
-          if (SelectedTable == null || SelectedTimeSlot == null)
-    {
-       _messageService.ShowErrorMessage("V‰lj ett bord och en tid.");
-          return;
-            }
-
-     try
-       {
-       // DEBUG: Logga innan kunduppdatering
-    System.Diagnostics.Debug.WriteLine("SaveChanges: Checking if customer changed");
-
-                // Kontrollera om kundinformation har ‰ndrats
-                bool customerChanged =
-      OriginalCustomer.FirstName != CustomerFirstName ||
-      OriginalCustomer.LastName != CustomerLastName ||
-     OriginalCustomer.PhoneNumber != CustomerPhoneNumber ||
-OriginalCustomer.Email != (string.IsNullOrWhiteSpace(CustomerEmail) ? null : CustomerEmail);
-
-      if (customerChanged)
-          {
-       // DEBUG: Logga kunduppdatering
-   System.Diagnostics.Debug.WriteLine("SaveChanges: Customer changed, updating customer");
-
-             // VIKTIGT: H‰mta en DETACHAD kopia fˆr att undvika tracking-konflikter
-   var detachedCustomer = _dataLoaderService.GetCustomerNoTracking(OriginalCustomer.CustomerId);
-
-     if (detachedCustomer == null)
-    {
-   _messageService.ShowErrorMessage("Kunde inte ladda kunddata frÂn databasen.");
-     return;
-       }
-
-       // Spara ursprunglig e-poststatus
-         bool hadEmailBefore = !string.IsNullOrWhiteSpace(detachedCustomer.Email);
-        bool hasEmailNow = !string.IsNullOrWhiteSpace(CustomerEmail);
-
-         // Uppdatera den DETACHADE kopian
-  detachedCustomer.FirstName = CustomerFirstName;
-          detachedCustomer.LastName = CustomerLastName;
-     detachedCustomer.PhoneNumber = CustomerPhoneNumber;
-     detachedCustomer.Email = string.IsNullOrWhiteSpace(CustomerEmail) ? null : CustomerEmail;
-   detachedCustomer.IsLoyaltyMember = hasEmailNow;
-
- // DYNAMISK UPPDATERING AV LOJALITETSSTATUS
-        // Om kunden INTE hade e-post tidigare men har det nu ? Uppgradera till Bronze
-      if (!hadEmailBefore && hasEmailNow)
-        {
-     detachedCustomer.LoyaltyLevel = Customer.Loyalty.Bronze;
-       }
-   // Om kunden HAR e-post tidigare men tar bort den ? S‰tt tillbaka till None
-  else if (hadEmailBefore && !hasEmailNow)
-   {
-      detachedCustomer.LoyaltyLevel = Customer.Loyalty.None;
-            }
-      // Om kunden redan hade e-post och fortfarande har det, behÂll nuvarande nivÂ
-   // men s‰kerst‰ll att nivÂn ‰r giltig
-else if (hadEmailBefore && hasEmailNow)
-        {
-        // Ber‰kna nivÂn dynamiskt baserat pÂ po‰ngen
-             detachedCustomer.LoyaltyLevel = detachedCustomer.CalculateLoyaltyLevel();
-          }
-
-           // Spara kund‰ndringar med den DETACHADE kopian
-        _dataLoaderService.UpdateCustomer(detachedCustomer); // Anv‰nder LoggingHelper
-
-            // DEBUG: Logga efter kunduppdatering
-     System.Diagnostics.Debug.WriteLine("SaveChanges: Customer updated successfully");
-            }
-
- // DEBUG: Logga innan bokningsuppdatering
-     System.Diagnostics.Debug.WriteLine("SaveChanges: Preparing to update booking");
-
-                // VIKTIGT: H‰mta en DETACHAD kopia av bokningen fˆr att undvika tracking-konflikter
-          var detachedBooking = _dataLoaderService.GetBooking(OriginalBooking.BookingId);
-
-         if (detachedBooking == null)
+            if (CustomerPhoneNumber != OriginalCustomer.PhoneNumber)
+            {
+                var existingCustomer = _dataLoaderService.FindCustomerByPhoneNumber(CustomerPhoneNumber);
+                if (existingCustomer != null && existingCustomer.CustomerId != OriginalCustomer.CustomerId)
                 {
-    _messageService.ShowErrorMessage("Kunde inte ladda bokningsdata frÂn databasen.");
-            return;
-         }
-
-         // DEBUG: Logga detachedBooking info
-           System.Diagnostics.Debug.WriteLine($"SaveChanges: Detached booking loaded - ID: {detachedBooking.BookingId}, TableId: {detachedBooking.TableId}");
-
-     // Fˆr att undvika tracking-konflikter, nollst‰ll navigation properties innan uppdatering
-          detachedBooking.Customer = null;
-     detachedBooking.Table = null;
-  detachedBooking.Employee = null;
+                    _messageService.ShowErrorMessage("En annan kund med detta telefonnummer finns redan");
+                    return;
+                }
+                // Kontrollera om kund med e-post redan finns (ignorera den nuvarande kunden)
+                var existingEmailCustomer = _dataLoaderService.FindCustomerByEmail(CustomerEmail);
+                if (existingEmailCustomer != null && existingEmailCustomer.CustomerId != OriginalCustomer.CustomerId)
+                {
+                    _messageService.ShowErrorMessage("En annan kund med denna e-postadress finns redan");
+                    return;
+                }
+            }
+        
+            if (NumberOfGuests <= 0)
+            {
+                _messageService.ShowErrorMessage("Antal g√§ster m√•ste vara minst 1.");
+                return;
+            }
+        
+            if (SelectedTable == null || SelectedTimeSlot == null)
+            {
+                _messageService.ShowErrorMessage("V√§lj ett bord och en tid.");
+                return;
+            }
+        
+            try
+            {
+                // Kontrollera om kundinformation har √§ndrats
+                bool customerChanged =
+                    OriginalCustomer.FirstName != CustomerFirstName ||
+                    OriginalCustomer.LastName != CustomerLastName ||
+                    OriginalCustomer.PhoneNumber != CustomerPhoneNumber ||
+                    OriginalCustomer.Email != (string.IsNullOrWhiteSpace(CustomerEmail) ? null : CustomerEmail);
+        
+                if (customerChanged)
+                {
+                    // VIKTIGT: H√§mta en DETACHAD kopia f√∂r att undvika tracking-konflikter
+                    var detachedCustomer = _dataLoaderService.GetCustomerNoTracking(OriginalCustomer.CustomerId);
+        
+                    if (detachedCustomer == null)
+                    {
+                        _messageService.ShowErrorMessage("Kunde inte ladda kunddata fr√•n databasen, kontakta IT-avdelningen.");
+                        return;
+                    }
+        
+                    // Spara ursprunglig e-poststatus
+                    bool hadEmailBefore = !string.IsNullOrWhiteSpace(detachedCustomer.Email);
+                    bool hasEmailNow = !string.IsNullOrWhiteSpace(CustomerEmail);
+        
+                    // Uppdatera den DETACHADE kopian
+                    detachedCustomer.FirstName = CustomerFirstName;
+                    detachedCustomer.LastName = CustomerLastName;
+                    detachedCustomer.PhoneNumber = CustomerPhoneNumber;
+                    detachedCustomer.Email = string.IsNullOrWhiteSpace(CustomerEmail) ? null : CustomerEmail;
+                    detachedCustomer.IsLoyaltyMember = hasEmailNow;
+        
+                    // DYNAMISK UPPDATERING AV LOJALITETSSTATUS
+                    // Om kunden INTE hade e-post tidigare men har det nu ? Uppgradera till Bronze
+                    if (!hadEmailBefore && hasEmailNow)
+                    {
+                        detachedCustomer.LoyaltyLevel = Customer.Loyalty.Bronze;
+                    }
+                    // Om kunden HAR e-post tidigare men tar bort den ? S√§tt tillbaka till None
+                    else if (hadEmailBefore && !hasEmailNow)
+                    {
+                        detachedCustomer.LoyaltyLevel = Customer.Loyalty.None;
+                    }
+                    // Om kunden redan hade e-post och fortfarande har det, beh√•ll nuvarande niv√•
+                    // men s√§kerst√§ll att niv√•n √§r giltig
+                    else if (hadEmailBefore && hasEmailNow)
+                    {
+                        // Ber√§kna niv√•n dynamiskt baserat p√• po√§ngen
+                        detachedCustomer.LoyaltyLevel = detachedCustomer.CalculateLoyaltyLevel();
+                    }
+        
+                    // Spara kund√§ndringar med den DETACHADE kopian
+                    _dataLoaderService.UpdateCustomer(detachedCustomer); // Anv√§nder LoggingHelper
+                }
+        
+                // VIKTIGT: H√§mta en DETACHAD kopia av bokningen f√∂r att undvika tracking-konflikter
+                var detachedBooking = _dataLoaderService.GetBooking(OriginalBooking.BookingId);
+        
+                if (detachedBooking == null)
+                {
+                    _messageService.ShowErrorMessage("Kunde inte ladda bokningsdata fr√•n databasen, kontakta IT-avdelningen");
+                    return;
+                }
+                // F√∂r att undvika tracking-konflikter, nollst√§ll navigation properties innan uppdatering
+                detachedBooking.Customer = null;
+                detachedBooking.Table = null;
+                detachedBooking.Employee = null;
                 detachedBooking.Orders = null;
-
-             // Uppdatera den DETACHADE kopian av bokningen
-  detachedBooking.Date = DateOnly.FromDateTime(SelectedDate);
- detachedBooking.TimeSlot = SelectedTimeSlot.TimeSlot;
-    detachedBooking.TableId = SelectedTable.Table.TableId;
-      detachedBooking.NumberOfGuests = NumberOfGuests;
- detachedBooking.SpecialRequests = string.IsNullOrWhiteSpace(SpecialRequests) ? null : SpecialRequests;
-
-    // DEBUG: Logga uppdaterade v‰rden
-  System.Diagnostics.Debug.WriteLine($"SaveChanges: Updated booking - Date: {detachedBooking.Date}, TimeSlot: {detachedBooking.TimeSlot}, TableId: {detachedBooking.TableId}");
-
-   // Spara bokningen via controller
-     _dataLoaderService.UpdateBooking(detachedBooking); // Anv‰nder LoggingHelper
-
-   // DEBUG: Logga efter bokningsuppdatering
-   System.Diagnostics.Debug.WriteLine("SaveChanges: Booking updated successfully");
-
-     // Ladda om bokningen med alla relationer fˆr att s‰kerst‰lla att navigation properties ‰r korrekta
-              detachedBooking = _dataLoaderService.GetBooking(detachedBooking.BookingId);
-
-        // DEBUG: Logga efter reload
-       System.Diagnostics.Debug.WriteLine("SaveChanges: Booking reloaded with relations");
-
- DialogResult = true;
-
+        
+                // Uppdatera den DETACHADE kopian av bokningen
+                detachedBooking.Date = DateOnly.FromDateTime(SelectedDate);
+                detachedBooking.TimeSlot = SelectedTimeSlot.TimeSlot;
+                detachedBooking.TableId = SelectedTable.Table.TableId;
+                detachedBooking.NumberOfGuests = NumberOfGuests;
+                detachedBooking.SpecialRequests = string.IsNullOrWhiteSpace(SpecialRequests) ? null : SpecialRequests;
+        
+                // Spara bokningen via controller
+                _dataLoaderService.UpdateBooking(detachedBooking); // Anv√§nder LoggingHelper
+        
+                // Ladda om bokningen med alla relationer f√∂r att s√§kerst√§lla att navigation properties √§r korrekta
+                detachedBooking = _dataLoaderService.GetBooking(detachedBooking.BookingId);
+        
+                DialogResult = true;
+        
                 // Notifiera prenumeranter om uppdateringen via BookingService
-    _bookingService.NotifyBookingUpdated(detachedBooking);
-
-          // St‰ng dialogen (mÂste hanteras av den anropande koden)
-         Cancel();
-    }
+                _bookingService.NotifyBookingUpdated(detachedBooking);
+        
+                // St√§ng dialogen (m√•ste hanteras av den anropande koden)
+                Cancel();
+            }
             catch (Exception ex)
             {
-       // DEBUG: Logga exception
-    System.Diagnostics.Debug.WriteLine($"SaveChanges: Exception occurred - {ex.Message}");
-        System.Diagnostics.Debug.WriteLine($"SaveChanges: StackTrace - {ex.StackTrace}");
-
-      _messageService.ShowErrorMessage($"Ett fel uppstod vid uppdatering: {ex.Message}");
- }
+                _messageService.ShowErrorMessage($"Ett fel uppstod vid uppdatering, kontakta IT-avdelningen");
+                System.Diagnostics.Debug.WriteLine($"SaveChanges: Exception occurred - {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"SaveChanges: StackTrace - {ex.StackTrace}");
+            }
         }
 
         /// <summary>
-        /// Kommando fˆr att avbryta ‰ndringar
+        /// Kommando f√∂r att avbryta √§ndringar
         /// </summary>
         [RelayCommand]
         private void Cancel()
@@ -499,18 +470,18 @@ else if (hadEmailBefore && hasEmailNow)
         }
 
         /// <summary>
-        /// Validerar att e-postadressen ‰r giltig
+        /// Validerar att e-postadressen √§r giltig
         /// </summary>
         private bool IsValidEmail(string email)
         {
-            // En email godk‰nns som giltig ‰ven fast ingen email anges,
-            // detta ‰r fˆr att om man inte anger mejladress sÂ blir man en icke-medlem.
+            // En email godk√§nns som giltig √§ven fast ingen email anges,
+            // detta √§r f√∂r att om man inte anger mejladress s√• blir man en icke-medlem.
             if (string.IsNullOrWhiteSpace(email))
                 return true;
 
-            // Enkel validering: mÂste innehÂlla @ och ha en punkt efter @
+            // Enkel validering: m√•ste inneh√•lla @ och ha en punkt efter @
             int atIndex = email.IndexOf('@');
-            if (atIndex <= 0) // @ mÂste finnas och inte vara fˆrst
+            if (atIndex <= 0) // @ m√•ste finnas och inte vara f√∂rst
                 return false;
 
             // Kontrollera att det finns minst en punkt efter @
@@ -518,7 +489,7 @@ else if (hadEmailBefore && hasEmailNow)
             if (!domain.Contains('.'))
                 return false;
 
-            // Kontrollera att dom‰nen inte bˆrjar eller slutar med en punkt
+            // Kontrollera att dom√§nen inte b√∂rjar eller slutar med en punkt
             if (domain.StartsWith('.') || domain.EndsWith('.'))
                 return false;
 
@@ -526,7 +497,7 @@ else if (hadEmailBefore && hasEmailNow)
         }
 
         /// <summary>
-        /// Uppdaterar tillg‰ngliga bord n‰r datum eller antal g‰ster ‰ndras
+        /// Uppdaterar tillg√§ngliga bord n√§r datum eller antal g√§ster √§ndras
         /// </summary>
         partial void OnSelectedDateChanged(DateTime value)
         {

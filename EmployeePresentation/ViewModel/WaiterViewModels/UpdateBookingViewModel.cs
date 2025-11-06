@@ -169,7 +169,8 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             }
             catch (Exception ex)
             {
-                _messageService.ShowErrorMessage($"Kunde inte ladda bord: {ex.Message}");
+                // Logga fel men visa ingen MessageBox
+                System.Diagnostics.Debug.WriteLine($"LoadTablesWithAvailableTimeSlots error: {ex.Message}");
             }
             finally
             {
@@ -302,191 +303,190 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         /// Kommando för att spara ändringar
         /// </summary>
         [RelayCommand]
-        private void SaveChanges()
+     private void SaveChanges()
         {
-            // DEBUG: Logga start av SaveChanges
-            System.Diagnostics.Debug.WriteLine("SaveChanges: Starting save process");
+  // DEBUG: Logga start av SaveChanges
+System.Diagnostics.Debug.WriteLine("SaveChanges: Starting save process");
 
             // Validering - grundläggande fält
-            if (string.IsNullOrWhiteSpace(CustomerFirstName))
-            {
-                _messageService.ShowErrorMessage("Förnamn måste anges.");
-                return;
-            }
+   if (string.IsNullOrWhiteSpace(CustomerFirstName))
+          {
+           _messageService.ShowErrorMessage("Förnamn måste anges.");
+           return;
+}
 
-            if (string.IsNullOrWhiteSpace(CustomerLastName))
-            {
-                _messageService.ShowErrorMessage("Efternamn måste anges.");
-                return;
+  if (string.IsNullOrWhiteSpace(CustomerLastName))
+  {
+      _messageService.ShowErrorMessage("Efternamn måste anges.");
+       return;
             }
 
             if (string.IsNullOrWhiteSpace(CustomerPhoneNumber))
             {
                 _messageService.ShowErrorMessage("Telefonnummer måste anges.");
-                return;
-            }
+ return;
+  }
 
-            // Validera e-postformat
-            if (!IsValidEmail(CustomerEmail))
+       // Validera e-postformat
+        if (!IsValidEmail(CustomerEmail))
             {
-                _messageService.ShowErrorMessage("Ogiltig e-postadress (t.ex. namn@example.com)");
-                return;
-            }
+        _messageService.ShowErrorMessage("Ogiltig e-postadress (t.ex. namn@example.com)");
+      return;
+       }
 
-            // Kontrollera om NÅGON ANNAN kund med samma telefonnummer redan finns
+      // Kontrollera om NÅGON ANNAN kund med samma telefonnummer redan finns
             // (ignorera den nuvarande kunden)
-            if (CustomerPhoneNumber != OriginalCustomer.PhoneNumber)
-            {
-                var existingCustomer = _dataLoaderService.FindCustomerByPhoneNumber(CustomerPhoneNumber);
-                if (existingCustomer != null && existingCustomer.CustomerId != OriginalCustomer.CustomerId)
-                {
-                    _messageService.ShowErrorMessage("En annan kund med detta telefonnummer finns redan");
-                    return;
-                }
-                // Kontrollera om kund med e-post redan finns (ignorera den nuvarande kunden)
-                var existingEmailCustomer = _dataLoaderService.FindCustomerByEmail(CustomerEmail);
-                if (existingEmailCustomer != null && existingEmailCustomer.CustomerId != OriginalCustomer.CustomerId)
-                {
-                    _messageService.ShowErrorMessage("En annan kund med denna e-postadress finns redan");
-                    return;
-                }
-            }
+  if (CustomerPhoneNumber != OriginalCustomer.PhoneNumber)
+     {
+      var existingCustomer = _dataLoaderService.FindCustomerByPhoneNumber(CustomerPhoneNumber);
+       if (existingCustomer != null && existingCustomer.CustomerId != OriginalCustomer.CustomerId)
+      {
+           _messageService.ShowErrorMessage("En annan kund med detta telefonnummer finns redan");
+           return;
+       }
+       // Kontrollera om kund med e-post redan finns (ignorera den nuvarande kunden)
+    var existingEmailCustomer = _dataLoaderService.FindCustomerByEmail(CustomerEmail);
+  if (existingEmailCustomer != null && existingEmailCustomer.CustomerId != OriginalCustomer.CustomerId)
+  {
+      _messageService.ShowErrorMessage("En annan kund med denna e-postadress finns redan");
+return;
+          }
+     }
 
             if (NumberOfGuests <= 0)
-            {
-                _messageService.ShowErrorMessage("Antal gäster måste vara minst 1.");
-                return;
+ {
+      _messageService.ShowErrorMessage("Antal gäster måste vara minst 1.");
+         return;
             }
 
-            if (SelectedTable == null || SelectedTimeSlot == null)
-            {
-                _messageService.ShowErrorMessage("Välj ett bord och en tid.");
-                return;
+          if (SelectedTable == null || SelectedTimeSlot == null)
+    {
+       _messageService.ShowErrorMessage("Välj ett bord och en tid.");
+          return;
             }
 
-            try
-            {
-                // DEBUG: Logga innan kunduppdatering
-                System.Diagnostics.Debug.WriteLine("SaveChanges: Checking if customer changed");
+     try
+       {
+       // DEBUG: Logga innan kunduppdatering
+    System.Diagnostics.Debug.WriteLine("SaveChanges: Checking if customer changed");
 
                 // Kontrollera om kundinformation har ändrats
                 bool customerChanged =
-                    OriginalCustomer.FirstName != CustomerFirstName ||
-                    OriginalCustomer.LastName != CustomerLastName ||
-                    OriginalCustomer.PhoneNumber != CustomerPhoneNumber ||
-                    OriginalCustomer.Email != (string.IsNullOrWhiteSpace(CustomerEmail) ? null : CustomerEmail);
+      OriginalCustomer.FirstName != CustomerFirstName ||
+      OriginalCustomer.LastName != CustomerLastName ||
+     OriginalCustomer.PhoneNumber != CustomerPhoneNumber ||
+OriginalCustomer.Email != (string.IsNullOrWhiteSpace(CustomerEmail) ? null : CustomerEmail);
 
-                if (customerChanged)
-                {
-                    // DEBUG: Logga kunduppdatering
-                    System.Diagnostics.Debug.WriteLine("SaveChanges: Customer changed, updating customer");
+      if (customerChanged)
+          {
+       // DEBUG: Logga kunduppdatering
+   System.Diagnostics.Debug.WriteLine("SaveChanges: Customer changed, updating customer");
 
-                    // VIKTIGT: Hämta en DETACHAD kopia för att undvika tracking-konflikter
-                    var detachedCustomer = _dataLoaderService.GetCustomerNoTracking(OriginalCustomer.CustomerId);
+             // VIKTIGT: Hämta en DETACHAD kopia för att undvika tracking-konflikter
+   var detachedCustomer = _dataLoaderService.GetCustomerNoTracking(OriginalCustomer.CustomerId);
 
-                    if (detachedCustomer == null)
-                    {
-                        _messageService.ShowErrorMessage("Kunde inte ladda kunddata från databasen.");
-                        return;
-                    }
+     if (detachedCustomer == null)
+    {
+   _messageService.ShowErrorMessage("Kunde inte ladda kunddata från databasen.");
+     return;
+       }
 
-                    // Spara ursprunglig e-poststatus
-                    bool hadEmailBefore = !string.IsNullOrWhiteSpace(detachedCustomer.Email);
-                    bool hasEmailNow = !string.IsNullOrWhiteSpace(CustomerEmail);
+       // Spara ursprunglig e-poststatus
+         bool hadEmailBefore = !string.IsNullOrWhiteSpace(detachedCustomer.Email);
+        bool hasEmailNow = !string.IsNullOrWhiteSpace(CustomerEmail);
 
-                    // Uppdatera den DETACHADE kopian
-                    detachedCustomer.FirstName = CustomerFirstName;
-                    detachedCustomer.LastName = CustomerLastName;
-                    detachedCustomer.PhoneNumber = CustomerPhoneNumber;
-                    detachedCustomer.Email = string.IsNullOrWhiteSpace(CustomerEmail) ? null : CustomerEmail;
-                    detachedCustomer.IsLoyaltyMember = hasEmailNow;
+         // Uppdatera den DETACHADE kopian
+  detachedCustomer.FirstName = CustomerFirstName;
+          detachedCustomer.LastName = CustomerLastName;
+     detachedCustomer.PhoneNumber = CustomerPhoneNumber;
+     detachedCustomer.Email = string.IsNullOrWhiteSpace(CustomerEmail) ? null : CustomerEmail;
+   detachedCustomer.IsLoyaltyMember = hasEmailNow;
 
-                    // DYNAMISK UPPDATERING AV LOJALITETSSTATUS
-                    // Om kunden INTE hade e-post tidigare men har det nu ? Uppgradera till Bronze
-                    if (!hadEmailBefore && hasEmailNow)
-                    {
-                        detachedCustomer.LoyaltyLevel = Customer.Loyalty.Bronze;
-                    }
-                    // Om kunden HAR e-post tidigare men tar bort den ? Sätt tillbaka till None
-                    else if (hadEmailBefore && !hasEmailNow)
-                    {
-                        detachedCustomer.LoyaltyLevel = Customer.Loyalty.None;
-                    }
-                    // Om kunden redan hade e-post och fortfarande har det, behåll nuvarande nivå
-                    // men säkerställ att nivån är giltig
-                    else if (hadEmailBefore && hasEmailNow)
-                    {
-                        // Beräkna nivån dynamiskt baserat på poängen
-                        detachedCustomer.LoyaltyLevel = detachedCustomer.CalculateLoyaltyLevel();
-                    }
+ // DYNAMISK UPPDATERING AV LOJALITETSSTATUS
+        // Om kunden INTE hade e-post tidigare men har det nu ? Uppgradera till Bronze
+      if (!hadEmailBefore && hasEmailNow)
+        {
+     detachedCustomer.LoyaltyLevel = Customer.Loyalty.Bronze;
+       }
+   // Om kunden HAR e-post tidigare men tar bort den ? Sätt tillbaka till None
+  else if (hadEmailBefore && !hasEmailNow)
+   {
+      detachedCustomer.LoyaltyLevel = Customer.Loyalty.None;
+            }
+      // Om kunden redan hade e-post och fortfarande har det, behåll nuvarande nivå
+   // men säkerställ att nivån är giltig
+else if (hadEmailBefore && hasEmailNow)
+        {
+        // Beräkna nivån dynamiskt baserat på poängen
+             detachedCustomer.LoyaltyLevel = detachedCustomer.CalculateLoyaltyLevel();
+          }
 
-                    // Spara kundändringar med den DETACHADE kopian
-                    _dataLoaderService.UpdateCustomer(detachedCustomer); // Använder LoggingHelper
+           // Spara kundändringar med den DETACHADE kopian
+        _dataLoaderService.UpdateCustomer(detachedCustomer); // Använder LoggingHelper
 
-                    // DEBUG: Logga efter kunduppdatering
-                    System.Diagnostics.Debug.WriteLine("SaveChanges: Customer updated successfully");
-                }
+            // DEBUG: Logga efter kunduppdatering
+     System.Diagnostics.Debug.WriteLine("SaveChanges: Customer updated successfully");
+            }
 
-                // DEBUG: Logga innan bokningsuppdatering
-                System.Diagnostics.Debug.WriteLine("SaveChanges: Preparing to update booking");
+ // DEBUG: Logga innan bokningsuppdatering
+     System.Diagnostics.Debug.WriteLine("SaveChanges: Preparing to update booking");
 
                 // VIKTIGT: Hämta en DETACHAD kopia av bokningen för att undvika tracking-konflikter
-                var detachedBooking = _dataLoaderService.GetBooking(OriginalBooking.BookingId);
+          var detachedBooking = _dataLoaderService.GetBooking(OriginalBooking.BookingId);
 
-                if (detachedBooking == null)
+         if (detachedBooking == null)
                 {
-                    _messageService.ShowErrorMessage("Kunde inte ladda bokningsdata från databasen.");
-                    return;
-                }
+    _messageService.ShowErrorMessage("Kunde inte ladda bokningsdata från databasen.");
+            return;
+         }
 
-                // DEBUG: Logga detachedBooking info
-                System.Diagnostics.Debug.WriteLine($"SaveChanges: Detached booking loaded - ID: {detachedBooking.BookingId}, TableId: {detachedBooking.TableId}");
+         // DEBUG: Logga detachedBooking info
+           System.Diagnostics.Debug.WriteLine($"SaveChanges: Detached booking loaded - ID: {detachedBooking.BookingId}, TableId: {detachedBooking.TableId}");
 
-                // För att undvika tracking-konflikter, nollställ navigation properties innan uppdatering
-                detachedBooking.Customer = null;
-                detachedBooking.Table = null;
-                detachedBooking.Employee = null;
+     // För att undvika tracking-konflikter, nollställ navigation properties innan uppdatering
+          detachedBooking.Customer = null;
+     detachedBooking.Table = null;
+  detachedBooking.Employee = null;
                 detachedBooking.Orders = null;
 
-                // Uppdatera den DETACHADE kopian av bokningen
-                detachedBooking.Date = DateOnly.FromDateTime(SelectedDate);
-                detachedBooking.TimeSlot = SelectedTimeSlot.TimeSlot;
-                detachedBooking.TableId = SelectedTable.Table.TableId;
-                detachedBooking.NumberOfGuests = NumberOfGuests;
-                detachedBooking.SpecialRequests = string.IsNullOrWhiteSpace(SpecialRequests) ? null : SpecialRequests;
+             // Uppdatera den DETACHADE kopian av bokningen
+  detachedBooking.Date = DateOnly.FromDateTime(SelectedDate);
+ detachedBooking.TimeSlot = SelectedTimeSlot.TimeSlot;
+    detachedBooking.TableId = SelectedTable.Table.TableId;
+      detachedBooking.NumberOfGuests = NumberOfGuests;
+ detachedBooking.SpecialRequests = string.IsNullOrWhiteSpace(SpecialRequests) ? null : SpecialRequests;
 
-                // DEBUG: Logga uppdaterade värden
-                System.Diagnostics.Debug.WriteLine($"SaveChanges: Updated booking - Date: {detachedBooking.Date}, TimeSlot: {detachedBooking.TimeSlot}, TableId: {detachedBooking.TableId}");
+    // DEBUG: Logga uppdaterade värden
+  System.Diagnostics.Debug.WriteLine($"SaveChanges: Updated booking - Date: {detachedBooking.Date}, TimeSlot: {detachedBooking.TimeSlot}, TableId: {detachedBooking.TableId}");
 
-                // Spara bokningen via controller
-                _dataLoaderService.UpdateBooking(detachedBooking); // Använder LoggingHelper
+   // Spara bokningen via controller
+     _dataLoaderService.UpdateBooking(detachedBooking); // Använder LoggingHelper
 
-                // DEBUG: Logga efter bokningsuppdatering
-                System.Diagnostics.Debug.WriteLine("SaveChanges: Booking updated successfully");
+   // DEBUG: Logga efter bokningsuppdatering
+   System.Diagnostics.Debug.WriteLine("SaveChanges: Booking updated successfully");
 
-                // Ladda om bokningen med alla relationer för att säkerställa att navigation properties är korrekta
-                detachedBooking = _dataLoaderService.GetBooking(detachedBooking.BookingId);
+     // Ladda om bokningen med alla relationer för att säkerställa att navigation properties är korrekta
+              detachedBooking = _dataLoaderService.GetBooking(detachedBooking.BookingId);
 
-                // DEBUG: Logga efter reload
-                System.Diagnostics.Debug.WriteLine("SaveChanges: Booking reloaded with relations");
+        // DEBUG: Logga efter reload
+       System.Diagnostics.Debug.WriteLine("SaveChanges: Booking reloaded with relations");
 
-                DialogResult = true;
-                _messageService.ShowSuccessMessage("Bokningen har uppdaterats!");
+ DialogResult = true;
 
                 // Notifiera prenumeranter om uppdateringen via BookingService
-                _bookingService.NotifyBookingUpdated(detachedBooking);
+    _bookingService.NotifyBookingUpdated(detachedBooking);
 
-                // Stäng dialogen (måste hanteras av den anropande koden)
-                Cancel();
-            }
+          // Stäng dialogen (måste hanteras av den anropande koden)
+         Cancel();
+    }
             catch (Exception ex)
             {
-                // DEBUG: Logga exception
-                System.Diagnostics.Debug.WriteLine($"SaveChanges: Exception occurred - {ex.Message}");
-                System.Diagnostics.Debug.WriteLine($"SaveChanges: StackTrace - {ex.StackTrace}");
+       // DEBUG: Logga exception
+    System.Diagnostics.Debug.WriteLine($"SaveChanges: Exception occurred - {ex.Message}");
+        System.Diagnostics.Debug.WriteLine($"SaveChanges: StackTrace - {ex.StackTrace}");
 
-                _messageService.ShowErrorMessage($"Ett fel uppstod vid uppdatering: {ex.Message}");
-            }
+      _messageService.ShowErrorMessage($"Ett fel uppstod vid uppdatering: {ex.Message}");
+ }
         }
 
         /// <summary>

@@ -17,7 +17,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
     {
         private readonly IDataLoaderService _dataLoaderService;
         private readonly IBookingService _bookingService;
-        private readonly MessageService _messageService;
+        private readonly IMessageService _messageService;
         private readonly TableMapViewModel _tableMapViewModel;
         private readonly ObservableCollection<TableViewModel> _allTables;
         private readonly TableStatusViewModel _tableStatusViewModel;
@@ -106,15 +106,15 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         };
         public Action<int> RestaurantChanged { get; internal set; }
 
-        public BookingPanelViewModel(IDataLoaderService dataLoaderService, IBookingService bookingService, TableMapViewModel tableMapViewModel, ObservableCollection<TableViewModel> allTables, TableStatusViewModel tableStatusViewModel, int restaurantId, int employeeId)
+        public BookingPanelViewModel(IDataLoaderService dataLoaderService, IBookingService bookingService, IMessageService messageService, TableMapViewModel tableMapViewModel, ObservableCollection<TableViewModel> allTables, TableStatusViewModel tableStatusViewModel, int restaurantId, int employeeId)
         {
             _dataLoaderService = dataLoaderService;
             _bookingService = bookingService;
+            _messageService = messageService;
             _tableMapViewModel = tableMapViewModel;
             _allTables = allTables;
             _tableStatusViewModel = tableStatusViewModel;
             _currentEmployeeId = employeeId; // Spara inloggad servitörs ID
-            _messageService = new MessageService();
 
             LoadInitialDataAndSetDefaults(restaurantId);
         }
@@ -240,7 +240,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     return;
                 }
 
-                
+
 
                 if (NumberOfGuests <= 0 && !IsTakeawayBooking)
                 {
@@ -394,13 +394,6 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
                 // Rensa formuläret
                 ClearBookingForm();
-                
-                string bookingTypeText = IsLunchBooking 
-                    ? $"Lunch drop-in bokning skapad (kl. {bookingTime:HH:mm})" 
-                    : IsTakeawayBooking 
-                        ? $"Takeaway-bokning skapad (kl. {bookingTime:HH:mm})"
-                        : $"Bokning skapad (kl. {bookingTime:HH:mm})";
-                _messageService.ShowSuccessMessage($"{bookingTypeText}");
             }
             catch (ArgumentException ex)
             {
@@ -430,11 +423,11 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 CustomerEmail = string.Empty;
                 HasExistingCustomer = false;
                 ExistingCustomer = null;
-                
+
                 // Behåll ShowBookingPanel = true så formuläret förblir synligt
                 ShowBookingPanel = true;
                 // Behåll antal gäster, restaurang etc. för snabb nästa bokning
-                
+
                 // Uppdatera bokningslistan men behåll formuläret
                 RefreshTablesAfterBooking();
             }
@@ -450,7 +443,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 ExistingCustomer = null;
                 ShowBookingPanel = false;
                 SelectedTable = null;
-                
+
                 // Avmarkera tidsslot
                 if (SelectedTimeSlot != null)
                 {
@@ -495,7 +488,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             try
             {
                 IEnumerable<Restaurant> restaurants = _dataLoaderService.GetRestaurantsWithinRegion(regionId);
-                
+
                 FilteredRestaurants.Clear();
                 foreach (var restaurant in restaurants)
                 {
@@ -563,7 +556,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             _tableMapViewModel.RefreshAfterBooking();
             RefreshAllTables();
             RefreshActiveTables();
-            
+
             // Återställ tidsslot-filtrering efter uppdatering
             if (SelectedTimeSlot != null)
             {
@@ -593,7 +586,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 var tableVm = new TableViewModel(table);
                 _allTables.Add(tableVm);
             }
-            
+
             // Återställ valstatus för alla bord
             foreach (var tableVm in _allTables)
             {
@@ -606,7 +599,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 var newSelectedTable = _allTables.FirstOrDefault(t => t.TableId == SelectedTable.TableId);
                 SelectedTable = newSelectedTable; // Detta kommer att trigga OnSelectedTableChanged
             }
-            
+
             // Om ingen tidsslot är vald, säkerställ att alla bord är i grundläge
             if (SelectedTimeSlot == null)
             {
@@ -636,7 +629,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             }
 
             Customer? customer = _dataLoaderService.FindCustomerByPhoneNumber(value);
-            
+
             if (customer != null)
             {
                 ExistingCustomer = customer;
@@ -655,7 +648,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         partial void OnSelectedDateChanged(DateTime value)
         {
             LoadAvailableTimeSlots();
-    
+
             // Synka datumet till TableStatusViewModel
             if (_tableStatusViewModel != null)
             {
@@ -722,7 +715,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 SelectedTable = null;
                 ShowBookingPanel = false; // Dölj bokningspanelen
             }
-            
+
             FilterTablesByTimeSlot();
         }
 
@@ -750,7 +743,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
             // Återställ bokningen när typ ändras
             SelectedTable = null;
-            
+
             if (SelectedTimeSlot != null)
             {
                 SelectedTimeSlot.Deselect();
@@ -762,10 +755,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 // För lunch: låsändra datum till idag och ladda inte tidsslots
                 SelectedDate = DateTime.Today;
                 AvailableTimeSlots.Clear();
-                
+
                 // Filtrera bord baserat på nuvarande tid och 1-timmes sittning
                 FilterTablesForLunchDropIn();
-                
+
                 // Visa bokningspanel direkt för lunch (inget bordval krävs)
                 if (SelectedRestaurant != null)
                 {
@@ -777,7 +770,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 // För takeaway: låsändra datum till idag och ladda inte tidsslots eller bord
                 SelectedDate = DateTime.Today;
                 AvailableTimeSlots.Clear();
-                
+
                 // Visa bokningspanel direkt för takeaway (inget bordval krävs)
                 if (SelectedRestaurant != null)
                 {

@@ -82,5 +82,22 @@ namespace Datalayer.Repositories
 
             return false;
         }
+
+        /// <summary>
+        /// Hämtar en order med alla dess OrderItems och MenuItem-information
+        /// </summary>
+        public Order? GetOrderWithItems(int orderId)
+        {
+            return Context.Orders
+                .Include(o => o.OrderItems)
+                    .ThenInclude(oi => oi.MenuItem)
+                .Include(o => o.Table)
+                .Include(o => o.Employee)
+                .Include(o => o.Booking)
+                    .ThenInclude(b => b.Customer)
+                .Include(o => o.Booking)
+                    .ThenInclude(b => b.Restaurant)
+                .FirstOrDefault(o => o.OrderId == orderId);
+        }
     }
 }

@@ -267,7 +267,16 @@ namespace EmployeePresentation.Services
         public bool NavigateToOrderView(Booking booking)
         {
             var currentWindow = GetActiveWindow();
-            var orderViewModel = new OrderViewModel(this, _dataLoaderService, _messageService, booking);
+            // Hämta IKitchenOrderPDFService från DI-containern
+            var kitchenOrderPDFService = App.ServiceProvider.GetRequiredService<IKitchenOrderPDFService>();
+
+            var orderViewModel = new OrderViewModel(
+                this,
+                _dataLoaderService,
+                _messageService,
+                kitchenOrderPDFService,
+                booking);
+
             var orderView = new OrderView(orderViewModel)
             {
                 DataContext = orderViewModel

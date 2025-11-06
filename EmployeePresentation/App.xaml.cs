@@ -59,6 +59,7 @@ namespace EmployeePresentation
 					services.AddSingleton<IEmailService, EmailService>();
 					services.AddSingleton<IChartBuilderService, ChartBuilderService>();
 					services.AddSingleton<IStatisticsPDFService, StatisticsPDFService>();
+					services.AddSingleton<IKitchenOrderPDFService, KitchenOrderPDFService>();
 					services.AddSingleton<IStatisticsSchedulerService, StatisticsSchedulerService>();
 					services.AddSingleton<ITransactionExportService, TransactionExportService>();
 					services.AddSingleton<ICustomerExportService, CustomerExportService>();

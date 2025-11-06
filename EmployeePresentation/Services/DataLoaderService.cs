@@ -710,6 +710,14 @@ namespace EmployeePresentation.Services
 			return _orderController.GetUnpaidOrdersByBooking(bookingId);
 		}
 
+		/// <summary>
+		/// Hämtar en order med alla dess OrderItems
+		/// </summary>
+		public Order? GetOrderById(int orderId)
+		{
+			return _orderController.GetOrderById(orderId);
+		}
+
 		#endregion
 
 		#region Statistics - Bokningsstatistik

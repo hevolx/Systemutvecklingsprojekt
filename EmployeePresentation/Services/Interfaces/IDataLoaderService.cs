@@ -116,6 +116,11 @@ namespace EmployeePresentation.Services.Interfaces
 		/// </summary>
 		IEnumerable<Order> GetUnpaidOrdersByBooking(int bookingId);
 
+		/// <summary>
+		/// Hämtar en order med alla dess OrderItems
+		/// </summary>
+		Order? GetOrderById(int orderId);
+
 		#endregion
 
 		#region Statistics - Bokningsstatistik

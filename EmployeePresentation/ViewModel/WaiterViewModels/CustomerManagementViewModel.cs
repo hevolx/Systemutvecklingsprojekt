@@ -97,7 +97,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 			}
 			catch (Exception ex)
 			{
-				// Logga fel men visa ingen MessageBox
+				_messageService.ShowErrorMessage($"Kunde inte ladda grunddata, kontakta IT-avdelningen");
 				System.Diagnostics.Debug.WriteLine($"LoadInitialData error: {ex.Message}");
 			}
 		}
@@ -122,7 +122,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 			}
 			catch (Exception ex)
 			{
-				// Logga fel men visa ingen MessageBox
+				_messageService.ShowErrorMessage($"Kunde inte ladda grunddata kontakta IT-avdelningen");
 				System.Diagnostics.Debug.WriteLine($"LoadCustomerForEdit error: {ex.Message}");
 			}
 		}
@@ -372,7 +372,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 			}
 			catch (Exception ex)
 			{
-				_messageService.ShowErrorMessage($"Kunde inte skapa medlem: {ex.Message}");
+				_messageService.ShowErrorMessage($"Kunde inte skapa medlem, kontakta IT-avdelningen för hjälp");
 			}
 		}
 
@@ -498,7 +498,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 			}
 			catch (Exception ex)
 			{
-				_messageService.ShowErrorMessage($"Ett fel uppstod vid uppdatering: {ex.Message}");
+				_messageService.ShowErrorMessage($"Ett fel uppstod vid uppdatering, kontakta IT-avdelningen");
 			}
 		}
 
@@ -565,7 +565,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 			}
 			catch (Exception ex)
 			{
-				_messageService.ShowErrorMessage($"Kunde inte ta bort kund: {ex.Message}");
+				_messageService.ShowErrorMessage($"Kunde inte ta bort kund, kontakta IT-avdelningen");
 			}
 		}
 
@@ -587,6 +587,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 			catch (Exception ex)
 			{
 				// Logga fel men visa ingen MessageBox
+				_messageService.ShowErrorMessage($"Kunde inte ladda grunddata, kontakta IT-avdelningen");
 				System.Diagnostics.Debug.WriteLine($"RefreshCustomerList error: {ex.Message}");
 			}
 		}
@@ -635,6 +636,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 			catch (Exception ex)
 			{
 				// Logga fel men visa ingen MessageBox
+				_messageService.ShowErrorMessage($"Kunde inte ladda ned CSV, kontakta IT-avdelningen");
 				System.Diagnostics.Debug.WriteLine($"ExportCustomersToCSV error: {ex.Message}");
 			}
 		}
@@ -707,7 +709,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 			}
 			catch (Exception ex)
 			{
-				_messageService.ShowErrorMessage($"Kunde inte lösa in stämpelkort: {ex.Message}");
+				_messageService.ShowErrorMessage($"Kunde inte lösa in stämpelkort, kontakta IT-avdelningen");
 			}
 		}
 		#endregion

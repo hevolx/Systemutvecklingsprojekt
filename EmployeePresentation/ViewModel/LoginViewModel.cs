@@ -73,7 +73,9 @@ namespace EmployeePresentation.ViewModel
             }
             catch (Exception ex)
             {
-                _messageService.ShowErrorMessage($"Kunde inte ladda grunddata: {ex.Message}");
+                // Logga fel men visa ingen MessageBox
+                _messageService.ShowErrorMessage($"Kunde inte ladda grunddata, kontakta admin");
+                System.Diagnostics.Debug.WriteLine($"LoadInitialData error: {ex.Message}");
             }
         }
         #endregion
@@ -234,7 +236,6 @@ namespace EmployeePresentation.ViewModel
 
 
             SessionManagerService.Instance.CurrentUser = authenticatedEmployee;
-            _messageService.ShowSuccessMessage($"Inloggad som {authenticatedEmployee.FirstName} {authenticatedEmployee.LastName}");
 
             NavigateByRole(authenticatedEmployee);
         }

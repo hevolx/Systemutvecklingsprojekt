@@ -97,7 +97,8 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 			}
 			catch (Exception ex)
 			{
-				_messageService.ShowErrorMessage($"Kunde inte ladda grunddata: {ex.Message}");
+				_messageService.ShowErrorMessage($"Kunde inte ladda grunddata, kontakta IT-avdelningen");
+				System.Diagnostics.Debug.WriteLine($"LoadInitialData error: {ex.Message}");
 			}
 		}
 
@@ -121,7 +122,8 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 			}
 			catch (Exception ex)
 			{
-				_messageService.ShowErrorMessage($"Kunde inte ladda kunddata: {ex.Message}");
+				_messageService.ShowErrorMessage($"Kunde inte ladda grunddata kontakta IT-avdelningen");
+				System.Diagnostics.Debug.WriteLine($"LoadCustomerForEdit error: {ex.Message}");
 			}
 		}
 		#endregion
@@ -337,7 +339,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 				}
 			}
 			#endregion
-			
+	
 			try
 			{
 				Customer newCustomer = new Customer
@@ -355,10 +357,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 				newCustomer.LoyaltyLevel = newCustomer.CalculateLoyaltyLevel();
 
 				_dataLoaderService.CreateCustomer(newCustomer); // Använder LoggingHelper
-				
+	
 				// Ladda om kundlistan för att visa den nya kunden
 				RefreshCustomerList();
-				
+	
 				// VIKTIGT: Välj den nyskapade kunden för att visa den i formuläret
 				SelectedCustomer = Customers.FirstOrDefault(c => 
 					c.FirstName == newCustomer.FirstName && 
@@ -367,12 +369,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
 				// Rensa formuläret
 				ClearForm();
-				
-				_messageService.ShowSuccessMessage($"Skapade medlem {newCustomer.FullName}.");
 			}
 			catch (Exception ex)
 			{
-				_messageService.ShowErrorMessage($"Kunde inte skapa medlem: {ex.Message}");
+				_messageService.ShowErrorMessage($"Kunde inte skapa medlem, kontakta IT-avdelningen för hjälp");
 			}
 		}
 
@@ -440,7 +440,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 			}
 
 			// Kontrollera om kund med e-post redan finns
-			if (!string.IsNullOrWhiteSpace(CustomerEmail) && CustomerEmail != _originalCustomer.Email)
+						if (!string.IsNullOrWhiteSpace(CustomerEmail) && CustomerEmail != _originalCustomer.Email)
 			{
 				var existingEmailCustomer = _dataLoaderService.FindCustomerByEmail(CustomerEmail);
 				if (existingEmailCustomer != null && existingEmailCustomer.CustomerId != _originalCustomer.CustomerId)
@@ -495,12 +495,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 				var customerService = App.ServiceProvider.GetRequiredService<ICustomerService>();
 				
 				customerService.NotifyCustomerUpdated(_originalCustomer);
-				// Använd det sparade namnet för success-meddelandet
-				_messageService.ShowSuccessMessage($"Uppdaterade medlem {customerFullName}.");
 			}
 			catch (Exception ex)
 			{
-				_messageService.ShowErrorMessage($"Ett fel uppstod vid uppdatering: {ex.Message}");
+				_messageService.ShowErrorMessage($"Ett fel uppstod vid uppdatering, kontakta IT-avdelningen");
 			}
 		}
 
@@ -564,12 +562,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
 				// Rensa formuläret
 				ClearForm();
-
-				_messageService.ShowSuccessMessage($"Kunden '{customerName}' har anonymiserats enligt GDPR.");
 			}
 			catch (Exception ex)
 			{
-				_messageService.ShowErrorMessage($"Kunde inte ta bort kund: {ex.Message}");
+				_messageService.ShowErrorMessage($"Kunde inte ta bort kund, kontakta IT-avdelningen");
 			}
 		}
 
@@ -590,7 +586,9 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 			}
 			catch (Exception ex)
 			{
-				_messageService.ShowErrorMessage($"Kunde inte uppdatera kundlistan: {ex.Message}");
+				// Logga fel men visa ingen MessageBox
+				_messageService.ShowErrorMessage($"Kunde inte ladda grunddata, kontakta IT-avdelningen");
+				System.Diagnostics.Debug.WriteLine($"RefreshCustomerList error: {ex.Message}");
 			}
 		}
 
@@ -627,21 +625,19 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 				
 				if (string.IsNullOrWhiteSpace(csvContent) || csvContent.Split('\n').Length <= 2)
 				{
-					_messageService.ShowInformationMessage(
-						"Det finns inga lojalitetsmedlemmar med e-post att exportera.",
-						"Ingen data");
+					// Ingen data att exportera - ingen MessageBox visas
 					return;
 				}
 
 				var filePath = _customerExportService.SaveCustomerExportFile(csvContent);
 				
-				_messageService.ShowInformationMessage(
-					$"E-postlista exporterad!\n\nFilen sparades på:\n{filePath}",
-					"Export lyckad");
+				// Export lyckad - ingen MessageBox visas
 			}
 			catch (Exception ex)
 			{
-				_messageService.ShowErrorMessage($"Kunde inte exportera kundlista: {ex.Message}");
+				// Logga fel men visa ingen MessageBox
+				_messageService.ShowErrorMessage($"Kunde inte ladda ned CSV, kontakta IT-avdelningen");
+				System.Diagnostics.Debug.WriteLine($"ExportCustomersToCSV error: {ex.Message}");
 			}
 		}
 		#endregion
@@ -708,17 +704,12 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 					CustomerEmail = updatedCustomer.Email;
 				}
 
-				_messageService.ShowSuccessMessage(
-					$"Löste in {stampCount} stämpel(ar) för {customerFullName}.\n" +
-					$"Lade till {pointsToAdd} poäng.\n" +
-					$"Totalt poäng: {SelectedCustomer?.LoyaltyPoints}, Nivå: {SelectedCustomer?.LoyaltyLevel}");
-
 				// Rensa stämpelkort-fältet
 				StampCount = string.Empty;
 			}
 			catch (Exception ex)
 			{
-				_messageService.ShowErrorMessage($"Kunde inte lösa in stämpelkort: {ex.Message}");
+				_messageService.ShowErrorMessage($"Kunde inte lösa in stämpelkort, kontakta IT-avdelningen");
 			}
 		}
 		#endregion

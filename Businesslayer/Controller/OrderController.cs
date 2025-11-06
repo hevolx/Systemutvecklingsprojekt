@@ -128,30 +128,13 @@ namespace Businesslayer.Controller
 
         /// <summary>
         /// Hämtar eller skapar en aktiv (obetald) order för ett bord och bokning
+        /// UPPDATERAD: Skapar ALLTID en ny order för att varje bong ska vara unik
         /// För Takeaway-bokningar kan tableId vara 0 eller null
         /// </summary>
         public Order GetOrCreateActiveOrder(Booking booking)
         {
-            // För Takeaway (inget bord): sök efter orders med samma bookingId och TableId = null
-            if (!booking.TableId.HasValue || booking.TableId.Value == 0)
-            {
-                var takeawayOrder = _unitOfWork.Orders
-                    .Find(o => !o.IsPaid && o.BookingId == booking.BookingId && o.TableId == null)
-                    .FirstOrDefault();
-                
-                if (takeawayOrder != null)
-                    return takeawayOrder;
-                
-                return CreateOrder(booking);
-            }
-            
-            // För vanliga bokningar med bord
-            var activeOrder = GetUnpaidOrdersByTable(booking.TableId.Value)
-                .FirstOrDefault(o => o.BookingId == booking.BookingId);
-            
-            if (activeOrder != null)
-                return activeOrder;
-
+            // ALLTID skapa en ny order för varje bong-sändning
+            // Detta säkerställer att varje PDF endast innehåller de artiklar som just lagts till
             return CreateOrder(booking);
         }
 
@@ -216,6 +199,14 @@ namespace Businesslayer.Controller
         {
             return _unitOfWork.Orders.Find(o => o.BookingId == bookingId && !o.IsPaid)
                 .ToList();
+        }
+
+        /// <summary>
+        /// Hämtar en order med alla dess OrderItems
+        /// </summary>
+        public Order? GetOrderById(int orderId)
+        {
+            return _unitOfWork.Orders.GetOrderWithItems(orderId);
         }
     }
 }

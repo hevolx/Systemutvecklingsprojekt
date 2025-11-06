@@ -33,5 +33,10 @@ namespace Businesslayer.Controller.Interfaces
         /// Hämtar alla obetalda orders för en specifik bokning
         /// </summary>
         IEnumerable<Order> GetUnpaidOrdersByBooking(int bookingId);
+
+        /// <summary>
+        /// Hämtar en order med alla dess OrderItems
+        /// </summary>
+        Order? GetOrderById(int orderId);
     }
 }

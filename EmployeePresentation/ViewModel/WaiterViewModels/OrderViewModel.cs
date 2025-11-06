@@ -6,6 +6,8 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
+using System.Diagnostics;
+using System;
 
 namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
@@ -18,6 +20,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         private readonly IDataLoaderService _dataLoaderService;
         private readonly IMessageService _messageService;
         private readonly INavigationService _navigationService;
+        private readonly IKitchenOrderPDFService _kitchenOrderPDFService;
 
         [ObservableProperty]
         private ObservableCollection<OrderMenuItemViewModel> menuItems = new();
@@ -45,15 +48,21 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
         public bool DialogResult { get; private set; } = false;
 
-        public OrderViewModel(INavigationService navigationService, IDataLoaderService dataLoaderService, IMessageService messageService, Booking booking)
+        public OrderViewModel(
+            INavigationService navigationService,
+            IDataLoaderService dataLoaderService,
+            IMessageService messageService,
+            IKitchenOrderPDFService kitchenOrderPDFService,
+            Booking booking)
             : base(navigationService)
         {
             _navigationService = navigationService;
             _dataLoaderService = dataLoaderService;
             _messageService = messageService;
+            _kitchenOrderPDFService = kitchenOrderPDFService;
             Booking = booking;
             Booking.Table = booking.Table;
-            Booking.RestaurantId = booking.RestaurantId; // Sätt restaurantId från bokningen
+            Booking.RestaurantId = booking.RestaurantId;
             Booking.EmployeeId = booking.EmployeeId;
 
             LoadMenuItems();
@@ -179,7 +188,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         private void SaveOrder()
         {
             var itemsToAdd = MenuItems.Where(m => m.Quantity > 0).ToList();
-  
+
             if (!itemsToAdd.Any())
             {
                 _messageService.ShowWarningMessage("Välj minst en artikel att lägga till.", "Ingen artikel vald");
@@ -191,7 +200,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 // Skapa eller hämta order med bookingId
                 // För Takeaway: Booking.Table är null, så skicka null som tableId
                 Booking.TableId = Booking.Type == Booking.BookingType.Takeaway ? null : Booking.Table?.TableId;
-   
+
                 var order = _dataLoaderService.GetOrCreateActiveOrder(Booking);
 
                 foreach (var item in itemsToAdd)
@@ -199,12 +208,38 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     _dataLoaderService.AddOrderItem(order.OrderId, item.MenuItemId, item.Quantity);
                 }
 
+                // Hämta uppdaterad order med alla OrderItems (viktigt för PDF)
+                var updatedOrder = _dataLoaderService.GetOrderById(order.OrderId);
+
+                if (updatedOrder == null)
+                {
+                    _messageService.ShowErrorMessage("Kunde inte hämta order från databasen.");
+                    return;
+                }
+
+                // Generera och spara PDF-bong
+                try
+                {
+                    var pdfPath = _kitchenOrderPDFService.SaveKitchenOrderPDF(updatedOrder, Booking);
+
+                    // Öppna PDF automatiskt
+                    Process.Start(new ProcessStartInfo
+                    {
+                        FileName = pdfPath,
+                        UseShellExecute = true
+                    });
+
+                    _messageService.ShowSuccessMessage($"Bong skickad till köket och sparad!\n{pdfPath}");
+                }
+                catch (Exception pdfEx)
+                {
+                    // Om PDF-generering misslyckas, visa varning men fortsätt
+                    _messageService.ShowWarningMessage($"Beställning sparad men PDF kunde inte skapas: {pdfEx.Message}", "Varning");
+                }
+
                 // Notifiera prenumeranter om att bokningen har uppdaterats (nya order-items)
                 var bookingService = App.ServiceProvider.GetRequiredService<IBookingService>();
                 bookingService.NotifyBookingUpdated(Booking);
-
-                // Implementera i version 2: Skicka bong till köket här
-                _messageService.ShowInformationMessage($"Bong skickad till köket!", "Bong skickad");
 
                 Cancel();
             }
@@ -213,6 +248,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 _messageService.ShowErrorMessage($"Fel vid sparande av order: {ex.Message}");
             }
         }
+
 
         [RelayCommand]
         private void Cancel()

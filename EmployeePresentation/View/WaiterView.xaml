@@ -12,7 +12,7 @@
         WindowState="Maximized"
         ResizeMode="NoResize"
         Background="{StaticResource SoftBeige}"
-        Title="{Binding WindowTitle}" Height="700" Width="1200">
+        Title="{Binding WindowTitle}" MinHeight="735" MinWidth="1290">
 
     
     <Grid>

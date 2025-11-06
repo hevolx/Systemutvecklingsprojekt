@@ -485,33 +485,33 @@
         <Style x:Key="RoundTableButton" TargetType="Button">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Padding" Value="0"/>
             <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border BorderBrush="{Binding BorderBrush}" BorderThickness="2" CornerRadius="40">
-                            <ContentPresenter/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+      <Setter.Value>
+             <ControlTemplate TargetType="Button">
+                        <Border BorderBrush="Transparent" BorderThickness="2" CornerRadius="40">
+ <ContentPresenter/>
+</Border>
+  </ControlTemplate>
+            </Setter.Value>
+     </Setter>
+   </Style>
 
         <!-- Rectangle Table Button Style -->
         <Style x:Key="RectangleTableButton" TargetType="Button">
-            <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Padding" Value="0"/>
             <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border BorderBrush="{Binding BorderBrush}" Height="52" BorderThickness="2" CornerRadius="14">
-                            <ContentPresenter/>
-                        </Border>
-                    </ControlTemplate>
-                </Setter.Value>
+            <Setter.Value>
+          <ControlTemplate TargetType="Button">
+  <Border BorderBrush="Transparent" BorderThickness="2" CornerRadius="14">
+   <ContentPresenter/>
+    </Border>
+      </ControlTemplate>
+ </Setter.Value>
             </Setter>
         </Style>
 

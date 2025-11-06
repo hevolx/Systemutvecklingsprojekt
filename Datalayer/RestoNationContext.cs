@@ -23,7 +23,7 @@ namespace Datalayer
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder
-               .UseSqlServer("Server=(localdb)\\mssqllocaldb;Database=RestoNationDB;Trusted_Connection=True;");
+               .UseSqlServer(@"Server=sqlutb2-db.hb.se,56077;Database=suht2508;User Id=suht2508;Password=AMV061;TrustServerCertificate=True;");
             base.OnConfiguring(optionsBuilder);
         }
 

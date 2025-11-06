@@ -74,6 +74,7 @@ namespace EmployeePresentation.ViewModel
             catch (Exception ex)
             {
                 // Logga fel men visa ingen MessageBox
+                _messageService.ShowErrorMessage($"Kunde inte ladda grunddata, kontakta admin");
                 System.Diagnostics.Debug.WriteLine($"LoadInitialData error: {ex.Message}");
             }
         }

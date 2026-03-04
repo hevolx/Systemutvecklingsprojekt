@@ -17,6 +17,29 @@
 
 #### Version: 1.0
 
+## Dependency Injection
+
+Dependency injection (DI) är konfigurerat i [`EmployeePresentation/App.xaml.cs`](EmployeePresentation/App.xaml.cs) med hjälp av `Microsoft.Extensions.DependencyInjection` och `Microsoft.Extensions.Hosting`.
+
+### Registrerade tjänster
+
+| Kategori | Livscykel | Exempel |
+|---|---|---|
+| `RestoNationContext` (EF Core) | Singleton | En databaskontext för hela appen |
+| `IUnitOfWork` | Singleton | Hanterar transaktioner och repositories |
+| Controllers (`ILoginController` m.fl.) | Singleton | 12 controllers för affärslogik |
+| Services (`INavigationService` m.fl.) | Singleton | Applikationsspecifika tjänster |
+| `IInactivityService` | Transient | Ny instans per ViewModel |
+| `SessionManagerService` | Singleton | Håller reda på inloggad användare |
+| `LoginViewModel` | Transient | Ny instans per fönster |
+
+### Åtkomst till DI-containern
+
+```csharp
+// Hämta en tjänst från containern
+var service = App.ServiceProvider.GetRequiredService<IMyService>();
+```
+
 ## Retrospectives
 
 1. [Datamodellering](https://github.com/users/hevolx/projects/5/views/1?pane=info&statusUpdateId=156955 "Retrospective 1")

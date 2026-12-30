@@ -4,25 +4,18 @@ namespace WebGUI.Shared
 {
     /// <summary>
     /// Basklass för alla vyer. Efter varje händelse (klick, inmatning) och när någon
-    /// ViewModel ändras ritas vyn om, som när WPF uppdaterar sina bindningar.
+    /// ViewModel ändras ritas vyerna om, som när WPF uppdaterar sina bindningar.
+    /// Omritningen startas från roten (Desktop), som ritar om alla öppna fönster och
+    /// deras barn i en enda omgång; därför prenumererar inte varje vy själv.
     /// </summary>
     public abstract class WpfComponent : ComponentBase, IHandleEvent, IDisposable
     {
-        protected override void OnInitialized()
-        {
-            UiRefresh.Requested += OnRefresh;
-        }
-
-        private void OnRefresh()
-        {
-            _ = InvokeAsync(StateHasChanged);
-        }
-
         async Task IHandleEvent.HandleEventAsync(EventCallbackWorkItem callback, object? arg)
         {
             try
             {
                 var task = callback.InvokeAsync(arg);
+                // Synkrona kommandon syns direkt; Request samlar ihop till en omritning
                 UiRefresh.Request();
                 await task;
             }
@@ -38,7 +31,6 @@ namespace WebGUI.Shared
 
         public virtual void Dispose()
         {
-            UiRefresh.Requested -= OnRefresh;
         }
     }
 }

@@ -20,22 +20,29 @@ namespace Entities.Model
             set => SetPassword(value);
         }
         
+        private const int Pbkdf2Iterations = 100_000;
+
+        /// <summary>
+        /// PBKDF2-HMAC-SHA256 (lösenord, salt, iterationer, längd). Kan bytas ut av webbversionen,
+        /// där .NET saknar inbyggd kryptografi och 100 000 iterationer annars tar ~40 s.
+        /// </summary>
+        public static Func<string, byte[], int, int, byte[]> DeriveKey { get; set; } =
+            (plain, salt, iterations, length) => Rfc2898DeriveBytes.Pbkdf2(plain, salt, iterations, HashAlgorithmName.SHA256, length);
+
         public void SetPassword(string plain)
         {
             if (string.IsNullOrWhiteSpace(plain))
                 throw new ArgumentException("Lösenord saknas.", nameof(plain));
 
             var salt = RandomNumberGenerator.GetBytes(16);
-            using var derive = new Rfc2898DeriveBytes(plain, salt, 100_000, HashAlgorithmName.SHA256);
             PasswordSalt = salt;
-            PasswordHash = derive.GetBytes(32);
+            PasswordHash = DeriveKey(plain, salt, Pbkdf2Iterations, 32);
         }
 
         public bool VerifyPassword(string plain)
         {
             if (PasswordHash.Length == 0 || PasswordSalt.Length == 0) return false;
-            using var derive = new Rfc2898DeriveBytes(plain, PasswordSalt, 100_000, HashAlgorithmName.SHA256);
-            var attempt = derive.GetBytes(PasswordHash.Length);
+            var attempt = DeriveKey(plain, PasswordSalt, Pbkdf2Iterations, PasswordHash.Length);
             return CryptographicOperations.FixedTimeEquals(attempt, PasswordHash);
         }
         #endregion

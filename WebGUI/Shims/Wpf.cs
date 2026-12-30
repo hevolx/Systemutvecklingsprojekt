@@ -112,8 +112,8 @@ namespace System.Windows.Threading
         {
             if (_timer == null)
                 return;
+            // Ingen tvingad omritning: ändringar som syns i UI når vyerna via PropertyChanged
             Tick?.Invoke(this, EventArgs.Empty);
-            WebGUI.Shared.UiRefresh.Request();
         }
     }
 }

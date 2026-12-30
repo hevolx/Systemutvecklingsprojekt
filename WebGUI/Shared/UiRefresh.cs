@@ -75,18 +75,33 @@ namespace WebGUI.Shared
             var ns = obj.GetType().Namespace ?? "";
             if (!ns.StartsWith("EmployeePresentation")) return;
 
-            for (var type = obj.GetType(); type != null && type != typeof(object); type = type.BaseType)
+            foreach (var field in FieldsOf(obj.GetType()))
+            {
+                object? value;
+                try { value = field.GetValue(obj); } catch { continue; }
+                Walk(value, depth + 1, found);
+            }
+        }
+
+        // Reflection är dyrt i WebAssembly; fälten som kan leda till ViewModels slås upp en gång per typ
+        private static readonly Dictionary<Type, FieldInfo[]> _fieldCache = new();
+
+        private static FieldInfo[] FieldsOf(Type objType)
+        {
+            if (_fieldCache.TryGetValue(objType, out var cached)) return cached;
+
+            var fields = new List<FieldInfo>();
+            for (var type = objType; type != null && type != typeof(object); type = type.BaseType)
             {
                 foreach (var field in type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
                 {
                     var ft = field.FieldType;
                     if (ft.IsValueType || ft == typeof(string)) continue;
                     if (ft.IsArray || typeof(Delegate).IsAssignableFrom(ft)) continue;
-                    object? value;
-                    try { value = field.GetValue(obj); } catch { continue; }
-                    Walk(value, depth + 1, found);
+                    fields.Add(field);
                 }
             }
+            return _fieldCache[objType] = fields.ToArray();
         }
 
         private static void Subscribe(object obj)

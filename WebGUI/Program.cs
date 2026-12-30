@@ -70,6 +70,10 @@ EmployeePresentation.App.ServiceProvider = host.Services;
 
 var js = (IJSInProcessRuntime)host.Services.GetRequiredService<IJSRuntime>();
 Browser.Js = js;
+js.InvokeVoid("restonation.trackActivity");
+// Lösenordshashning i JavaScript: samma PBKDF2 som WPF men utan ~40 s väntan vid inloggning
+Entities.Model.Employee.DeriveKey = (plain, salt, iterations, length) =>
+    js.Invoke<byte[]>("restonation.pbkdf2", plain, salt, iterations, length);
 
 // SQLite i webbläsaren i stället för skolans SQL Server
 await WebDatabase.InitializeAsync(js);

@@ -72,6 +72,7 @@ namespace Datalayer.Repositories
                 .Include(t => t.Orders) // Laddar orders för bordet
                     .ThenInclude(o => o.OrderItems) // Laddar orderitems
                         .ThenInclude(oi => oi.MenuItem) // Laddar menuitems
+                .AsSplitQuery() // En fråga per samling i stället för en JOIN där bokningar × orderrader multipliceras
                 .ToList();
         }
     }

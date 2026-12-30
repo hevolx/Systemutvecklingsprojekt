@@ -5,6 +5,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>WebGUI</RootNamespace>
+    <!-- Release (Netlify) kompileras i förväg till WebAssembly: mycket snabbare körning, längre bygge -->
+    <RunAOTCompilation Condition="'$(Configuration)' == 'Release'">true</RunAOTCompilation>
     <!-- ViewModels från WPF-projektet länkas in oförändrade och ger varningar som redan finns där -->
     <NoWarn>$(NoWarn);CS8600;CS8601;CS8602;CS8603;CS8604;CS8605;CS8618;CS8619;CS8620;CS8622;CS8625;CS8629;CS8767;CS0108;CS0114;CS0067;CS0168;CS0169;CS0219;CS0414;CS0649;CS1998;CS4014;MVVMTK0034;MVVMTK0045;SYSLIB0060;CA1416</NoWarn>
     <!-- SQLite körs som native WebAssembly i webbläsaren -->

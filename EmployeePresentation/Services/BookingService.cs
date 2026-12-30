@@ -1,22 +1,22 @@
-using EmployeePresentation.Services.Interfaces;
+ï»¿using EmployeePresentation.Services.Interfaces;
 using Entities.Model;
 
 namespace EmployeePresentation.Services
 {
     /// <summary>
     /// Implementering av IBookingService
-    /// Följer Singleton pattern - en enda instans delas mellan alla ViewModels
-    /// Följer Observer pattern - meddelar prenumeranter när bokningar skapas eller uppdateras
+    /// FÃ¶ljer Singleton pattern - en enda instans delas mellan alla ViewModels
+    /// FÃ¶ljer Observer pattern - meddelar prenumeranter nÃ¤r bokningar skapas eller uppdateras
     /// </summary>
     public class BookingService : IBookingService
     {
         /// <summary>
-        /// Event som triggas när en ny bokning har skapats
+        /// Event som triggas nÃ¤r en ny bokning har skapats
         /// </summary>
         public event EventHandler<BookingCreatedEventArgs>? BookingCreated;
 
         /// <summary>
-        /// Event som triggas när en bokning har uppdaterats
+        /// Event som triggas nÃ¤r en bokning har uppdaterats
         /// </summary>
         public event EventHandler<BookingUpdatedEventArgs>? BookingUpdated;
 

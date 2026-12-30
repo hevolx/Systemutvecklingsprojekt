@@ -1,43 +1,43 @@
-using System.Globalization;
+Ôªøusing System.Globalization;
 using System.Windows.Data;
 using Entities.Model;
 
 namespace EmployeePresentation.Converter
 {
     /// <summary>
-    /// Konverterar Customer.LoyaltyPoints till l‰sbar svensk text fˆr UI
-    /// Anv‰nder intervall-logik: -1=Ingen, 0-39=Brons, 40-74=Silver, 75+=Guld
+    /// Konverterar Customer.LoyaltyPoints till l√§sbar svensk text f√∂r UI
+    /// Anv√§nder intervall-logik: -1=Ingen, 0-39=Brons, 40-74=Silver, 75+=Guld
     /// </summary>
     public class LoyaltyLevelConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            // Accepterar bÂde Loyalty enum och int (po‰ng)
+            // Accepterar b√•de Loyalty enum och int (po√§ng)
             int points;
 
             if (value is Customer.Loyalty loyaltyEnum)
             {
-                // Om det ‰r enum, konvertera till int
+                // Om det √§r enum, konvertera till int
                 points = (int)loyaltyEnum;
             }
             else if (value is int intValue)
             {
-                // Om det redan ‰r int (po‰ng), anv‰nd direkt
+                // Om det redan √§r int (po√§ng), anv√§nd direkt
                 points = intValue;
             }
             else
             {
-                return "Ok‰nd";
+                return "Ok√§nd";
             }
 
-            // Anv‰nd intervall-logik fˆr ber‰kning
+            // Anv√§nd intervall-logik f√∂r ber√§kning
             return points switch
             {
                 -1 => "Ingen",
                 >= 0 and < 40 => "Brons",
                 >= 40 and < 75 => "Silver",
                 >= 75 => "Guld",
-                _ => "Ok‰nd"
+                _ => "Ok√§nd"
             };
         }
 

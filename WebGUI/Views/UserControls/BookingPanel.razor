@@ -1,0 +1,175 @@
+@* EmployeePresentation/View/UserControls/BookingPanel.xaml *@
+@inherits WpfComponent
+
+<div class="grid" style="background:var(--sage-green)">
+    <div class="scroll-y">
+        <div class="vstack" style="margin:15px">
+            <span class="tb header-title" style="color:var(--soft-beige);font-size:18px;margin-bottom:5px">SKAPA BOKNING</span>
+
+            @* Bokningstyp *@
+            <div class="card vstack" style="padding:12px;margin:0 0 10px 0">
+                <span class="tb heading-text">TYP AV BOKNING</span>
+                <ComboBox TItem="string" Items="Vm.BookingTypes" @bind-SelectedItem="Vm.SelectedBookingType"
+                          Class="combobox-default" Style="border-color:var(--border-neutral)" />
+            </div>
+
+            @* Datum och gäster (endast för Lunch och Middag) *@
+            @if (!Vm.IsTakeawayBooking)
+            {
+                <div class="card vstack" style="padding:12px;margin:0 0 10px 0">
+                    <span class="tb heading-text">DATUM OCH GÄSTER</span>
+
+                    @* Datum för middag (kan väljas) *@
+                    @if (Vm.IsDinnerBooking)
+                    {
+                        <div class="vstack">
+                            <span class="tb body-text">Datum *</span>
+                            <DatePicker Value="Vm.SelectedDate" ValueChanged="d => { if (d.HasValue) Vm.SelectedDate = d.Value; }"
+                                        Min="Vm.MinDate" Max="Vm.MaxDate" Style="background:#fff;height:32px;font-size:12px" />
+                        </div>
+                    }
+
+                    @* Datum för lunch (låst till idag) *@
+                    @if (Vm.IsLunchBooking)
+                    {
+                        <div class="vstack">
+                            <span class="tb" style="color:var(--gray);margin-bottom:5px">Datum (låst till idag)</span>
+                            <span class="tb" style="font-weight:600;font-size:13px;color:var(--navy-blue);margin-bottom:10px">@Fmt.S("📅 {0:dddd, d MMMM yyyy}", Vm.SelectedDate)</span>
+                        </div>
+                    }
+
+                    <span class="tb body-text">Antal gäster *</span>
+                    <TextBox T="int" @bind-Value="Vm.NumberOfGuests" Immediate="true" Class="rounded-textbox" Style="margin-bottom:10px" />
+
+                    <span class="tb body-text">Region *</span>
+                    <ComboBox TItem="Region" Items="Vm.AllRegions" @bind-SelectedItem="Vm.SelectedRegion"
+                              DisplayMember="r => r.Name" Class="combobox-default" Style="margin-bottom:10px" />
+
+                    <span class="tb body-text">Restaurang *</span>
+                    <ComboBox TItem="Restaurant" Items="Vm.FilteredRestaurants" @bind-SelectedItem="Vm.SelectedRestaurant"
+                              DisplayMember="r => r.Name" Class="combobox-default" />
+                </div>
+            }
+
+            @* Restaurangval för Takeaway (inget datum eller gästantal) *@
+            @if (Vm.IsTakeawayBooking)
+            {
+                <div class="card vstack" style="padding:12px;margin:0 0 10px 0">
+                    <span class="tb heading-text" style="margin-bottom:5px">VÄLJ RESTAURANG</span>
+
+                    <span class="tb body-text">Region *</span>
+                    <ComboBox TItem="Region" Items="Vm.AllRegions" @bind-SelectedItem="Vm.SelectedRegion"
+                              DisplayMember="r => r.Name" Class="combobox-default" Style="margin-bottom:10px" />
+
+                    <span class="tb body-text">Restaurang *</span>
+                    <ComboBox TItem="Restaurant" Items="Vm.FilteredRestaurants" @bind-SelectedItem="Vm.SelectedRestaurant"
+                              DisplayMember="r => r.Name" Class="combobox-default" />
+                </div>
+
+                <div class="card vstack" style="padding:12px;margin:0 0 10px 0">
+                    <span class="tb heading-text" style="margin-bottom:10px">VÄLJ LEVERANSSÄTT</span>
+
+                    <span class="tb body-text">Leveranssätt *</span>
+                    <ComboBox TItem="Booking.DeliveryService" Items="Vm.DeliveryServices" @bind-SelectedItem="Vm.SelectedDeliveryService"
+                              Class="combobox-default" Style="border-color:var(--border-neutral)" />
+                </div>
+            }
+
+            @* Tillgängliga tidsslots (endast för middag) *@
+            @if (Vm.IsDinnerBooking)
+            {
+                <div class="card vstack" style="padding:12px;margin:0 0 10px 0">
+                    <span class="tb heading-text">TIDSSLOT</span>
+                    <span class="tb body-text" style="color:var(--navy-blue);margin-bottom:10px">Välj tid *</span>
+
+                    @if (Vm.IsLoadingTimeSlots)
+                    {
+                        <span class="tb" style="font-style:italic;color:var(--gray);font-size:11px">Laddar tillgängliga tider...</span>
+                    }
+
+                    <div class="wrap" style="align-self:center">
+                        @foreach (var slot in Vm.AvailableTimeSlots)
+                        {
+                            <span class="navy-selectable @(slot.IsSelected ? "checked" : "")" style="margin:3px"
+                                  @onclick="() => { slot.IsSelected = !slot.IsSelected; Vm.SelectTimeSlotCommand.Execute(slot); }">
+                                <span>@slot.DisplayText</span>
+                            </span>
+                        }
+                    </div>
+                    @* "Välj en tid"-tipset är bundet till SelectedTimeSlot via BooleanToVisibilityConverter och syns därför aldrig *@
+                </div>
+            }
+
+            @* Kundinformation (visas när bord valts eller för lunch när restaurang är vald) *@
+            @if (Vm.ShowBookingPanel)
+            {
+                <div class="card vstack" style="padding:12px;margin:0 0 10px 0">
+                    @* Kundinformation för lunch (bara info + specialönskemål) *@
+                    @if (Vm.IsLunchBooking)
+                    {
+                        <div class="vstack">
+                            <span class="tb" style="color:var(--mustard-yellow);font-weight:bold;font-size:14px;margin-bottom:10px;text-align:center">⏰ Drop-in bokning (realtid)</span>
+                            <span class="tb" style="color:var(--gray);font-size:11px;margin-bottom:10px;text-align:center">Kundinformation kan läggas till senare vid betalning om kunden vill samla lojalitetspoäng (10p).</span>
+                        </div>
+                    }
+
+                    @* Kundinformation för middag *@
+                    @if (Vm.IsDinnerBooking)
+                    {
+                        <div class="vstack">
+                            <span class="tb heading-text">KUNDINFORMATION</span>
+                            @CustomerInfo
+                        </div>
+                    }
+
+                    @* Kundinformation för takeaway *@
+                    @if (Vm.IsTakeawayBooking)
+                    {
+                        <div class="vstack">
+                            <span class="tb heading-text" style="margin-bottom:10px">KUNDINFORMATION</span>
+                            @CustomerInfo
+                        </div>
+                    }
+
+                    <span class="tb body-text">Specialönskemål</span>
+                    <TextBox T="string" @bind-Value="Vm.SpecialRequests" Multiline="true" Class="rounded-textbox" Style="height:60px" />
+
+                    @* Knappar *@
+                    <div class="grid" style="margin-top:15px;grid-template-columns:1fr 10px 1fr">
+                        <button class="gray-button" style="grid-column:1;height:35px;font-size:12px;font-weight:bold"
+                                @onclick="() => Vm.CancelBookingCommand.Execute(null)">AVBRYT</button>
+                        <button class="green-button" style="grid-column:3;height:35px;font-size:12px;font-weight:bold"
+                                @onclick="() => Vm.CreateBookingCommand.Execute(null)">SKAPA</button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public BookingPanelViewModel Vm { get; set; } = default!;
+
+    // Återanvändbar template för kundinformation (CustomerInfoTemplate)
+    private RenderFragment CustomerInfo => __builder =>
+    {
+        <div class="vstack">
+            <span class="tb body-text">Telefonnummer *</span>
+            <TextBox T="string" @bind-Value="Vm.CustomerPhoneNumber" Immediate="true" Class="rounded-textbox" />
+
+            @if (Vm.HasExistingCustomer)
+            {
+                <span class="tb body-text" style="font-style:italic;color:#27AE60">Befintlig kund hittad</span>
+            }
+
+            <span class="tb body-text">Förnamn *</span>
+            <TextBox T="string" @bind-Value="Vm.CustomerFirstName" Class="rounded-textbox" Style="margin-bottom:10px" />
+
+            <span class="tb body-text">Efternamn *</span>
+            <TextBox T="string" @bind-Value="Vm.CustomerLastName" Class="rounded-textbox" Style="margin-bottom:10px" />
+
+            <span class="tb body-text">Email (för lojalitetspoäng)</span>
+            <TextBox T="string" @bind-Value="Vm.CustomerEmail" Class="rounded-textbox" Style="margin-bottom:10px" />
+        </div>
+    };
+}

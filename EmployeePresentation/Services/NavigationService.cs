@@ -237,7 +237,7 @@ namespace EmployeePresentation.Services
             emailView.Show();
         }
 
-        public void NavigateToReceiptView(Booking booking)
+        public Task NavigateToReceiptView(Booking booking)
         {
             var currentWindow = GetActiveWindow();
             var receiptViewModel = new ReceiptViewModel(this, _dataLoaderService, booking);
@@ -246,12 +246,13 @@ namespace EmployeePresentation.Services
                 DataContext = receiptViewModel
             };
             receiptView.ShowDialog();
+            return Task.CompletedTask;
         }
 
         /// <summary>
         /// Opens the Update Booking dialog for editing a booking
         /// </summary>
-        public bool NavigateToUpdateBookingView(Booking booking)
+        public Task<bool> NavigateToUpdateBookingView(Booking booking)
         {
             var currentWindow = GetActiveWindow();
             var updateBookingViewModel = new UpdateBookingViewModel(this, _dataLoaderService, _messageService, _bookingService, booking);
@@ -261,10 +262,10 @@ namespace EmployeePresentation.Services
             };
             updateBookingView.ShowDialog();
 
-            return updateBookingViewModel.DialogResult;
+            return Task.FromResult(updateBookingViewModel.DialogResult);
         }
 
-        public bool NavigateToOrderView(Booking booking)
+        public Task<bool> NavigateToOrderView(Booking booking)
         {
             var currentWindow = GetActiveWindow();
             // Hämta IKitchenOrderPDFService från DI-containern
@@ -283,7 +284,7 @@ namespace EmployeePresentation.Services
             };
             orderView.ShowDialog();
 
-            return orderViewModel.DialogResult;
+            return Task.FromResult(orderViewModel.DialogResult);
         }
         public void CloseCurrentWindow(Window currentWindow)
         {

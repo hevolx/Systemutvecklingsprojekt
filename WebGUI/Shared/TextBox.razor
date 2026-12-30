@@ -1,0 +1,102 @@
+@* WPF TextBox med tvåvägsbindning. Immediate = UpdateSourceTrigger=PropertyChanged,
+   annars uppdateras källan när fältet tappar fokus (WPF:s standard för TextBox.Text).
+   Värden som inte går att konvertera ger röd ram (Validation.ErrorTemplate) och källan lämnas orörd. *@
+@typeparam T
+
+@if (Multiline)
+{
+    <textarea class="wtext @Class @(_invalid ? "invalid" : "")" style="@Style" placeholder="@Placeholder" readonly="@ReadOnly" disabled="@Disabled"
+              value="@Shown" @oninput="OnInput" @onchange="OnChange" @onfocus="() => _focused = true" @onblur="OnBlur"></textarea>
+}
+else
+{
+    <input class="wtext @Class @(_invalid ? "invalid" : "")" style="@Style" placeholder="@Placeholder" readonly="@ReadOnly" disabled="@Disabled" maxlength="@(MaxLength > 0 ? MaxLength : null)"
+           value="@Shown" @oninput="OnInput" @onchange="OnChange" @onfocus="() => _focused = true" @onblur="OnBlur" />
+}
+
+@code {
+    [Parameter] public T? Value { get; set; }
+    [Parameter] public EventCallback<T?> ValueChanged { get; set; }
+    [Parameter] public bool Immediate { get; set; }
+    [Parameter] public bool Multiline { get; set; }
+    [Parameter] public bool ReadOnly { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public int MaxLength { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public string? Style { get; set; }
+    [Parameter] public string? Placeholder { get; set; }
+    /// <summary>StringFormat för visningen (en-US), t.ex. "{0:F2}".</summary>
+    [Parameter] public string? Format { get; set; }
+
+    private string? _text;
+    private bool _invalid;
+    private bool _focused;
+
+    // Medan användaren skriver visas det inskrivna; annars källans värde
+    private string Shown => (_focused || _invalid) && _text != null ? _text : Display(Value);
+
+    private string Display(T? value) =>
+        value == null ? string.Empty : Format != null ? Fmt.S(Format, value) : Fmt.V(value);
+
+    private async Task OnInput(ChangeEventArgs e)
+    {
+        _text = e.Value?.ToString() ?? string.Empty;
+        if (Immediate)
+        {
+            await Push();
+        }
+    }
+
+    private async Task OnChange(ChangeEventArgs e)
+    {
+        _text = e.Value?.ToString() ?? string.Empty;
+        if (!Immediate)
+        {
+            await Push();
+        }
+    }
+
+    private void OnBlur()
+    {
+        _focused = false;
+        if (!_invalid) _text = null;
+    }
+
+    private async Task Push()
+    {
+        if (TryConvert(_text ?? string.Empty, out T? value))
+        {
+            _invalid = false;
+            await ValueChanged.InvokeAsync(value);
+        }
+        else
+        {
+            _invalid = true;
+        }
+    }
+
+    private static bool TryConvert(string text, out T? value)
+    {
+        var type = Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T);
+        if (type == typeof(string))
+        {
+            value = (T)(object)text;
+            return true;
+        }
+        if (string.IsNullOrWhiteSpace(text) && Nullable.GetUnderlyingType(typeof(T)) != null)
+        {
+            value = default;
+            return true;
+        }
+        try
+        {
+            value = (T)Convert.ChangeType(text.Trim(), type, Fmt.Wpf);
+            return true;
+        }
+        catch
+        {
+            value = default;
+            return false;
+        }
+    }
+}

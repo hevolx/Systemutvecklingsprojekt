@@ -36,6 +36,11 @@ namespace EmployeePresentation.Services
         /// <param name="message">Meddelandet som ska visas</param>
         /// <param name="title">Titeln på dialogen</param>
         /// <returns>MessageBoxResult.Yes om användaren klickade Ja, annars MessageBoxResult.No</returns>
+        public Task<MessageBoxResult> ShowConfirmationMessageAsync(string message, string title)
+        {
+            return Task.FromResult(ShowConfirmationMessage(message, title));
+        }
+
         public MessageBoxResult ShowConfirmationMessage(string message, string title)
         {
             return MessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);

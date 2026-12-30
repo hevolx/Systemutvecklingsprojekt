@@ -1,0 +1,84 @@
+@* EmployeePresentation/View/RestaurantMenuItemView.xaml *@
+@inherits WpfComponent
+
+<WindowFrame Window="Window" Title="Restaurangmeny" Width="1000" Height="700">
+    <div class="grid fill" style="grid-template-rows:1fr auto auto 1fr">
+        <div class="grid" style="grid-row:1;border-bottom:3px solid var(--sage-green)">
+            <span class="tb header-title">LOKAL RESTAURANGMENY</span>
+        </div>
+
+        <div class="card vstack" style="grid-row:2;margin:20px 20px 10px 20px">
+            <div class="grid" style="grid-template-columns:1fr 1fr">
+                <div class="vstack" style="grid-column:1;margin:0 5px 20px 0">
+                    <span class="tb heading-text">Valj restaurang:</span>
+                    <ComboBox TItem="Restaurant" Items="Vm.Restaurants" @bind-SelectedItem="Vm.SelectedRestaurant" DisplayMember="r => r.Name" Class="combobox-default" />
+                </div>
+                <div class="vstack" style="grid-column:2;margin:0 0 20px 5px">
+                    <span class="tb heading-text">Valj region:</span>
+                    <ComboBox TItem="Region" Items="Vm.Regions" @bind-SelectedItem="Vm.SelectedRegion" DisplayMember="r => r.Name" Class="combobox-default" />
+                </div>
+            </div>
+            <span class="tb heading-text">Anpassa / Lägg till lokala rätter</span>
+            <div class="hstack">
+                <div class="vstack" style="width:180px">
+                    <span class="tb body-text">Rättens namn</span>
+                    <TextBox T="string" @bind-Value="Vm.EditItemName" Immediate="true" Disabled="@(!Specific)" Class="rounded-textbox" />
+                </div>
+                <div class="vstack" style="width:120px;margin-left:5px">
+                    <span class="tb body-text">Pris (kr)</span>
+                    <TextBox T="string" @bind-Value="Vm.EditItemPrice" Immediate="true" Disabled="@(!Specific)" Class="rounded-textbox" />
+                </div>
+                <div class="vstack" style="width:100px;margin-left:5px">
+                    <span class="tb body-text">Moms (%)</span>
+                    <TextBox T="string" @bind-Value="Vm.EditItemVAT" Immediate="true" Disabled="@(!Specific)" Class="rounded-textbox" />
+                </div>
+                <div class="vstack" style="width:250px;margin-left:5px">
+                    <span class="tb body-text">Lokal beskrivning (valfritt)</span>
+                    <TextBox T="string" @bind-Value="Vm.LocalDescription" Immediate="true" Class="rounded-textbox" />
+                </div>
+                <div class="vstack" style="width:120px;margin-left:5px">
+                    <span class="tb body-text">Kategori</span>
+                    <ComboBox TItem="MenuItem.MenuItemCategory?" Items="Vm.Categories.Select(c => (MenuItem.MenuItemCategory?)c)" @bind-SelectedItem="Vm.EditItemCategory" Disabled="@(!Specific)" Class="combobox-default" />
+                </div>
+                <div class="vstack" style="margin-left:5px">
+                    <span class="tb body-text">Tillgänglig</span>
+                    <label class="wcheck" style="margin-top:10px;font-size:12px">
+                        <input type="checkbox" checked="@Vm.IsAvailable" @onchange="e => Vm.IsAvailable = (bool)(e.Value ?? false)" />
+                        <span>Tillgänglig</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid" style="grid-row:3;margin:20px 20px 0 20px">
+            <DataGrid TItem="RestaurantMenuItem" Items="Vm.AllMenuItems" @bind-SelectedItem="Vm.SelectedItem" Columns="Columns" Style="height:338px;max-height:338px" />
+        </div>
+
+        <div class="wrap" style="grid-row:4;justify-content:center;align-self:center">
+            <button class="navy-button" @onclick="() => Vm.SaveLocalModificationsCommand.Execute(null)">Spara ändringar</button>
+            <button class="navy-button" @onclick="() => Vm.DeleteSelectedCommand.Execute(null)">Radera vald ratt</button>
+            <button class="navy-button" @onclick="() => Vm.CreateLocalMenuItemCommand.Execute(null)">Skapa lokal ratt</button>
+        </div>
+    </div>
+</WindowFrame>
+
+@code {
+    [Parameter] public RestaurantMenuItemViewModel Vm { get; set; } = default!;
+    [Parameter] public OpenWindow Window { get; set; } = default!;
+
+    // IsEnabled="{Binding SelectedItem.MenuItem.IsRestaurantSpecific}": utan markering är fälten inaktiva
+    private bool Specific => Vm.SelectedItem?.MenuItem?.IsRestaurantSpecific == true;
+
+    private static readonly MenuItemTypeConverter TypeConverter = new();
+
+    private static readonly List<DataGridColumn<RestaurantMenuItem>> Columns = new()
+    {
+        new("Namn", r => r.MenuItem?.Name, "200"),
+        new("Pris", r => r.MenuItem?.Price.ToString("N2", Fmt.Wpf), "120"),
+        new("Moms", r => r.MenuItem?.VAT.ToString("N2", Fmt.Wpf), "120"),
+        new("Lokal beskrivning", r => r.LocalDescription, "*"),
+        new("Kategori", r => r.MenuItem?.Category, "120"),
+        new("Tillgänglig", r => null, "100") { Template = r => __b => { __b.OpenElement(0, "input"); __b.AddAttribute(1, "type", "checkbox"); __b.AddAttribute(2, "checked", r.IsAvailable); __b.AddAttribute(3, "disabled", true); __b.AddAttribute(4, "style", "margin:0;width:13px;height:13px"); __b.CloseElement(); } },
+        new("Typ", r => TypeConverter.Convert(r.MenuItem?.IsRestaurantSpecific ?? false, typeof(string), null!, Fmt.Wpf), "100"),
+    };
+}

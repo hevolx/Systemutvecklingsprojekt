@@ -1,4 +1,4 @@
-using Businesslayer.Controller;
+ï»¿using Businesslayer.Controller;
 using Businesslayer.Controller.Interfaces;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -9,10 +9,10 @@ using System.Collections.ObjectModel;
 namespace EmployeePresentation.ViewModel.AdminViewModels
 {
 	/// <summary>
-	/// ViewModel för loggningsvy
+	/// ViewModel fÃ¶r loggningsvy
 	/// Visar systemloggar med filtrering
-	/// Används som nested ViewModel i AdminView (inte separat fönster)
-	/// Följer korrekt arkitektur: ViewModel ? IDataLoaderService ? ILoggingController ? LoggingRepository
+	/// AnvÃ¤nds som nested ViewModel i AdminView (inte separat fÃ¶nster)
+	/// FÃ¶ljer korrekt arkitektur: ViewModel ? IDataLoaderService ? ILoggingController ? LoggingRepository
 	/// </summary>
 	public partial class LoggingViewModel : ObservableObject
 	{
@@ -96,7 +96,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 			_dataLoaderService = dataLoaderService;
 			_logs = new ObservableCollection<Logging>();
 
-			// Sätt default datumfilter till senaste 7 dagarna
+			// SÃ¤tt default datumfilter till senaste 7 dagarna
 			_filterFromDate = DateTime.Now.AddDays(-7);
 			_filterToDate = DateTime.Now;
 			_selectedModuleString = "Alla";
@@ -116,7 +116,7 @@ namespace EmployeePresentation.ViewModel.AdminViewModels
 				FilterFromDate,
 				FilterToDate,
 				SelectedModule,
-				null // employeeId - kan läggas till senare
+				null // employeeId - kan lÃ¤ggas till senare
 			);
 			PopulateLogs(logList);
 		}

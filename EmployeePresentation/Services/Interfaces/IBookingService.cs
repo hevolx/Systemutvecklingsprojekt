@@ -1,20 +1,20 @@
-using Entities.Model;
+ï»¿using Entities.Model;
 
 namespace EmployeePresentation.Services.Interfaces
 {
     /// <summary>
-    /// Interface för bokningsservice
-    /// Följer Dependency Inversion Principle - andra klasser beror på denna abstraktion
+    /// Interface fÃ¶r bokningsservice
+    /// FÃ¶ljer Dependency Inversion Principle - andra klasser beror pÃ¥ denna abstraktion
     /// </summary>
     public interface IBookingService
     {
         /// <summary>
-        /// Event som triggas när en ny bokning har skapats
+        /// Event som triggas nÃ¤r en ny bokning har skapats
         /// </summary>
         event EventHandler<BookingCreatedEventArgs>? BookingCreated;
 
         /// <summary>
-        /// Event som triggas när en bokning har uppdaterats
+        /// Event som triggas nÃ¤r en bokning har uppdaterats
         /// </summary>
         event EventHandler<BookingUpdatedEventArgs>? BookingUpdated;
 
@@ -30,7 +30,7 @@ namespace EmployeePresentation.Services.Interfaces
     }
 
     /// <summary>
-    /// Event args för BookingCreated event
+    /// Event args fÃ¶r BookingCreated event
     /// </summary>
     public class BookingCreatedEventArgs : EventArgs
     {
@@ -43,7 +43,7 @@ namespace EmployeePresentation.Services.Interfaces
     }
 
     /// <summary>
-    /// Event args för BookingUpdated event
+    /// Event args fÃ¶r BookingUpdated event
     /// </summary>
     public class BookingUpdatedEventArgs : EventArgs
     {

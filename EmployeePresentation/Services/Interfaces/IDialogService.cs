@@ -1,24 +1,24 @@
-namespace EmployeePresentation.Services.Interfaces
+ï»¿namespace EmployeePresentation.Services.Interfaces
 {
 	/// <summary>
-	/// Interface för dialog-service
-	/// Följer Dependency Inversion Principle - ViewModels beror på denna abstraktion
+	/// Interface fÃ¶r dialog-service
+	/// FÃ¶ljer Dependency Inversion Principle - ViewModels beror pÃ¥ denna abstraktion
 	/// </summary>
 	public interface IDialogService
 	{
 		/// <summary>
-		/// Event som triggas när en dialogs resultat är klart
+		/// Event som triggas nÃ¤r en dialogs resultat Ã¤r klart
 		/// </summary>
 		event EventHandler<DialogResultEventArgs>? DialogResultReady;
 
 		/// <summary>
-		/// Notifierar prenumeranter om att en dialog har stängts med ett resultat
+		/// Notifierar prenumeranter om att en dialog har stÃ¤ngts med ett resultat
 		/// </summary>
 		void NotifyDialogResult(bool? result);
 	}
 
 	/// <summary>
-	/// Event args för dialog-resultat
+	/// Event args fÃ¶r dialog-resultat
 	/// </summary>
 	public class DialogResultEventArgs : EventArgs
 	{

@@ -1,13 +1,13 @@
-using Datalayer.Repositories.Interfaces;
+ï»¿using Datalayer.Repositories.Interfaces;
 using Entities.Model;
 using Microsoft.EntityFrameworkCore;
 
 namespace Datalayer.Repositories
 {
     /// <summary>
-    /// Repository för statistikrelaterade dataåtkomstoperationer
-    /// Följer Information Expert (GRASP) och Single Responsibility (SOLID)
-    /// Ansvarar endast för dataåtkomst, ingen affärslogik
+    /// Repository fÃ¶r statistikrelaterade dataÃ¥tkomstoperationer
+    /// FÃ¶ljer Information Expert (GRASP) och Single Responsibility (SOLID)
+    /// Ansvarar endast fÃ¶r dataÃ¥tkomst, ingen affÃ¤rslogik
     /// </summary>
     public class StatisticsRepository : IStatisticsRepository
     {
@@ -170,7 +170,7 @@ namespace Datalayer.Repositories
         }
 
         /// <summary>
-        /// Hämtar detaljerad menystatistik med pris och moms per kategori
+        /// HÃ¤mtar detaljerad menystatistik med pris och moms per kategori
         /// </summary>
         public List<MenuItemDetailedStatistic> GetDetailedMenuItemsByCategory(
             int restaurantId,
@@ -203,7 +203,7 @@ namespace Datalayer.Repositories
         }
 
         /// <summary>
-        /// Hämtar detaljerad dryckstatistik med pris och moms baserat på alkoholhalt
+        /// HÃ¤mtar detaljerad dryckstatistik med pris och moms baserat pÃ¥ alkoholhalt
         /// </summary>
         public List<MenuItemDetailedStatistic> GetDetailedDrinkItemsByAlcoholType(
             int restaurantId,
@@ -239,7 +239,7 @@ namespace Datalayer.Repositories
             return result;
         }
 
-        // ==================== FÖRSÄLJNINGSSTATISTIK PER DAG ====================
+        // ==================== FÃ–RSÃ„LJNINGSSTATISTIK PER DAG ====================
 
         public Dictionary<DateOnly, int> GetMenuItemSalesPerDay(
             int restaurantId,
@@ -326,7 +326,7 @@ namespace Datalayer.Repositories
                 .ToDictionary(x => x.Date, x => x.Amount);
         }
 
-        // ==================== FÖRSÄLJNINGSSTATISTIK PER TIMME ====================
+        // ==================== FÃ–RSÃ„LJNINGSSTATISTIK PER TIMME ====================
 
         public Dictionary<int, decimal> GetTotalSalesAmountPerHour(int restaurantId, DateOnly date)
         {
@@ -471,7 +471,7 @@ namespace Datalayer.Repositories
                 .ToDictionary(x => x.Hour, x => x.Amount);
         }
 
-        // ==================== SERVITÖRSSTATISTIK ====================
+        // ==================== SERVITÃ–RSSTATISTIK ====================
 
         public Dictionary<string, decimal> GetSalesPerWaiter(int restaurantId, DateOnly? startDate, DateOnly? endDate)
         {
@@ -484,7 +484,7 @@ namespace Datalayer.Repositories
 
             ordersQuery = ApplyDateFilterOrders(ordersQuery, startDate, endDate);
 
-            // Materialisera data först för att undvika EF-översättningsproblem
+            // Materialisera data fÃ¶rst fÃ¶r att undvika EF-Ã¶versÃ¤ttningsproblem
             var orders = ordersQuery
                 .Where(o => o.Employee != null)
                 .Select(o => new
@@ -498,7 +498,7 @@ namespace Datalayer.Repositories
                 })
                 .ToList();
 
-            // Gruppera och beräkna i minnet
+            // Gruppera och berÃ¤kna i minnet
             return orders
                 .GroupBy(o => o.WaiterName)
                 .Select(g => new
@@ -512,7 +512,7 @@ namespace Datalayer.Repositories
         }
 
         /// <summary>
-        /// Hämtar total försäljning och total dricks per servitör
+        /// HÃ¤mtar total fÃ¶rsÃ¤ljning och total dricks per servitÃ¶r
         /// </summary>
         public Dictionary<string, (decimal TotalSales, decimal TotalTips)> GetSalesAndTipsPerWaiter(int restaurantId, DateOnly? startDate, DateOnly? endDate)
         {
@@ -525,7 +525,7 @@ namespace Datalayer.Repositories
 
             ordersQuery = ApplyDateFilterOrders(ordersQuery, startDate, endDate);
 
-            // Materialisera data först för att undvika EF-översättningsproblem
+            // Materialisera data fÃ¶rst fÃ¶r att undvika EF-Ã¶versÃ¤ttningsproblem
             var orders = ordersQuery
                 .Where(o => o.Employee != null)
                 .Select(o => new
@@ -536,7 +536,7 @@ namespace Datalayer.Repositories
                 })
                 .ToList();
 
-            // Gruppera och beräkna i minnet
+            // Gruppera och berÃ¤kna i minnet
             return orders
                 .GroupBy(o => o.WaiterName)
                 .Select(g => new
@@ -552,10 +552,10 @@ namespace Datalayer.Repositories
                 );
         }
 
-        // ==================== HJÄLPMETODER ====================
+        // ==================== HJÃ„LPMETODER ====================
 
         /// <summary>
-        /// Hämtar orders för en restaurang med eager loading av relationer
+        /// HÃ¤mtar orders fÃ¶r en restaurang med eager loading av relationer
         /// </summary>
         private IQueryable<Order> GetOrdersQuery(int restaurantId, DateOnly? startDate, DateOnly? endDate)
         {
@@ -569,7 +569,7 @@ namespace Datalayer.Repositories
         }
 
         /// <summary>
-        /// Tillämpar datumfilter på bokningsquery
+        /// TillÃ¤mpar datumfilter pÃ¥ bokningsquery
         /// </summary>
         private IQueryable<Booking> ApplyDateFilterBookings(IQueryable<Booking> query, DateOnly? startDate, DateOnly? endDate)
         {
@@ -587,7 +587,7 @@ namespace Datalayer.Repositories
         }
 
         /// <summary>
-        /// Tillämpar datumfilter på orderquery (baserat på CreatedAt)
+        /// TillÃ¤mpar datumfilter pÃ¥ orderquery (baserat pÃ¥ CreatedAt)
         /// </summary>
         private IQueryable<Order> ApplyDateFilterOrders(IQueryable<Order> query, DateOnly? startDate, DateOnly? endDate)
         {

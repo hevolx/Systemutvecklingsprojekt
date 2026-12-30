@@ -1,11 +1,11 @@
-using System.Globalization;
+ï»¿using System.Globalization;
 using System.Windows.Data;
 
 namespace EmployeePresentation.Converter
 {
     /// <summary>
-    /// Konverterar dricks-procentsats (decimal) till bool för ToggleButton-bindning
-    /// Användes för att visa vilken dricksknapp som är vald
+    /// Konverterar dricks-procentsats (decimal) till bool fÃ¶r ToggleButton-bindning
+    /// AnvÃ¤ndes fÃ¶r att visa vilken dricksknapp som Ã¤r vald
     /// </summary>
     public class TipPercentageConverter : IValueConverter
     {
@@ -30,7 +30,7 @@ namespace EmployeePresentation.Converter
                     return result;
                 }
             }
-            // StandardVärde: ingen dricks
+            // StandardVÃ¤rde: ingen dricks
             return 0m;
         }
     }

@@ -1,0 +1,49 @@
+@* EmployeePresentation/View/UserControls/BookingCardMinimalView.xaml *@
+<button class="transparent-button" style="justify-self:start;align-self:start;justify-content:flex-start;text-align:left"
+        @onclick="() => Owner.ToggleExpandCommand.Execute(Item)">
+    <span class="vstack">
+        @* Row 0: Table Number + Status + Arrival Time *@
+        <span class="hstack" style="margin-bottom:5px">
+            <span class="tb body-text" style="font-size:14px;font-weight:bold;align-self:center">@Item.TableName</span>
+            <span style="background:@Item.BookingStatusColor;border-radius:3px;padding:2px 6px;margin-left:8px">
+                <span class="tb" style="color:var(--soft-beige);font-weight:600;font-size:10px">@Item.BookingStatusText</span>
+            </span>
+            @if (Item.ShouldShowLoyaltyLevel)
+            {
+                <span style="background:@Item.LoyaltyLevelColor;border-radius:3px;padding:2px 6px;margin-left:6px;align-self:center">
+                    <span class="tb" style="color:var(--soft-beige);font-weight:600;font-size:10px">@Item.LoyaltyLevelText</span>
+                </span>
+            }
+            <span class="tb" style="color:var(--dark-charcoal);font-size:10px;align-self:center;margin-left:4px">@Item.GuestCountText</span>
+        </span>
+        <span class="vstack">
+            @if (!Item.IsStatusCompleted)
+            {
+                @* Row 1: ArrivalTimeText + CustomerName (för icke-betalda bokningar) *@
+                <span class="vstack">
+                    @if (Item.HasArrivalTime)
+                    {
+                        <span class="tb body-text" style="font-size:12px;font-weight:bold">@Item.ArrivalTimeText</span>
+                    }
+                    <span class="tb body-text" style="font-size:12px;font-weight:600">@Item.CustomerName</span>
+                </span>
+            }
+            else
+            {
+                @* Row 1: CustomerName + ArrivalTimeText (för betalade bokningar) *@
+                <span class="vstack">
+                    <span class="tb body-text" style="font-size:12px;font-weight:600">@Item.CustomerName</span>
+                    @if (Item.HasArrivalTime)
+                    {
+                        <span class="tb body-text" style="font-size:12px">@Item.ArrivalTimeText</span>
+                    }
+                </span>
+            }
+        </span>
+    </span>
+</button>
+
+@code {
+    [Parameter] public ActiveTableViewModel Item { get; set; } = default!;
+    [Parameter] public TableStatusViewModel Owner { get; set; } = default!;
+}

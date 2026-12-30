@@ -1,0 +1,42 @@
+@* EmployeePresentation/View/WaiterView.xaml *@
+@inherits WpfComponent
+
+<WindowFrame Window="Window" Title="@Vm.WindowTitle" Maximized="true" MinWidth="1290" MinHeight="735">
+    <div class="grid fill" style="grid-template-rows:80px minmax(0,1fr) auto">
+        <div style="grid-row:1;border-bottom:3px solid var(--sage-green)" class="grid">
+            <div class="grid" style="grid-template-columns:0.2fr 0.2fr 1fr 0.2fr 0.2fr">
+                @* RestoNation Logga *@
+                <div style="grid-column:1;width:80px;height:80px;justify-self:start;margin-left:5px;border-radius:50%;background:url('Images/restonation.png') center/cover"></div>
+
+                @* Välkommen meddelande och tid *@
+                <div class="vstack" style="grid-column:3;justify-self:center;align-self:center">
+                    <span class="tb header-title" style="font-size:16px">@Vm.WindowTitle</span>
+                    <div class="hstack" style="justify-content:center">
+                        <span class="tb header-title" style="font-size:16px">🕐</span>
+                        <span class="tb header-title" style="font-size:16px">@Vm.WorkspaceViewModel?.CurrentTime</span>
+                    </div>
+                </div>
+
+                @* Kundregister *@
+                <button class="navy-button" style="grid-column:4" @onclick="() => Vm.CustomerManagementViewCommand.Execute(null)">
+                    <ImageText Src="Images/kundregister-white.png" Text="Kundregister" />
+                </button>
+
+                @* Utloggning *@
+                <button class="navy-button" style="grid-column:5" @onclick="() => Vm.LogOutCommand.Execute(null)">
+                    <ImageText Src="Images/logout-white.png" Text="Logout" />
+                </button>
+            </div>
+        </div>
+        @if (Vm.WorkspaceViewModel != null)
+        {
+            <WaiterWorkspaceTemplate Vm="Vm.WorkspaceViewModel" />
+        }
+        <InactivityView Status="@Vm.InactivityStatus" />
+    </div>
+</WindowFrame>
+
+@code {
+    [Parameter] public WaiterViewModel Vm { get; set; } = default!;
+    [Parameter] public OpenWindow Window { get; set; } = default!;
+}

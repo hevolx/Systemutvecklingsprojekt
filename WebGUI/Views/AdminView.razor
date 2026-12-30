@@ -1,0 +1,177 @@
+@* EmployeePresentation/View/AdminView.xaml *@
+@inherits WpfComponent
+
+<WindowFrame Window="Window" Title="@Vm.WindowTitle" Maximized="true">
+    <div class="grid fill" style="grid-template-rows:auto minmax(0,1fr) auto">
+        <div class="grid" style="grid-row:1;background:var(--soft-beige);padding:10px;border-bottom:3px solid var(--sage-green);grid-template-columns:1fr auto 1fr">
+            <div style="grid-column:1;width:100px;height:80px;justify-self:start;margin-left:5px;border-radius:50%;background:url('Images/restonation.png') center/cover"></div>
+            <span class="tb header-title" style="grid-column:2;font-size:16px">@Vm.WindowTitle</span>
+            <button class="navy-button" style="grid-column:3;justify-self:end" @onclick="() => Vm.LogoutCommand.Execute(null)"><span class="tb button-text">Logga ut</span></button>
+        </div>
+
+        <div class="grid" style="grid-row:2;grid-template-columns:220px minmax(0,1fr)">
+            <div class="vstack" style="grid-column:1;background:var(--sage-green);padding:20px">
+                <span class="tb header-title" style="color:var(--soft-beige);align-self:flex-start">Åtgärder</span>
+                @foreach (var (label, action) in Menu())
+                {
+                    <span class="green-selectable" style="margin:8px 0 0 0" @onclick="action"><span>@label</span></span>
+                }
+            </div>
+
+            <div class="grid" style="grid-column:2;margin:20px 30px 0 30px;align-content:start;grid-template-rows:none">
+                @if (Vm.IsListVisible)
+                {
+                    <div class="card vstack">
+                        <span class="tb header-title" style="align-self:flex-start;margin-bottom:10px">Hantera anställda</span>
+                        <DataGrid TItem="Employee" Items="Vm.AllEmployees" @bind-SelectedItem="Vm.SelectedEmployee" Columns="EmployeeColumns" Style="height:400px;max-height:400px" />
+                        <div class="hstack" style="justify-content:center;margin-top:15px">
+                            <button class="navy-button" style="width:160px;height:34px;margin:0 8px 0 0" @onclick="() => Vm.ShowAddCommand.Execute(null)">Lägg till anställd</button>
+                            <button class="navy-button" style="width:160px;height:34px;margin:0 8px 0 0" @onclick="() => Vm.EditEmployeeCommand.Execute(null)">Redigera markerad</button>
+                            <button class="red-button" style="width:160px;height:34px;margin:0" @onclick="() => Vm.DeleteEmployeeCommand.Execute(Vm.SelectedEmployee)">Ta bort markerad</button>
+                        </div>
+                    </div>
+                }
+
+                @if (Vm.IsAddVisible)
+                {
+                    <div class="card vstack">
+                        <span class="tb header-title" style="align-self:flex-start">Lägg till anställd</span>
+                        <div class="vstack" style="align-self:center;width:620px;margin-top:10px">
+                            <div class="grid" style="grid-template-columns:1fr 1fr;margin:5px 0 8px 0">
+                                <div class="vstack" style="grid-column:1;margin-right:5px"><span class="tb body-text">Förnamn:</span><TextBox T="string" @bind-Value="Vm.NewFirstName" Immediate="true" Class="tb-default" Style="background:#fff" /></div>
+                                <div class="vstack" style="grid-column:2;margin-left:5px"><span class="tb body-text">Efternamn:</span><TextBox T="string" @bind-Value="Vm.NewLastName" Immediate="true" Class="tb-default" Style="background:#fff" /></div>
+                            </div>
+                            <span class="tb body-text">E-post:</span>
+                            <TextBox T="string" @bind-Value="Vm.NewEmail" Immediate="true" Class="tb-default" Style="background:#fff;margin-bottom:8px" />
+                            <span class="tb body-text">Telefon:</span>
+                            <TextBox T="string" @bind-Value="Vm.NewPhoneNumber" Immediate="true" Class="tb-default" Style="background:#fff;margin-bottom:8px" />
+                            <span class="tb body-text">Lösenord:</span>
+                            <input type="password" class="wtext wpassword" style="height:40px;margin-bottom:8px" @oninput="e => _pwd.Password = e.Value?.ToString() ?? string.Empty" />
+                            <span class="tb body-text">Roll:</span>
+                            <ComboBox TItem="EmployeeRoleType" Items="Vm.AvailableRoles" @bind-SelectedItem="Vm.SelectedEmployeeRole"
+                                      DisplayMember="r => Fmt.V(RoleConverter.Convert(r, typeof(string), null, Fmt.Wpf))" Class="combobox-default" Style="margin-bottom:8px" />
+                            <span class="tb body-text">Region:</span>
+                            <ComboBox TItem="Region" Items="Vm.Regions" @bind-SelectedItem="Vm.SelectedRegion" DisplayMember="r => r.Name" Class="combobox-default" />
+                            <span class="tb body-text">Restaurang:</span>
+                            <ComboBox TItem="Restaurant" Items="Vm.Restaurants" @bind-SelectedItem="Vm.SelectedRestaurant" DisplayMember="r => r.Name" Class="combobox-default" />
+                            <div class="hstack" style="justify-content:center;margin-top:20px">
+                                <button class="green-button" style="width:140px;height:40px;margin:5px 20px 5px 0" @onclick="Save">Spara</button>
+                                <button class="gray-button" style="width:140px;height:40px;margin:5px 0" @onclick="() => Vm.ShowListCommand.Execute(null)">← Tillbaka</button>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                @if (Vm.IsEditVisible && Vm.EditableEmployee != null)
+                {
+                    <div class="card vstack">
+                        <span class="tb header-title" style="align-self:flex-start">Redigera anställd</span>
+                        <div class="vstack" style="align-self:center;width:620px;margin-top:40px">
+                            <div class="grid" style="grid-template-columns:1fr 1fr;margin:0 0 8px 0">
+                                <div class="vstack" style="grid-column:1;margin-right:5px"><span class="tb body-text">Förnamn:</span><TextBox T="string" @bind-Value="Vm.EditableEmployee.FirstName" Class="tb-default" Style="background:#fff" /></div>
+                                <div class="vstack" style="grid-column:2;margin-left:5px"><span class="tb body-text">Efternamn:</span><TextBox T="string" @bind-Value="Vm.EditableEmployee.LastName" Class="tb-default" Style="background:#fff" /></div>
+                            </div>
+                            <span class="tb body-text">E-post:</span>
+                            <TextBox T="string" @bind-Value="Vm.EditableEmployee.Email" Class="tb-default" Style="background:#fff;margin-bottom:8px" />
+                            <span class="tb body-text">Telefon:</span>
+                            <TextBox T="string" @bind-Value="Vm.EditableEmployee.PhoneNumber" Class="tb-default" Style="background:#fff;margin-bottom:8px" />
+                            <span class="tb body-text">Lösenord:</span>
+                            <TextBox T="string" @bind-Value="Vm.NewPassword" Immediate="true" Class="tb-default" Style="background:#fff;margin-bottom:2px" />
+                            <span class="tb" style="font-size:10px;font-style:italic;color:gray;margin-bottom:8px">(Krävs endast vid ändring av roll eller för att ändra lösenord)</span>
+                            <span class="tb body-text">Region:</span>
+                            <ComboBox TItem="Region" Items="Vm.Regions" @bind-SelectedItem="Vm.SelectedRegion" DisplayMember="r => r.Name" Class="combobox-default" />
+                            <span class="tb body-text">Restaurang:</span>
+                            <ComboBox TItem="Restaurant" Items="Vm.Restaurants" @bind-SelectedItem="Vm.SelectedRestaurant" DisplayMember="r => r.Name" Class="combobox-default" />
+                            <div class="hstack" style="justify-content:center;margin-top:20px">
+                                <button class="green-button" style="width:160px;height:35px;margin:5px 0" @onclick="() => Vm.SaveEditedEmployeeCommand.Execute(Vm.EditableEmployee)">Spara ändringar</button>
+                                <button class="gray-button" style="width:140px;height:35px;margin:5px 0 5px 35px" @onclick="() => Vm.ShowListCommand.Execute(null)">← Tillbaka</button>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                @if (Vm.IsCompletedBookingsVisible)
+                {
+                    <div class="card vstack">
+                        <span class="tb header-title" style="align-self:flex-start;margin-bottom:10px">Genomförda bokningar</span>
+                        <DataGrid TItem="Booking" Items="Vm.CompletedBookings" Columns="BookingColumns" Style="height:449px;max-height:449px" />
+                    </div>
+                }
+
+                @if (Vm.IsLoggingVisible && Vm.LoggingViewModel != null)
+                {
+                    var log = Vm.LoggingViewModel;
+                    <div class="card vstack">
+                        <span class="tb header-title" style="align-self:flex-start;margin-bottom:10px">Systemloggar</span>
+                        <DataGrid TItem="Logging" Items="log.Logs" Columns="LogColumns" Style="max-height:360px" />
+                        <div class="wrap" style="justify-content:center;margin-top:20px">
+                            <div class="hstack" style="align-items:center"><span class="tb" style="margin-right:10px">Från datum:</span>
+                                <DatePicker Value="log.FilterFromDate" ValueChanged="d => log.FilterFromDate = d" Style="height:40px;margin-right:16px" /></div>
+                            <div class="hstack" style="align-items:center"><span class="tb" style="margin-right:10px">Till datum:</span>
+                                <DatePicker Value="log.FilterToDate" ValueChanged="d => log.FilterToDate = d" Style="height:40px;margin-right:16px" /></div>
+                            <div class="hstack" style="align-items:center"><span class="tb" style="margin-right:10px">Modul:</span>
+                                <ComboBox TItem="string" Items="log.ModuleOptionsWithAll" @bind-SelectedItem="log.SelectedModuleString" Class="combobox-default" Style="width:120px;height:40px;margin-right:16px" /></div>
+                            <div class="hstack" style="margin-top:12px">
+                                <button class="yellow-button" style="width:120px;margin:0 16px 0 0" @onclick="() => log.ClearFiltersCommand.Execute(null)">Rensa filter</button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <InactivityView Status="@Vm.InactivityStatus" />
+    </div>
+</WindowFrame>
+
+@code {
+    [Parameter] public AdminViewModel Vm { get; set; } = default!;
+    [Parameter] public OpenWindow Window { get; set; } = default!;
+
+    private readonly System.Windows.Controls.PasswordBox _pwd = new();
+    private static readonly EmployeeRoleConverter RoleConverter = new();
+
+    private void Save()
+    {
+        Vm.AddEmployeeCommand.Execute(_pwd);
+    }
+
+    private IEnumerable<(string, Action)> Menu() => new (string, Action)[]
+    {
+        ("Hantera anställda", () => Vm.ShowListCommand.Execute(null)),
+        ("Hantera kunder", () => Vm.NavigateToCustomerManagementCommand.Execute(null)),
+        ("Visa bokningar", () => Vm.ShowCompletedBookingsCommand.Execute(null)),
+        ("Visa systemloggar", () => Vm.ShowLoggingCommand.Execute(null)),
+        ("Hantera grundmeny", () => Vm.NavigateToMenuItemCommand.Execute(null)),
+        ("Hantera lokala menyer", () => Vm.NavigateToRestaurantMenuItemCommand.Execute(null)),
+    };
+
+    private static readonly List<DataGridColumn<Employee>> EmployeeColumns = new()
+    {
+        new("ID", e => e.EmployeeId, "60"),
+        new("Förnamn", e => e.FirstName, "*"),
+        new("Efternamn", e => e.LastName, "*"),
+        new("E-post", e => e.Email, "2*"),
+        new("Telefon", e => e.PhoneNumber, "*"),
+        new("Roll", e => RoleConverter.Convert(e, typeof(string), null, Fmt.Wpf), "120"),
+        new("Restaurang", e => e.Restaurant?.Name, "*"),
+    };
+
+    private static readonly List<DataGridColumn<Booking>> BookingColumns = new()
+    {
+        new("ID", b => b.BookingId, "60"),
+        new("Datum", b => b.Date.ToString("yyyy-MM-dd"), "*"),
+        new("Tid", b => b.TimeSlot.ToString("HH\\:mm"), "*"),
+        new("Kund", b => $"{b.Customer?.FirstName} {b.Customer?.LastName}", "*"),
+        new("Status", b => b.Status, "*"),
+    };
+
+    private static readonly List<DataGridColumn<Logging>> LogColumns = new()
+    {
+        new("ID", l => l.LoggingId, "60"),
+        new("Datum & Tid", l => l.DateTime.ToString("yyyy-MM-dd HH:mm:ss"), "160"),
+        new("Personal", l => l.EmployeeName, "150"),
+        new("Modul", l => l.ModuleName, "100"),
+        new("Händelse", l => l.Event, "*"),
+    };
+}

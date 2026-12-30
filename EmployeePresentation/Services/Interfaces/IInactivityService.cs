@@ -1,4 +1,4 @@
-using System;
+Ôªøusing System;
 using EmployeePresentation.Services.Interfaces;
 
 namespace EmployeePresentation.Services.Interfaces
@@ -6,38 +6,38 @@ namespace EmployeePresentation.Services.Interfaces
 	public interface IInactivityService : IDisposable
 	{
 		/// <summary>
-		/// Anger om tj‰nsten ‰r aktiverad
+		/// Anger om tj√§nsten √§r aktiverad
 		/// </summary>
 		bool IsEnabled { get; }
 
 		/// <summary>
-		/// Anger om anv‰ndaren ‰r inaktiv (grace period har passerats)
+		/// Anger om anv√§ndaren √§r inaktiv (grace period har passerats)
 		/// </summary>
 		bool IsUserInactive { get; }
 
 		/// <summary>
-		/// Tid sedan inaktivitet bˆrjade (null om anv‰ndaren ‰r aktiv)
+		/// Tid sedan inaktivitet b√∂rjade (null om anv√§ndaren √§r aktiv)
 		/// </summary>
 		TimeSpan? InactiveDuration { get; }
 
 		/// <summary>
-		/// Tid kvar innan automatisk utloggning (null om anv‰ndaren ‰r aktiv)
+		/// Tid kvar innan automatisk utloggning (null om anv√§ndaren √§r aktiv)
 		/// </summary>
 		TimeSpan? TimeUntilTimeout { get; }
 
 		/// <summary>
-		/// Startar ˆvervakning av inaktivitet
+		/// Startar √∂vervakning av inaktivitet
 		/// </summary>
 		/// <param name="onTimeout">Callback som anropas vid timeout</param>
 		void Start(Action onTimeout);
 
 		/// <summary>
-		/// Stoppar ˆvervakning
+		/// Stoppar √∂vervakning
 		/// </summary>
 		void Stop();
 
 		/// <summary>
-		/// ≈terst‰ller inaktivitets-timern manuellt (anv‰nds vid "Jag ‰r h‰r!"-knapp)
+		/// √Öterst√§ller inaktivitets-timern manuellt (anv√§nds vid "Jag √§r h√§r!"-knapp)
 		/// </summary>
 		void ResetTimer();
 	}

@@ -1,0 +1,158 @@
+@* EmployeePresentation/View/ReceiptView.xaml *@
+@inherits WpfComponent
+
+<WindowFrame Window="Window" Title="Nota" Width="500" Height="600" Class="font-opensans">
+    <div class="vstack fill" style="padding:20px;background:var(--soft-beige)">
+        <div class="scroll-y" style="flex:1;min-height:0">
+            <div class="vstack">
+                <div class="vstack" style="background:var(--soft-beige);border-radius:8px;border:1px solid var(--sage-green);padding:16px;margin-bottom:15px">
+                    <span class="tb heading-text" style="font-size:24px;font-weight:bold;align-self:center">NOTA</span>
+                    <span class="tb" style="color:var(--navy-blue);font-size:16px;font-weight:600;align-self:center;margin-top:6px">@Vm.TableInfo</span>
+                </div>
+
+                <div class="vstack" style="background:var(--soft-beige);padding:15px;border-radius:8px;border:1px solid var(--sage-green);margin-bottom:15px">
+                    <div class="hstack" style="margin-bottom:5px">
+                        <span class="tb" style="font-size:14px;font-weight:600;color:var(--dark-charcoal)">Kund: </span>
+                        <span class="tb" style="font-size:14px;color:var(--dark-charcoal)">@Vm.CustomerName</span>
+                    </div>
+                    @if (Vm.ShowGuestCount)
+                    {
+                        <div class="hstack" style="margin-bottom:5px">
+                            <span class="tb" style="font-size:14px;font-weight:600;color:var(--dark-charcoal)">Antal gaster: </span>
+                            <span class="tb" style="font-size:14px;color:var(--dark-charcoal)">@Fmt.V(Vm.GuestCount)</span>
+                        </div>
+                    }
+                    @if (Vm.IsTakeawayBooking)
+                    {
+                        <div class="hstack">
+                            <span class="tb" style="font-size:14px;font-weight:600;color:var(--dark-charcoal)">Leveranssatt: </span>
+                            <span class="tb" style="font-size:14px;color:var(--dark-charcoal)">@Fmt.V(Vm.DeliveryMethod)</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="grid" style="background:var(--sage-green);padding:10px;border-radius:4px 4px 0 0;border:1px solid var(--sage-green);grid-template-columns:auto minmax(0,1fr) auto">
+                    <span class="tb" style="grid-column:1;font-size:12px;font-weight:bold;color:var(--soft-beige)">Antal</span>
+                    <span class="tb" style="grid-column:2;font-size:12px;font-weight:bold;color:var(--soft-beige);margin-left:15px">Produkt</span>
+                    <span class="tb" style="grid-column:3;font-size:12px;font-weight:bold;color:var(--soft-beige)">Pris</span>
+                </div>
+                <div class="vstack" style="background:var(--soft-beige);padding:15px;border-radius:0 0 4px 4px;border:1px solid var(--sage-green);border-top:0;margin-bottom:15px">
+                    @foreach (var item in Vm.OrderItems)
+                    {
+                        <div class="grid" style="border-bottom:1px solid var(--soft-beige);padding:8px 0;grid-template-columns:50px minmax(0,1fr) 100px">
+                            <span class="tb" style="grid-column:1;font-size:14px;color:var(--dark-charcoal);font-weight:600">@Fmt.V(item.Quantity)</span>
+                            <span class="tb" style="grid-column:2;font-size:14px;color:var(--dark-charcoal)">@item.ItemName</span>
+                            <span class="tb" style="grid-column:3;font-size:14px;color:var(--dark-charcoal);font-weight:600;justify-self:end">@Fmt.S("{0:F2} kr", item.Price)</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="vstack" style="background:var(--sage-green);padding:20px;border-radius:8px;margin-bottom:15px">
+                    <span class="tb" style="font-size:18px;font-weight:600;color:#fff;align-self:flex-end;margin-bottom:5px">@Vm.OrderSubtotalText</span>
+                    @if (Vm.HasPointsDiscount)
+                    {
+                        <span class="tb" style="font-size:16px;font-weight:600;color:var(--mustard-yellow);align-self:flex-end;margin-bottom:5px">@Vm.PointsDiscountText</span>
+                    }
+                    @if (Vm.HasTip)
+                    {
+                        <span class="tb" style="font-size:16px;color:#fff;align-self:flex-end;margin-bottom:5px">@Vm.TipAmountText</span>
+                    }
+                    <span class="tb" style="font-size:24px;font-weight:bold;color:#fff;align-self:flex-end">@Vm.TotalAmountText</span>
+                </div>
+
+                <div class="vstack" style="background:var(--soft-beige);padding:15px;border-radius:8px;border:1px solid var(--sage-green);margin-bottom:15px">
+                    <span class="tb heading-text" style="margin-bottom:10px;font-size:14px">Valj dricks:</span>
+                    <div class="wrap">
+                        @foreach (var tip in new[] { "5", "10", "15", "20" })
+                        {
+                            var value = tip;
+                            <span class="navy-selectable @(IsTip(value) ? "checked" : "")" style="width:94px" @onclick="() => Vm.SelectTipPercentageCommand.Execute(value)"><span>@(value)%</span></span>
+                        }
+                    </div>
+                    <span class="navy-selectable @(IsTip("0") ? "checked" : "")" style="height:50px;width:392px;align-self:flex-start;margin-top:5px" @onclick="() => Vm.SelectNoTipCommand.Execute(null)"><span>Ingen dricks</span></span>
+                </div>
+
+                <div class="vstack" style="background:var(--soft-beige);padding:15px;border-radius:8px;border:1px solid var(--sage-green);margin-bottom:15px">
+                    @if (!Vm.ShowRegistrationFormPanel)
+                    {
+                        <div class="vstack">
+                            <span class="tb heading-text" style="font-size:14px;margin-bottom:10px">Betalning</span>
+                            @if (Vm.IsLoyaltyMember)
+                            {
+                                <div class="vstack" style="background:var(--sage-green);padding:10px;border-radius:4px;margin-bottom:10px">
+                                    <span class="tb" style="font-size:13px;font-weight:600;color:var(--soft-beige)">@Vm.LoyaltyPointsInfo</span>
+                                    <label class="wcheck" style="margin-top:8px;font-size:12px;color:var(--soft-beige)">
+                                        <input type="checkbox" checked="@Vm.UseLoyaltyPoints" @onchange="e => Vm.UseLoyaltyPoints = (bool)(e.Value ?? false)" />
+                                        <span>Använd poäng för rabatt</span>
+                                    </label>
+                                    <span class="tb" style="font-size:11px;color:var(--sage-green);margin-top:4px">@Vm.LoyaltyPointsUsageText</span>
+                                </div>
+                            }
+                            @if (Vm.LoyaltyPointsEarnedText != "")
+                            {
+                                <div style="background:var(--soft-beige);padding:10px;border-radius:4px;border:1px solid var(--sage-green);margin-bottom:10px">
+                                    <span class="tb" style="font-size:13px;font-weight:600;color:var(--navy-blue)">@Vm.LoyaltyPointsEarnedText</span>
+                                </div>
+                            }
+                            <span class="tb" style="font-size:12px;font-weight:600;color:var(--dark-charcoal);margin-bottom:5px">E-postadress (frivilligt)</span>
+                            <TextBox T="string" @bind-Value="Vm.EmailAddress" Immediate="true" Style="font-size:14px;padding:10px;background:#fff;border-color:var(--sage-green)" />
+                            @if (Vm.LoyaltyPointsEarnedText != "")
+                            {
+                                <span class="tb" style="font-size:11px;color:#E74C3C;font-weight:600;margin-top:5px">@Vm.UnregisteredCustomerMessage</span>
+                            }
+                            @if (Vm.ShowRegisterButton)
+                            {
+                                <button class="green-button" style="height:40px;margin:10px 0 0 0;font-size:14px;font-weight:600" @onclick="() => Vm.ShowRegistrationFormCommand.Execute(null)">Registrera kund</button>
+                            }
+                            <span class="tb" style="font-size:10px;color:var(--gray);font-style:italic;margin-top:5px">Ange e-post for att anvanda poang eller samla poang</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="vstack">
+                            <span class="tb" style="font-size:14px;font-weight:bold;color:var(--navy-blue);margin-bottom:15px">Registrera ny kund</span>
+                            <div style="background:var(--sage-green);padding:10px;border-radius:4px;border:1px solid var(--sage-green);margin-bottom:15px">
+                                <span class="tb" style="font-size:12px;color:var(--soft-beige)">Fyll i kundens information for att registrera dem i lojalitetsprogrammet</span>
+                            </div>
+                            <span class="tb body-text">Fornamn *</span>
+                            <TextBox T="string" @bind-Value="Vm.RegistrationFirstName" Immediate="true" Class="rounded-textbox" Style="@RegStyle" />
+                            <span class="tb body-text">Efternamn *</span>
+                            <TextBox T="string" @bind-Value="Vm.RegistrationLastName" Immediate="true" Class="rounded-textbox" Style="@RegStyle" />
+                            <span class="tb body-text">Telefonnummer *</span>
+                            <TextBox T="string" @bind-Value="Vm.RegistrationPhoneNumber" Immediate="true" Class="rounded-textbox" Style="@RegStyle" />
+                            <span class="tb body-text">E-postadress *</span>
+                            <TextBox T="string" @bind-Value="Vm.RegistrationEmail" Immediate="true" Class="rounded-textbox" Style="@RegStyle" />
+                            <div class="hstack" style="justify-content:center;margin:10px 0 0 15px">
+                                <button class="gray-button" style="margin:0 5px 0 0" @onclick="() => Vm.CancelRegistrationCommand.Execute(null)">Avbryt</button>
+                                <button class="green-button" style="margin:0 0 0 5px" @onclick="() => Vm.RegisterCustomerCommand.Execute(null)">Registrera</button>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                @if (Vm.HasError)
+                {
+                    <div class="status-message @(Vm.IsSuccessMessage ? "success" : "")">
+                        <span class="tb" style="font-size:12px;font-weight:600;color:@(Vm.IsSuccessMessage ? "var(--sage-green)" : "#C62828")">@Vm.ErrorMessage</span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        @* DockPanel.Dock="Bottom" *@
+        <div class="hstack" style="justify-content:center;margin-top:10px;flex-shrink:0">
+            <button class="gray-button" style="width:150px;height:45px;font-size:16px;font-weight:600;margin:0 15px 0 0" @onclick="() => Vm.CancelCommand.Execute(null)">Avbryt</button>
+            <button class="green-button" style="width:170px;height:45px;font-size:16px;font-weight:600;margin:0" @onclick="() => Vm.ConfirmCommand.Execute(null)">Bekrafta betalning</button>
+        </div>
+    </div>
+</WindowFrame>
+
+@code {
+    [Parameter] public ReceiptViewModel Vm { get; set; } = default!;
+    [Parameter] public OpenWindow Window { get; set; } = default!;
+
+    private const string RegStyle = "font-size:14px;padding:10px;background:#fff;border-color:var(--sage-green);margin-bottom:10px";
+    private static readonly TipPercentageConverter TipConverter = new();
+
+    private bool IsTip(string value) => (bool)TipConverter.Convert(Vm.TipPercentage, typeof(bool), value, Fmt.Wpf);
+}

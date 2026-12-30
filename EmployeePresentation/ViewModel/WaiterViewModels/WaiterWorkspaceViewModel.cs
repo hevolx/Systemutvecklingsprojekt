@@ -1,4 +1,4 @@
-using Businesslayer.Controller;
+ï»¿using Businesslayer.Controller;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.Services;
@@ -14,7 +14,7 @@ using static CommunityToolkit.Mvvm.ComponentModel.__Internals.__TaskExtensions.T
 namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     /// <summary>
-    /// ViewModel för servitörens arbetsyta - koordinerar bordskarta, bordslista och betalning
+    /// ViewModel fÃ¶r servitÃ¶rens arbetsyta - koordinerar bordskarta, bordslista och betalning
     /// </summary>
     public partial class WaiterWorkspaceViewModel : NavigationViewModel
     {
@@ -74,7 +74,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             _customerService = customerService;
             _messageService = new MessageService();
             
-            // Starta en timer för att uppdatera tiden varje minut
+            // Starta en timer fÃ¶r att uppdatera tiden varje minut
             StartTimeUpdater();
 
 
@@ -83,21 +83,21 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             TableStatusViewModel = new TableStatusViewModel(_dataLoaderService, _messageService, _navigationService, _bookingService, _customerService);
             BookingPanelViewModel = new BookingPanelViewModel(_dataLoaderService, _bookingService, _messageService, TableMapViewModel, AllTables, TableStatusViewModel, waiter.RestaurantId, waiter.EmployeeId);
 
-            // Koppla TableStatusViewModel till BookingPanelViewModel för att möjliggöra bordskarta-refresh
+            // Koppla TableStatusViewModel till BookingPanelViewModel fÃ¶r att mÃ¶jliggÃ¶ra bordskarta-refresh
             TableStatusViewModel.SetBookingPanelViewModel(BookingPanelViewModel);
             
-            // Sätt aktuell employee för orders
+            // SÃ¤tt aktuell employee fÃ¶r orders
             TableStatusViewModel.SetCurrentEmployee(waiter.EmployeeId);
 
-            // Prenumerera på restaurangändring
+            // Prenumerera pÃ¥ restaurangÃ¤ndring
             BookingPanelViewModel.RestaurantChanged += OnRestaurantChanged;
 
-            // Ladda initial data för servitörens restaurang
+            // Ladda initial data fÃ¶r servitÃ¶rens restaurang
             CurrentRestaurantId = waiter.RestaurantId;
             CurrentRestaurant = _dataLoaderService.GetRestaurantWithTables(waiter.RestaurantId);
             BookingPanelViewModel.LoadRestaurant(CurrentRestaurantId);
 
-            // Prenumerera på BookingCreated event från IBookingService
+            // Prenumerera pÃ¥ BookingCreated event frÃ¥n IBookingService
             _bookingService.BookingCreated += BookingPanelViewModel.OnBookingCreated;
         }
 
@@ -118,7 +118,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Command för att välja ett bord från kartan eller listan
+        /// Command fÃ¶r att vÃ¤lja ett bord frÃ¥n kartan eller listan
         /// </summary>
         [RelayCommand(CanExecute = nameof(CanSelectTable))]
         private void SelectTable(object? parameter)
@@ -127,7 +127,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
             if (tableViewModel == null)
             {
-                // Om parametern är en Table, hitta motsvarande TableViewModel
+                // Om parametern Ã¤r en Table, hitta motsvarande TableViewModel
                 if (parameter is Table table)
                 {
                     tableViewModel = FindTableViewModelById(table.TableId);
@@ -137,13 +137,13 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             if (tableViewModel == null)
                 return;
 
-            // Om en tidsslot är vald i BookingPanelViewModel, hantera bokningsflödet
+            // Om en tidsslot Ã¤r vald i BookingPanelViewModel, hantera bokningsflÃ¶det
             if (BookingPanelViewModel?.SelectedTimeSlot != null)
             {
-                // Kontrollera om bordet är tillgängligt för bokning
+                // Kontrollera om bordet Ã¤r tillgÃ¤ngligt fÃ¶r bokning
                 if (!tableViewModel.IsClickableForBooking)
                 {
-                    _messageService.ShowErrorMessage("Detta bord är inte tillgängligt för den valda tiden eller har för få platser.");
+                    _messageService.ShowErrorMessage("Detta bord Ã¤r inte tillgÃ¤ngligt fÃ¶r den valda tiden eller har fÃ¶r fÃ¥ platser.");
                     return;
                 }
                 
@@ -151,7 +151,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             }
             else
             {
-                // Annars, hantera vanligt val av bord för att se orderdetaljer
+                // Annars, hantera vanligt val av bord fÃ¶r att se orderdetaljer
                 SelectedTable = tableViewModel;
                 UpdateSelectedTableInfo();
                 LoadOrdersForSelectedTable();
@@ -159,7 +159,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Kontrollerar om ett bord kan väljas
+        /// Kontrollerar om ett bord kan vÃ¤ljas
         /// </summary>
         private bool CanSelectTable(object? parameter)
         {
@@ -173,19 +173,19 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             if (tableViewModel == null)
                 return false;
 
-            // Om en tidsslot är vald, tillåt endast klick på tillgängliga bord
+            // Om en tidsslot Ã¤r vald, tillÃ¥t endast klick pÃ¥ tillgÃ¤ngliga bord
             if (BookingPanelViewModel?.SelectedTimeSlot != null)
             {
                 return tableViewModel.IsClickableForBooking;
             }
 
-            // Annars tillåt alltid val (för att visa orderdetaljer)
+            // Annars tillÃ¥t alltid val (fÃ¶r att visa orderdetaljer)
             return true;
         }
 
         /// <summary>
-        /// Hittar en TableViewModel baserat på TableId
-        /// Följer Information Expert (GRASP) - ViewModel vet hur man söker i sin egen collection
+        /// Hittar en TableViewModel baserat pÃ¥ TableId
+        /// FÃ¶ljer Information Expert (GRASP) - ViewModel vet hur man sÃ¶ker i sin egen collection
         /// </summary>
         private TableViewModel? FindTableViewModelById(int tableId)
         {
@@ -216,8 +216,8 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Laddar beställningar för det valda bordet
-        /// Följer Controller pattern - delegerar till OrderController
+        /// Laddar bestÃ¤llningar fÃ¶r det valda bordet
+        /// FÃ¶ljer Controller pattern - delegerar till OrderController
         /// </summary>
         private void LoadOrdersForSelectedTable()
         {
@@ -230,7 +230,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 return;
             }
 
-            // Använd OrderController för att kontrollera om det finns orders
+            // AnvÃ¤nd OrderController fÃ¶r att kontrollera om det finns orders
             bool hasOrders = _dataLoaderService.CheckIfTableHasOrders(SelectedTable.TableId);
             
             if (!hasOrders)
@@ -256,7 +256,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 }
             }
 
-            // Beräkna totalsumma via OrderController
+            // BerÃ¤kna totalsumma via OrderController
             TotalAmount = _dataLoaderService.CalculateTotalAmount(unpaidOrders);
 
             CanPay = TotalAmount > 0 && SelectedTable.Status == Table.TableStatus.Aktivt;
@@ -271,10 +271,10 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             if (SelectedTable == null || !CanPay)
                 return;
 
-            // Här skulle du anropa service för att markera order som betald
+            // HÃ¤r skulle du anropa service fÃ¶r att markera order som betald
             // _dataLoaderService.MarkOrdersAsPaid(SelectedTable.TableId);
 
-            // Uppdatera bokningar till Avslutad för detta bord idag
+            // Uppdatera bokningar till Avslutad fÃ¶r detta bord idag
             UpdateBookingsToCompleted(SelectedTable.TableId);
 
             // Uppdatera UI
@@ -292,7 +292,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Uppdaterar alla aktiva bokningar för ett bord idag till Betald
+        /// Uppdaterar alla aktiva bokningar fÃ¶r ett bord idag till Betald
         /// </summary>
         private void UpdateBookingsToCompleted(int tableId)
         {

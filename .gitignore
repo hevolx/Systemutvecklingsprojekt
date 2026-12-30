@@ -367,3 +367,6 @@ FodyWeavers.xsd
 !README.md
 !grafisk-profil.md
 !checklista.md
+
+# WebGUI publish
+out/

@@ -1,0 +1,101 @@
+@* WPF DataGrid (IsReadOnly, AutoGenerateColumns=False) med stilen DataGridDefault från App.xaml *@
+@typeparam TItem
+
+<div class="datagrid @Class" style="@Style">
+    <table style="@(HasStar ? "width:100%" : "width:auto")">
+        <colgroup>
+            <col style="width:@(RowHeaderWidth)px" />
+            @foreach (var column in Columns)
+            {
+                <col style="@ColStyle(column)" />
+            }
+            @if (!HasStar)
+            {
+                <col />
+            }
+        </colgroup>
+        <thead>
+            <tr>
+                <th class="rowheader"></th>
+                @foreach (var column in Columns)
+                {
+                    <th style="@HeaderStyle">@column.Header</th>
+                }
+                @if (!HasStar)
+                {
+                    <th class="filler"></th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @{ int index = 0; }
+            @foreach (TItem item in (Items ?? Enumerable.Empty<TItem>()).ToList())
+            {
+                var row = item;
+                var alt = AlternatingRows && index % 2 == 1;
+                <tr class="@(IsSelected(row) ? "selected" : "") @(alt ? "alt" : "")" @onclick="() => Select(row)">
+                    <td class="rowheader"></td>
+                    @foreach (var column in Columns)
+                    {
+                        <td style="@column.CellStyle">
+                            @if (column.Template != null)
+                            {
+                                @column.Template(row)
+                            }
+                            else
+                            {
+                                @Fmt.V(column.Cell(row))
+                            }
+                        </td>
+                    }
+                    @if (!HasStar)
+                    {
+                        <td class="filler"></td>
+                    }
+                </tr>
+                index++;
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter] public IEnumerable<TItem>? Items { get; set; }
+    [Parameter] public TItem? SelectedItem { get; set; }
+    [Parameter] public EventCallback<TItem?> SelectedItemChanged { get; set; }
+    [Parameter] public List<DataGridColumn<TItem>> Columns { get; set; } = new();
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public string? Style { get; set; }
+    [Parameter] public string? HeaderStyle { get; set; }
+    [Parameter] public bool AlternatingRows { get; set; } = true;
+    [Parameter] public int RowHeaderWidth { get; set; } = 4;
+
+    private bool HasStar => Columns.Any(c => c.Width != null && c.Width.EndsWith("*"));
+
+    private string ColStyle(DataGridColumn<TItem> column)
+    {
+        var width = column.Width?.Trim();
+        if (string.IsNullOrEmpty(width) || width.Equals("auto", StringComparison.OrdinalIgnoreCase))
+        {
+            return "width:1%";
+        }
+        if (width.EndsWith("*"))
+        {
+            var weight = width.Length == 1 ? 1.0 : double.Parse(width[..^1], System.Globalization.CultureInfo.InvariantCulture);
+            var total = Columns.Where(c => c.Width?.EndsWith("*") == true)
+                .Sum(c => c.Width!.Length == 1 ? 1.0 : double.Parse(c.Width[..^1], System.Globalization.CultureInfo.InvariantCulture));
+            return $"width:{(weight / total * 100).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}%";
+        }
+        return $"width:{width}px";
+    }
+
+    private bool IsSelected(TItem item) => SelectedItem != null && ReferenceEquals(item, SelectedItem);
+
+    private async Task Select(TItem item)
+    {
+        if (!IsSelected(item))
+        {
+            await SelectedItemChanged.InvokeAsync(item);
+        }
+    }
+}

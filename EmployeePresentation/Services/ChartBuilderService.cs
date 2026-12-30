@@ -1,4 +1,4 @@
-using OxyPlot;
+ï»¿using OxyPlot;
 using OxyPlot.Series;
 using OxyPlot.Axes;
 using EmployeePresentation.Services.Interfaces;
@@ -6,16 +6,16 @@ using EmployeePresentation.Services.Interfaces;
 namespace EmployeePresentation.Services
 {
     /// <summary>
-    /// Service för att skapa OxyPlot-diagram
-    /// Följer Single Responsibility (SOLID) - Ansvarar endast för diagram-skapande
-    /// Separerar UI-logik från ViewModel
+    /// Service fÃ¶r att skapa OxyPlot-diagram
+    /// FÃ¶ljer Single Responsibility (SOLID) - Ansvarar endast fÃ¶r diagram-skapande
+    /// Separerar UI-logik frÃ¥n ViewModel
     /// </summary>
     public class ChartBuilderService : IChartBuilderService
     {
-        // ==================== GRUNDLÄGGANDE DIAGRAM ====================
+        // ==================== GRUNDLÃ„GGANDE DIAGRAM ====================
 
         /// <summary>
-        /// Skapar en grundläggande PlotModel med standardinställningar
+        /// Skapar en grundlÃ¤ggande PlotModel med standardinstÃ¤llningar
         /// </summary>
         public PlotModel CreateBasicPlotModel(string title, string yAxisTitle)
         {
@@ -139,7 +139,7 @@ namespace EmployeePresentation.Services
 
             if (foodData != null)
             {
-                var series = CreateLineSeries("Mat sålda", OxyColor.FromRgb(39, 174, 96), MarkerType.Square);
+                var series = CreateLineSeries("Mat sÃ¥lda", OxyColor.FromRgb(39, 174, 96), MarkerType.Square);
                 for (int i = 0; i < hours.Count; i++)
                 {
                     series.Points.Add(new DataPoint(i, foodData.GetValueOrDefault(hours[i], 0)));
@@ -149,7 +149,7 @@ namespace EmployeePresentation.Services
 
             if (drinkData != null)
             {
-                var series = CreateLineSeries("Dryck sålda", OxyColor.FromRgb(230, 126, 34), MarkerType.Diamond);
+                var series = CreateLineSeries("Dryck sÃ¥lda", OxyColor.FromRgb(230, 126, 34), MarkerType.Diamond);
                 for (int i = 0; i < hours.Count; i++)
                 {
                     series.Points.Add(new DataPoint(i, drinkData.GetValueOrDefault(hours[i], 0)));
@@ -171,7 +171,7 @@ namespace EmployeePresentation.Services
 
             if (!allDates.Any())
             {
-                plotModel.Title = "Inga data för vald period";
+                plotModel.Title = "Inga data fÃ¶r vald period";
                 return;
             }
 
@@ -220,7 +220,7 @@ namespace EmployeePresentation.Services
 
             if (foodPerDay != null)
             {
-                var series = CreateLineSeries("Mat sålda", OxyColor.FromRgb(39, 174, 96), MarkerType.Square);
+                var series = CreateLineSeries("Mat sÃ¥lda", OxyColor.FromRgb(39, 174, 96), MarkerType.Square);
                 for (int i = 0; i < sortedDates.Count; i++)
                 {
                     series.Points.Add(new DataPoint(i, foodPerDay.GetValueOrDefault(sortedDates[i], 0)));
@@ -230,7 +230,7 @@ namespace EmployeePresentation.Services
 
             if (drinkPerDay != null)
             {
-                var series = CreateLineSeries("Dryck sålda", OxyColor.FromRgb(230, 126, 34), MarkerType.Diamond);
+                var series = CreateLineSeries("Dryck sÃ¥lda", OxyColor.FromRgb(230, 126, 34), MarkerType.Diamond);
                 for (int i = 0; i < sortedDates.Count; i++)
                 {
                     series.Points.Add(new DataPoint(i, drinkPerDay.GetValueOrDefault(sortedDates[i], 0)));
@@ -239,10 +239,10 @@ namespace EmployeePresentation.Services
             }
         }
 
-        // ==================== FÖRSÄLJNINGSÖVERSIKT ====================
+        // ==================== FÃ–RSÃ„LJNINGSÃ–VERSIKT ====================
 
         /// <summary>
-        /// Skapar försäljningsöversiktsdiagram (Total försäljning i SEK)
+        /// Skapar fÃ¶rsÃ¤ljningsÃ¶versiktsdiagram (Total fÃ¶rsÃ¤ljning i SEK)
         /// </summary>
         public PlotModel CreateSalesOverviewChart(
             bool showPerHour,
@@ -251,7 +251,7 @@ namespace EmployeePresentation.Services
         {
             var plotModel = new PlotModel
             {
-                Title = "Försäljningsöversikt",
+                Title = "FÃ¶rsÃ¤ljningsÃ¶versikt",
                 TitleFontSize = 18,
                 Background = OxyColors.White,
                 PlotAreaBorderColor = OxyColors.LightGray
@@ -267,7 +267,7 @@ namespace EmployeePresentation.Services
             }
             else
             {
-                plotModel.Title = "Inga försäljningsdata";
+                plotModel.Title = "Inga fÃ¶rsÃ¤ljningsdata";
             }
 
             return plotModel;
@@ -298,7 +298,7 @@ namespace EmployeePresentation.Services
             plotModel.Axes.Add(new LinearAxis
             {
                 Position = AxisPosition.Left,
-                Title = "Försäljning (SEK)",
+                Title = "FÃ¶rsÃ¤ljning (SEK)",
                 TitleFontSize = 14,
                 FontSize = 12,
                 MajorGridlineStyle = LineStyle.Solid,
@@ -307,7 +307,7 @@ namespace EmployeePresentation.Services
                 StringFormat = "C0"
             });
 
-            var series = CreateLineSeries("Total försäljning", OxyColor.FromRgb(52, 152, 219), MarkerType.Circle);
+            var series = CreateLineSeries("Total fÃ¶rsÃ¤ljning", OxyColor.FromRgb(52, 152, 219), MarkerType.Circle);
             for (int i = 0; i < hours.Count; i++)
             {
                 series.Points.Add(new DataPoint(i, (double)salesPerHour.GetValueOrDefault(hours[i], 0)));
@@ -340,7 +340,7 @@ namespace EmployeePresentation.Services
             plotModel.Axes.Add(new LinearAxis
             {
                 Position = AxisPosition.Left,
-                Title = "Försäljning (SEK)",
+                Title = "FÃ¶rsÃ¤ljning (SEK)",
                 TitleFontSize = 14,
                 FontSize = 12,
                 MajorGridlineStyle = LineStyle.Solid,
@@ -349,7 +349,7 @@ namespace EmployeePresentation.Services
                 StringFormat = "C0"
             });
 
-            var series = CreateLineSeries("Total försäljning", OxyColor.FromRgb(52, 152, 219), MarkerType.Circle);
+            var series = CreateLineSeries("Total fÃ¶rsÃ¤ljning", OxyColor.FromRgb(52, 152, 219), MarkerType.Circle);
             for (int i = 0; i < dates.Count; i++)
             {
                 series.Points.Add(new DataPoint(i, (double)salesPerDay[dates[i]]));
@@ -357,10 +357,10 @@ namespace EmployeePresentation.Services
             plotModel.Series.Add(series);
         }
 
-        // ==================== PRODUKTFÖRSÄLJNING ====================
+        // ==================== PRODUKTFÃ–RSÃ„LJNING ====================
 
         /// <summary>
-        /// Skapar produktförsäljningsdiagram (Mat/Alkohol/Alkoholfritt)
+        /// Skapar produktfÃ¶rsÃ¤ljningsdiagram (Mat/Alkohol/Alkoholfritt)
         /// </summary>
         public PlotModel CreateProductSalesChart(
             bool showPerHour,
@@ -373,7 +373,7 @@ namespace EmployeePresentation.Services
         {
             var plotModel = new PlotModel
             {
-                Title = "Produktförsäljning",
+                Title = "ProduktfÃ¶rsÃ¤ljning",
                 TitleFontSize = 18,
                 Background = OxyColors.White,
                 PlotAreaBorderColor = OxyColors.LightGray
@@ -420,7 +420,7 @@ namespace EmployeePresentation.Services
             plotModel.Axes.Add(new LinearAxis
             {
                 Position = AxisPosition.Left,
-                Title = "Försäljning (SEK)",
+                Title = "FÃ¶rsÃ¤ljning (SEK)",
                 TitleFontSize = 14,
                 FontSize = 12,
                 MajorGridlineStyle = LineStyle.Solid,
@@ -502,7 +502,7 @@ namespace EmployeePresentation.Services
             plotModel.Axes.Add(new LinearAxis
             {
                 Position = AxisPosition.Left,
-                Title = "Försäljning (SEK)",
+                Title = "FÃ¶rsÃ¤ljning (SEK)",
                 TitleFontSize = 14,
                 FontSize = 12,
                 MajorGridlineStyle = LineStyle.Solid,
@@ -542,10 +542,10 @@ namespace EmployeePresentation.Services
             }
         }
 
-        // ==================== BELÄGGNING ====================
+        // ==================== BELÃ„GGNING ====================
 
         /// <summary>
-        /// Skapar beläggningsdiagram (Bokningar/Bord/Gäster)
+        /// Skapar belÃ¤ggningsdiagram (Bokningar/Bord/GÃ¤ster)
         /// </summary>
         public PlotModel CreateOccupancyChart(
             bool showPerHour,
@@ -558,7 +558,7 @@ namespace EmployeePresentation.Services
         {
             var plotModel = new PlotModel
             {
-                Title = "Beläggning",
+                Title = "BelÃ¤ggning",
                 TitleFontSize = 18,
                 Background = OxyColors.White,
                 PlotAreaBorderColor = OxyColors.LightGray
@@ -637,7 +637,7 @@ namespace EmployeePresentation.Services
 
             if (guestsData != null)
             {
-                var series = CreateLineSeries("Gäster", OxyColor.FromRgb(39, 174, 96), MarkerType.Diamond);
+                var series = CreateLineSeries("GÃ¤ster", OxyColor.FromRgb(39, 174, 96), MarkerType.Diamond);
                 for (int i = 0; i < hours.Count; i++)
                 {
                     series.Points.Add(new DataPoint(i, guestsData.GetValueOrDefault(hours[i], 0)));
@@ -659,7 +659,7 @@ namespace EmployeePresentation.Services
 
             if (!allDates.Any())
             {
-                plotModel.Title = "Inga data för vald period";
+                plotModel.Title = "Inga data fÃ¶r vald period";
                 return;
             }
 
@@ -718,7 +718,7 @@ namespace EmployeePresentation.Services
 
             if (guestsData != null)
             {
-                var series = CreateLineSeries("Gäster", OxyColor.FromRgb(39, 174, 96), MarkerType.Diamond);
+                var series = CreateLineSeries("GÃ¤ster", OxyColor.FromRgb(39, 174, 96), MarkerType.Diamond);
                 for (int i = 0; i < sortedDates.Count; i++)
                 {
                     series.Points.Add(new DataPoint(i, guestsData.GetValueOrDefault(sortedDates[i], 0)));
@@ -727,7 +727,7 @@ namespace EmployeePresentation.Services
             }
         }
 
-        // ==================== HJÄLPMETODER ====================
+        // ==================== HJÃ„LPMETODER ====================
 
         /// <summary>
         /// Skapar en standardiserad LineSeries

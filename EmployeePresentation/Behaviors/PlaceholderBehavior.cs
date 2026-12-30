@@ -1,4 +1,4 @@
-using System.Windows;
+ï»¿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
@@ -96,7 +96,7 @@ namespace EmployeePresentation.Behaviors
             if (comboBox.SelectedItem == null && !string.IsNullOrEmpty(placeholder))
             {
                 comboBox.Foreground = Brushes.Gray;
-                // För ComboBox, använd Text property om det är editable
+                // FÃ¶r ComboBox, anvÃ¤nd Text property om det Ã¤r editable
                 if (comboBox.IsEditable)
                 {
                     comboBox.Text = placeholder;

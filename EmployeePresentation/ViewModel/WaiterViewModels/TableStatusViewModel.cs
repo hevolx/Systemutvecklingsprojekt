@@ -273,7 +273,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         /// Öppnar dialog för att uppdatera bokning
         /// </summary>
         [RelayCommand]
-        private void UpdateBooking(ActiveTableViewModel? activeTable)
+        private async Task UpdateBooking(ActiveTableViewModel? activeTable)
         {
             if (activeTable == null)
                 return;
@@ -288,7 +288,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
 
             // Öppna dialogen via navigation service
-            bool result = _navigationService.NavigateToUpdateBookingView(booking);
+            bool result = await _navigationService.NavigateToUpdateBookingView(booking);
 
             // Om användaren sparat ändringar, uppdatera UI
             if (result == true)
@@ -352,12 +352,12 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         /// För Takeaway-bokningar skickas null istället för tableId
         /// </summary>
         [RelayCommand]
-        private void AddToOrder(ActiveTableViewModel? activeTable)
+        private async Task AddToOrder(ActiveTableViewModel? activeTable)
         {
             if (activeTable == null)
                 return;
 
-            var result = _navigationService.NavigateToOrderView(activeTable.CurrentBooking);
+            var result = await _navigationService.NavigateToOrderView(activeTable.CurrentBooking);
 
             if (result == true)
             {
@@ -376,7 +376,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 return;
 
             // Öppna ReceiptView - ReceiptViewModel hanterar resten
-            _navigationService.NavigateToReceiptView(activeTable.CurrentBooking);
+            await _navigationService.NavigateToReceiptView(activeTable.CurrentBooking);
 
             // Efter att ReceiptDialog är stängd, hämta den uppdaterade bokningen från databasen
             var updatedBooking = _dataLoaderService.GetBooking(activeTable.CurrentBooking.BookingId);

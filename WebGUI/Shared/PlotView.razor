@@ -1,0 +1,58 @@
+@* OxyPlot.Wpf PlotView: samma PlotModel som WPF-versionen, ritad som SVG med OxyPlot.Core *@
+@using OxyPlot
+@inject IJSRuntime Js
+
+<div class="plotview" style="height:@(Height)px;background:@Background" @ref="_el">
+    @if (_svg != null)
+    {
+        @((MarkupString)_svg)
+    }
+</div>
+
+@code {
+    [Parameter] public PlotModel? Model { get; set; }
+    [Parameter] public int Height { get; set; } = 400;
+    [Parameter] public string Background { get; set; } = "#fff";
+
+    private ElementReference _el;
+    private string? _svg;
+    private double _width;
+    private PlotModel? _renderedModel;
+    private string? _renderedKey;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender || _width <= 0)
+        {
+            _width = await Js.InvokeAsync<double>("restonation.width", _el);
+        }
+        Render();
+    }
+
+    private void Render()
+    {
+        if (Model == null || _width <= 0)
+        {
+            if (_svg != null) { _svg = null; StateHasChanged(); }
+            return;
+        }
+        // Rita om när modellen eller dess innehåll ändrats (InvalidatePlot ger samma instans)
+        var key = $"{Model.GetHashCode()}|{Model.Series.Count}|{string.Join(",", Model.Series.Select(s => s.IsVisible))}|{_width}|{Model.Title}";
+        if (ReferenceEquals(Model, _renderedModel) && key == _renderedKey) return;
+        _renderedModel = Model;
+        _renderedKey = key;
+        try
+        {
+            var exporter = new SvgExporter { Width = _width, Height = Height, UseVerticalTextAlignmentWorkaround = false };
+            var svg = exporter.ExportToString(Model);
+            var start = svg.IndexOf("<svg", StringComparison.Ordinal);
+            _svg = start >= 0 ? svg[start..] : svg;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Kunde inte rita diagrammet: {ex.Message}");
+            _svg = null;
+        }
+        StateHasChanged();
+    }
+}

@@ -1,10 +1,10 @@
-using EmployeePresentation.Helpers;
+ï»¿using EmployeePresentation.Helpers;
 
 namespace EmployeePresentation.Helpers
 {
 	/// <summary>
-	/// Helper klass för att hantera tidsfilter i statistikvyer
-	/// Innehåller affärslogik för att konvertera filter till datumintervall
+	/// Helper klass fÃ¶r att hantera tidsfilter i statistikvyer
+	/// InnehÃ¥ller affÃ¤rslogik fÃ¶r att konvertera filter till datumintervall
 	/// </summary>
 	public static class TimeFilterHelper
 	{
@@ -50,7 +50,7 @@ namespace EmployeePresentation.Helpers
 		}
 
 		/// <summary>
-		/// Fyller i saknade datum med 0-värden
+		/// Fyller i saknade datum med 0-vÃ¤rden
 		/// </summary>
 		public static Dictionary<DateOnly, T> FillMissingDates<T>(
 			Dictionary<DateOnly, T> data, 
@@ -73,7 +73,7 @@ namespace EmployeePresentation.Helpers
 		}
 
 		/// <summary>
-		/// Fyller i saknade timmar med 0-värden (öppettider 10-23)
+		/// Fyller i saknade timmar med 0-vÃ¤rden (Ã¶ppettider 10-23)
 		/// </summary>
 		public static Dictionary<int, T> FillMissingHours<T>(Dictionary<int, T> data)
 		{

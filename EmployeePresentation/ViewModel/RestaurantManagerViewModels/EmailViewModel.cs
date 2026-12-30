@@ -1,4 +1,4 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+ï»¿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.Services;
 using EmployeePresentation.Services.Interfaces;
@@ -9,9 +9,9 @@ using System.Windows;
 namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
 {
     /// <summary>
-    /// ViewModel för EmailDialog
-    /// Hanterar formulär för att skicka email med PDF-bilaga
-    /// Följer MVVM pattern och SOLID principles
+    /// ViewModel fÃ¶r EmailDialog
+    /// Hanterar formulÃ¤r fÃ¶r att skicka email med PDF-bilaga
+    /// FÃ¶ljer MVVM pattern och SOLID principles
     /// </summary>
     public partial class EmailViewModel : NavigationViewModel
     {
@@ -41,8 +41,8 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
         #region Constructor
 
         /// <summary>
-        /// Konstruktor för EmailDialogViewModel
-        /// Följer Dependency Injection principle
+        /// Konstruktor fÃ¶r EmailDialogViewModel
+        /// FÃ¶ljer Dependency Injection principle
         /// </summary>
         public EmailViewModel(INavigationService navigationService, IMessageService messageService) 
             : base(navigationService)
@@ -51,7 +51,7 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
             _navigationService = navigationService;
             _messageService = messageService;
 
-            // Sätt standardvärden
+            // SÃ¤tt standardvÃ¤rden
             ToEmail = "restaurangchef@restonation.se";
             Subject = "Statistikrapport fran RestoNation";
             Message = "Hej,\n\nBifogat finns den senaste statistikrapporten.\n\nMed vanliga halsningar,\nRestoNation";
@@ -62,8 +62,8 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
         #region Commands
 
         /// <summary>
-        /// Öppnar filväljare för att välja PDF-fil att bifoga
-        /// Följer Single Responsibility - ansvarar endast för filval
+        /// Ã–ppnar filvÃ¤ljare fÃ¶r att vÃ¤lja PDF-fil att bifoga
+        /// FÃ¶ljer Single Responsibility - ansvarar endast fÃ¶r filval
         /// </summary>
         [RelayCommand]
         private void BrowseFile()
@@ -83,8 +83,8 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
         }
 
         /// <summary>
-        /// Validerar formuläret innan email skickas
-        /// Följer Information Expert (GRASP) - ViewModel är experten på sina egna data
+        /// Validerar formulÃ¤ret innan email skickas
+        /// FÃ¶ljer Information Expert (GRASP) - ViewModel Ã¤r experten pÃ¥ sina egna data
         /// </summary>
         private bool ValidateForm()
         {
@@ -124,7 +124,7 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
 
         /// <summary>
         /// Skickar email med bifogad PDF-fil
-        /// Följer Single Responsibility - delegerar emailskickning till EmailService
+        /// FÃ¶ljer Single Responsibility - delegerar emailskickning till EmailService
         /// </summary>
         [RelayCommand]
         private async Task SendEmail()
@@ -134,10 +134,10 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
 
             try
             {
-                // Läs PDF-filen
+                // LÃ¤s PDF-filen
                 byte[] pdfBytes = await File.ReadAllBytesAsync(AttachmentFilePath!);
 
-                // Skicka email (fromEmail används inte längre - systemets email används)
+                // Skicka email (fromEmail anvÃ¤nds inte lÃ¤ngre - systemets email anvÃ¤nds)
                 bool success = await _emailService.SendEmailWithAttachmentAsync(
                     fromEmail: "", // Ignoreras i EmailService
                     toEmail: ToEmail,
@@ -167,7 +167,7 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
         }
 
         /// <summary>
-        /// Avbryter och stänger dialogen
+        /// Avbryter och stÃ¤nger dialogen
         /// </summary>
         [RelayCommand]
         private void Cancel()

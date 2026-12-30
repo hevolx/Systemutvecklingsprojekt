@@ -1,20 +1,20 @@
-using Entities.Model;
+Ôªøusing Entities.Model;
 using EmployeePresentation.Services;
 using System;
 
 namespace EmployeePresentation.Helpers
 {
     /// <summary>
-    /// Helper-klass fˆr att hantera logging med automatisk h‰mtning av inloggad anv‰ndare
-    /// Fˆljer DRY-principen genom att centralisera logiken fˆr att h‰mta EmployeeId
+    /// Helper-klass f√∂r att hantera logging med automatisk h√§mtning av inloggad anv√§ndare
+    /// F√∂ljer DRY-principen genom att centralisera logiken f√∂r att h√§mta EmployeeId
     /// </summary>
     public static class LoggingHelper
     {
         /// <summary>
-        /// H‰mtar ID fˆr den inloggade anv‰ndaren
+        /// H√§mtar ID f√∂r den inloggade anv√§ndaren
         /// </summary>
-        /// <returns>EmployeeId fˆr inloggad anv‰ndare</returns>
-        /// <exception cref="InvalidOperationException">Om ingen anv‰ndare ‰r inloggad</exception>
+        /// <returns>EmployeeId f√∂r inloggad anv√§ndare</returns>
+        /// <exception cref="InvalidOperationException">Om ingen anv√§ndare √§r inloggad</exception>
         public static int GetCurrentEmployeeId()
         {
             var currentUser = SessionManagerService.Instance.CurrentUser;
@@ -22,24 +22,24 @@ namespace EmployeePresentation.Helpers
             if (currentUser == null)
             {
                 throw new InvalidOperationException(
-                    "Ingen anv‰ndare ‰r inloggad. Loggning kr‰ver en aktiv session.");
+                    "Ingen anv√§ndare √§r inloggad. Loggning kr√§ver en aktiv session.");
             }
 
-            // Cast till Employee fˆr att fÂ tillgÂng till EmployeeId
+            // Cast till Employee f√∂r att f√• tillg√•ng till EmployeeId
             if (currentUser is Employee employee)
             {
                 return employee.EmployeeId;
             }
 
             throw new InvalidOperationException(
-                "Inloggad anv‰ndare ‰r inte en Employee.");
+                "Inloggad anv√§ndare √§r inte en Employee.");
         }
 
         /// <summary>
-        /// Fˆrsˆker h‰mta ID fˆr den inloggade anv‰ndaren
+        /// F√∂rs√∂ker h√§mta ID f√∂r den inloggade anv√§ndaren
         /// </summary>
-        /// <param name="employeeId">EmployeeId om en anv‰ndare ‰r inloggad, annars 0</param>
-        /// <returns>True om en anv‰ndare ‰r inloggad, annars false</returns>
+        /// <param name="employeeId">EmployeeId om en anv√§ndare √§r inloggad, annars 0</param>
+        /// <returns>True om en anv√§ndare √§r inloggad, annars false</returns>
         public static bool TryGetCurrentEmployeeId(out int employeeId)
         {
             var currentUser = SessionManagerService.Instance.CurrentUser;
@@ -55,7 +55,7 @@ namespace EmployeePresentation.Helpers
         }
 
         /// <summary>
-        /// Kontrollerar om en anv‰ndare ‰r inloggad
+        /// Kontrollerar om en anv√§ndare √§r inloggad
         /// </summary>
         public static bool IsUserLoggedIn()
         {

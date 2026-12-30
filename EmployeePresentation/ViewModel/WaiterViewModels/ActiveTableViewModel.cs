@@ -1,4 +1,4 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+ï»¿using CommunityToolkit.Mvvm.ComponentModel;
 using Entities.Model;
 using System.Windows.Media;
 using System.Linq;
@@ -6,8 +6,8 @@ using System.Linq;
 namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     /// <summary>
-    /// ViewModel för ett aktivt bord i TableStatus-vyn
-    /// Hanterar expandering och visar bokningsdetaljer baserat på status
+    /// ViewModel fÃ¶r ett aktivt bord i TableStatus-vyn
+    /// Hanterar expandering och visar bokningsdetaljer baserat pÃ¥ status
     /// </summary>
     public partial class ActiveTableViewModel : ObservableObject
     {
@@ -33,26 +33,26 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
         public string BookingStatusText => CurrentBooking.Status switch
         {
-            Booking.BookingStatus.Bokat => CurrentBooking.Type == Booking.BookingType.Takeaway ? "BEKRÄFTAD" : "BOKAT",
+            Booking.BookingStatus.Bokat => CurrentBooking.Type == Booking.BookingType.Takeaway ? "BEKRÃ„FTAD" : "BOKAT",
             Booking.BookingStatus.Aktivt => "AKTIVT",
-            Booking.BookingStatus.Betald => CurrentBooking.Type == Booking.BookingType.Takeaway ? "VÄNTAR PÅ UPPHÄMTNING" : "BETALD",
+            Booking.BookingStatus.Betald => CurrentBooking.Type == Booking.BookingType.Takeaway ? "VÃ„NTAR PÃ… UPPHÃ„MTNING" : "BETALD",
             Booking.BookingStatus.Avbokad => "AVBOKAD",
-            _ => "OKÄND"
+            _ => "OKÃ„ND"
         };
 
         public Brush BookingStatusColor => CurrentBooking.Status switch
         {
-            Booking.BookingStatus.Bokat => new SolidColorBrush(Color.FromRgb(16, 44, 72)),       // Mörkblå (Bokat)
-            Booking.BookingStatus.Aktivt => new SolidColorBrush(Color.FromRgb(230, 126, 34)),      // Gul (Aktivt | Synlig för alla färgblindhetstyper, även tritanopi)
-            Booking.BookingStatus.Betald => new SolidColorBrush(Color.FromRgb(85, 85, 110)),     // Grå med blåton (Gäster har betalt och lämnat | Neutralt "tomt", ingen färgförväxling)
-            _ => new SolidColorBrush(Color.FromRgb(85, 85, 110))                                 // Grå med blåton (Gäster sitter kvar vid bordet | Tydlig status utan färgberoende)
+            Booking.BookingStatus.Bokat => new SolidColorBrush(Color.FromRgb(16, 44, 72)),       // MÃ¶rkblÃ¥ (Bokat)
+            Booking.BookingStatus.Aktivt => new SolidColorBrush(Color.FromRgb(230, 126, 34)),      // Gul (Aktivt | Synlig fÃ¶r alla fÃ¤rgblindhetstyper, Ã¤ven tritanopi)
+            Booking.BookingStatus.Betald => new SolidColorBrush(Color.FromRgb(85, 85, 110)),     // GrÃ¥ med blÃ¥ton (GÃ¤ster har betalt och lÃ¤mnat | Neutralt "tomt", ingen fÃ¤rgfÃ¶rvÃ¤xling)
+            _ => new SolidColorBrush(Color.FromRgb(85, 85, 110))                                 // GrÃ¥ med blÃ¥ton (GÃ¤ster sitter kvar vid bordet | Tydlig status utan fÃ¤rgberoende)
         };
       
         public string ArrivalTimeText
         {
             get
             {
-                // För takeaway: visa alltid tiden (i alla stadier) + leveranssätt
+                // FÃ¶r takeaway: visa alltid tiden (i alla stadier) + leveranssÃ¤tt
                 if (CurrentBooking.Type == Booking.BookingType.Takeaway)
                 {
                     string deliveryText = CurrentBooking.Delivery.HasValue 
@@ -61,13 +61,13 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     
                     return CurrentBooking.Status switch
                     {
-                        Booking.BookingStatus.Bokat => $"Upphämtning: {CurrentBooking.TimeSlot:HH:mm}{deliveryText}",
+                        Booking.BookingStatus.Bokat => $"UpphÃ¤mtning: {CurrentBooking.TimeSlot:HH:mm}{deliveryText}",
                         Booking.BookingStatus.Betald => $"Betald vid: {CurrentBooking.TimeSlot:HH:mm}{deliveryText}",
                         _ => $"Tid: {CurrentBooking.TimeSlot:HH:mm}{deliveryText}"
                     };
                 }
                 
-                // För lunch: visa alltid tiden (i alla stadier)
+                // FÃ¶r lunch: visa alltid tiden (i alla stadier)
                 if (CurrentBooking.Type == Booking.BookingType.Lunch)
                 {
                     return CurrentBooking.Status switch
@@ -79,7 +79,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     };
                 }
 
-                // För lunch: visa alltid tiden (i alla stadier)
+                // FÃ¶r lunch: visa alltid tiden (i alla stadier)
                 if (CurrentBooking.Type == Booking.BookingType.Dinner)
                 {
                     return CurrentBooking.Status switch
@@ -91,24 +91,24 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     };
                 }
 
-                // Lägg till en default return för att hantera oväntade typer
+                // LÃ¤gg till en default return fÃ¶r att hantera ovÃ¤ntade typer
                 return string.Empty;
             }
         }
 
         public bool HasArrivalTime => CurrentBooking.Type == Booking.BookingType.Lunch || CurrentBooking.Type == Booking.BookingType.Dinner || CurrentBooking.Type == Booking.BookingType.Takeaway;
 
-        public string CustomerName => CurrentBooking.Customer?.FullName ?? "Okänd kund";
+        public string CustomerName => CurrentBooking.Customer?.FullName ?? "OkÃ¤nd kund";
 
         public string GuestCountText
         {
             get
             {
-                // För takeaway: visa inget gästantal
+                // FÃ¶r takeaway: visa inget gÃ¤stantal
                 if (CurrentBooking.Type == Booking.BookingType.Takeaway)
                     return string.Empty;
                     
-                return $"{CurrentBooking.NumberOfGuests} {(CurrentBooking.NumberOfGuests == 1 ? "gäst" : "gäster")}";
+                return $"{CurrentBooking.NumberOfGuests} {(CurrentBooking.NumberOfGuests == 1 ? "gÃ¤st" : "gÃ¤ster")}";
             }
         }
 
@@ -123,7 +123,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 if (CurrentBooking.Customer == null || !CurrentBooking.Customer.IsLoyaltyMember)
                     return "Ej medlem";
 
-                return $"{CurrentBooking.Customer.LoyaltyPoints} poäng";
+                return $"{CurrentBooking.Customer.LoyaltyPoints} poÃ¤ng";
             }
         }
 
@@ -133,7 +133,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             Customer.Loyalty.Bronze => "BRONS",
             Customer.Loyalty.Silver => "SILVER",
             Customer.Loyalty.Gold => "GULD",
-            _ => "INGEN" // Default case för att hantera oväntade värden
+            _ => "INGEN" // Default case fÃ¶r att hantera ovÃ¤ntade vÃ¤rden
         };
 
         public Brush LoyaltyLevelColor => CurrentBooking.Customer?.CalculateLoyaltyLevel() switch
@@ -141,28 +141,28 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             Customer.Loyalty.Bronze => new SolidColorBrush(Color.FromRgb(205, 127, 50)),   // Brons
             Customer.Loyalty.Silver => new SolidColorBrush(Color.FromRgb(192, 192, 192)),  // Silver
             Customer.Loyalty.Gold => new SolidColorBrush(Color.FromRgb(255, 193, 7)),      // Guld
-            _ => new SolidColorBrush(Color.FromRgb(149, 165, 166))                          // Grå för ingen
+            _ => new SolidColorBrush(Color.FromRgb(149, 165, 166))                          // GrÃ¥ fÃ¶r ingen
         };
 
         public bool HasSpecialRequests => !string.IsNullOrWhiteSpace(CurrentBooking.SpecialRequests);
 
         public string SpecialRequestsText => CurrentBooking.SpecialRequests ?? string.Empty;
 
-        // ============ EXPANDERAD VY - Stadie 2: Anlände ============
+        // ============ EXPANDERAD VY - Stadie 2: AnlÃ¤nde ============
         
         public bool IsStatusArrived => CurrentBooking.Status == Booking.BookingStatus.Aktivt;
 
         /// <summary>
-        /// Hämtar alla orders för bordet och denna specifika bokning
-        /// För status Betald: Visa alla orders (betalningen är redan genomförd)
-        /// För status Anlände: Visa endast obetalda orders
-        /// För Takeaway: Hämta orders via bokningen direkt
+        /// HÃ¤mtar alla orders fÃ¶r bordet och denna specifika bokning
+        /// FÃ¶r status Betald: Visa alla orders (betalningen Ã¤r redan genomfÃ¶rd)
+        /// FÃ¶r status AnlÃ¤nde: Visa endast obetalda orders
+        /// FÃ¶r Takeaway: HÃ¤mta orders via bokningen direkt
         /// </summary>
         private IEnumerable<Order> GetRelevantOrders()
         {
             if (CurrentBooking.Status == Booking.BookingStatus.Betald)
             {
-                // För Betald-status: visa alla orders (betalningen är redan genomförd)
+                // FÃ¶r Betald-status: visa alla orders (betalningen Ã¤r redan genomfÃ¶rd)
                 if (CurrentBooking.Table != null)
                 {
                     return CurrentBooking.Table.Orders?.Where(o => o.BookingId == CurrentBooking.BookingId) 
@@ -170,13 +170,13 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 }
                 else
                 {
-                    // För Takeaway: hämta orders från bokningen
+                    // FÃ¶r Takeaway: hÃ¤mta orders frÃ¥n bokningen
                     return CurrentBooking.Orders ?? Enumerable.Empty<Order>();
                 }
             }
             else
             {
-                // För andra statuser: visa endast obetalda orders
+                // FÃ¶r andra statuser: visa endast obetalda orders
                 if (CurrentBooking.Table != null)
                 {
                     return CurrentBooking.Table.Orders?.Where(o => !o.IsPaid && o.BookingId == CurrentBooking.BookingId) 
@@ -184,14 +184,14 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 }
                 else
                 {
-                    // För Takeaway: hämta obetalda orders från bokningen
+                    // FÃ¶r Takeaway: hÃ¤mta obetalda orders frÃ¥n bokningen
                     return CurrentBooking.Orders?.Where(o => !o.IsPaid) ?? Enumerable.Empty<Order>();
                 }
             }
         }
 
         /// <summary>
-        /// Totalsumma för alla relevanta orders
+        /// Totalsumma fÃ¶r alla relevanta orders
         /// </summary>
         public decimal TotalOrderAmount
         {
@@ -208,17 +208,17 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         public string TotalOrderAmountText => $"Total: {TotalOrderAmount:F2} kr";
 
         /// <summary>
-        /// Kontrollerar om bordet har någon order
+        /// Kontrollerar om bordet har nÃ¥gon order
         /// </summary>
         public bool HasOrders => GetRelevantOrders().Any();
 
         /// <summary>
-        /// Kontrollerar om bordet inte har någon order
+        /// Kontrollerar om bordet inte har nÃ¥gon order
         /// </summary>
         public bool HasNoOrders => !HasOrders;
 
         /// <summary>
-        /// Lista över alla orderitems från alla relevanta orders
+        /// Lista Ã¶ver alla orderitems frÃ¥n alla relevanta orders
         /// </summary>
         public IEnumerable<OrderItemViewModel> OrderItems
         {
@@ -239,8 +239,8 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         public bool IsNotTakeawayBooking => CurrentBooking.Type != Booking.BookingType.Takeaway;
 
         /// <summary>
-        /// Kontrollerar om lojalitetsnivån ska visas
-        /// Visas endast när status är Bokat eller Anlände (inte Betald)
+        /// Kontrollerar om lojalitetsnivÃ¥n ska visas
+        /// Visas endast nÃ¤r status Ã¤r Bokat eller AnlÃ¤nde (inte Betald)
         /// </summary>
         public bool ShouldShowLoyaltyLevel => 
             CurrentBooking.Status == Booking.BookingStatus.Bokat || 
@@ -282,7 +282,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         // ============ METODER ============
 
         /// <summary>
-        /// Uppdaterar alla properties när bokningen ändras
+        /// Uppdaterar alla properties nÃ¤r bokningen Ã¤ndras
         /// </summary>
         public void Refresh()
         {
@@ -301,25 +301,25 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             OnPropertyChanged(nameof(HasSpecialRequests));
             OnPropertyChanged(nameof(SpecialRequestsText));
      
-            // Nya properties för Stadie 2
+            // Nya properties fÃ¶r Stadie 2
             OnPropertyChanged(nameof(TotalOrderAmount));
             OnPropertyChanged(nameof(TotalOrderAmountText));
             OnPropertyChanged(nameof(HasOrders));
             OnPropertyChanged(nameof(HasNoOrders));
             OnPropertyChanged(nameof(OrderItems));
     
-            // Properties för Takeaway
+            // Properties fÃ¶r Takeaway
             OnPropertyChanged(nameof(IsTakeawayBooking));
             OnPropertyChanged(nameof(IsNotTakeawayBooking));
             
-            // Property för att visa/dölja lojalitetsnivå
+            // Property fÃ¶r att visa/dÃ¶lja lojalitetsnivÃ¥
             OnPropertyChanged(nameof(ShouldShowLoyaltyLevel));
 
-            // Nya properties för betalning och slut
+            // Nya properties fÃ¶r betalning och slut
             OnPropertyChanged(nameof(PaymentTimeText));
             OnPropertyChanged(nameof(EndTimeText));
      
-            // Extra notifiering för computed properties som kan vara cachade
+            // Extra notifiering fÃ¶r computed properties som kan vara cachade
             OnPropertyChanged(nameof(TableName));
         }
     }

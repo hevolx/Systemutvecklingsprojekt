@@ -1,7 +1,7 @@
-namespace Entities.Model
+ï»¿namespace Entities.Model
 {
     /// <summary>
-    /// Enum för anställdroller i systemet
+    /// Enum fÃ¶r anstÃ¤lldroller i systemet
   /// </summary>
     public enum EmployeeRole
     {

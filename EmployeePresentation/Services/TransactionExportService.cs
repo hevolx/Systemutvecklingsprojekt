@@ -1,4 +1,4 @@
-using Datalayer;
+ï»¿using Datalayer;
 using EmployeePresentation.Services.Interfaces;
 using Entities.Model;
 using System.IO;
@@ -7,8 +7,8 @@ using System.Text;
 namespace EmployeePresentation.Services
 {
     /// <summary>
-    /// Service för att exportera transaktioner till bokföringsfiler
-    /// Följer Single Responsibility - Ansvarar endast för export av transaktioner
+    /// Service fÃ¶r att exportera transaktioner till bokfÃ¶ringsfiler
+    /// FÃ¶ljer Single Responsibility - Ansvarar endast fÃ¶r export av transaktioner
     /// </summary>
     public class TransactionExportService : ITransactionExportService
     {
@@ -33,7 +33,7 @@ namespace EmployeePresentation.Services
             var transactions = GetTodayTransactions(restaurantId, today);
 
             var csv = new StringBuilder();
-            csv.AppendLine("Datum,Tid,OrderID,Bord,Produkt,Kategori,Antal,Pris,Moms,TotalBelopp,TotalMoms,Servitör");
+            csv.AppendLine("Datum,Tid,OrderID,Bord,Produkt,Kategori,Antal,Pris,Moms,TotalBelopp,TotalMoms,ServitÃ¶r");
 
             foreach (var transaction in transactions)
             {
@@ -55,7 +55,7 @@ namespace EmployeePresentation.Services
         }
 
         /// <summary>
-        /// Sparar bokföringsfil till disk
+        /// Sparar bokfÃ¶ringsfil till disk
         /// </summary>
         public string SaveTransactionFile(int restaurantId, string content, string format)
         {
@@ -74,7 +74,7 @@ namespace EmployeePresentation.Services
         }
 
         /// <summary>
-        /// Hämtar alla transaktioner för en specifik dag
+        /// HÃ¤mtar alla transaktioner fÃ¶r en specifik dag
         /// </summary>
         private List<TransactionRecord> GetTodayTransactions(int restaurantId, DateOnly date)
         {
@@ -109,7 +109,7 @@ namespace EmployeePresentation.Services
                         TotalAmount = orderItem.Quantity * orderItem.MenuItem.Price,
                         TotalVAT = orderItem.Quantity * orderItem.MenuItem.VAT,
                         WaiterName = order.Employee != null ? 
-                            $"{order.Employee.FirstName} {order.Employee.LastName}" : "Okänd"
+                            $"{order.Employee.FirstName} {order.Employee.LastName}" : "OkÃ¤nd"
                     });
                 }
             }
@@ -119,7 +119,7 @@ namespace EmployeePresentation.Services
     }
 
     /// <summary>
-    /// Representerar en transaktion för bokföring
+    /// Representerar en transaktion fÃ¶r bokfÃ¶ring
     /// </summary>
     public class TransactionRecord
     {

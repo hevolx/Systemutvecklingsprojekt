@@ -1,16 +1,16 @@
-namespace Entities.Model.Employees
+ï»¿namespace Entities.Model.Employees
 {
     public class RestaurantManager : Employee, IEmployeeRole
     {
-        // Utökade behörigheter såsom; tillgång till statistik (för sin egen restaurang), ej bokningar.
+        // UtÃ¶kade behÃ¶righeter sÃ¥som; tillgÃ¥ng till statistik (fÃ¶r sin egen restaurang), ej bokningar.
      
         /// <summary>
-        /// Visningsnamn för RestaurantManager-rollen
+        /// Visningsnamn fÃ¶r RestaurantManager-rollen
         /// </summary>
         public string DisplayName => "Restaurangchef";
 
         /// <summary>
-        /// Rolltyp för denna anställd
+        /// Rolltyp fÃ¶r denna anstÃ¤lld
         /// </summary>
         public EmployeeRoleType RoleType => EmployeeRoleType.RestaurantManager;
     }

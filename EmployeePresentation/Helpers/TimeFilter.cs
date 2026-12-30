@@ -1,7 +1,7 @@
-namespace EmployeePresentation.Helpers
+﻿namespace EmployeePresentation.Helpers
 {
 	/// <summary>
-	/// Enum f�r tidsfilter i statistikvyer
+	/// Enum för tidsfilter i statistikvyer
 	/// </summary>
 	public enum TimeFilter
 	{

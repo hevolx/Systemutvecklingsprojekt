@@ -6,6 +6,7 @@
       <BuildDependency Project="Businesslayer/Businesslayer.csproj" />
       <BuildDependency Project="Entities/Entities.csproj" />
     </Project>
+    <Project Path="WebGUI/WebGUI.csproj" />
   </Folder>
   <Project Path="Businesslayer/Businesslayer.csproj">
     <BuildDependency Project="Datalayer/Datalayer.csproj" />

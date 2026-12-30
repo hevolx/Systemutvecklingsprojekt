@@ -1,12 +1,12 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+Ôªøusing CommunityToolkit.Mvvm.ComponentModel;
 using Entities.Model;
 using System.Collections.ObjectModel;
 
 namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     /// <summary>
-    /// ViewModel fˆr att representera ett bord med dess tillg‰ngliga tidslots
-    /// Anv‰nds i UpdateBookingDialog fˆr att visa bord och tillg‰ngliga tider
+    /// ViewModel f√∂r att representera ett bord med dess tillg√§ngliga tidslots
+    /// Anv√§nds i UpdateBookingDialog f√∂r att visa bord och tillg√§ngliga tider
     /// </summary>
     public partial class TableWithTimeSlotsViewModel : ObservableObject
     {

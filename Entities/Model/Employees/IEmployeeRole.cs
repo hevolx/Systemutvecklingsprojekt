@@ -1,7 +1,7 @@
-namespace Entities.Model.Employees
+ï»¿namespace Entities.Model.Employees
 {
     /// <summary>
-    /// Enum för de olika rollerna
+    /// Enum fÃ¶r de olika rollerna
     /// </summary>
     public enum EmployeeRoleType
     {
@@ -11,13 +11,13 @@ namespace Entities.Model.Employees
     }
 
     /// <summary>
-    /// Interface för att definiera rollspecifika beteenden för anställda
-    /// Använder polymorfism för DisplayName och RoleType
+    /// Interface fÃ¶r att definiera rollspecifika beteenden fÃ¶r anstÃ¤llda
+    /// AnvÃ¤nder polymorfism fÃ¶r DisplayName och RoleType
     /// </summary>
     public interface IEmployeeRole
     {
         /// <summary>
-        /// Visningsnamn för rollen på svenska
+        /// Visningsnamn fÃ¶r rollen pÃ¥ svenska
         /// </summary>
         string DisplayName { get; }
 

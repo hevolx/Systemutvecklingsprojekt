@@ -1,10 +1,10 @@
-using System.Globalization;
+Ôªøusing System.Globalization;
 using System.Windows.Data;
 
 namespace EmployeePresentation.Converter
 {
     /// <summary>
-    /// Konverterar IsRestaurantSpecific boolean till l‰slig menytyp-str‰ng
+    /// Konverterar IsRestaurantSpecific boolean till l√§slig menytyp-str√§ng
     /// </summary>
     public class MenuItemTypeConverter : IValueConverter
     {
@@ -12,9 +12,9 @@ namespace EmployeePresentation.Converter
         {
             if (value is bool isRestaurantSpecific)
             {
-                return isRestaurantSpecific ? "Lokal r‰tt" : "Grundmeny";
+                return isRestaurantSpecific ? "Lokal r√§tt" : "Grundmeny";
             }
-            return "Ok‰nd";
+            return "Ok√§nd";
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)

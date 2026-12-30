@@ -1,22 +1,22 @@
-using EmployeePresentation.Services.Interfaces;
+ï»¿using EmployeePresentation.Services.Interfaces;
 using Entities.Model;
 
 namespace EmployeePresentation.Services
 {
     /// <summary>
     /// Implementering av ICustomerService
-    /// Följer Singleton pattern - en enda instans delas mellan alla ViewModels
-    /// Följer Observer pattern - meddelar prenumeranter när kunder skapas eller uppdateras
+    /// FÃ¶ljer Singleton pattern - en enda instans delas mellan alla ViewModels
+    /// FÃ¶ljer Observer pattern - meddelar prenumeranter nÃ¤r kunder skapas eller uppdateras
     /// </summary>
     public class CustomerService : ICustomerService
     {
         /// <summary>
-        /// Event som triggas när en ny kund har skapats
+        /// Event som triggas nÃ¤r en ny kund har skapats
         /// </summary>
         public event EventHandler<CustomerCreatedEventArgs>? CustomerCreated;
 
         /// <summary>
-        /// Event som triggas när en kund har uppdaterats
+        /// Event som triggas nÃ¤r en kund har uppdaterats
         /// </summary>
         public event EventHandler<CustomerUpdatedEventArgs>? CustomerUpdated;
 

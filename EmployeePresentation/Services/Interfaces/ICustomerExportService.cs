@@ -1,23 +1,23 @@
-using Entities.Model;
+ï»¿using Entities.Model;
 using System.Collections.Generic;
 
 namespace EmployeePresentation.Services.Interfaces
 {
     /// <summary>
-    /// Service för att exportera kundlister till CSV-format
-    /// Följer samma mönster som ITransactionExportService
+    /// Service fÃ¶r att exportera kundlister till CSV-format
+    /// FÃ¶ljer samma mÃ¶nster som ITransactionExportService
     /// </summary>
     public interface ICustomerExportService
     {
         /// <summary>
         /// Exporterar kunder till CSV-format
-        /// Format: Förnamn,Efternamn,E-post,Telefon,Restaurang,Lojalitetsnivå,Lojalitetspoäng
+        /// Format: FÃ¶rnamn,Efternamn,E-post,Telefon,Restaurang,LojalitetsnivÃ¥,LojalitetspoÃ¤ng
         /// </summary>
         string ExportCustomersToCSV(IEnumerable<Customer> customers);
 
         /// <summary>
         /// Sparar exporterad kundlista till disk
-        /// Sparas i RestoNation/Marketing-mappen med tidsstämpel
+        /// Sparas i RestoNation/Marketing-mappen med tidsstÃ¤mpel
         /// </summary>
         string SaveCustomerExportFile(string content, string purpose = "MarketingList");
     }

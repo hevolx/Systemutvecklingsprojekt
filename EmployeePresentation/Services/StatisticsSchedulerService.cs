@@ -1,4 +1,4 @@
-using EmployeePresentation.Helpers;
+ï»¿using EmployeePresentation.Helpers;
 using EmployeePresentation.Services.Interfaces;
 using Entities.Model.Employees;
 using System.Timers;
@@ -6,8 +6,8 @@ using System.Timers;
 namespace EmployeePresentation.Services
 {
     /// <summary>
-    /// Service för att schemalägga automatisk generering och utskick av statistikrapporter
-    /// Följer Single Responsibility - Ansvarar endast för schemaläggning
+    /// Service fÃ¶r att schemalÃ¤gga automatisk generering och utskick av statistikrapporter
+    /// FÃ¶ljer Single Responsibility - Ansvarar endast fÃ¶r schemalÃ¤ggning
     /// </summary>
     public class StatisticsSchedulerService : IStatisticsSchedulerService, IDisposable
     {
@@ -40,7 +40,7 @@ namespace EmployeePresentation.Services
         }
 
         /// <summary>
-        /// Startar schemaläggaren för en specifik restaurangchef
+        /// Startar schemalÃ¤ggaren fÃ¶r en specifik restaurangchef
         /// </summary>
         public void StartScheduler(RestaurantManager restaurantManager)
         {
@@ -66,7 +66,7 @@ namespace EmployeePresentation.Services
         }
 
         /// <summary>
-        /// Skickar rapport manuellt (för testning)
+        /// Skickar rapport manuellt (fÃ¶r testning)
         /// </summary>
         public async Task<bool> SendReportNowAsync(RestaurantManager restaurantManager)
         {
@@ -80,14 +80,14 @@ namespace EmployeePresentation.Services
             
             var timer = new System.Timers.Timer();
             timer.Interval = (nextRun - now).TotalMilliseconds;
-            timer.AutoReset = false;  // Kör endast en gång, sedan beräkna nästa
+            timer.AutoReset = false;  // KÃ¶r endast en gÃ¥ng, sedan berÃ¤kna nÃ¤sta
             
             timer.Elapsed += async (sender, e) => await OnTimerElapsedAsync(sender, e, scheduledTime);
             timer.Start();
 
             _timers.Add(timer);
 
-            Console.WriteLine($"Schemalagd rapport för kl. {scheduledTime:HH:mm} - Nästa körning: {nextRun:yyyy-MM-dd HH:mm:ss}");
+            Console.WriteLine($"Schemalagd rapport fÃ¶r kl. {scheduledTime:HH:mm} - NÃ¤sta kÃ¶rning: {nextRun:yyyy-MM-dd HH:mm:ss}");
         }
 
         private async Task OnTimerElapsedAsync(object? sender, ElapsedEventArgs e, TimeOnly scheduledTime)
@@ -98,7 +98,7 @@ namespace EmployeePresentation.Services
                 await GenerateAndSendReportAsync(_restaurantManager);
             }
 
-            // Schemalägg nästa körning för samma tid imorgon
+            // SchemalÃ¤gg nÃ¤sta kÃ¶rning fÃ¶r samma tid imorgon
             SetupTimer(scheduledTime);
         }
 
@@ -106,7 +106,7 @@ namespace EmployeePresentation.Services
         {
             try
             {
-                // Generera PDF för dagens statistik
+                // Generera PDF fÃ¶r dagens statistik
                 var pdfBytes = _pdfService.GenerateStatisticsReport(restaurantManager, TimeFilter.Today);
 
                 // Skapa subject
@@ -146,7 +146,7 @@ namespace EmployeePresentation.Services
             var today = DateOnly.FromDateTime(now);
             var scheduledDateTime = today.ToDateTime(scheduledTime);
 
-            // Om tiden redan passerat idag, schemalägg för imorgon
+            // Om tiden redan passerat idag, schemalÃ¤gg fÃ¶r imorgon
             if (scheduledDateTime <= now)
             {
                 scheduledDateTime = scheduledDateTime.AddDays(1);

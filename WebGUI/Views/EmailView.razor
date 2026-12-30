@@ -1,0 +1,70 @@
+@* EmployeePresentation/View/EmailView.xaml *@
+@inherits WpfComponent
+
+<WindowFrame Window="Window" Title="Skicka Email med PDF-rapport" Width="700" Height="650" Class="font-opensans">
+    <div class="grid fill" style="margin:30px;grid-template-rows:auto minmax(0,1fr) auto;width:auto;height:auto">
+        <div class="vstack" style="grid-row:1;margin-bottom:20px">
+            <span class="tb heading-text" style="font-size:24px;margin-bottom:10px">SKICKA EMAIL MED PDF-RAPPORT</span>
+            <span class="tb" style="font-size:13px;color:var(--dark-charcoal)">Fyll i formularet nedan for att skicka PDF-rapporten via email.</span>
+            <div class="hstack" style="background:#e8f4f8;border:1px solid #3498db;border-radius:8px;padding:10px;margin-top:10px">
+                <span class="tb" style="font-weight:bold;font-size:12px;color:var(--navy-blue);margin-right:5px">Avsandare:</span>
+                <span class="tb" style="font-size:12px;color:#2980b9">SystemvetareRestoNation@outlook.com</span>
+            </div>
+        </div>
+
+        <div class="scroll-y" style="grid-row:2">
+            <div class="vstack">
+                <span class="tb body-text">Till (mottagarens email-adress):</span>
+                <TextBox T="string" @bind-Value="Vm.ToEmail" Immediate="true" Class="rounded-textbox" Style="margin-bottom:15px" />
+                <span class="tb body-text">Amne:</span>
+                <TextBox T="string" @bind-Value="Vm.Subject" Immediate="true" Class="rounded-textbox" Style="margin-bottom:15px" />
+                <span class="tb body-text">Meddelande:</span>
+                <TextBox T="string" @bind-Value="Vm.Message" Immediate="true" Multiline="true" Class="rounded-textbox" Style="height:150px;margin-bottom:15px" />
+
+                <div class="card grid" style="grid-template-columns:minmax(0,1fr) auto">
+                    <div class="vstack" style="grid-column:1">
+                        <span class="tb heading-text">Bifogad fil:</span>
+                        <span class="ellipsis" style="font-size:13px;color:var(--dark-charcoal)">@Vm.AttachmentFileName</span>
+                    </div>
+                    <label class="navy-button" style="grid-column:2;margin:0;min-width:100px;display:inline-flex;align-items:center;justify-content:center;align-self:center">
+                        Valj fil...
+                        <InputFile OnChange="OnFileSelected" accept=".pdf,.html" style="display:none" />
+                    </label>
+                </div>
+
+                <div class="vstack" style="background:#e8f5e9;border:1px solid #27ae60;border-radius:8px;padding:15px;margin-top:10px">
+                    <span class="tb" style="font-weight:bold;font-size:13px;color:#27ae60;margin-bottom:5px">Tips:</span>
+                    <span class="tb" style="font-size:12px;color:var(--dark-charcoal);margin-bottom:3px">- Anvand 'Generera PDF' forst for att skapa rapporten</span>
+                    <span class="tb" style="font-size:12px;color:var(--dark-charcoal);margin-bottom:3px">- PDF-filer sparas i: C:\Dokument\RestoNation\</span>
+                    <span class="tb" style="font-size:12px;color:var(--dark-charcoal)">- Emailet skickas fran SystemvetareRestoNation@outlook.com</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hstack" style="grid-row:3;justify-content:flex-end;margin-top:20px">
+            <button class="gray-button" style="margin:5px 10px 5px 5px" @onclick="() => Vm.CancelCommand.Execute(null)">Avbryt</button>
+            <button class="green-button" @onclick="() => Vm.SendEmailCommand.Execute(null)">Skicka Email</button>
+        </div>
+    </div>
+</WindowFrame>
+
+@code {
+    [Parameter] public EmailViewModel Vm { get; set; } = default!;
+    [Parameter] public OpenWindow Window { get; set; } = default!;
+
+    // Motsvarar OpenFileDialog i BrowseFile: filen kopieras till webbläsarens filsystem
+    // så att EmailViewModel kan läsa den med File.ReadAllBytesAsync som vanligt
+    private async Task OnFileSelected(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+        var dir = Path.Combine(Path.GetTempPath(), "restonation-upload");
+        Directory.CreateDirectory(dir);
+        var path = Path.Combine(dir, Path.GetFileName(file.Name));
+        await using (var target = File.Create(path))
+        {
+            await file.OpenReadStream(20 * 1024 * 1024).CopyToAsync(target);
+        }
+        Vm.AttachmentFilePath = path;
+        Vm.AttachmentFileName = file.Name;
+    }
+}

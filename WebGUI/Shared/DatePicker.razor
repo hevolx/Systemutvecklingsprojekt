@@ -1,0 +1,39 @@
+@* WPF DatePicker: textfält med kort datum (en-US, M/d/yyyy) och kalenderknapp *@
+<div class="wdatepicker @Class" style="@Style">
+    <input class="wdp-text" value="@(Value?.ToString("d", Fmt.Wpf) ?? "")" placeholder="Select a date" @onchange="OnText" />
+    <span class="wdp-button">
+        <input type="date" class="wdp-native" value="@(Value?.ToString("yyyy-MM-dd") ?? "")"
+               min="@Min?.ToString("yyyy-MM-dd")" max="@Max?.ToString("yyyy-MM-dd")" @onchange="OnPick"
+               onclick="try{this.showPicker()}catch(e){}" />
+    </span>
+</div>
+
+@code {
+    [Parameter] public DateTime? Value { get; set; }
+    [Parameter] public EventCallback<DateTime?> ValueChanged { get; set; }
+    [Parameter] public DateTime? Min { get; set; }
+    [Parameter] public DateTime? Max { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public string? Style { get; set; }
+
+    private async Task OnPick(ChangeEventArgs e)
+    {
+        if (DateTime.TryParse(e.Value?.ToString(), System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var date))
+        {
+            await ValueChanged.InvokeAsync(date);
+        }
+    }
+
+    private async Task OnText(ChangeEventArgs e)
+    {
+        if (DateTime.TryParse(e.Value?.ToString(), Fmt.Wpf, System.Globalization.DateTimeStyles.None, out var date)
+            && (Min == null || date >= Min.Value.Date) && (Max == null || date <= Max.Value.Date))
+        {
+            await ValueChanged.InvokeAsync(date);
+        }
+        else
+        {
+            StateHasChanged();
+        }
+    }
+}

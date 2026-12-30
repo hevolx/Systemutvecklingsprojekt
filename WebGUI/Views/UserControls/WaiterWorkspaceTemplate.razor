@@ -1,0 +1,29 @@
+@* EmployeePresentation/View/UserControls/WaiterWorkspaceTemplate.xaml *@
+@inherits WpfComponent
+
+<div class="grid" style="grid-template-columns:320px minmax(0,1fr) 300px">
+    @* VÄNSTER: Bokningsgränssnitt med tidsslots *@
+    <div style="grid-column:1" class="grid">
+        @if (Vm.BookingPanelViewModel != null)
+        {
+            <BookingPanel Vm="Vm.BookingPanelViewModel" />
+        }
+    </div>
+
+    @* MITTEN: TableMap - Visuell bordskarta *@
+    <div style="grid-column:2" class="grid">
+        <TableMap Vm="Vm" />
+    </div>
+
+    @* HÖGER: TableBill - Aktiva bord *@
+    <div style="grid-column:3" class="grid">
+        @if (Vm.TableStatusViewModel != null)
+        {
+            <TableStatus Vm="Vm.TableStatusViewModel" />
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public WaiterWorkspaceViewModel Vm { get; set; } = default!;
+}

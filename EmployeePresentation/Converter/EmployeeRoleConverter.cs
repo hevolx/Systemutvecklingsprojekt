@@ -1,4 +1,4 @@
-using System.Globalization;
+Ôªøusing System.Globalization;
 using System.Windows.Data;
 using Entities.Model;
 using Entities.Model.Employees;
@@ -6,21 +6,21 @@ using Entities.Model.Employees;
 namespace EmployeePresentation.Converter
 {
     /// <summary>
-    /// Konverterar EmployeeRoleType enum till l‰sbar svenska text
+    /// Konverterar EmployeeRoleType enum till l√§sbar svenska text
     /// </summary>
     public class EmployeeRoleConverter : IValueConverter
     {
         public object? Convert(object? value, Type targetType, object? parameter, CultureInfo? culture)
         {
-            // Om det ‰r ett Employee-objekt, h‰mta RoleType via IEmployeeRole
+            // Om det √§r ett Employee-objekt, h√§mta RoleType via IEmployeeRole
             if (value is IEmployeeRole employeeRole)
             {
                 return employeeRole.RoleType switch
                 {
-                    EmployeeRoleType.Waiter => "Servitˆr",
+                    EmployeeRoleType.Waiter => "Servit√∂r",
                     EmployeeRoleType.RestaurantManager => "Restaurangchef",
                     EmployeeRoleType.Admin => "Admin",
-                    _ => "Ok‰nd"
+                    _ => "Ok√§nd"
                 };
             }
 
@@ -28,25 +28,25 @@ namespace EmployeePresentation.Converter
             {
                 return roleType switch
                 {
-                    EmployeeRoleType.Waiter => "Servitˆr",
+                    EmployeeRoleType.Waiter => "Servit√∂r",
                     EmployeeRoleType.RestaurantManager => "Restaurangchef",
                     EmployeeRoleType.Admin => "Admin",
-                    _ => "Ok‰nd"
+                    _ => "Ok√§nd"
                 };
             }
 
-            // Fallback fˆr old EmployeeRole enum om det fortfarande anv‰nds nÂgonstans
+            // Fallback f√∂r old EmployeeRole enum om det fortfarande anv√§nds n√•gonstans
             if (value is EmployeeRole role)
             {
                 return role switch
                 {
-                    EmployeeRole.Waiter => "Servitˆr",
+                    EmployeeRole.Waiter => "Servit√∂r",
                     EmployeeRole.RestaurantManager => "Restaurangchef",
                     EmployeeRole.Admin => "Admin",
-                    _ => "Ok‰nd"
+                    _ => "Ok√§nd"
                 };
             }
-            return "Ok‰nd";
+            return "Ok√§nd";
         }
 
         public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo? culture)
@@ -55,7 +55,7 @@ namespace EmployeePresentation.Converter
             {
                 return roleStr switch
                 {
-                    "Servitˆr" => EmployeeRoleType.Waiter,
+                    "Servit√∂r" => EmployeeRoleType.Waiter,
                     "Restaurangchef" => EmployeeRoleType.RestaurantManager,
                     "Admin" => EmployeeRoleType.Admin,
                     _ => EmployeeRoleType.Waiter

@@ -1,3 +1,9 @@
+> **Om webbversionen (WebGUI):** Webbläsarversionen konverterades i efterhand med hjälp av AI, enbart för att projektet ska kunna visas i en portfolio. Den var **inte** en del av kursuppgiften. Den ursprungliga koden finns oförändrad på grenen [`main`](https://github.com/hevolx/Systemutvecklingsprojekt/tree/main); grenen `web` innehåller portfolioversionen.
+>
+> WebGUI är ett Blazor WebAssembly-projekt som länkar in samma ViewModels och tjänster som EmployeePresentation. Skolans SQL Server ersätts av SQLite i webbläsaren (sparas i IndexedDB mellan besök, lägg till `?reset` i adressen för att återställa demodata). E-post simuleras och PDF:er visas som utskriftsvy. Alla demoanvändare har lösenordet `demo123`: anställningsnummer 1–3 restaurangchef, 4–5 servitör, 6 admin.
+>
+> Kör lokalt: `dotnet workload install wasm-tools` och sedan `dotnet run --project WebGUI`. Netlify bygger med `netlify.toml` och `netlify-build.sh` och publicerar `out/wwwroot`.
+
 # Beställare av system
 
 ### RestoNation

@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+ï»¿using System.Collections.ObjectModel;
 using Entities.Model;
 using CommunityToolkit.Mvvm.ComponentModel;
 using EmployeePresentation.Services.Interfaces;
@@ -19,7 +19,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Laddar bord för en specifik restaurang och placerar dem automatiskt om de inte har position
+        /// Laddar bord fÃ¶r en specifik restaurang och placerar dem automatiskt om de inte har position
         /// </summary>
         public void LoadTablesForRestaurant(int restaurantId)
         {
@@ -28,7 +28,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Laddar bord för en specifik restaurang
+        /// Laddar bord fÃ¶r en specifik restaurang
         /// </summary>
         public void LoadRestaurant(int restaurantId)
         {
@@ -37,25 +37,25 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Uppdaterar bordslistan (används efter att en bokning har skapats)
+        /// Uppdaterar bordslistan (anvÃ¤nds efter att en bokning har skapats)
         /// </summary>
         public void RefreshTables()
         {
             Tables.Clear();
 
-            // Hämta bord via DataLoaderService
+            // HÃ¤mta bord via DataLoaderService
             var allTables = _dataLoaderService.GetTablesForRestaurant(_currentRestaurantId).ToList();
 
             if (!allTables.Any())
                 return;
 
-            // Kolla om borden behöver få positioner tilldelade
+            // Kolla om borden behÃ¶ver fÃ¥ positioner tilldelade
             bool needsPositioning = _dataLoaderService.TablesNeedPositioning(allTables);
 
-            // Om positionerna redan finns, tilldela bara TableNumber baserat på GridPosition
+            // Om positionerna redan finns, tilldela bara TableNumber baserat pÃ¥ GridPosition
             AssignTableNumbers(allTables);
 
-            // Lägg till borden i ObservableCollection
+            // LÃ¤gg till borden i ObservableCollection
             foreach (var table in allTables)
             {
                 Tables.Add(table);
@@ -71,11 +71,11 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Tilldelar bordsnummer baserat på befintliga grid-positioner
+        /// Tilldelar bordsnummer baserat pÃ¥ befintliga grid-positioner
         /// </summary>
         private void AssignTableNumbers(List<Table> tables)
         {
-            // Sortera borden baserat på deras grid-position (rad först, sedan kolumn)
+            // Sortera borden baserat pÃ¥ deras grid-position (rad fÃ¶rst, sedan kolumn)
             var sortedTables = tables.OrderBy(t => t.GridRow).ThenBy(t => t.GridColumn).ToList();
             
             int tableNumber = 1;
@@ -86,7 +86,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
         }
 
         /// <summary>
-        /// Tilldelar positioner till bord automatiskt i ett rutnät
+        /// Tilldelar positioner till bord automatiskt i ett rutnÃ¤t
         /// </summary>
         private void AssignTablePositions(List<Table> tables)
         {
@@ -97,12 +97,12 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             {
                 var table = tables[i];
 
-                // Tilldela bordsnummer (endast för UI)
+                // Tilldela bordsnummer (endast fÃ¶r UI)
                 table.TableNumber = ++tableNumber;
 
-                // Beräkna position i gridet
-                // Lämna lite luft mellan borden för bättre layout
-                int row = (i / maxColumns) * 2; // *2 för att lämna utrymme mellan raderna
+                // BerÃ¤kna position i gridet
+                // LÃ¤mna lite luft mellan borden fÃ¶r bÃ¤ttre layout
+                int row = (i / maxColumns) * 2; // *2 fÃ¶r att lÃ¤mna utrymme mellan raderna
                 int column = (i % maxColumns);
 
                 table.GridRow = row;

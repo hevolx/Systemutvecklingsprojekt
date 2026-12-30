@@ -1,0 +1,84 @@
+@* Ett WPF-fönster med Windows 10-titelrad. Width/Height som i XAML (hela fönstret);
+   klientytan blir 16 px smalare och 39 px lägre. Maximized fyller webbläsarfönstret. *@
+@inherits WpfComponent
+
+<div class="window @(Maximized ? "maximized" : "")"
+     style="@(Maximized ? MinSizeStyle : $"width:{Width}px;height:{Height}px;") @(Offset)">
+    <div class="titlebar" @onpointerdown="StartDrag" @onpointerdown:preventDefault="false">
+        <span class="appicon"></span>
+        <span class="title">@Title</span>
+        <span class="caption-btn min" title="Minimera"></span>
+        <span class="caption-btn @(Maximized ? "restore" : "max")" title="@(Maximized ? "Återställ" : "Maximera")"></span>
+        <button class="caption-btn close" title="Stäng" @onclick="Close" @onpointerdown:stopPropagation="true"></button>
+    </div>
+    <div class="client @Class" style="@(Background != null ? $"background:{Background};" : "") @ClientStyle">
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    [Parameter] public OpenWindow? Window { get; set; }
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public int Width { get; set; } = 800;
+    [Parameter] public int Height { get; set; } = 450;
+    [Parameter] public bool Maximized { get; set; }
+    [Parameter] public int MinWidth { get; set; }
+    [Parameter] public int MinHeight { get; set; }
+    [Parameter] public string? Background { get; set; } = "var(--soft-beige)";
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public string? ClientStyle { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>Körs när användaren stänger fönstret med krysset (motsvarar Window.Closing).</summary>
+    [Parameter] public EventCallback OnClosing { get; set; }
+
+    private string MinSizeStyle =>
+        (MinWidth > 0 ? $"min-width:{MinWidth}px;" : "") + (MinHeight > 0 ? $"min-height:{MinHeight}px;" : "");
+
+    // Fönster som inte är maximerade kan flyttas med titelraden
+    private double _dx, _dy;
+    private string Offset => Maximized || (_dx == 0 && _dy == 0) ? "" : $"transform:translate({_dx}px,{_dy}px);";
+
+    [Inject] private IJSRuntime Js { get; set; } = default!;
+    private DotNetObjectReference<WindowFrame>? _self;
+
+    private async Task StartDrag(PointerEventArgs e)
+    {
+        if (Maximized || e.Button != 0) return;
+        _self ??= DotNetObjectReference.Create(this);
+        await Js.InvokeVoidAsync("restonation.drag", _self, e.ClientX, e.ClientY, _dx, _dy);
+    }
+
+    [JSInvokable]
+    public void Move(double dx, double dy)
+    {
+        _dx = dx;
+        _dy = dy;
+        StateHasChanged();
+    }
+
+    private async Task Close()
+    {
+        await OnClosing.InvokeAsync();
+        if (Window != null && WindowManager.Windows.Contains(Window))
+        {
+            if (Window.ViewModel is IDisposable disposable && WindowManager.Windows.ToList().IndexOf(Window) == 0)
+            {
+                disposable.Dispose();
+            }
+            WindowManager.Close(Window);
+            // Att stänga huvudfönstret avslutar programmet i WPF; här visas inloggningen igen
+            if (WindowManager.Windows.Count == 0)
+            {
+                EmployeePresentation.Services.SessionManagerService.Instance.CurrentUser = null;
+                EmployeePresentation.Services.NavigationService.ShowLogin();
+            }
+        }
+    }
+
+    public override void Dispose()
+    {
+        base.Dispose();
+        _self?.Dispose();
+    }
+}

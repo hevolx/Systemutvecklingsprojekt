@@ -508,7 +508,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 		/// Följer både GDPR Art. 17 (rätten att bli glömd) och Bokföringslagen
 		/// </summary>
 		[RelayCommand]
-		private void RemoveCustomer()
+		private async Task RemoveCustomer()
 		{
 			if (SelectedCustomer is null)
 			{
@@ -517,7 +517,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 			}
 
 			// Visa bekräftelsedialog innan borttagning
-			var result = _messageService.ShowConfirmationMessage(
+			var result = await _messageService.ShowConfirmationMessageAsync(
 				$"Är du säker på att du vill ta bort kunden '{SelectedCustomer.FullName}'?\n\n" +
 				"Kundens personuppgifter kommer att anonymiseras enligt GDPR.",
 				"Bekräfta borttagning av kund");

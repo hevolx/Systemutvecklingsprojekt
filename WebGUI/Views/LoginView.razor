@@ -1,0 +1,56 @@
+@* EmployeePresentation/View/LoginView.xaml *@
+@inherits WpfComponent
+
+<WindowFrame Window="Window" Title="@Vm.WindowTitle" Width="800" Height="450" Class="font-opensans">
+    <div class="grid fill" style="grid-template-rows:1fr 1fr auto">
+        @* RUBRIK OCH INTRO *@
+        <div class="vstack" style="grid-row:1;align-self:center;justify-self:center">
+            <span class="tb header-title">RESTONATION</span>
+            <span class="tb heading-text">Vänligen logga in för att fortsätta</span>
+        </div>
+
+        @* FORMULÄR *@
+        <div class="grid" style="grid-row:2;grid-template-columns:1fr 1fr">
+            <div class="vstack" style="grid-column:1;margin:0 25px 0 125px;align-self:center">
+                <span class="tb body-text">Anställningsnummer</span>
+                <input class="wtext tb-default" style="background:#fff;height:40px"
+                       value="@Vm.EmployeeId" @oninput="e => Vm.EmployeeId = e.Value?.ToString() ?? string.Empty" />
+
+                <span class="tb body-text">Lösenord</span>
+                <input type="password" class="wtext wpassword" style="height:40px" @oninput="OnPasswordChanged" />
+            </div>
+
+            <div class="vstack" style="grid-column:2;margin:0 125px 0 25px;align-self:center">
+                <span class="tb body-text">Region</span>
+                <ComboBox TItem="Region" Items="Vm.Regions" @bind-SelectedItem="Vm.SelectedRegion"
+                          DisplayMember="r => r.Name" Class="combobox-default" Style="height:40px" />
+
+                <span class="tb body-text">Restaurang</span>
+                <ComboBox TItem="Restaurant" Items="Vm.Restaurants" @bind-SelectedItem="Vm.SelectedRestaurant"
+                          DisplayMember="r => r.Name" Class="combobox-default" Style="height:40px" />
+            </div>
+        </div>
+
+        @* LOGIN-KNAPP *@
+        <div class="vstack" style="grid-row:3;justify-self:center;margin:30px 0 60px 0">
+            <button class="wbtn navy-button" style="font-size:16px;font-weight:bold;width:160px;height:48px"
+                    @onclick="() => Vm.LoginCommand.Execute(null)">LOGGA IN</button>
+        </div>
+    </div>
+</WindowFrame>
+
+@code {
+    [Parameter] public LoginViewModel Vm { get; set; } = default!;
+    [Parameter] public OpenWindow Window { get; set; } = default!;
+
+    // Motsvarar PasswordBox_PasswordChanged i LoginView.xaml.cs
+    private void OnPasswordChanged(ChangeEventArgs e)
+    {
+        var secure = new System.Security.SecureString();
+        foreach (var c in e.Value?.ToString() ?? string.Empty)
+        {
+            secure.AppendChar(c);
+        }
+        Vm.SecurePassword = secure;
+    }
+}

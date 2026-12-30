@@ -1,4 +1,4 @@
-using EmployeePresentation.Services.Interfaces;
+ï»¿using EmployeePresentation.Services.Interfaces;
 using Entities.Model;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -10,8 +10,8 @@ using System.Linq;
 namespace EmployeePresentation.Services
 {
     /// <summary>
-    /// Service för att generera PDF-bongar för köket
-    /// Följer Single Responsibility - Ansvarar endast för PDF-generering av bongar
+    /// Service fÃ¶r att generera PDF-bongar fÃ¶r kÃ¶ket
+    /// FÃ¶ljer Single Responsibility - Ansvarar endast fÃ¶r PDF-generering av bongar
     /// </summary>
     public class KitchenOrderPDFService : IKitchenOrderPDFService
     {
@@ -21,7 +21,7 @@ namespace EmployeePresentation.Services
         }
 
         /// <summary>
-        /// Genererar en bong-PDF för köket
+        /// Genererar en bong-PDF fÃ¶r kÃ¶ket
         /// </summary>
         public byte[] GenerateKitchenOrder(Order order, Booking booking)
         {
@@ -29,7 +29,7 @@ namespace EmployeePresentation.Services
             {
                 container.Page(page =>
                 {
-                    // Använd kvittorullformat (80mm bred, 297mm hög)
+                    // AnvÃ¤nd kvittorullformat (80mm bred, 297mm hÃ¶g)
                     page.Size(226.77f, 841.89f); // 80mm = 226.77 points, 297mm = 841.89 points
                     page.Margin(14.17f); // 5mm = 14.17 points
                     page.PageColor(Colors.White);
@@ -43,7 +43,7 @@ namespace EmployeePresentation.Services
         }
 
         /// <summary>
-        /// Sparar bong-PDF till disk och returnerar sökvägen
+        /// Sparar bong-PDF till disk och returnerar sÃ¶kvÃ¤gen
         /// </summary>
         public string SaveKitchenOrderPDF(Order order, Booking booking)
         {
@@ -64,7 +64,7 @@ namespace EmployeePresentation.Services
             return filePath;
         }
 
-        // ==================== PRIVATA HJÄLPMETODER ====================
+        // ==================== PRIVATA HJÃ„LPMETODER ====================
 
         private void ComposeKitchenOrder(IContainer container, Order order, Booking booking)
         {
@@ -84,7 +84,7 @@ namespace EmployeePresentation.Services
                 // Avdelare
                 column.Item().BorderBottom(1).BorderColor(Colors.Grey.Medium);
 
-                // Specialönskemål (om finns)
+                // SpecialÃ¶nskemÃ¥l (om finns)
                 if (!string.IsNullOrWhiteSpace(booking.SpecialRequests))
                 {
                     column.Item().Element(c => ComposeSpecialRequests(c, booking.SpecialRequests));
@@ -100,7 +100,7 @@ namespace EmployeePresentation.Services
             container.Column(column =>
             {
                 // Restaurangnamn
-                column.Item().AlignCenter().Text("KÖKSORDER")
+                column.Item().AlignCenter().Text("KÃ–KSORDER")
                     .FontSize(16)
                     .Bold();
 
@@ -124,10 +124,10 @@ namespace EmployeePresentation.Services
                     .Bold()
                     .FontColor(Colors.Red.Darken2);
 
-                // Antal gäster (om inte takeaway)
+                // Antal gÃ¤ster (om inte takeaway)
                 if (booking.Type != Booking.BookingType.Takeaway)
                 {
-                    column.Item().AlignCenter().Text($"Gäster: {booking.NumberOfGuests}")
+                    column.Item().AlignCenter().Text($"GÃ¤ster: {booking.NumberOfGuests}")
                         .FontSize(11);
                 }
 
@@ -135,10 +135,10 @@ namespace EmployeePresentation.Services
                 column.Item().AlignCenter().Text($"{DateTime.Now:yyyy-MM-dd HH:mm:ss}")
                     .FontSize(9);
 
-                // Servitör
+                // ServitÃ¶r
                 if (booking.Employee != null)
                 {
-                    column.Item().AlignCenter().Text($"Servitör: {booking.Employee.FirstName}")
+                    column.Item().AlignCenter().Text($"ServitÃ¶r: {booking.Employee.FirstName}")
                         .FontSize(9);
                 }
             });
@@ -148,13 +148,13 @@ namespace EmployeePresentation.Services
         {
             container.Column(column =>
             {
-                column.Item().PaddingTop(5).Text("BESTÄLLNING:")
+                column.Item().PaddingTop(5).Text("BESTÃ„LLNING:")
                     .FontSize(12)
                     .Bold();
 
                 if (order.OrderItems != null && order.OrderItems.Any())
                 {
-                    // Gruppera efter kategori för att underlätta för köket
+                    // Gruppera efter kategori fÃ¶r att underlÃ¤tta fÃ¶r kÃ¶ket
                     var foodItems = order.OrderItems
                         .Where(oi => oi.MenuItem.Category == MenuItem.MenuItemCategory.Middag ||
                                      oi.MenuItem.Category == MenuItem.MenuItemCategory.Lunch)
@@ -222,7 +222,7 @@ namespace EmployeePresentation.Services
         {
             container.Column(column =>
             {
-                column.Item().PaddingTop(5).Text("? SPECIALÖNSKEMÅL:")
+                column.Item().PaddingTop(5).Text("? SPECIALÃ–NSKEMÃ…L:")
                     .FontSize(11)
                     .Bold()
                     .FontColor(Colors.Orange.Darken2);
@@ -239,7 +239,7 @@ namespace EmployeePresentation.Services
         {
             container.Column(column =>
             {
-                column.Item().PaddingTop(10).AlignCenter().Text("--- SLUT PÅ BESTÄLLNING ---")
+                column.Item().PaddingTop(10).AlignCenter().Text("--- SLUT PÃ… BESTÃ„LLNING ---")
                     .FontSize(9)
                     .Italic();
 

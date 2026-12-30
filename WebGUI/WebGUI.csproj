@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>WebGUI</RootNamespace>
+    <!-- ViewModels från WPF-projektet länkas in oförändrade och ger varningar som redan finns där -->
+    <NoWarn>$(NoWarn);CS8600;CS8601;CS8602;CS8603;CS8604;CS8605;CS8618;CS8619;CS8620;CS8622;CS8625;CS8629;CS8767;CS0108;CS0114;CS0067;CS0168;CS0169;CS0219;CS0414;CS0649;CS1998;CS4014;MVVMTK0034;MVVMTK0045;SYSLIB0060;CA1416</NoWarn>
+    <!-- SQLite körs som native WebAssembly i webbläsaren -->
+    <WasmBuildNative>true</WasmBuildNative>
+    <!-- EF Core använder reflection; trimma bara ramverkets egna assemblies -->
+    <TrimMode>partial</TrimMode>
+    <BlazorWebAssemblyLoadAllGlobalizationData>true</BlazorWebAssemblyLoadAllGlobalizationData>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="8.0.11" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="8.0.11" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.9" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.9" />
+    <!-- Samma diagrambibliotek som WPF-versionen (OxyPlot.Wpf bygger på OxyPlot.Core); ritas som SVG -->
+    <PackageReference Include="OxyPlot.Core" Version="2.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Businesslayer\Businesslayer.csproj" />
+    <ProjectReference Include="..\Datalayer\Datalayer.csproj" />
+    <ProjectReference Include="..\Entities\Entities.csproj" />
+  </ItemGroup>
+
+  <!--
+    ViewModels, tjänster, konverterare och hjälpklasser från EmployeePresentation länkas in
+    som de är, så att webbversionen kör exakt samma logik. Endast filer som är bundna till
+    WPF-fönster, QuestPDF, e-post (SMTP) eller WPF:s inmatningssystem har webbversioner i WebGUI/Services.
+  -->
+  <PropertyGroup>
+    <EP>..\EmployeePresentation\</EP>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(EP)ViewModel\**\*.cs" Link="Linked\ViewModel\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="$(EP)Services\**\*.cs"
+             Exclude="$(EP)Services\NavigationService.cs;$(EP)Services\MessageService.cs;$(EP)Services\EmailService.cs;$(EP)Services\KitchenOrderPDFService.cs;$(EP)Services\StatisticsPDFService.cs;$(EP)Services\StatisticsSchedulerService.cs;$(EP)Services\InactivityService.cs"
+             Link="Linked\Services\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="$(EP)Converter\*.cs" Link="Linked\Converter\%(Filename)%(Extension)" />
+    <Compile Include="$(EP)Helpers\*.cs" Link="Linked\Helpers\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,41 @@
+@* EmployeePresentation/View/MenuItemView.xaml *@
+@inherits WpfComponent
+
+<WindowFrame Window="Window" Title="Menyhantering" Width="1000" Height="700" Class="font-opensans">
+    <div class="grid fill" style="grid-template-rows:auto auto auto minmax(0,1fr)">
+        <div class="grid" style="grid-row:1;border-bottom:3px solid var(--sage-green)">
+            <span class="tb header-title">GRUNDMENY</span>
+        </div>
+
+        <div class="hstack" style="grid-row:2;margin:20px 0;justify-content:center">
+            <TextBox T="string" @bind-Value="Vm.InputName" Immediate="true" Class="rounded-textbox" Placeholder="Namn på rätt" Style="max-width:560px;margin-right:5px;width:250px" />
+            <TextBox T="string" @bind-Value="Vm.InputPrice" Immediate="true" Class="rounded-textbox" Placeholder="Pris (kr)" Style="width:90px;margin-right:5px" />
+            <TextBox T="string" @bind-Value="Vm.VAT" Immediate="true" Class="rounded-textbox" Placeholder="Moms (%)" Style="width:90px;margin-right:5px" />
+            <ComboBox TItem="MenuItem.MenuItemCategory" Items="Vm.Categories" @bind-SelectedItem="Vm.SelectedCategory" Class="combobox-default" Style="width:150px;margin-right:5px;height:auto" />
+        </div>
+
+        <div class="grid" style="grid-row:3;margin:0 40px">
+            <DataGrid TItem="MenuItem" Items="Vm.MenuItems" @bind-SelectedItem="Vm.SelectedItem" Columns="Columns" Style="height:466px;max-height:466px" />
+        </div>
+
+        <div class="hstack" style="grid-row:4;justify-content:center;align-self:center">
+            <button class="navy-button" style="margin:5px 5px 0 0;width:130px;height:40px" @onclick="() => Vm.DeleteCommand.Execute(null)">Ta bort vald</button>
+            <button class="navy-button" style="margin:5px 5px 0 0;width:130px;height:40px" @onclick="() => Vm.UpdateCommand.Execute(null)">Redigera vald</button>
+            <button class="navy-button" style="margin:5px 5px 0 0;width:130px;height:40px" @onclick="() => Vm.AddCommand.Execute(null)">Lägg till</button>
+        </div>
+    </div>
+</WindowFrame>
+
+@code {
+    [Parameter] public MenuItemViewModel Vm { get; set; } = default!;
+    [Parameter] public OpenWindow Window { get; set; } = default!;
+
+    private static readonly List<DataGridColumn<MenuItem>> Columns = new()
+    {
+        new("Id", m => m.MenuItemId, "40"),
+        new("Namn", m => m.Name, "*"),
+        new("Pris (kr)", m => m.Price, "80"),
+        new("Moms (%)", m => m.VAT, "80"),
+        new("Kategori", m => m.Category, "120"),
+    };
+}

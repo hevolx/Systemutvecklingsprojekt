@@ -1,11 +1,11 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Windows.Data;
 using EmployeePresentation.Helpers;
 
 namespace EmployeePresentation.Converter
 {
     /// <summary>
-    /// Konverterar TimeFilter enum till bool f�r RadioButton-bindning
+    /// Konverterar TimeFilter enum till bool för RadioButton-bindning
     /// </summary>
     public class TimeFilterToBoolConverter : IValueConverter
     {

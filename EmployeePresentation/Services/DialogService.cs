@@ -1,21 +1,21 @@
-using EmployeePresentation.Services.Interfaces;
+ï»¿using EmployeePresentation.Services.Interfaces;
 
 namespace EmployeePresentation.Services
 {
 	/// <summary>
 	/// Implementering av IDialogService
-	/// Följer Singleton pattern - en enda instans delas mellan alla dialogs
-	/// Följer Observer pattern - meddelar prenumeranter när dialog-resultat är klara
+	/// FÃ¶ljer Singleton pattern - en enda instans delas mellan alla dialogs
+	/// FÃ¶ljer Observer pattern - meddelar prenumeranter nÃ¤r dialog-resultat Ã¤r klara
 	/// </summary>
 	public class DialogService : IDialogService
 	{
 		/// <summary>
-		/// Event som triggas när en dialogs resultat är klart
+		/// Event som triggas nÃ¤r en dialogs resultat Ã¤r klart
 		/// </summary>
 		public event EventHandler<DialogResultEventArgs>? DialogResultReady;
 
 		/// <summary>
-		/// Notifierar prenumeranter om att en dialog har stängts med ett resultat
+		/// Notifierar prenumeranter om att en dialog har stÃ¤ngts med ett resultat
 		/// </summary>
 		public void NotifyDialogResult(bool? result)
 		{

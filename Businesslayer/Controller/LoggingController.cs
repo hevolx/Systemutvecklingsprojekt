@@ -1,4 +1,4 @@
-using Businesslayer.Controller.Interfaces;
+Ôªøusing Businesslayer.Controller.Interfaces;
 using Datalayer;
 using Entities.Model;
 
@@ -15,19 +15,19 @@ namespace Businesslayer.Controller
 
         /// <summary>
         /// Sparar en loggpost i databasen
-        /// Kr‰ver alltid en anst‰lld fˆr spÂrbarhet och ansvarsskyldighet
+        /// Kr√§ver alltid en anst√§lld f√∂r sp√•rbarhet och ansvarsskyldighet
         /// </summary>
-        /// <param name="employeeId">ID fˆr anst‰lld som utfˆrde Âtg‰rden (obligatorisk)</param>
-        /// <param name="module">Vilken modul h‰ndelsen g‰ller</param>
-        /// <param name="eventDescription">Beskrivning av h‰ndelsen</param>
-        /// <exception cref="ArgumentNullException">Om employeeId ‰r null</exception>
+        /// <param name="employeeId">ID f√∂r anst√§lld som utf√∂rde √•tg√§rden (obligatorisk)</param>
+        /// <param name="module">Vilken modul h√§ndelsen g√§ller</param>
+        /// <param name="eventDescription">Beskrivning av h√§ndelsen</param>
+        /// <exception cref="ArgumentNullException">Om employeeId √§r null</exception>
         public void SaveLog(int? employeeId, Logging.LoggingModule module, string eventDescription)
         {
-            // Validera att employeeId alltid finns fˆr spÂrbarhet
+            // Validera att employeeId alltid finns f√∂r sp√•rbarhet
             if (!employeeId.HasValue)
             {
                 throw new ArgumentNullException(nameof(employeeId), 
-                    "EmployeeId ‰r obligatorisk fˆr alla loggningar. Systemh‰ndelser utan anst‰lld ‰r inte tillÂtna.");
+                    "EmployeeId √§r obligatorisk f√∂r alla loggningar. Systemh√§ndelser utan anst√§lld √§r inte till√•tna.");
             }
 
             var log = new Logging
@@ -43,7 +43,7 @@ namespace Businesslayer.Controller
         }
 
         /// <summary>
-        /// H‰mtar alla loggar
+        /// H√§mtar alla loggar
         /// </summary>
         public List<Logging> GetAllLogs()
         {
@@ -51,7 +51,7 @@ namespace Businesslayer.Controller
         }
 
         /// <summary>
-        /// H‰mtar loggar filtrerade pÂ modul
+        /// H√§mtar loggar filtrerade p√• modul
         /// </summary>
         public List<Logging> GetLogsByModule(Logging.LoggingModule module)
         {
@@ -59,7 +59,7 @@ namespace Businesslayer.Controller
         }
 
         /// <summary>
-        /// H‰mtar loggar filtrerade pÂ anst‰lld
+        /// H√§mtar loggar filtrerade p√• anst√§lld
         /// </summary>
         public List<Logging> GetLogsByEmployee(int employeeId)
         {
@@ -67,7 +67,7 @@ namespace Businesslayer.Controller
         }
 
         /// <summary>
-        /// H‰mtar loggar inom ett datumintervall
+        /// H√§mtar loggar inom ett datumintervall
         /// </summary>
         public List<Logging> GetLogsByDateRange(DateTime fromDate, DateTime toDate)
         {
@@ -75,7 +75,7 @@ namespace Businesslayer.Controller
         }
 
         /// <summary>
-        /// H‰mtar loggar med kombinerade filter
+        /// H√§mtar loggar med kombinerade filter
         /// </summary>
         public List<Logging> GetLogsFiltered(DateTime? fromDate = null, DateTime? toDate = null, 
             Logging.LoggingModule? module = null, int? employeeId = null)

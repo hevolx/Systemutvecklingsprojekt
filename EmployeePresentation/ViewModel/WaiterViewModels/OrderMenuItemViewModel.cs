@@ -1,12 +1,12 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+ï»¿using CommunityToolkit.Mvvm.ComponentModel;
 using Entities.Model;
 using System;
 
 namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     /// <summary>
-    /// ViewModel för att visa MenuItem i OrderDialog med quantity-hantering
-    /// Separerad från MenuItemViewModel för att följa Single Responsibility Principle
+    /// ViewModel fÃ¶r att visa MenuItem i OrderDialog med quantity-hantering
+    /// Separerad frÃ¥n MenuItemViewModel fÃ¶r att fÃ¶lja Single Responsibility Principle
     /// </summary>
     public partial class OrderMenuItemViewModel : ObservableObject
     {
@@ -18,7 +18,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             _menuItem = menuItem;
         }
 
-        // Properties för att visa menyobjektets data i OrderDialog
+        // Properties fÃ¶r att visa menyobjektets data i OrderDialog
         public int MenuItemId => _menuItem.MenuItemId;
         
         public string Name => _menuItem.Name;
@@ -31,19 +31,19 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
             MenuItem.MenuItemCategory.Lunch => "Lunch",
             MenuItem.MenuItemCategory.Dryck => "Dryck",
             MenuItem.MenuItemCategory.Alkoholdryck => "Alkoholdryck",
-            _ => "Okänd"
+            _ => "OkÃ¤nd"
         };
         
         // Pris formaterat som text (enhetspris)
         public string PriceText => $"{_menuItem.Price:F2} kr";
 
-        // ObservableProperty för quantity med automatisk notification
+        // ObservableProperty fÃ¶r quantity med automatisk notification
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(TotalPrice), nameof(TotalPriceText), nameof(HasQuantity))]
         private int quantity;
 
-        // Totalpris beräknat från MenuItem.Price * Quantity
-        // Använder samma logik som OrderItem.TotalIncVat
+        // Totalpris berÃ¤knat frÃ¥n MenuItem.Price * Quantity
+        // AnvÃ¤nder samma logik som OrderItem.TotalIncVat
         public decimal TotalPrice => _menuItem.Price * Quantity;
         
         // Totalpris formaterat som text
@@ -53,7 +53,7 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
         partial void OnQuantityChanged(int value)
         {
-            // Meddela att quantity har ändrats
+            // Meddela att quantity har Ã¤ndrats
             QuantityChanged?.Invoke(this, EventArgs.Empty);
         }
 

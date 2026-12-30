@@ -1,11 +1,11 @@
-using Datalayer.Repositories.Interfaces;
+ï»¿using Datalayer.Repositories.Interfaces;
 using Entities.Model;
 
 namespace Businesslayer.Controller.Interfaces
 {
     /// <summary>
-    /// Controller interface för statistikoperationer
-    /// Följer Controller-principen (GRASP) - Koordinerar kommunikation mellan lager
+    /// Controller interface fÃ¶r statistikoperationer
+    /// FÃ¶ljer Controller-principen (GRASP) - Koordinerar kommunikation mellan lager
     /// </summary>
     public interface IStatisticsController
     {
@@ -40,7 +40,7 @@ namespace Businesslayer.Controller.Interfaces
             bool top);
 
         /// <summary>
-        /// Hämtar detaljerad menystatistik med pris och moms
+        /// HÃ¤mtar detaljerad menystatistik med pris och moms
         /// </summary>
         List<MenuItemDetailedStatistic> GetDetailedMenuItemsByCategory(
             int restaurantId,
@@ -51,7 +51,7 @@ namespace Businesslayer.Controller.Interfaces
             bool top);
 
         /// <summary>
-        /// Hämtar detaljerad dryckstatistik med pris och moms
+        /// HÃ¤mtar detaljerad dryckstatistik med pris och moms
         /// </summary>
         List<MenuItemDetailedStatistic> GetDetailedDrinkItemsByAlcoholType(
             int restaurantId,
@@ -61,7 +61,7 @@ namespace Businesslayer.Controller.Interfaces
             int count,
             bool top);
 
-        // ==================== FÖRSÄLJNINGSSTATISTIK PER DAG ====================
+        // ==================== FÃ–RSÃ„LJNINGSSTATISTIK PER DAG ====================
         
         Dictionary<DateOnly, int> GetMenuItemSalesPerDay(
             int restaurantId,
@@ -74,7 +74,7 @@ namespace Businesslayer.Controller.Interfaces
         Dictionary<DateOnly, decimal> GetAlcoholicDrinkSalesAmountPerDay(int restaurantId, DateOnly? startDate, DateOnly? endDate);
         Dictionary<DateOnly, decimal> GetNonAlcoholicDrinkSalesAmountPerDay(int restaurantId, DateOnly? startDate, DateOnly? endDate);
 
-        // ==================== FÖRSÄLJNINGSSTATISTIK PER TIMME ====================
+        // ==================== FÃ–RSÃ„LJNINGSSTATISTIK PER TIMME ====================
         
         Dictionary<int, decimal> GetTotalSalesAmountPerHour(int restaurantId, DateOnly date);
         Dictionary<int, int> GetFoodSalesPerHour(int restaurantId, DateOnly date);
@@ -83,12 +83,12 @@ namespace Businesslayer.Controller.Interfaces
         Dictionary<int, decimal> GetAlcoholicDrinkSalesAmountPerHour(int restaurantId, DateOnly date);
         Dictionary<int, decimal> GetNonAlcoholicDrinkSalesAmountPerHour(int restaurantId, DateOnly date);
 
-        // ==================== SERVITÖRSSTATISTIK ====================
+        // ==================== SERVITÃ–RSSTATISTIK ====================
         
         Dictionary<string, decimal> GetSalesPerWaiter(int restaurantId, DateOnly? startDate, DateOnly? endDate);
 
         /// <summary>
-        /// Hämtar total försäljning och total dricks per servitör för en given tidsperiod
+        /// HÃ¤mtar total fÃ¶rsÃ¤ljning och total dricks per servitÃ¶r fÃ¶r en given tidsperiod
         /// </summary>
         Dictionary<string, (decimal TotalSales, decimal TotalTips)> GetSalesAndTipsPerWaiter(int restaurantId, DateOnly? startDate, DateOnly? endDate);
     }

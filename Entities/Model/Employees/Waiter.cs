@@ -1,16 +1,16 @@
-namespace Entities.Model.Employees
+ï»¿namespace Entities.Model.Employees
 {
     public class Waiter : Employee, IEmployeeRole
     {
-        // Grundläggande behörigheter
+        // GrundlÃ¤ggande behÃ¶righeter
       
         /// <summary>
-        /// Visningsnamn för Waiter-rollen
+        /// Visningsnamn fÃ¶r Waiter-rollen
         /// </summary>
-        public string DisplayName => "Servitör";
+        public string DisplayName => "ServitÃ¶r";
 
         /// <summary>
-        /// Rolltyp för denna anställd
+        /// Rolltyp fÃ¶r denna anstÃ¤lld
         /// </summary>
         public EmployeeRoleType RoleType => EmployeeRoleType.Waiter;
     }

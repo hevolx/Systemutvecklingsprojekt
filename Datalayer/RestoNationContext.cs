@@ -19,12 +19,44 @@ namespace Datalayer
         public DbSet<RestaurantMenuItem> RestaurantMenuItems { get; set; }
         public DbSet<Employee> Employees { get; set; }
 
+        /// <summary>
+        /// Gör det möjligt att välja databas utifrån, t.ex. SQLite i webbversionen (WebGUI).
+        /// Är den inte satt används SQL Server som tidigare.
+        /// </summary>
+        public static Action<DbContextOptionsBuilder>? Configure { get; set; }
+
+        /// <summary>
+        /// Valfria konventioner för en annan databas, t.ex. decimal som REAL i SQLite
+        /// (som annars inte kan summera decimal). Används inte av SQL Server.
+        /// </summary>
+        public static Action<ModelConfigurationBuilder>? ConfigureConventionsHook { get; set; }
+
+        protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+        {
+            base.ConfigureConventions(configurationBuilder);
+            ConfigureConventionsHook?.Invoke(configurationBuilder);
+        }
+
         // Skapar en connection till databasen
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
+            if (Configure != null)
+            {
+                Configure(optionsBuilder);
+            }
+            else
+            {
+                UseSqlServer(optionsBuilder);
+            }
+            base.OnConfiguring(optionsBuilder);
+        }
+
+        // Egen metod så att SqlServer-providern bara laddas när den faktiskt används
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static void UseSqlServer(DbContextOptionsBuilder optionsBuilder)
+        {
             optionsBuilder
                .UseSqlServer(@"Server=sqlutb2-db.hb.se,56077;Database=suht2508;User Id=suht2508;Password=AMV061;TrustServerCertificate=True;");
-            base.OnConfiguring(optionsBuilder);
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

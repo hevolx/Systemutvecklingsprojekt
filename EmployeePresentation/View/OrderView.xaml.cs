@@ -1,4 +1,4 @@
-using EmployeePresentation.Services;
+﻿using EmployeePresentation.Services;
 using EmployeePresentation.Services.Interfaces;
 using EmployeePresentation.ViewModel;
 using EmployeePresentation.ViewModel.WaiterViewModels;
@@ -9,7 +9,7 @@ namespace EmployeePresentation.View
 {
     /// <summary>
     /// Interaction logic for OrderDialog.xaml
-    /// F�r Takeaway-bokningar kan tableId vara 0 eller null
+    /// För Takeaway-bokningar kan tableId vara 0 eller null
     /// </summary>
     public partial class OrderView : Window
     {

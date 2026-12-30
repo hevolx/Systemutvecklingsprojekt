@@ -1,4 +1,4 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+Ôªøusing CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.Services.Interfaces;
 using Entities.Model;
@@ -12,8 +12,8 @@ using System;
 namespace EmployeePresentation.ViewModel.WaiterViewModels
 {
     /// <summary>
-    /// ViewModel fˆr orderdialog d‰r man kan l‰gga till menuitems till en order
-    /// Hanterar bÂde vanliga bokningar (med bord) och Takeaway-bokningar (utan bord)
+    /// ViewModel f√∂r orderdialog d√§r man kan l√§gga till menuitems till en order
+    /// Hanterar b√•de vanliga bokningar (med bord) och Takeaway-bokningar (utan bord)
     /// </summary>
     public partial class OrderViewModel : NavigationViewModel
     {
@@ -74,42 +74,42 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
         private void LoadMenuItems()
         {
-            // H‰mta menyn fˆr denna restaurang (bÂde lokala och redan kopplade grundmenyobjekt)
+            // H√§mta menyn f√∂r denna restaurang (b√•de lokala och redan kopplade grundmenyobjekt)
             var restaurantMenuItems = _dataLoaderService.GetMenuForRestaurant(Booking.RestaurantId);
         
             MenuItems.Clear();
         
-            // Fˆrst, l‰gg till alla restaurang-specifika menyobjekt som redan ‰r kopplade
+            // F√∂rst, l√§gg till alla restaurang-specifika menyobjekt som redan √§r kopplade
             foreach (var restaurantMenuItem in restaurantMenuItems.OrderBy(m => m.MenuItem.Category).ThenBy(m => m.MenuItem.Name))
             {
-                // Om menyobjektet ‰r tillg‰ngligt fˆr denna restaurang
+                // Om menyobjektet √§r tillg√§ngligt f√∂r denna restaurang
                 if (restaurantMenuItem.IsAvailable)
                 {
                     var menuItemVm = new OrderMenuItemViewModel(restaurantMenuItem.MenuItem);
         
-                    // Prenumerera pÂ QuantityChanged event
+                    // Prenumerera p√• QuantityChanged event
                     menuItemVm.QuantityChanged += (sender, args) => UpdateTotals();
       
                     MenuItems.Add(menuItemVm);
                 }
             }
 
-            // Sedan, l‰gg till grundmenyobjekt som inte ‰r restaurant-specifika
-            // och som inte redan ‰r kopplade till denna restaurang
+            // Sedan, l√§gg till grundmenyobjekt som inte √§r restaurant-specifika
+            // och som inte redan √§r kopplade till denna restaurang
             var allGlobalMenuItems = _dataLoaderService.GetMenuItems();
             var globalNonSpecificItems = allGlobalMenuItems.Where(m => !m.IsRestaurantSpecific);
 
             foreach (var menuItem in globalNonSpecificItems.OrderBy(m => m.Category).ThenBy(m => m.Name))
             {
-                // Kontrollera om detta globala objekt redan finns fˆr denna restaurang
+                // Kontrollera om detta globala objekt redan finns f√∂r denna restaurang
                 var alreadyExists = restaurantMenuItems.Any(rmi => rmi.MenuItemId == menuItem.MenuItemId);
 
                 if (!alreadyExists)
                 {
-                    // L‰gg till grundmenyobjektet om det inte redan finns
+                    // L√§gg till grundmenyobjektet om det inte redan finns
                     var menuItemVm = new OrderMenuItemViewModel(menuItem);
 
-                    // Prenumerera pÂ QuantityChanged event
+                    // Prenumerera p√• QuantityChanged event
                     menuItemVm.QuantityChanged += (sender, args) => UpdateTotals();
 
                     MenuItems.Add(menuItemVm);
@@ -191,14 +191,14 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
 
             if (!itemsToAdd.Any())
             {
-                _messageService.ShowWarningMessage("V‰lj minst en artikel att l‰gga till.", "Ingen artikel vald");
+                _messageService.ShowWarningMessage("V√§lj minst en artikel att l√§gga till.", "Ingen artikel vald");
                 return;
             }
 
             try
             {
-                // Skapa eller h‰mta order med bookingId
-                // Fˆr Takeaway: Booking.Table ‰r null, sÂ skicka null som tableId
+                // Skapa eller h√§mta order med bookingId
+                // F√∂r Takeaway: Booking.Table √§r null, s√• skicka null som tableId
                 Booking.TableId = Booking.Type == Booking.BookingType.Takeaway ? null : Booking.Table?.TableId;
 
                 var order = _dataLoaderService.GetOrCreateActiveOrder(Booking);
@@ -208,12 +208,12 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                     _dataLoaderService.AddOrderItem(order.OrderId, item.MenuItemId, item.Quantity);
                 }
 
-                // H‰mta uppdaterad order med alla OrderItems (viktigt fˆr PDF)
+                // H√§mta uppdaterad order med alla OrderItems (viktigt f√∂r PDF)
                 var updatedOrder = _dataLoaderService.GetOrderById(order.OrderId);
 
                 if (updatedOrder == null)
                 {
-                    _messageService.ShowErrorMessage("Kunde inte h‰mta order frÂn databasen.");
+                    _messageService.ShowErrorMessage("Kunde inte h√§mta order fr√•n databasen.");
                     return;
                 }
 
@@ -222,19 +222,19 @@ namespace EmployeePresentation.ViewModel.WaiterViewModels
                 {
                     var pdfPath = _kitchenOrderPDFService.SaveKitchenOrderPDF(updatedOrder, Booking);
 
-                    // ÷ppna PDF automatiskt
+                    // √ñppna PDF automatiskt
                     Process.Start(new ProcessStartInfo
                     {
                         FileName = pdfPath,
                         UseShellExecute = true
                     });
 
-                    _messageService.ShowSuccessMessage($"Bong skickad till kˆket och sparad!\n{pdfPath}");
+                    _messageService.ShowSuccessMessage($"Bong skickad till k√∂ket och sparad!\n{pdfPath}");
                 }
                 catch (Exception pdfEx)
                 {
-                    // Om PDF-generering misslyckas, visa varning men forts‰tt
-                    _messageService.ShowWarningMessage($"Best‰llning sparad men PDF kunde inte skapas: {pdfEx.Message}", "Varning");
+                    // Om PDF-generering misslyckas, visa varning men forts√§tt
+                    _messageService.ShowWarningMessage($"Best√§llning sparad men PDF kunde inte skapas: {pdfEx.Message}", "Varning");
                 }
 
                 // Notifiera prenumeranter om att bokningen har uppdaterats (nya order-items)

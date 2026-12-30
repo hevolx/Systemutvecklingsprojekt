@@ -1,0 +1,179 @@
+@* EmployeePresentation/View/UserControls/TableStatus.xaml *@
+@inherits WpfComponent
+
+<div class="grid" style="background:var(--sage-green)">
+    <div class="tabcontrol" style="margin:5px">
+        <div class="tabstrip" style="margin:2px 2px 0 2px">
+            @for (int i = 0; i < Headers.Length; i++)
+            {
+                var index = i;
+                <span class="ts-tab @(_selected == index ? "selected" : "")" @onclick="() => _selected = index">@Headers[i]</span>
+            }
+        </div>
+        <div class="grid" style="padding:2px">
+            @switch (_selected)
+            {
+                case 0:
+                    @* STAGE 1: Bookings *@
+                    <div class="grid" style="background:var(--sage-green);grid-template-rows:auto minmax(0,1fr)">
+                        @Heading("Bekräftade bokningar")
+                        <div class="scroll-y" style="grid-row:2;margin:0 10px">
+                            @foreach (var item in Vm.ConfirmedBookings)
+                            {
+                                <div class="card grid" style="margin:5px 10px;padding:12px;grid-template-rows:auto auto">
+                                    @* Minimal View - Always visible, clickable to expand *@
+                                    <BookingCardMinimalView Item="item" Owner="Vm" />
+
+                                    @* Expanded View - Shows when IsExpanded is true *@
+                                    @if (item.IsExpanded)
+                                    {
+                                        <div class="vstack" style="grid-row:2;margin-top:5px">
+                                            @* Specialönskemål *@
+                                            @if (item.HasSpecialRequests)
+                                            {
+                                                <div class="card vstack" style="margin:0">
+                                                    <span class="tb body-text" style="font-size:12px;font-weight:600">Specialönskemål:</span>
+                                                    <span class="tb body-text" style="font-size:12px">@item.SpecialRequestsText</span>
+                                                </div>
+                                            }
+
+                                            @* Buttons for Confirmed Status - Regular Bookings *@
+                                            @if (item.IsNotTakeawayBooking)
+                                            {
+                                                <div class="grid" style="margin-top:8px;grid-template-columns:auto auto auto;justify-content:start">
+                                                    <button class="red-button" style="grid-column:1;font-size:12px;margin:0 0 0 2px" @onclick="() => Vm.CancelBookingCommand.Execute(item)">Avboka</button>
+                                                    <button class="yellow-button" style="grid-column:2;font-size:12px;margin:0 0 0 2px" @onclick="() => Vm.UpdateBookingCommand.Execute(item)">Uppdatera</button>
+                                                    <button class="green-button" style="grid-column:3;font-size:12px;margin:0 0 0 2px" @onclick="() => Vm.MarkAsArrivedCommand.Execute(item)">Anlänt</button>
+                                                </div>
+                                            }
+
+                                            @* Buttons for Confirmed Status - Takeaway Bookings *@
+                                            @if (item.IsTakeawayBooking)
+                                            {
+                                                <div class="grid" style="margin-top:8px;grid-template-columns:1fr 1fr 1fr">
+                                                    <button class="red-button" style="grid-column:1;font-size:12px;margin:0 0 0 2px" @onclick="() => Vm.CancelBookingCommand.Execute(item)">Avboka</button>
+                                                    <button class="navy-button" style="grid-column:2;font-size:12px;margin:0 0 0 2px" @onclick="() => Vm.AddToOrderCommand.Execute(item)">Lagg till</button>
+                                                    <button class="green-button" style="grid-column:3;font-size:12px;margin:0 0 0 2px" @onclick="() => Vm.PayCommand.Execute(item)">Betala</button>
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    break;
+
+                case 1:
+                    @* STAGE 2: Arrived Status *@
+                    <div class="grid" style="grid-template-rows:auto minmax(0,1fr)">
+                        @Heading("Gäster som har anlänt")
+                        <div class="scroll-y" style="grid-row:2;margin:0 10px">
+                            @foreach (var item in Vm.ActiveTables)
+                            {
+                                <div class="card grid" style="margin:5px 10px;padding:12px;grid-template-rows:auto auto">
+                                    @* [Bord] [Status] [Ankomst + sittningstid] *@
+                                    <BookingCardMinimalView Item="item" Owner="Vm" />
+
+                                    @if (item.IsExpanded)
+                                    {
+                                        <div class="vstack" style="grid-row:2;margin-top:10px">
+                                            @if (item.HasNoOrders)
+                                            {
+                                                <span class="tb body-text" style="font-size:12px;font-style:italic;opacity:.6;align-self:center">Ingen order ännu</span>
+                                            }
+
+                                            @if (item.HasOrders)
+                                            {
+                                                <div class="card vstack" style="margin:0">
+                                                    <span class="tb body-text" style="font-size:12px;font-weight:600">Beställning:</span>
+
+                                                    @foreach (var orderItem in item.OrderItems)
+                                                    {
+                                                        <div class="grid" style="margin:2px 0;grid-template-columns:auto minmax(0,1fr) auto">
+                                                            <span class="tb body-text" style="grid-column:1;font-size:12px;margin-right:5px">@Fmt.V(orderItem.Quantity)</span>
+                                                            <span class="tb body-text" style="grid-column:2;font-size:12px">@orderItem.ItemName</span>
+                                                            <span class="tb body-text" style="grid-column:3;font-size:12px;margin-left:5px">@Fmt.S("{0:F2} kr", orderItem.Price)</span>
+                                                        </div>
+                                                    }
+
+                                                    <div style="border-top:1px solid var(--dark-charcoal);padding-top:4px" class="vstack">
+                                                        <span class="tb body-text" style="font-weight:600;align-self:flex-end">@item.TotalOrderAmountText</span>
+                                                    </div>
+                                                </div>
+                                            }
+
+                                            <div class="grid" style="margin-top:8px;grid-template-columns:1fr 1fr">
+                                                <button class="navy-button" style="grid-column:1;font-size:10px" @onclick="() => Vm.AddToOrderCommand.Execute(item)">Lägg till på nota</button>
+                                                <button class="yellow-button" style="grid-column:2;font-size:10px" @onclick="() => Vm.PayCommand.Execute(item)">Betala</button>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    break;
+
+                case 2:
+                    @* STAGE 3: Paid Tables *@
+                    <div class="grid" style="grid-template-rows:auto minmax(0,1fr)">
+                        @Heading("Bokningar som har betalat")
+                        <div class="scroll-y" style="grid-row:2;margin:0 10px">
+                            @foreach (var item in Vm.PaidTables)
+                            {
+                                <div class="card grid" style="margin:5px 10px;padding:12px;grid-template-rows:auto auto">
+                                    @* Minimal View *@
+                                    <BookingCardMinimalView Item="item" Owner="Vm" />
+
+                                    @* Expanded View *@
+                                    @if (item.IsExpanded)
+                                    {
+                                        <div class="vstack" style="grid-row:2;margin-top:2px">
+                                            @if (item.IsNotTakeawayBooking)
+                                            {
+                                                <span class="tb body-text" style="color:var(--dark-charcoal);font-size:12px;margin-bottom:2px;align-self:flex-start">@item.PaymentTimeText</span>
+                                                <span class="tb body-text" style="color:var(--dark-charcoal);font-size:12px;margin-bottom:2px;align-self:flex-start">@item.EndTimeText</span>
+                                                <span class="tb body-text" style="color:var(--gray);text-align:center;font-style:italic;font-size:11px;margin-bottom:2px">Gästerna sitter fortfarande kvar vid bordet.</span>
+                                            }
+                                            @if (item.IsTakeawayBooking)
+                                            {
+                                                <span class="tb body-text" style="color:var(--gray);text-align:center;font-style:italic;font-size:11px;margin-bottom:2px">Takeaway-order är klar för upphämtning.</span>
+                                            }
+
+                                            @* Button för vanliga bokningar *@
+                                            @if (item.IsNotTakeawayBooking)
+                                            {
+                                                <button class="gray-button" @onclick="() => Vm.GuestsLeftCommand.Execute(item)">Gäster har lämnat</button>
+                                            }
+
+                                            @* Button för Takeaway-bokningar *@
+                                            @if (item.IsTakeawayBooking)
+                                            {
+                                                <button class="green-button" @onclick="() => Vm.TakeawayPickedUpCommand.Execute(item)">Takeaway upphämtad</button>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                    break;
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public TableStatusViewModel Vm { get; set; } = default!;
+
+    private static readonly string[] Headers = { "Bokningar", "Aktiva bord", "Betald" };
+    private int _selected;
+
+    private static RenderFragment Heading(string text) => __builder =>
+    {
+        <div class="vstack" style="grid-row:1;margin:10px 20px">
+            <span class="tb heading-text" style="color:var(--soft-beige);align-self:center;margin-bottom:5px">@text</span>
+        </div>
+    };
+}

@@ -1,0 +1,89 @@
+@* EmployeePresentation/View/UpdateBookingView.xaml *@
+@inherits WpfComponent
+
+<WindowFrame Window="Window" Title="Uppdatera Bokning" Width="700" Height="650">
+    <div class="grid fill" style="padding:20px">
+        <div class="scroll-y">
+            <div class="vstack">
+                <span class="tb header-title">UPPDATERA BOKNING</span>
+
+                <div class="card vstack">
+                    <span class="tb heading-text" style="margin-bottom:10px">KUNDINFORMATION</span>
+                    <div class="grid" style="grid-template-columns:1fr 1fr">
+                        <div class="vstack" style="grid-column:1;margin-right:5px">
+                            <span class="tb body-text">Förnamn *</span>
+                            <TextBox T="string" @bind-Value="Vm.CustomerFirstName" Class="rounded-textbox" />
+                        </div>
+                        <div class="vstack" style="grid-column:2;margin-left:5px">
+                            <span class="tb body-text">Efternamn *</span>
+                            <TextBox T="string" @bind-Value="Vm.CustomerLastName" Class="rounded-textbox" />
+                        </div>
+                    </div>
+                    <div class="grid" style="grid-template-columns:1fr 1fr">
+                        <div class="vstack" style="grid-column:1;margin:5px 5px 0 0">
+                            <span class="tb body-text">Telefonnummer *</span>
+                            <TextBox T="string" @bind-Value="Vm.CustomerPhoneNumber" Immediate="true" Class="rounded-textbox" />
+                        </div>
+                        <div class="vstack" style="grid-column:2;margin:5px 0 0 5px">
+                            <span class="tb body-text">Email (for lojalitetspoäng)</span>
+                            <TextBox T="string" @bind-Value="Vm.CustomerEmail" Class="rounded-textbox" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card vstack">
+                    <span class="tb heading-text">BOKNINGSINFORMATION</span>
+                    <div class="grid" style="grid-template-columns:1fr 10px 1fr">
+                        <div class="vstack" style="grid-column:1;margin:5px 5px 0 0">
+                            <span class="tb body-text">Datum *</span>
+                            <DatePicker Value="Vm.SelectedDate" ValueChanged="d => Vm.SelectedDate = d ?? Vm.SelectedDate"
+                                        Min="Vm.MinDate" Max="Vm.MaxDate" Style="background:#fff;height:32px;font-size:12px" />
+                        </div>
+                        <div class="vstack" style="grid-column:3;margin:5px 5px 0 0">
+                            <span class="tb body-text">Antal gäster *</span>
+                            <TextBox T="int" @bind-Value="Vm.NumberOfGuests" Immediate="true" Class="rounded-textbox" />
+                        </div>
+                    </div>
+                    <span class="tb body-text">Särskilda önskemål</span>
+                    <TextBox T="string" @bind-Value="Vm.SpecialRequests" Multiline="true" Class="rounded-textbox" Style="height:60px" />
+                </div>
+
+                <div class="card vstack">
+                    <span class="tb heading-text">VÄLJ BORD OCH TID</span>
+                    @if (Vm.IsLoadingTables)
+                    {
+                        <span class="tb body-text">Laddar tillgängliga bord och tider...</span>
+                    }
+                    <div class="scroll-y" style="max-height:250px">
+                        @foreach (var table in Vm.TablesWithTimeSlots)
+                        {
+                            <div class="vstack" style="padding:5px 0;margin-bottom:8px">
+                                <span class="tb" style="font-weight:600;font-size:12px;margin-bottom:5px;color:@(table.IsCurrentBooking ? "var(--sage-green)" : "var(--navy-blue)")">@table.TableDisplayName</span>
+                                <div class="wrap">
+                                    @foreach (var slot in table.AvailableTimeSlots)
+                                    {
+                                        <span class="navy-selectable @(slot.IsSelected ? "checked" : "")" style="margin:3px"
+                                              @onclick="() => { slot.IsSelected = !slot.IsSelected; Vm.SelectTimeSlotCommand.Execute(slot); }">
+                                            <span>@slot.DisplayText</span>
+                                        </span>
+                                    }
+                                </div>
+                                <div style="height:1px;background:#BDC3C7;margin-top:8px;opacity:.3"></div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="grid" style="margin-top:10px;grid-template-columns:1fr 15px 1fr">
+                    <button class="gray-button" style="grid-column:1" @onclick="() => Vm.CancelCommand.Execute(null)">AVBRYT</button>
+                    <button class="green-button" style="grid-column:3" @onclick="() => Vm.SaveChangesCommand.Execute(null)">SPARA ÄNDRINGAR</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</WindowFrame>
+
+@code {
+    [Parameter] public UpdateBookingViewModel Vm { get; set; } = default!;
+    [Parameter] public OpenWindow Window { get; set; } = default!;
+}

@@ -1,0 +1,21 @@
+@* EmployeePresentation/View/UserControls/CustomerRegisterView.xaml *@
+<div class="grid" style="margin:10px">
+    <DataGrid TItem="Customer" Items="Vm.Customers" @bind-SelectedItem="Vm.SelectedCustomer" Columns="Columns" />
+</div>
+
+@code {
+    [Parameter] public CustomerManagementViewModel Vm { get; set; } = default!;
+
+    private static readonly LoyaltyLevelConverter LoyaltyLevel = new();
+
+    private static readonly List<DataGridColumn<Customer>> Columns = new()
+    {
+        new("Förnamn", c => c.FirstName, "auto"),
+        new("Efternamn", c => c.LastName, "auto"),
+        new("Telefonnummer", c => c.PhoneNumber, "*"),
+        new("Email", c => c.Email, "*"),
+        new("Lojalitetsnivå", c => LoyaltyLevel.Convert(c.LoyaltyPoints, typeof(string), null!, Fmt.Wpf), "auto"),
+        new("Poäng", c => c.LoyaltyPoints),
+        new("Hemmarestaurang", c => c.Restaurant?.Name, "*")
+    };
+}

@@ -1,0 +1,10 @@
+@* Knappinnehåll i huvudfönstren: Grid med bild (25x20) och vit text *@
+<span class="grid" style="grid-template-columns:1fr auto;align-items:center">
+    <img src="@Src" style="width:25px;height:20px;object-fit:contain;justify-self:center" alt="" />
+    <span class="tb" style="color:#fff">@Text</span>
+</span>
+
+@code {
+    [Parameter] public string Src { get; set; } = "";
+    [Parameter] public string Text { get; set; } = "";
+}

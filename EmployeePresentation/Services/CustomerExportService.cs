@@ -1,4 +1,4 @@
-using EmployeePresentation.Services.Interfaces;
+ï»¿using EmployeePresentation.Services.Interfaces;
 using Entities.Model;
 using System;
 using System.Collections.Generic;
@@ -9,20 +9,20 @@ using System.Text;
 namespace EmployeePresentation.Services
 {
     /// <summary>
-    /// Service för att exportera kundlister till CSV-format
-    /// Följer samma arkitektur som TransactionExportService
+    /// Service fÃ¶r att exportera kundlister till CSV-format
+    /// FÃ¶ljer samma arkitektur som TransactionExportService
     /// </summary>
     public class CustomerExportService : ICustomerExportService
     {
         /// <summary>
         /// Exporterar kunder till CSV-format
         /// Endast lojalitetsmedlemmar med e-post exporteras (GDPR-kompatibel)
-        /// Format: Förnamn,Efternamn,E-post,Telefon,Restaurang,Lojalitetsnivå,Lojalitetspoäng
+        /// Format: FÃ¶rnamn,Efternamn,E-post,Telefon,Restaurang,LojalitetsnivÃ¥,LojalitetspoÃ¤ng
         /// </summary>
         public string ExportCustomersToCSV(IEnumerable<Customer> customers)
         {
             var csv = new StringBuilder();
-            csv.AppendLine("Förnamn,Efternamn,E-post,Telefon,Restaurang,Lojalitetsnivå,Lojalitetspoäng");
+            csv.AppendLine("FÃ¶rnamn,Efternamn,E-post,Telefon,Restaurang,LojalitetsnivÃ¥,LojalitetspoÃ¤ng");
 
             // Filtrera endast lojalitetsmedlemmar med e-post
             var loyaltyCustomers = customers
@@ -46,7 +46,7 @@ namespace EmployeePresentation.Services
 
         /// <summary>
         /// Sparar exporterad kundlista till disk
-        /// Sparas i RestoNation/Marketing-mappen med tidsstämpel
+        /// Sparas i RestoNation/Marketing-mappen med tidsstÃ¤mpel
         /// </summary>
         public string SaveCustomerExportFile(string content, string purpose = "MarketingList")
         {
@@ -65,7 +65,7 @@ namespace EmployeePresentation.Services
         }
 
         /// <summary>
-        /// Konverterar LoyaltyLevel enum till läsbar text
+        /// Konverterar LoyaltyLevel enum till lÃ¤sbar text
         /// </summary>
         private string GetLoyaltyLevelName(Customer.Loyalty loyaltyLevel)
         {
@@ -75,7 +75,7 @@ namespace EmployeePresentation.Services
                 Customer.Loyalty.Bronze => "Brons",
                 Customer.Loyalty.Silver => "Silver",
                 Customer.Loyalty.Gold => "Guld",
-                _ => "Okänd"
+                _ => "OkÃ¤nd"
             };
         }
     }

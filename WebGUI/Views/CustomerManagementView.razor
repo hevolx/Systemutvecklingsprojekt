@@ -1,0 +1,81 @@
+@* EmployeePresentation/View/CustomerManagementView.xaml *@
+@inherits WpfComponent
+
+<WindowFrame Window="Window" Title="@Vm.WindowTitle" Width="800" Height="700">
+    <div class="grid fill" style="background:var(--soft-beige);grid-template-rows:80px minmax(0,1fr)">
+        @* HEADER *@
+        <div class="grid" style="grid-row:1;background:var(--soft-beige);border-bottom:2px solid var(--sage-green);grid-template-columns:1fr auto 1fr">
+            @* Logga (vänsterhörnet ska vara kvar) *@
+            <div style="grid-column:1;width:80px;height:80px;justify-self:start;margin-left:5px;border-radius:50%;background:url('Images/restonation.png') center/cover"></div>
+            @* Rubrik *@
+            <span class="tb heading-text" style="grid-column:2;font-size:26px;align-self:center;text-align:center">KUNDHANTERING</span>
+        </div>
+
+        @* INNEHÅLL *@
+        <div class="grid" style="grid-row:2;margin:20px">
+            <div class="card grid" style="margin:10px 0;grid-template-rows:auto minmax(0,1fr) auto auto">
+                @* Sektionstitel (ligger under formuläret i samma rad, som i XAML) *@
+                <span class="tb heading-text" style="grid-row:1;grid-column:1;font-size:18px;margin-bottom:12px">Kunduppgifter</span>
+
+                @* FORM *@
+                <div class="vstack" style="grid-row:1;grid-column:1;background:var(--soft-beige);border-radius:8px;padding:12px;border:1px solid var(--sage-green)">
+                    <div class="grid" style="grid-template-columns:1fr 1fr">
+                        <div class="vstack" style="grid-column:1;margin-right:5px">
+                            <span class="tb body-text">Förnamn</span>
+                            <TextBox T="string" @bind-Value="Vm.CustomerFirstName" Immediate="true" Class="rounded-textbox" />
+                        </div>
+                        <div class="vstack" style="grid-column:2;margin-left:5px">
+                            <span class="tb body-text">Efternamn</span>
+                            <TextBox T="string" @bind-Value="Vm.CustomerLastName" Immediate="true" Class="rounded-textbox" />
+                        </div>
+                    </div>
+                    <div class="grid" style="grid-template-columns:1fr 1fr">
+                        <div class="vstack" style="grid-column:1;margin-right:5px">
+                            <span class="tb body-text">Telefonnummer</span>
+                            <TextBox T="string" @bind-Value="Vm.CustomerPhoneNumber" Immediate="true" Class="rounded-textbox" />
+                        </div>
+                        <div class="vstack" style="grid-column:2;margin-left:5px">
+                            <span class="tb body-text">Email</span>
+                            <TextBox T="string" @bind-Value="Vm.CustomerEmail" Immediate="true" Class="rounded-textbox" />
+                        </div>
+                    </div>
+                    <div class="grid" style="grid-template-columns:1fr 1fr">
+                        <div class="vstack" style="grid-column:1;margin-right:5px">
+                            <span class="tb body-text">Region</span>
+                            <ComboBox TItem="Region" Items="Vm.Regions" @bind-SelectedItem="Vm.SelectedRegion" DisplayMember="r => r.Name" Class="combobox-default" />
+                        </div>
+                        <div class="vstack" style="grid-column:2;margin-left:5px">
+                            <span class="tb body-text">Restaurang</span>
+                            <ComboBox TItem="Restaurant" Items="Vm.Restaurants" @bind-SelectedItem="Vm.SelectedRestaurant" DisplayMember="r => r.Name" Class="combobox-default" />
+                        </div>
+                    </div>
+                    <span class="tb body-text">Gamla stämplar från stämpelkort</span>
+                    <div class="grid" style="grid-template-columns:1fr auto">
+                        <TextBox T="string" @bind-Value="Vm.StampCount" Immediate="true" Class="rounded-textbox" Style="grid-column:1;margin-right:5px" />
+                        <button class="green-button" style="grid-column:2" @onclick="() => Vm.RedeemStampCardCommand.Execute(null)">Byt in kupong</button>
+                    </div>
+                </div>
+
+                @* Lista / registervy *@
+                <div class="grid" style="grid-row:2;justify-self:center;align-self:start;width:730px;height:236px">
+                    <CustomerRegisterView Vm="Vm" />
+                </div>
+
+                @* KNAPPAR + STATUS *@
+                <div class="grid" style="grid-row:3">
+                    <div class="hstack" style="justify-content:center;margin-bottom:5px">
+                        <button class="navy-button" style="margin:0 5px 0 0;width:100px;height:35px" @onclick="() => Vm.CreateCustomerCommand.Execute(null)">Lägg till</button>
+                        <button class="navy-button" style="margin:0 5px 0 0;width:100px;height:35px" @onclick="() => Vm.UpdateCustomerCommand.Execute(null)">Uppdatera</button>
+                        <button class="navy-button" style="margin:0 5px 0 0;width:100px;height:35px" @onclick="() => Vm.RemoveCustomerCommand.Execute(null)">Ta bort</button>
+                        <button class="navy-button" style="margin:0 5px 0 0;width:100px;height:35px" @onclick="() => Vm.ExportCustomersToCSVCommand.Execute(null)">Exportera</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</WindowFrame>
+
+@code {
+    [Parameter] public CustomerManagementViewModel Vm { get; set; } = default!;
+    [Parameter] public OpenWindow Window { get; set; } = default!;
+}

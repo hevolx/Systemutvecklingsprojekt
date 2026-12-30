@@ -1,4 +1,4 @@
-using EmployeePresentation.Services.Interfaces;
+﻿using EmployeePresentation.Services.Interfaces;
 using Entities.Model.Employees;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -12,9 +12,9 @@ using Datalayer.Repositories.Interfaces;
 namespace EmployeePresentation.Services
 {
     /// <summary>
-    /// Service f�r att generera PDF-rapporter med statistik
-    /// F�ljer Single Responsibility - Ansvarar endast f�r PDF-generering
-    /// Anv�nder korrekt arkitektur: StatisticsPDFService ? IDataLoaderService ? IStatisticsController ? StatisticsRepository
+    /// Service för att generera PDF-rapporter med statistik
+    /// Följer Single Responsibility - Ansvarar endast för PDF-generering
+    /// Använder korrekt arkitektur: StatisticsPDFService ? IDataLoaderService ? IStatisticsController ? StatisticsRepository
     /// </summary>
     public class StatisticsPDFService : IStatisticsPDFService
     {
@@ -59,7 +59,7 @@ namespace EmployeePresentation.Services
         }
 
         /// <summary>
-        /// Sparar PDF till disk och returnerar s�kv�gen
+        /// Sparar PDF till disk och returnerar sökvägen
         /// </summary>
         public string SavePDFReport(RestaurantManager restaurantManager, TimeFilter filter, int? year = null, int? month = null)
         {
@@ -77,7 +77,7 @@ namespace EmployeePresentation.Services
             return filePath;
         }
 
-        // ==================== PRIVATA HJ�LPMETODER ====================
+        // ==================== PRIVATA HJÄLPMETODER ====================
 
         private void ComposeHeader(IContainer container, string restaurantName, TimeFilter filter, int? year, int? month)
         {
@@ -113,13 +113,13 @@ namespace EmployeePresentation.Services
                 // Bokningsstatistik
                 column.Item().Element(c => ComposeBookingStatistics(c, restaurantId, filter, year, month));
 
-                // Produktf�rs�ljning
+                // Produktförsäljning
                 column.Item().Element(c => ComposeProductSales(c, restaurantId, filter, year, month));
 
-                // F�rs�ljnings�versikt
+                // Försäljningsöversikt
                 column.Item().Element(c => ComposeSalesOverview(c, restaurantId, filter, year, month));
 
-                // Servit�rsstatistik
+                // Servitörsstatistik
                 column.Item().Element(c => ComposeWaiterStatistics(c, restaurantId, filter, year, month));
             });
         }
@@ -181,7 +181,7 @@ namespace EmployeePresentation.Services
 			// Konvertera TimeFilter till DateOnly range
 			var dateRange = TimeFilterHelper.GetDateRangeFromFilter(filter, year, month);
 			
-			// H�mta top food items (kombinera Middag och Lunch)
+			// Hämta top food items (kombinera Middag och Lunch)
 			var topFoodMiddag = _dataLoaderService.GetDetailedMenuItemsByCategory(
 				restaurantId, MenuItem.MenuItemCategory.Middag, 
 				dateRange.StartDate, dateRange.EndDate, 5, true);
@@ -210,12 +210,12 @@ namespace EmployeePresentation.Services
 			container.Column(column =>
 			{
 				column.Item().PageBreak();
-				column.Item().Text("Produktf�rs�ljning").FontSize(16).Bold().FontColor(Colors.Blue.Medium);
+				column.Item().Text("Produktförsäljning").FontSize(16).Bold().FontColor(Colors.Blue.Medium);
 
 				// Mat
 				if (topFood.Any())
 				{
-					column.Item().PaddingTop(15).Text("Mest s�lda matr�tter").FontSize(14).SemiBold();
+					column.Item().PaddingTop(15).Text("Mest sålda maträtter").FontSize(14).SemiBold();
 					column.Item().PaddingTop(5).Table(table =>
 					{
 						table.ColumnsDefinition(columns =>
@@ -229,7 +229,7 @@ namespace EmployeePresentation.Services
 
 						table.Header(header =>
 						{
-							header.Cell().Background(Colors.Green.Lighten3).Padding(5).Text("Matr�tt").Bold();
+							header.Cell().Background(Colors.Green.Lighten3).Padding(5).Text("Maträtt").Bold();
 							header.Cell().Background(Colors.Green.Lighten3).Padding(5).AlignRight().Text("Antal").Bold();
 							header.Cell().Background(Colors.Green.Lighten3).Padding(5).AlignRight().Text("Pris/st").Bold();
 							header.Cell().Background(Colors.Green.Lighten3).Padding(5).AlignRight().Text("Total").Bold();
@@ -250,7 +250,7 @@ namespace EmployeePresentation.Services
 				// Alkoholdrycker
 				if (topAlcoholic.Any())
 				{
-					column.Item().PaddingTop(15).Text("Mest s�lda alkoholdrycker").FontSize(14).SemiBold();
+					column.Item().PaddingTop(15).Text("Mest sålda alkoholdrycker").FontSize(14).SemiBold();
 					column.Item().PaddingTop(5).Table(table =>
 					{
 						table.ColumnsDefinition(columns =>
@@ -285,7 +285,7 @@ namespace EmployeePresentation.Services
 				// Alkoholfria drycker
 				if (topNonAlcoholic.Any())
 				{
-					column.Item().PaddingTop(15).Text("Mest s�lda alkoholfria drycker").FontSize(14).SemiBold();
+					column.Item().PaddingTop(15).Text("Mest sålda alkoholfria drycker").FontSize(14).SemiBold();
 					column.Item().PaddingTop(5).Table(table =>
 					{
 						table.ColumnsDefinition(columns =>
@@ -330,8 +330,8 @@ namespace EmployeePresentation.Services
             container.Column(column =>
             {
                 column.Item().PageBreak();
-                column.Item().Text("F�rs�ljnings�versikt").FontSize(16).Bold().FontColor(Colors.Blue.Medium);
-                column.Item().PaddingTop(10).Text($"Total f�rs�ljning: {totalSales:N2} kr")
+                column.Item().Text("Försäljningsöversikt").FontSize(16).Bold().FontColor(Colors.Blue.Medium);
+                column.Item().PaddingTop(10).Text($"Total försäljning: {totalSales:N2} kr")
                     .FontSize(14)
                     .Bold()
                     .FontColor(Colors.Green.Medium);
@@ -349,7 +349,7 @@ namespace EmployeePresentation.Services
                         table.Header(header =>
                         {
                             header.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text("Datum").Bold();
-                            header.Cell().Background(Colors.Grey.Lighten3).Padding(5).AlignRight().Text("F�rs�ljning (SEK)").Bold();
+                            header.Cell().Background(Colors.Grey.Lighten3).Padding(5).AlignRight().Text("Försäljning (SEK)").Bold();
                         });
 
                         foreach (var sale in salesPerDay.OrderBy(x => x.Key).Take(31))
@@ -367,7 +367,7 @@ namespace EmployeePresentation.Services
 			// Konvertera TimeFilter till DateOnly range
 			var dateRange = TimeFilterHelper.GetDateRangeFromFilter(filter, year, month);
 			
-			// H�mta b�de f�rs�ljning och dricks per servit�r
+			// Hämta både försäljning och dricks per servitör
 			var waiterSalesAndTips = _dataLoaderService.GetSalesAndTipsPerWaiter(restaurantId, dateRange.StartDate, dateRange.EndDate);
 
 			if (!waiterSalesAndTips.Any()) return;
@@ -375,7 +375,7 @@ namespace EmployeePresentation.Services
 			container.Column(column =>
 			{
 				column.Item().PageBreak();
-				column.Item().Text("F�rs�ljning och dricks per servit�r").FontSize(16).Bold().FontColor(Colors.Blue.Medium);
+				column.Item().Text("Försäljning och dricks per servitör").FontSize(16).Bold().FontColor(Colors.Blue.Medium);
 
 				column.Item().PaddingTop(10).Table(table =>
 				{
@@ -389,8 +389,8 @@ namespace EmployeePresentation.Services
 
 					table.Header(header =>
 					{
-						header.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text("Servit�r").Bold();
-						header.Cell().Background(Colors.Grey.Lighten3).Padding(5).AlignRight().Text("F�rs�ljning (SEK)").Bold();
+						header.Cell().Background(Colors.Grey.Lighten3).Padding(5).Text("Servitör").Bold();
+						header.Cell().Background(Colors.Grey.Lighten3).Padding(5).AlignRight().Text("Försäljning (SEK)").Bold();
 						header.Cell().Background(Colors.Grey.Lighten3).Padding(5).AlignRight().Text("Dricks (SEK)").Bold();
 						header.Cell().Background(Colors.Grey.Lighten3).Padding(5).AlignRight().Text("Totalt (SEK)").Bold();
 					});
@@ -413,10 +413,10 @@ namespace EmployeePresentation.Services
             {
                 TimeFilter.Today => $"Dagens statistik - {DateTime.Today:yyyy-MM-dd}",
                 TimeFilter.ThisWeek => "Denna veckan",
-                TimeFilter.ThisMonth => "Denna m�naden",
+                TimeFilter.ThisMonth => "Denna månaden",
                 TimeFilter.SpecificMonth when year.HasValue && month.HasValue => 
                     $"{GetMonthName(month.Value)} {year.Value}",
-                _ => "Ok�nd period"
+                _ => "Okänd period"
             };
         }
 

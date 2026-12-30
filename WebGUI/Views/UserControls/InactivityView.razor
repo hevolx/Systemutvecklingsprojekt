@@ -1,0 +1,10 @@
+@* EmployeePresentation/View/UserControls/InactivityView.xaml *@
+<div class="vstack" style="background:var(--soft-beige)">
+    <div style="border-bottom:3px solid var(--sage-green)"></div>
+    @* Diskret status (alltid synlig) *@
+    <span class="tb" style="font-size:10px;color:var(--dark-charcoal);opacity:.6;align-self:flex-start;margin:0 0 5px 5px;min-height:13px">@Status</span>
+</div>
+
+@code {
+    [Parameter] public string? Status { get; set; }
+}

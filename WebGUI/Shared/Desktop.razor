@@ -1,0 +1,115 @@
+@* Skrivbordet: ritar öppna fönster (WindowManager) och meddelanderutor *@
+@implements IDisposable
+
+<div class="desktop">
+    @{ var windows = WindowManager.Windows.ToList(); }
+    @for (int i = 0; i < windows.Count; i++)
+    {
+        var window = windows[i];
+        var isMain = i == 0;
+        @if (window.IsDialog)
+        {
+            <div class="modal-blocker" style="z-index:@(10 + i * 2)"></div>
+        }
+        <div class="window-host @(isMain ? "main" : "child")" style="z-index:@(11 + i * 2)" @key="window">
+            <DynamicComponent Type="window.View" Parameters="ParametersFor(window)" />
+        </div>
+    }
+</div>
+
+@if (MessageBoxService.Instance.Current is { } message)
+{
+    <div class="modal-blocker messagebox-host">
+        <div class="messagebox">
+            <div class="titlebar">
+                <span class="title">@message.Caption</span>
+                <button class="close" title="Stäng" @onclick="() => Close(CancelResult(message))">✕</button>
+            </div>
+            <div class="body">
+                @if (message.Icon != MessageBoxImage.None)
+                {
+                    <span class="icon @IconClass(message.Icon)"></span>
+                }
+                <div class="text">@message.Text</div>
+            </div>
+            <div class="buttons">
+                @switch (message.Button)
+                {
+                    case MessageBoxButton.OKCancel:
+                        <button class="mbbtn" @onclick="() => Close(MessageBoxResult.OK)" autofocus>OK</button>
+                        <button class="mbbtn" @onclick="() => Close(MessageBoxResult.Cancel)">Avbryt</button>
+                        break;
+                    case MessageBoxButton.YesNo:
+                        <button class="mbbtn" @onclick="() => Close(MessageBoxResult.Yes)" autofocus>Ja</button>
+                        <button class="mbbtn" @onclick="() => Close(MessageBoxResult.No)">Nej</button>
+                        break;
+                    case MessageBoxButton.YesNoCancel:
+                        <button class="mbbtn" @onclick="() => Close(MessageBoxResult.Yes)" autofocus>Ja</button>
+                        <button class="mbbtn" @onclick="() => Close(MessageBoxResult.No)">Nej</button>
+                        <button class="mbbtn" @onclick="() => Close(MessageBoxResult.Cancel)">Avbryt</button>
+                        break;
+                    default:
+                        <button class="mbbtn" @onclick="() => Close(MessageBoxResult.OK)" autofocus>OK</button>
+                        break;
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        WindowManager.Changed += Refresh;
+        MessageBoxService.Instance.Changed += Refresh;
+        UiRefresh.Requested += Refresh;
+
+        if (WindowManager.Windows.Count == 0)
+        {
+            EmployeePresentation.Services.NavigationService.ShowLogin();
+        }
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        // Prenumerera på ändringar i de öppna fönstrens ViewModels (ersätter bindningar)
+        UiRefresh.Track(WindowManager.Windows.Select(w => w.ViewModel));
+    }
+
+    private static Dictionary<string, object> ParametersFor(OpenWindow window) => new()
+    {
+        ["Vm"] = window.ViewModel,
+        ["Window"] = window
+    };
+
+    private static string IconClass(MessageBoxImage icon) => icon switch
+    {
+        MessageBoxImage.Error => "error",
+        MessageBoxImage.Warning => "warning",
+        MessageBoxImage.Question => "question",
+        _ => "information"
+    };
+
+    // Stängknappen i titelraden ger Cancel/No, eller OK om rutan bara har OK
+    private static MessageBoxResult CancelResult(MessageBoxService.Message message) => message.Button switch
+    {
+        MessageBoxButton.OK => MessageBoxResult.OK,
+        MessageBoxButton.YesNo => MessageBoxResult.No,
+        _ => MessageBoxResult.Cancel
+    };
+
+    private void Close(MessageBoxResult result)
+    {
+        MessageBoxService.Instance.Close(result);
+        UiRefresh.Request();
+    }
+
+    private void Refresh() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        WindowManager.Changed -= Refresh;
+        MessageBoxService.Instance.Changed -= Refresh;
+        UiRefresh.Requested -= Refresh;
+    }
+}

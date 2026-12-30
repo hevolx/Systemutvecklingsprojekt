@@ -1,4 +1,4 @@
-using Businesslayer.Controller.Interfaces;
+ï»¿using Businesslayer.Controller.Interfaces;
 using Datalayer;
 using Datalayer.Repositories.Interfaces;
 using Entities.Model;
@@ -6,9 +6,9 @@ using Entities.Model;
 namespace Businesslayer.Controller
 {
     /// <summary>
-    /// Controller för statistikoperationer
-    /// Följer Controller-principen (GRASP) och Layered Architecture
-    /// Ansvarar för att koordinera kommunikation mellan Presentationslager och Datalager
+    /// Controller fÃ¶r statistikoperationer
+    /// FÃ¶ljer Controller-principen (GRASP) och Layered Architecture
+    /// Ansvarar fÃ¶r att koordinera kommunikation mellan Presentationslager och Datalager
     /// </summary>
     public class StatisticsController : IStatisticsController
     {
@@ -111,7 +111,7 @@ namespace Businesslayer.Controller
                 restaurantId, isAlcoholic, startDate, endDate, count, top);
         }
 
-        // ==================== FÖRSÄLJNINGSSTATISTIK PER DAG ====================
+        // ==================== FÃ–RSÃ„LJNINGSSTATISTIK PER DAG ====================
 
         public Dictionary<DateOnly, int> GetMenuItemSalesPerDay(
             int restaurantId,
@@ -143,7 +143,7 @@ namespace Businesslayer.Controller
             return _unitOfWork.Statistics.GetNonAlcoholicDrinkSalesAmountPerDay(restaurantId, startDate, endDate);
         }
 
-        // ==================== FÖRSÄLJNINGSSTATISTIK PER TIMME ====================
+        // ==================== FÃ–RSÃ„LJNINGSSTATISTIK PER TIMME ====================
 
         public Dictionary<int, decimal> GetTotalSalesAmountPerHour(int restaurantId, DateOnly date)
         {
@@ -175,7 +175,7 @@ namespace Businesslayer.Controller
             return _unitOfWork.Statistics.GetNonAlcoholicDrinkSalesAmountPerHour(restaurantId, date);
         }
 
-        // ==================== SERVITÖRSSTATISTIK ====================
+        // ==================== SERVITÃ–RSSTATISTIK ====================
 
         public Dictionary<string, decimal> GetSalesPerWaiter(int restaurantId, DateOnly? startDate, DateOnly? endDate)
         {

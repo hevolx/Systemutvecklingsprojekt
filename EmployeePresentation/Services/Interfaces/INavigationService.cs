@@ -16,9 +16,9 @@ namespace EmployeePresentation.Services.Interfaces
         void CloseCurrentWindow();
         void LogOut();
         void NavigateToEmailView();
-        bool NavigateToUpdateBookingView(Booking booking);
+        Task<bool> NavigateToUpdateBookingView(Booking booking);
         void NavigateToRestaurantMenuItemView();
-        bool NavigateToOrderView(Booking booking);
-        void NavigateToReceiptView(Booking booking);
+        Task<bool> NavigateToOrderView(Booking booking);
+        Task NavigateToReceiptView(Booking booking);
     }
 }

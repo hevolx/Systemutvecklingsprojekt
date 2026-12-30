@@ -1,0 +1,204 @@
+@* EmployeePresentation/View/RestaurantManagerView.xaml *@
+@inherits WpfComponent
+
+<WindowFrame Window="Window" Title="@Vm.WindowTitle" Maximized="true">
+    <div class="grid fill" style="grid-template-rows:auto auto minmax(0,1fr) auto">
+        @* HEADER TOPP *@
+        <div class="grid" style="grid-row:1;background:var(--soft-beige);padding:10px;border-bottom:3px solid var(--sage-green)">
+            <div style="grid-area:1/1;width:100px;height:80px;justify-self:start;margin-left:5px;border-radius:50%;background:url('Images/restonation.png') center/cover"></div>
+            <span class="tb header-title" style="grid-area:1/1;font-size:16px">@Vm.WindowTitle</span>
+            <button class="navy-button" style="grid-area:1/1;justify-self:end" @onclick="() => Vm.LogoutCommand.Execute(null)"><span class="tb button-text">Logga ut</span></button>
+        </div>
+
+        @* TIDSFILTER *@
+        <div class="vstack" style="grid-row:2;margin:0 20px">
+            <div class="card vstack">
+                <span class="tb heading-text" style="font-size:25px">Tidsfilter</span>
+                <div class="wrap" style="align-items:center">
+                    @foreach (var (label, param, cmd) in Filters)
+                    {
+                        <span class="navy-selectable @(IsFilter(param) ? "checked" : "")" style="height:45px" @onclick="() => cmd(Stats)"><span>@label</span></span>
+                    }
+                    <div class="vstack" style="margin-left:10px">
+                        <span class="tb body-text">Välj månad:</span>
+                        <ComboBox TItem="MonthOption" Items="Stats.AvailableMonths" @bind-SelectedItem="Stats.SelectedMonth" DisplayMember="m => m.DisplayName" Class="combobox-default" Style="width:200px" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* FLIKAR *@
+        <div class="tabcontrol" style="grid-row:3;margin:0 20px">
+            <div class="tabstrip">
+                @for (int i = 0; i < Tabs.Length; i++)
+                {
+                    var index = i;
+                    <span class="tabitem-style @(_tab == index ? "selected" : "")" @onclick="() => _tab = index">@Tabs[i]</span>
+                }
+            </div>
+            <div class="scroll-y" style="flex:1;min-height:0">
+                @switch (_tab)
+                {
+                    case 0:
+                        <div class="card vstack" style="background:#fff">
+                            <span class="tb heading-text">Total försäljning (SEK)</span>
+                            <PlotView Model="Stats.SalesOverviewChartModel" Background="var(--soft-beige)" />
+                        </div>
+                        break;
+                    case 1:
+                        <div class="vstack">
+                            <div class="card vstack" style="background:#fff">
+                                <span class="tb heading-text" style="margin-bottom:15px">Beläggning</span>
+                                <div class="wrap">
+                                    @Check("Bokningar", "navy", Stats.ShowBookingsOccupancy, v => Stats.ShowBookingsOccupancy = v)
+                                    @Check("Bord", "purple", Stats.ShowTables, v => Stats.ShowTables = v)
+                                    @Check("Gäster", "var(--sage-green)", Stats.ShowGuests, v => Stats.ShowGuests = v)
+                                </div>
+                                <PlotView Model="Stats.OccupancyChartModel" />
+                            </div>
+                            <div class="card vstack">
+                                <span class="tb heading-text">Bokningar per personal</span>
+                                <DataGrid TItem="StaffBookingStatistic" Items="Stats.StaffBookings" Columns="StaffColumns" />
+                            </div>
+                        </div>
+                        break;
+                    case 2:
+                        <div class="vstack">
+                            <div class="card vstack" style="background:#fff">
+                                <span class="tb heading-text" style="margin-bottom:15px">Produktförsäljning per kategori</span>
+                                <div class="wrap">
+                                    @Check("Mat", "var(--sage-green)", Stats.ShowFood, v => Stats.ShowFood = v)
+                                    @Check("Alkoholdryck", "red", Stats.ShowAlcoholic, v => Stats.ShowAlcoholic = v)
+                                    @Check("Alkoholfri dryck", "navy", Stats.ShowNonAlcoholic, v => Stats.ShowNonAlcoholic = v)
+                                </div>
+                                <PlotView Model="Stats.ProductSalesChartModel" Background="var(--soft-beige)" />
+                            </div>
+                            <div class="wrap">
+                                <div class="card vstack" style="margin:10px 5px 10px 0">
+                                    <span class="tb heading-text">Sålda maträtter</span>
+                                    <DataGrid TItem="MenuItemStatistic" Items="Stats.TopFoodItems" Columns="FoodColumns" />
+                                </div>
+                                <div class="card vstack" style="margin:10px 5px 10px 0">
+                                    <span class="tb heading-text">Sålda alkoholfria drycker</span>
+                                    <DataGrid TItem="MenuItemStatistic" Items="Stats.TopNonAlcoholicDrinkItems" Columns="NonAlcColumns" />
+                                </div>
+                                <div class="card vstack" style="margin:10px 5px 10px 0">
+                                    <span class="tb heading-text">Sålda alkoholdrycker</span>
+                                    <DataGrid TItem="MenuItemStatistic" Items="Stats.TopAlcoholicDrinkItems" Columns="AlcColumns" />
+                                </div>
+                                <div class="card vstack">
+                                    <span class="tb heading-text">Försäljning per servitör</span>
+                                    <DataGrid TItem="WaiterSalesAndTipsStatistic" Items="Stats.WaiterSalesAndTips" Columns="WaiterColumns" />
+                                </div>
+                            </div>
+                        </div>
+                        break;
+                    case 3:
+                        <div class="vstack">
+                            <div class="grid" style="grid-template-columns:1fr 1fr">
+                                <div class="card vstack" style="grid-column:1;margin:10px 10px 10px 0">
+                                    <span class="tb heading-text">📊 PDF-rapporter</span>
+                                    <span class="tb body-text" style="font-size:12px">Generera och skicka statistikrapporter i PDF-format baserat på vald tidsperiod.</span>
+                                    <div class="hstack">
+                                        <button class="yellow-button" style="margin:5px 15px 5px 0;width:250px;height:50px" @onclick="() => Vm.GeneratePDFReportCommand.Execute(null)">📊 Generera PDF</button>
+                                        <button class="yellow-button" style="margin:5px 15px 5px 0;width:250px;height:50px" @onclick="() => Vm.SendPDFReportCommand.Execute(null)">📧 Skicka PDF via Email</button>
+                                    </div>
+                                    <span class="tb body-text" style="font-size:12px;font-style:italic;opacity:.6">💡 Tips: Välj tidsperiod i tidsfilter-sektionen ovan innan du genererar rapporter.</span>
+                                </div>
+                                <div class="card vstack" style="grid-column:2;margin:10px 0 10px 10px">
+                                    <span class="tb heading-text">💾 Bokföringsfiler</span>
+                                    <span class="tb body-text" style="font-size:12px">Exportera dagens transaktioner till CSV-format för bokföringssystem.</span>
+                                    <button class="yellow-button" style="margin:5px 15px 5px 0;width:250px;height:50px;align-self:flex-start" @onclick="() => Vm.ExportTransactionsToCSVCommand.Execute(null)">💾 Exportera CSV (Bokföring)</button>
+                                    <span class="tb body-text" style="font-size:12px;font-style:italic;opacity:.6">💡 Tips: CSV-filen exporterar alla transaktioner från dagens datum.</span>
+                                </div>
+                            </div>
+                            <div class="card vstack">
+                                <span class="tb heading-text">⏰ Automatisk schemaläggning</span>
+                                <span class="tb body-text" style="font-size:12px">Aktivera automatisk utskick av rapporter vid schemalagda tidpunkter (15:00, 20:00, 23:00).</span>
+                                <div class="hstack">
+                                    @if (!Vm.IsSchedulerActive)
+                                    {
+                                        <button class="yellow-button" style="margin:5px 15px 5px 0;width:250px;height:50px" @onclick="() => Vm.StartSchedulerCommand.Execute(null)">⏰ Aktivera Schemaläggning</button>
+                                    }
+                                    else
+                                    {
+                                        <button class="navy-button" style="margin:5px 15px 5px 0;width:250px;height:50px" @onclick="() => Vm.StopSchedulerCommand.Execute(null)"><span class="tb button-text">⏸️ Stoppa Schemaläggning</span></button>
+                                    }
+                                </div>
+                                <div class="vstack" style="background:var(--soft-beige);border-radius:8px;padding:15px;border:1px solid var(--sage-green);margin-top:20px">
+                                    <span class="tb" style="font-weight:bold;font-size:14px;color:var(--dark-charcoal);margin-bottom:5px">Status:</span>
+                                    @if (Vm.IsSchedulerActive)
+                                    {
+                                        <span class="tb" style="font-size:12px;font-weight:600;color:var(--sage-green)">Aktiv - Rapporter skickas automatiskt</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="tb" style="font-size:12px;color:var(--dark-charcoal);opacity:.6">Inaktiv - Ingen automatisk schemaläggning</span>
+                                    }
+                                </div>
+                                <span class="tb" style="font-size:12px;font-style:italic;color:var(--dark-charcoal);opacity:.6;margin-top:15px">💡 Tips: Rapporter skickas automatiskt via email till restaurangchef@restonation.se.</span>
+                            </div>
+                        </div>
+                        break;
+                }
+            </div>
+        </div>
+
+        <InactivityView Status="@Vm.InactivityStatus" />
+    </div>
+</WindowFrame>
+
+@code {
+    [Parameter] public RestaurantManagerViewModel Vm { get; set; } = default!;
+    [Parameter] public OpenWindow Window { get; set; } = default!;
+
+    private StatisticsViewModel Stats => Vm.StatisticsViewModel;
+    private int _tab;
+    private static readonly string[] Tabs = { "Försäljningsöversikt", "Beläggning", "Produktöversikt", "Rapporter & Utskick" };
+    private static readonly TimeFilterToBoolConverter FilterConverter = new();
+
+    private static readonly (string, string, Action<StatisticsViewModel>)[] Filters =
+    {
+        ("Idag", "Today", s => s.SetFilterTodayCommand.Execute(null)),
+        ("Denna veckan", "ThisWeek", s => s.SetFilterThisWeekCommand.Execute(null)),
+        ("Denna månaden", "ThisMonth", s => s.SetFilterThisMonthCommand.Execute(null)),
+    };
+
+    private bool IsFilter(string param) => (bool)FilterConverter.Convert(Stats.SelectedFilter, typeof(bool), param, Fmt.Wpf);
+
+    private RenderFragment Check(string label, string color, bool value, Action<bool> set) => __builder =>
+    {
+        <label class="wcheck" style="margin-right:10px;color:@color">
+            <input type="checkbox" checked="@value" @onchange="e => set((bool)(e.Value ?? false))" />
+            <span>@label</span>
+        </label>
+    };
+
+    private static readonly List<DataGridColumn<StaffBookingStatistic>> StaffColumns = new()
+    {
+        new("Personal", s => s.StaffName, "*"),
+        new("Antal bokningar", s => s.BookingCount, "100"),
+    };
+
+    private static List<DataGridColumn<MenuItemStatistic>> ItemColumns(string header, string totalColor) => new()
+    {
+        new(header, i => i.ItemName, "*"),
+        new("Antal", i => i.SoldCount, "60"),
+        new("Pris/st", i => i.FormattedPricePerUnit, "80"),
+        new("Moms/st", i => i.FormattedVATPerUnit, "80"),
+        new("Total kostnad", i => i.FormattedTotalCost, "110", $"font-weight:600;color:{totalColor}"),
+        new("Total moms", i => i.FormattedTotalVAT, "100", "font-weight:600;color:var(--mustard-yellow)"),
+    };
+
+    private static readonly List<DataGridColumn<MenuItemStatistic>> FoodColumns = ItemColumns("Maträtt", "var(--sage-green)");
+    private static readonly List<DataGridColumn<MenuItemStatistic>> NonAlcColumns = ItemColumns("Alkoholfri dryck", "var(--navy-blue)");
+    private static readonly List<DataGridColumn<MenuItemStatistic>> AlcColumns = ItemColumns("Alkoholdryck", "var(--sage-green)");
+
+    private static readonly List<DataGridColumn<WaiterSalesAndTipsStatistic>> WaiterColumns = new()
+    {
+        new("Servitör", w => w.WaiterName, "*"),
+        new("Försäljning", w => w.FormattedSales, "200"),
+        new("Dricks", w => w.FormattedTips, "100"),
+        new("Totalt", w => w.FormattedGrandTotal, "100"),
+    };
+}

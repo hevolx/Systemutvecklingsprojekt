@@ -1,4 +1,4 @@
-using CommunityToolkit.Mvvm.Input;
+ï»¿using CommunityToolkit.Mvvm.Input;
 using EmployeePresentation.Services;
 using EmployeePresentation.Services.Interfaces;
 using Entities.Model;
@@ -25,7 +25,7 @@ namespace EmployeePresentation.ViewModel
         }
 
         /// <summary>
-        /// Alla commands här använder sig av navigation service för att följa dependency inversion
+        /// Alla commands hÃ¤r anvÃ¤nder sig av navigation service fÃ¶r att fÃ¶lja dependency inversion
         /// </summary>
         [RelayCommand]
         private void NavigateToAdminView()

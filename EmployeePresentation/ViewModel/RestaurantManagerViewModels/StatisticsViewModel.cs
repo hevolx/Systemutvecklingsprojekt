@@ -1,4 +1,4 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+Ôªøusing CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System.Collections.ObjectModel;
 using Entities.Model.Employees;
@@ -11,9 +11,9 @@ using Entities.Model;
 namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
 {
 	/// <summary>
-	/// ViewModel fˆr att hantera statistikdata fˆr bokningar
+	/// ViewModel f√∂r att hantera statistikdata f√∂r bokningar
 	/// Refaktorerad enligt GRASP & SOLID - Delegerar diagram-skapande till ChartBuilderService
-	/// Anv‰nder IDataLoaderService enligt Layered Architecture
+	/// Anv√§nder IDataLoaderService enligt Layered Architecture
 	/// </summary>
 	public partial class StatisticsViewModel : NavigationViewModel
 	{
@@ -214,7 +214,7 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
 
 		private void UpdateStatisticsTables(int restaurantId, (DateOnly? StartDate, DateOnly? EndDate) dateRange)
 		{
-			// Matr‰tter - UPPDATERAD MED PRIS & MOMS
+			// Matr√§tter - UPPDATERAD MED PRIS & MOMS
 			UpdateDetailedCollection(
 				this.topFoodItems, 
 				_dataLoaderService.GetDetailedMenuItemsByCategory(
@@ -273,7 +273,7 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
 				_dataLoaderService.GetDetailedDrinkItemsByAlcoholType(
 					restaurantId, true, dateRange.StartDate, dateRange.EndDate, 5, false));
 
-			// Servitˆrsfˆrs‰ljning
+			// Servit√∂rsf√∂rs√§ljning
 			var waiterSalesData = _dataLoaderService.GetSalesPerWaiter(restaurantId, dateRange.StartDate, dateRange.EndDate);
 			this.waiterSales.Clear();
 			foreach (var sale in waiterSalesData)
@@ -285,7 +285,7 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
 				});
 			}
 
-			// Servitˆrsfˆrs‰ljning med dricks
+			// Servit√∂rsf√∂rs√§ljning med dricks
 			var waiterSalesAndTipsData = _dataLoaderService.GetSalesAndTipsPerWaiter(restaurantId, dateRange.StartDate, dateRange.EndDate);
 			this.waiterSalesAndTips.Clear();
 			foreach (var sale in waiterSalesAndTipsData)
@@ -431,7 +431,7 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
 			{
 				TimeFilter.Today => "Dagens statistik",
 				TimeFilter.ThisWeek => "Denna veckan",
-				TimeFilter.ThisMonth => "Denna mÂnaden",
+				TimeFilter.ThisMonth => "Denna m√•naden",
 				TimeFilter.SpecificMonth when this.selectedMonth != null => $"{this.selectedMonth.DisplayName}",
 				_ => "Idag"
 			};
@@ -490,27 +490,27 @@ namespace EmployeePresentation.ViewModel.RestaurantManagerViewModels
 				this.selectedMonth?.Year, 
 				this.selectedMonth?.Month);
 
-			// Uppdatera n‰r mÂnadsval ‰ndras
+			// Uppdatera n√§r m√•nadsval √§ndras
 			if (e.PropertyName == nameof(SelectedMonth) && this.selectedMonth != null)
 			{
 				this.selectedFilter = TimeFilter.SpecificMonth;
 				RefreshStatistics();
 			}
-			// Uppdatera trendanalys n‰r checkboxar ‰ndras
+			// Uppdatera trendanalys n√§r checkboxar √§ndras
 			else if (e.PropertyName == nameof(ShowBookings) || 
 					 e.PropertyName == nameof(ShowFoodSales) || 
 					 e.PropertyName == nameof(ShowDrinkSales))
 			{
 				UpdateChart(restaurantId, dateRange);
 			}
-			// Uppdatera produktfˆrs‰ljning n‰r checkboxar ‰ndras
+			// Uppdatera produktf√∂rs√§ljning n√§r checkboxar √§ndras
 			else if (e.PropertyName == nameof(ShowFood) ||
 					 e.PropertyName == nameof(ShowAlcoholic) ||
 					 e.PropertyName == nameof(ShowNonAlcoholic))
 			{
 				UpdateProductSalesChart(restaurantId, dateRange);
 			}
-			// Uppdatera bel‰ggning fˆr g‰ster/bord/bokningar
+			// Uppdatera bel√§ggning f√∂r g√§ster/bord/bokningar
 			else if (e.PropertyName == nameof(ShowGuests) ||
 					 e.PropertyName == nameof(ShowTables) ||
 					 e.PropertyName == nameof(ShowBookingsOccupancy))

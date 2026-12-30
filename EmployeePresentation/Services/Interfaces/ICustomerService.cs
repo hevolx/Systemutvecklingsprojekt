@@ -1,21 +1,21 @@
-using Entities.Model;
+ï»¿using Entities.Model;
 
 namespace EmployeePresentation.Services.Interfaces
 {
     /// <summary>
-    /// Interface för kundservice
-    /// Följer Observer pattern - meddelar prenumeranter när kunder uppdateras eller skapas
-    /// Följer Dependency Inversion Principle - andra klasser beror på denna abstraktion
+    /// Interface fÃ¶r kundservice
+    /// FÃ¶ljer Observer pattern - meddelar prenumeranter nÃ¤r kunder uppdateras eller skapas
+    /// FÃ¶ljer Dependency Inversion Principle - andra klasser beror pÃ¥ denna abstraktion
     /// </summary>
     public interface ICustomerService
     {
         /// <summary>
-        /// Event som triggas när en kund har skapats
+        /// Event som triggas nÃ¤r en kund har skapats
         /// </summary>
         event EventHandler<CustomerCreatedEventArgs>? CustomerCreated;
 
         /// <summary>
-        /// Event som triggas när en kund har uppdaterats
+        /// Event som triggas nÃ¤r en kund har uppdaterats
         /// </summary>
         event EventHandler<CustomerUpdatedEventArgs>? CustomerUpdated;
 
@@ -31,7 +31,7 @@ namespace EmployeePresentation.Services.Interfaces
     }
 
     /// <summary>
-    /// Event args för CustomerCreated event
+    /// Event args fÃ¶r CustomerCreated event
     /// </summary>
     public class CustomerCreatedEventArgs : EventArgs
     {
@@ -44,7 +44,7 @@ namespace EmployeePresentation.Services.Interfaces
     }
 
     /// <summary>
-    /// Event args för CustomerUpdated event
+    /// Event args fÃ¶r CustomerUpdated event
     /// </summary>
     public class CustomerUpdatedEventArgs : EventArgs
     {

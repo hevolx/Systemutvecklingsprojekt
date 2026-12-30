@@ -1,0 +1,830 @@
+/*
+  RestoNation – webbversion av EmployeePresentation (WPF).
+  Färger, typsnitt och stilar är överförda från EmployeePresentation/App.xaml.
+  WPF:s standardkontroller (Aero2 i Windows 10) efterliknas där vyerna inte har egen stil.
+  Standardtypsnittet i WPF är Segoe UI 12 px.
+*/
+
+/* ---------- Typsnitt ---------- */
+/* Selawik: Microsofts öppna typsnitt med samma mått som Segoe UI */
+@font-face { font-family: "Selawik"; src: url("../fonts/selawk.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Selawik"; src: url("../fonts/selawksb.woff2") format("woff2"); font-weight: 500 600; }
+@font-face { font-family: "Selawik"; src: url("../fonts/selawkb.woff2") format("woff2"); font-weight: 700 900; }
+
+
+
+@font-face { font-family: "Montserrat"; src: url("../fonts/Montserrat-Bold.ttf"); font-weight: 100 900; }
+
+/* ---------- Färger (App.xaml) ---------- */
+:root {
+    --navy-blue: #102C48;      /* Logotyp, rubriker, knappar */
+    --soft-beige: #F7F4EF;     /* Bakgrund, menyer */
+    --mustard-yellow: #F4B942; /* Knappar, ikoner */
+    --dark-charcoal: #2E2E2E;  /* Brödtext */
+    --sage-green: #A3B18A;     /* Detaljer */
+    --border-neutral: #BDC3C7;
+    --light-panel: #ECF0F1;
+    --gray: #95A5A6;
+    --indian-red: #CD5C5C;
+
+    --font-wpf: "Segoe UI", "Selawik", Tahoma, Arial, sans-serif;
+    /*
+      I EmployeePresentation.csproj är bara Fonts/Montserrat-Bold.ttf inbäddad (Resource).
+      Referenserna till "#Open Sans" och "#Inter" hittar därför inget typsnitt, och WPF
+      faller tillbaka på systemtypsnittet (Segoe UI). Webbversionen gör likadant.
+    */
+    --font-heading: "Montserrat", var(--font-wpf);
+    --font-body: var(--font-wpf);
+    --font-app: var(--font-wpf);
+}
+
+html, body {
+    margin: 0;
+    height: 100%;
+    background: #2b3a4a;
+    font-family: var(--font-wpf);
+    font-size: 12px;
+    color: #000;
+    overflow: hidden;
+}
+
+* { box-sizing: border-box; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+.loading {
+    color: #fff;
+    font-size: 14px;
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #ffffe0;
+    padding: 8px 16px;
+    z-index: 10000;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, .2);
+}
+
+#blazor-error-ui .dismiss { cursor: pointer; float: right; }
+
+/* ---------- Skrivbord och fönster ---------- */
+.desktop {
+    position: fixed;
+    inset: 0;
+    overflow: auto;
+}
+
+.window-host.main {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: max-content;
+    min-height: max-content;
+    padding: 0;
+}
+
+.window-host.child {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.window-host.child > .window { pointer-events: auto; }
+
+.modal-blocker {
+    position: fixed;
+    inset: 0;
+    background: transparent;
+}
+
+.window {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border: 1px solid #1883d7;
+    box-shadow: 0 0 20px rgba(0, 0, 0, .35);
+    flex-shrink: 0;
+}
+
+.window.maximized {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    box-shadow: none;
+}
+
+.titlebar {
+    height: 31px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    background: #fff;
+    font-size: 12px;
+    user-select: none;
+    cursor: default;
+}
+
+.titlebar .appicon {
+    width: 16px;
+    height: 16px;
+    margin-left: 8px;
+    background: linear-gradient(#fff, #fff) 3px 5px / 10px 7px no-repeat, #2b6cb0;
+    border: 1px solid #1c4f8a;
+    flex-shrink: 0;
+}
+
+.titlebar .title {
+    flex: 1;
+    padding-left: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.caption-btn {
+    width: 46px;
+    height: 31px;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.caption-btn:hover { background: #e5e5e5; }
+.caption-btn.close:hover { background: #e81123; }
+
+.caption-btn.min::before {
+    content: "";
+    position: absolute;
+    left: 18px;
+    top: 15px;
+    width: 10px;
+    border-top: 1px solid #000;
+}
+
+.caption-btn.max::before {
+    content: "";
+    position: absolute;
+    left: 18px;
+    top: 10px;
+    width: 10px;
+    height: 10px;
+    border: 1px solid #000;
+}
+
+.caption-btn.restore::before,
+.caption-btn.restore::after {
+    content: "";
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border: 1px solid #000;
+}
+
+.caption-btn.restore::before { left: 20px; top: 9px; border-left: 0; border-bottom: 0; }
+.caption-btn.restore::after { left: 18px; top: 11px; background: inherit; }
+
+.caption-btn.close::before,
+.caption-btn.close::after {
+    content: "";
+    position: absolute;
+    left: 17px;
+    top: 15px;
+    width: 13px;
+    border-top: 1px solid #000;
+}
+
+.caption-btn.close::before { transform: rotate(45deg); }
+.caption-btn.close::after { transform: rotate(-45deg); }
+.caption-btn.close:hover::before,
+.caption-btn.close:hover::after { border-color: #fff; }
+
+.client {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.client > * { flex: 1; min-height: 0; }
+
+/* ---------- Layout (Grid, StackPanel, DockPanel) ---------- */
+.grid { display: grid; min-width: 0; min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.grid > * { min-width: 0; min-height: 0; }
+.vstack { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
+.hstack { display: flex; flex-direction: row; align-items: stretch; min-height: 0; }
+.fill { width: 100%; height: 100%; }
+.scroll { overflow: auto; }
+.scroll-y { overflow-y: auto; overflow-x: hidden; }
+.wrap { display: flex; flex-wrap: wrap; align-content: flex-start; }
+.collapsed { display: none !important; }
+
+/* ---------- TextBlock ---------- */
+.tb { white-space: pre-wrap; line-height: 1.33; }
+.nowrap { white-space: nowrap; }
+.ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.font-opensans { font-family: var(--font-body); }
+.font-inter { font-family: var(--font-app); }
+.font-montserrat { font-family: var(--font-heading); }
+
+/* Rubriker */
+.heading-text { font-family: var(--font-heading); color: var(--navy-blue); font-weight: 700; }
+/* Brödtext / etiketter */
+.body-text { font-family: var(--font-body); color: var(--dark-charcoal); font-weight: 400; }
+/* Stora rubriker som "KUNDHANTERING" i headern */
+.header-title { font-family: var(--font-heading); color: var(--navy-blue); font-weight: 700; font-size: 26px; text-align: center; align-self: center; }
+.button-text { font-family: var(--font-body); color: var(--soft-beige); font-weight: 400; }
+
+/* ---------- Button (Aero2-standard) ---------- */
+.wbtn {
+    background: #dddddd;
+    border: 1px solid #707070;
+    color: #000;
+    padding: 1px;
+    line-height: 1.33;
+    cursor: default;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.wbtn:hover:not(:disabled) { background: #bee6fd; border-color: #3c7fb1; }
+.wbtn:active:not(:disabled) { background: #c4e5f6; border-color: #2c628b; }
+.wbtn:disabled { background: #f4f4f4; border-color: #adb2b5; color: #838383; }
+.wbtn:focus-visible { outline: 1px dotted #000; outline-offset: -3px; }
+
+/* Knappstilar från App.xaml: rundade hörn 6, padding 12,8, marginal 5, ingen hover-färg */
+.yellow-button, .navy-button, .green-button, .gray-button, .red-button {
+    font-family: var(--font-app);
+    font-weight: 600;
+    font-size: 14px;
+    margin: 5px;
+    padding: 8px 12px;
+    cursor: pointer;
+    border: 0;
+    border-radius: 6px;
+    color: var(--soft-beige);
+}
+
+.yellow-button { background: var(--mustard-yellow); }
+.navy-button { background: var(--navy-blue); }
+.green-button { background: var(--sage-green); }
+.gray-button { background: var(--gray); color: #fff; }
+.red-button { background: var(--indian-red); }
+
+.yellow-button:hover:not(:disabled), .yellow-button:active:not(:disabled) { background: var(--mustard-yellow); }
+.navy-button:hover:not(:disabled), .navy-button:active:not(:disabled) { background: var(--navy-blue); }
+.green-button:hover:not(:disabled), .green-button:active:not(:disabled) { background: var(--sage-green); }
+.gray-button:hover:not(:disabled), .gray-button:active:not(:disabled) { background: var(--gray); }
+.red-button:hover:not(:disabled), .red-button:active:not(:disabled) { background: var(--indian-red); }
+
+/* En inaktiverad knapp med egen mall ser likadan ut i WPF (inga triggers) */
+.yellow-button:disabled, .navy-button:disabled, .green-button:disabled,
+.gray-button:disabled, .red-button:disabled { cursor: default; }
+.yellow-button:disabled { background: var(--mustard-yellow); color: var(--soft-beige); }
+.navy-button:disabled { background: var(--navy-blue); color: var(--soft-beige); }
+.green-button:disabled { background: var(--sage-green); color: var(--soft-beige); }
+.gray-button:disabled { background: var(--gray); color: #fff; }
+.red-button:disabled { background: var(--indian-red); color: var(--soft-beige); }
+
+/* Transparent knapp utan hover-färg */
+.transparent-button {
+    font-family: var(--font-app);
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--dark-charcoal);
+}
+
+.transparent-button:hover:not(:disabled) { background: transparent; }
+
+/* Bordsknappar i bordskartan */
+.round-table-button, .rectangle-table-button {
+    background: transparent;
+    border: 2px solid transparent;
+    padding: 0;
+    cursor: pointer;
+    display: block;
+}
+
+.round-table-button { border-radius: 40px; }
+.rectangle-table-button { border-radius: 14px; }
+
+/* ToggleButton (RadioButton med knappstil) */
+.navy-selectable, .green-selectable {
+    font-weight: 600;
+    font-size: 14px;
+    margin: 0 5px 0 0;
+    cursor: pointer;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+}
+
+.navy-selectable > span, .green-selectable > span { margin: 8px 12px; }
+
+.navy-selectable { background: var(--soft-beige); color: var(--dark-charcoal); border: 2px solid var(--sage-green); }
+.green-selectable { background: var(--sage-green); color: var(--soft-beige); border: 1px solid var(--navy-blue); }
+
+.navy-selectable:hover, .navy-selectable.checked,
+.green-selectable:hover, .green-selectable.checked {
+    background: var(--navy-blue);
+    border-color: var(--navy-blue);
+    color: #fff;
+}
+
+/* ---------- TextBox ---------- */
+.wtext {
+    border: 1px solid #abadb3;
+    background: #fff;
+    padding: 1px 2px;
+    line-height: 1.33;
+    outline: none;
+    min-width: 0;
+    color: #000;
+    font-family: var(--font-wpf);
+    font-size: 12px;
+}
+
+.wtext:hover:not(:disabled) { border-color: #7eb4ea; }
+.wtext:focus { border-color: #569de5; }
+.wtext:disabled { background: #fff; border-color: #d9d9d9; color: #6d6d6d; }
+.wtext[readonly] { background: #fff; }
+textarea.wtext { resize: none; }
+.wtext::placeholder { color: #808080; opacity: 1; }
+
+.wpassword { font-family: var(--font-wpf); }
+
+/* Rundad textbox */
+.rounded-textbox {
+    font-family: var(--font-app);
+    font-size: 14px;
+    color: var(--dark-charcoal);
+    padding: 6px 10px;
+    border: 1px solid var(--navy-blue);
+    background: var(--soft-beige);
+    border-radius: 10px;
+}
+
+.rounded-textbox:hover:not(:disabled) { border-color: var(--navy-blue); }
+.rounded-textbox:focus { border: 2px solid var(--navy-blue); padding: 5px 9px; }
+
+/* Rak textbox (standardfält, sökfält m.m.) */
+.tb-default {
+    font-family: var(--font-app);
+    font-size: 14px;
+    padding: 10px;
+    background: var(--soft-beige);
+    border: 1px solid var(--border-neutral);
+    color: var(--dark-charcoal);
+}
+
+/* Söktextbox med placeholder-text */
+.search-textbox {
+    position: relative;
+    height: 38px;
+    display: flex;
+    font-family: var(--font-app);
+    font-size: 14px;
+}
+
+.search-textbox input {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-app);
+    font-size: 14px;
+    color: var(--dark-charcoal);
+    background: var(--soft-beige);
+    border: 1px solid var(--navy-blue);
+    border-radius: 10px;
+    padding: 0 40px 0 20px;
+    outline: none;
+}
+
+.search-textbox input:focus { border-width: 2px; padding-left: 19px; padding-right: 39px; }
+.search-textbox input::placeholder { color: #95A5A6; opacity: 1; }
+.search-textbox input:focus::placeholder { color: transparent; }
+
+/* ---------- ComboBox ---------- */
+.wcombo {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 22px;
+    min-width: 0;
+    border: 1px solid #acacac;
+    background: linear-gradient(#f0f0f0, #e5e5e5);
+    color: #000;
+    font-family: var(--font-wpf);
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+.wcombo:hover:not(.disabled) { border-color: #7eb4ea; background: linear-gradient(#ecf4fc, #dcecfc); }
+.wcombo.disabled { border-color: #d9d9d9; background: #f0f0f0; color: #838383; }
+
+.wcombo select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: default;
+    font-size: 14px;
+}
+
+.wcombo .shown, .wcombo .placeholder {
+    flex: 1;
+    padding: 0 20px 0 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+}
+
+.wcombo .placeholder { color: #808080; }
+
+.wcombo::after {
+    content: "";
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    margin-top: -2px;
+    border-left: 3.5px solid transparent;
+    border-right: 3.5px solid transparent;
+    border-top: 4px solid #606060;
+    pointer-events: none;
+}
+
+.combobox-default {
+    font-family: var(--font-app);
+    font-size: 14px;
+    color: var(--dark-charcoal);
+    background: var(--soft-beige);
+    border-color: var(--sage-green);
+}
+
+.combobox-default .shown, .combobox-default .placeholder { padding-left: 7px; }
+.combobox-default:hover:not(.disabled) { background: var(--soft-beige); border-color: var(--sage-green); }
+
+/* ---------- CheckBox / RadioButton ---------- */
+.wcheck {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: default;
+    user-select: none;
+}
+
+.wcheck input { margin: 0; width: 13px; height: 13px; accent-color: #2c628b; }
+
+/* ---------- DatePicker ---------- */
+.wdate {
+    border: 1px solid #abadb3;
+    background: #fff;
+    height: 24px;
+    padding: 0 2px;
+    font-family: var(--font-wpf);
+    font-size: 12px;
+    outline: none;
+}
+
+/* ---------- TabControl ---------- */
+.tabcontrol { display: flex; flex-direction: column; min-height: 0; }
+.tabstrip { display: flex; flex-wrap: wrap; position: relative; z-index: 1; }
+.tabpanel {
+    flex: 1;
+    min-height: 0;
+    border: 1px solid #acacac;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+}
+
+.tabpanel > * { flex: 1; min-height: 0; }
+
+/* Aero2 standardflik */
+.tabitem {
+    padding: 2px 6px;
+    border: 1px solid #acacac;
+    border-bottom: 0;
+    background: linear-gradient(#f0f0f0, #e5e5e5);
+    margin: 2px 0 0 -1px;
+    cursor: default;
+    user-select: none;
+}
+
+.tabitem:hover { background: linear-gradient(#ecf4fc, #dcecfc); border-color: #7eb4ea; }
+.tabitem.selected { background: #fff; margin: 0 -2px -1px -3px; padding: 3px 8px 4px; z-index: 1; }
+
+/* TabItemStyle från App.xaml */
+.tabitem-style {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--dark-charcoal);
+    background: var(--soft-beige);
+    border: 2px solid var(--sage-green);
+    border-radius: 8px;
+    margin: 0 5px 0 0;
+    padding: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+}
+
+.tabitem-style.selected, .tabitem-style:hover { background: var(--navy-blue); border-color: var(--navy-blue); color: #fff; }
+
+/* ---------- DataGrid ---------- */
+.datagrid {
+    position: relative;
+    overflow-y: scroll;
+    overflow-x: auto;
+    border: 1px solid var(--navy-blue);
+    background: #f0f0f0;
+    font-family: var(--font-body);
+    font-size: 12px;
+    cursor: pointer;
+    min-height: 0;
+}
+
+.datagrid table { border-collapse: collapse; table-layout: auto; }
+.datagrid th.filler { border-right: 0; }
+.datagrid td.filler { border-bottom: 0; }
+.datagrid tr.selected td.filler { background: #fff; }
+.datagrid tr.alt.selected td.filler { background: var(--soft-beige); }
+
+.datagrid th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    height: 30px;
+    background: var(--navy-blue);
+    color: #fff;
+    font-weight: 600;
+    font-size: 13px;
+    text-align: left;
+    padding: 0 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border: 0;
+    border-right: 1px solid #fff3;
+}
+
+.datagrid th.rowheader, .datagrid td.rowheader { padding: 0; }
+.datagrid td.rowheader { background: #f0f0f0 !important; border-right: 1px solid #d5dfe5; }
+
+.datagrid td {
+    padding: 0 2px;
+    height: 22px;
+    color: var(--dark-charcoal);
+    border-bottom: 1px solid #000;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.datagrid tr.alt td { background: var(--soft-beige); }
+.datagrid tr td { background: #fff; }
+.datagrid tr.alt td { background: var(--soft-beige); }
+.datagrid tr.selected td { background: #0078d7; color: #fff; }
+
+/* ---------- ListBox / ItemsControl ---------- */
+.listbox { border: 1px solid #abadb3; background: #fff; overflow-y: auto; }
+.listbox .item { padding: 1px 4px; border: 1px solid transparent; }
+.listbox .item:hover { background: #e5f3fb; border-color: #a5d7f0; }
+.listbox .item.selected { background: #cce8ff; border-color: #99d1ff; }
+
+/* ---------- Kort / paneler ---------- */
+.card {
+    background: var(--soft-beige);
+    border-radius: 16px;
+    border: 1.5px solid var(--sage-green);
+    margin: 10px 0;
+    padding: 16px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .15);
+}
+
+.card-navy {
+    background: var(--navy-blue);
+    border-radius: 16px;
+    border: 1.5px solid var(--sage-green);
+    margin: 10px 0;
+    padding: 16px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, .15);
+}
+
+/* Ljus ruta för totalsumma etc */
+.total-panel { background: var(--soft-beige); border-radius: 8px; padding: 15px; }
+
+/* Status / felmeddelanden och framgångsmeddelanden */
+.status-message { padding: 10px; border-radius: 4px; background: #FFEBEE; border: 1px solid #C62828; }
+.status-message.success { background: #E8F5E9; border-color: var(--sage-green); }
+
+/* Separator */
+.separator-h { height: 1px; background: #a0a0a0; margin: 2px 0; flex-shrink: 0; }
+.separator-v { width: 1px; background: #a0a0a0; margin: 0 2px; flex-shrink: 0; }
+
+/* Bildknappar */
+.img { display: block; }
+
+/* OxyPlot-diagram (SVG) */
+.plotview { position: relative; min-height: 0; overflow: hidden; }
+.plotview svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ---------- MessageBox ---------- */
+.messagebox-host {
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.messagebox {
+    border: 1px solid #1883d7;
+    background: #fff;
+    min-width: 180px;
+    max-width: 560px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, .35);
+    font-family: var(--font-wpf);
+}
+
+.messagebox .titlebar .title { padding-left: 10px; }
+.messagebox .titlebar .close {
+    width: 46px;
+    height: 31px;
+    border: 0;
+    background: transparent;
+    font-size: 13px;
+}
+
+.messagebox .titlebar .close:hover { background: #e81123; color: #fff; }
+
+.messagebox .body {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 22px 24px 24px 16px;
+}
+
+.messagebox .text { font-size: 12px; white-space: pre-line; padding-left: 8px; }
+
+.messagebox .icon {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    color: #fff;
+    font: bold 20px/32px var(--font-wpf);
+    text-align: center;
+}
+
+.messagebox .icon.information { background: #1e78d2; }
+.messagebox .icon.information::before { content: "i"; font-family: Georgia, serif; }
+.messagebox .icon.question { background: #1e78d2; }
+.messagebox .icon.question::before { content: "?"; }
+.messagebox .icon.error { background: #e81123; }
+.messagebox .icon.error::before { content: "✕"; font-size: 16px; }
+.messagebox .icon.warning {
+    border-radius: 0;
+    background: #ffc83d;
+    clip-path: polygon(50% 4%, 100% 96%, 0 96%);
+    color: #000;
+    line-height: 38px;
+}
+.messagebox .icon.warning::before { content: "!"; }
+
+.messagebox .buttons {
+    background: #f0f0f0;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.messagebox .mbbtn {
+    width: 88px;
+    height: 26px;
+    background: #e1e1e1;
+    border: 1px solid #adadad;
+}
+
+.messagebox .mbbtn:first-child { border-color: #0078d7; }
+.messagebox .mbbtn:hover { background: #e5f1fb; border-color: #0078d7; }
+
+/* Bord i bordskartan (RoundTable/RectangleTable) */
+.round-table-button, .rectangle-table-button { display: flex; align-items: center; justify-content: center; }
+.round-table-button:disabled, .rectangle-table-button:disabled { cursor: default; }
+.table-shape {
+    width: 63px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    line-height: 1.33;
+    font-family: var(--font-wpf);
+}
+
+/* Valideringsfel i en bindning (Validation.ErrorTemplate) */
+.wtext.invalid, .wtext.invalid:focus, .wtext.invalid:hover { border-color: #ff0000 !important; }
+
+/* DatePicker (Aero2) */
+.wdatepicker {
+    display: flex;
+    align-items: center;
+    border: 1px solid #abadb3;
+    background: #fff;
+    padding: 2px;
+    font-family: var(--font-wpf);
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+.wdp-text {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    padding: 0 2px;
+    height: 100%;
+}
+
+.wdp-text::placeholder { color: #808080; }
+
+.wdp-button {
+    position: relative;
+    width: 19px;
+    height: 18px;
+    margin: 0 2px;
+    flex-shrink: 0;
+    border-radius: 2px;
+    background:
+        linear-gradient(#4b4b4b, #4b4b4b) 3px 3px / 13px 3px no-repeat,
+        linear-gradient(#fff, #fff) 4px 7px / 11px 8px no-repeat,
+        linear-gradient(#e1e1e1, #b5b5b5);
+    border: 1px solid #8a8a8a;
+}
+
+.wdp-native {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: default;
+    padding: 0;
+    border: 0;
+}
+
+.wdp-native::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: default; }
+.combobox-default { height: 31px; }
+
+/* Flikar i TableStatus (egen TabItem-mall) */
+.ts-tab {
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 15px;
+    color: var(--dark-charcoal);
+    border-radius: 10px;
+    background: transparent;
+    border: 1px solid var(--soft-beige);
+    cursor: pointer;
+    align-self: center;
+    user-select: none;
+    line-height: 1.33;
+}
+
+.ts-tab:hover { background: var(--soft-beige); }
+.ts-tab.selected { background: var(--soft-beige); border: 0; padding: 9px 16px; cursor: default; }
+/* OxyPlot.Wpf ritar med Segoe UI; SVG-exporten anger samma namn men behöver reservtypsnitt */
+.plotview svg text { font-family: var(--font-wpf); }

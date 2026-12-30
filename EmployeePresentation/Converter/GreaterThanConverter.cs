@@ -1,11 +1,11 @@
-using System;
+ï»¿using System;
 using System.Globalization;
 using System.Windows.Data;
 
 namespace EmployeePresentation.Converter
 {
     /// <summary>
-    /// Konverterar ett värde för att kontrollera om det är större än ett parameter-värde
+    /// Konverterar ett vÃ¤rde fÃ¶r att kontrollera om det Ã¤r stÃ¶rre Ã¤n ett parameter-vÃ¤rde
     /// </summary>
     public class GreaterThanConverter : IValueConverter
     {

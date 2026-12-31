@@ -4,13 +4,13 @@
 <WindowFrame Window="Window" Title="@Vm.WindowTitle" Maximized="true">
     <div class="grid fill" style="grid-template-rows:auto minmax(0,1fr) auto">
         <div class="grid" style="grid-row:1;background:var(--soft-beige);padding:10px;border-bottom:3px solid var(--sage-green);grid-template-columns:1fr auto 1fr">
-            <div style="grid-column:1;width:100px;height:80px;justify-self:start;margin-left:5px;border-radius:50%;background:url('Images/restonation.png') center/cover"></div>
-            <span class="tb header-title" style="grid-column:2;font-size:16px">@Vm.WindowTitle</span>
+            <div class="m-logo" style="grid-column:1;width:100px;height:80px;justify-self:start;margin-left:5px;border-radius:50%;background:url('Images/restonation.png') center/cover"></div>
+            <span class="tb header-title m-hide" style="grid-column:2;font-size:16px">@Vm.WindowTitle</span>
             <button class="navy-button" style="grid-column:3;justify-self:end" @onclick="() => Vm.LogoutCommand.Execute(null)"><span class="tb button-text">Logga ut</span></button>
         </div>
 
-        <div class="grid" style="grid-row:2;grid-template-columns:220px minmax(0,1fr)">
-            <div class="vstack" style="grid-column:1;background:var(--sage-green);padding:20px">
+        <div class="grid m-stack" style="grid-row:2;grid-template-columns:220px minmax(0,1fr)">
+            <div class="vstack m-menu" style="grid-column:1;background:var(--sage-green);padding:20px">
                 <span class="tb header-title" style="color:var(--soft-beige);align-self:flex-start">Åtgärder</span>
                 @foreach (var (label, action) in Menu())
                 {
@@ -18,7 +18,7 @@
                 }
             </div>
 
-            <div class="grid" style="grid-column:2;margin:20px 30px 0 30px;align-content:start;grid-template-rows:none">
+            <div class="grid m-gutter" style="grid-column:2;margin:20px 30px 0 30px;align-content:start;grid-template-rows:none">
                 @if (Vm.IsListVisible)
                 {
                     <div class="card vstack">
@@ -37,7 +37,7 @@
                     <div class="card vstack">
                         <span class="tb header-title" style="align-self:flex-start">Lägg till anställd</span>
                         <div class="vstack" style="align-self:center;width:620px;margin-top:10px">
-                            <div class="grid" style="grid-template-columns:1fr 1fr;margin:5px 0 8px 0">
+                            <div class="grid m-stack" style="grid-template-columns:1fr 1fr;margin:5px 0 8px 0">
                                 <div class="vstack" style="grid-column:1;margin-right:5px"><span class="tb body-text">Förnamn:</span><TextBox T="string" @bind-Value="Vm.NewFirstName" Immediate="true" Class="tb-default" Style="background:#fff" /></div>
                                 <div class="vstack" style="grid-column:2;margin-left:5px"><span class="tb body-text">Efternamn:</span><TextBox T="string" @bind-Value="Vm.NewLastName" Immediate="true" Class="tb-default" Style="background:#fff" /></div>
                             </div>
@@ -67,7 +67,7 @@
                     <div class="card vstack">
                         <span class="tb header-title" style="align-self:flex-start">Redigera anställd</span>
                         <div class="vstack" style="align-self:center;width:620px;margin-top:40px">
-                            <div class="grid" style="grid-template-columns:1fr 1fr;margin:0 0 8px 0">
+                            <div class="grid m-stack" style="grid-template-columns:1fr 1fr;margin:0 0 8px 0">
                                 <div class="vstack" style="grid-column:1;margin-right:5px"><span class="tb body-text">Förnamn:</span><TextBox T="string" @bind-Value="Vm.EditableEmployee.FirstName" Class="tb-default" Style="background:#fff" /></div>
                                 <div class="vstack" style="grid-column:2;margin-left:5px"><span class="tb body-text">Efternamn:</span><TextBox T="string" @bind-Value="Vm.EditableEmployee.LastName" Class="tb-default" Style="background:#fff" /></div>
                             </div>

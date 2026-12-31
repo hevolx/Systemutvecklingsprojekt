@@ -5,13 +5,13 @@
     <div class="grid fill" style="grid-template-rows:auto auto minmax(0,1fr) auto">
         @* HEADER TOPP *@
         <div class="grid" style="grid-row:1;background:var(--soft-beige);padding:10px;border-bottom:3px solid var(--sage-green)">
-            <div style="grid-area:1/1;width:100px;height:80px;justify-self:start;margin-left:5px;border-radius:50%;background:url('Images/restonation.png') center/cover"></div>
-            <span class="tb header-title" style="grid-area:1/1;font-size:16px">@Vm.WindowTitle</span>
+            <div class="m-logo" style="grid-area:1/1;width:100px;height:80px;justify-self:start;margin-left:5px;border-radius:50%;background:url('Images/restonation.png') center/cover"></div>
+            <span class="tb header-title m-hide" style="grid-area:1/1;font-size:16px">@Vm.WindowTitle</span>
             <button class="navy-button" style="grid-area:1/1;justify-self:end" @onclick="() => Vm.LogoutCommand.Execute(null)"><span class="tb button-text">Logga ut</span></button>
         </div>
 
         @* TIDSFILTER *@
-        <div class="vstack" style="grid-row:2;margin:0 20px">
+        <div class="vstack m-narrow" style="grid-row:2;margin:0 20px">
             <div class="card vstack">
                 <span class="tb heading-text" style="font-size:25px">Tidsfilter</span>
                 <div class="wrap" style="align-items:center">
@@ -28,7 +28,7 @@
         </div>
 
         @* FLIKAR *@
-        <div class="tabcontrol" style="grid-row:3;margin:0 20px">
+        <div class="tabcontrol m-narrow" style="grid-row:3;margin:0 20px">
             <div class="tabstrip">
                 @for (int i = 0; i < Tabs.Length; i++)
                 {
@@ -95,7 +95,7 @@
                         break;
                     case 3:
                         <div class="vstack">
-                            <div class="grid" style="grid-template-columns:1fr 1fr">
+                            <div class="grid m-stack" style="grid-template-columns:1fr 1fr">
                                 <div class="card vstack" style="grid-column:1;margin:10px 10px 10px 0">
                                     <span class="tb heading-text">📊 PDF-rapporter</span>
                                     <span class="tb body-text" style="font-size:12px">Generera och skicka statistikrapporter i PDF-format baserat på vald tidsperiod.</span>

@@ -828,3 +828,167 @@ textarea.wtext { resize: none; }
 .ts-tab.selected { background: var(--soft-beige); border: 0; padding: 9px 16px; cursor: default; }
 /* OxyPlot.Wpf ritar med Segoe UI; SVG-exporten anger samma namn men behöver reservtypsnitt */
 .plotview svg text { font-family: var(--font-wpf); }
+
+/* ======================================================================
+   Mobilanpassning
+   Datorversionen ovan är orörd. Klasserna m-* gör ingenting på datorn;
+   de används bara av reglerna i @media-blocket nedan.
+   ====================================================================== */
+.m-tabs { display: none; }
+
+@media (max-width: 800px), (max-height: 500px) and (pointer: coarse) {
+    /* Fönster fyller hela skärmen (MinWidth/MinHeight och dragning ignoreras) */
+    .desktop { overflow: hidden; }
+    .window-host.main { min-width: 0; min-height: 0; }
+    .window,
+    .window.maximized {
+        position: fixed;
+        inset: 0;
+        width: 100% !important;
+        height: 100% !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        transform: none !important;
+        border: 0;
+        box-shadow: none;
+    }
+
+    /* Titelraden blir en enkel apprad: rubrik och stängknapp */
+    .window > .titlebar {
+        height: 44px;
+        background: var(--navy-blue);
+        color: #fff;
+        font-size: 16px;
+        font-weight: 600;
+    }
+    .window > .titlebar .appicon,
+    .window > .titlebar .caption-btn.min,
+    .window > .titlebar .caption-btn.max,
+    .window > .titlebar .caption-btn.restore { display: none; }
+    .window > .titlebar .title { padding-left: 14px; }
+    .window > .titlebar .caption-btn.close { width: 48px; height: 44px; }
+    .window > .titlebar .caption-btn.close::before,
+    .window > .titlebar .caption-btn.close::after { left: 16px; top: 21px; width: 16px; border-color: #fff; border-top-width: 2px; }
+    .window > .titlebar .caption-btn.close:hover { background: transparent; }
+
+    /* Innehållet scrollar i stället för att klämmas ihop */
+    .client { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+    .client > * { flex: 1 0 auto; min-height: auto; }
+    .window .fill { height: auto; }
+
+    /* Vyer som själva fyller skärmen och scrollar inuti (servitörsvyn) */
+    .client.m-fixed { overflow: hidden; }
+    .client.m-fixed > * { flex: 1 1 0; min-height: 0; }
+    .client.m-fixed .fill { height: 100%; }
+
+    /* Fasta bredder får inte bli bredare än skärmen */
+    .client div:not(.m-map-grid),
+    .client button,
+    .client .navy-selectable,
+    .client .green-selectable { max-width: 100%; }
+    .client .hstack { flex-wrap: wrap; }
+    .client .tabstrip { flex-wrap: nowrap; overflow-x: auto; }
+    .client .tabstrip > * { flex-shrink: 0; }
+
+    /* Minst 16 px i fält så att iOS inte zoomar in vid fokus */
+    .client input, .client textarea, .client select, .wcombo { font-size: 16px !important; }
+
+    /* Flerkolumnslayout staplas under varandra */
+    .m-stack {
+        display: flex !important;
+        flex-direction: column !important;
+        height: auto !important;
+    }
+    .m-stack > * {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        align-self: stretch !important;
+        width: auto !important;
+    }
+    .m-gutter { padding-left: 16px !important; padding-right: 16px !important; }
+    .m-narrow { margin-left: 8px !important; margin-right: 8px !important; }
+    .m-hide { display: none !important; }
+    .m-pad { margin: 10px !important; }
+    .m-logo { width: 48px !important; height: 48px !important; }
+    .m-wrap { display: flex !important; flex-wrap: wrap !important; }
+
+    /* Sidomeny (admin) blir en horisontell rad */
+    .m-menu {
+        flex-direction: row !important;
+        overflow-x: auto;
+        padding: 8px !important;
+        gap: 6px;
+    }
+    .m-menu > * { flex-shrink: 0; margin: 0 !important; white-space: nowrap; }
+    .m-menu > .header-title { display: none; }
+
+    /* Servitörsvyn: sidhuvud, en panel i taget och flikrad längst ner */
+    .m-waiter { grid-template-rows: auto minmax(0, 1fr) auto !important; }
+    .m-header {
+        grid-template-columns: minmax(0, 1fr) auto auto !important;
+        align-items: center;
+        padding: 4px;
+    }
+    .m-header > * { grid-column: auto !important; }
+    .m-header .vstack { justify-self: start !important; margin-left: 6px; }
+    .m-header .hstack { justify-content: flex-start !important; }
+    .m-header .navy-button { padding: 8px; }
+    .m-header .navy-button .tb { display: none; }
+
+    .m-workspace {
+        grid-template-columns: minmax(0, 1fr) !important;
+        grid-template-rows: minmax(0, 1fr) auto !important;
+    }
+    .m-workspace > .m-panel { grid-column: 1 !important; grid-row: 1 !important; }
+    .m-workspace > .m-panel.m-off { display: none !important; }
+    .m-tabs {
+        display: flex;
+        grid-row: 2;
+        background: var(--navy-blue);
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+    .m-tabs button {
+        flex: 1;
+        border: 0;
+        background: transparent;
+        color: var(--soft-beige);
+        font: 600 13px var(--font-app);
+        padding: 12px 4px;
+        opacity: .7;
+        border-top: 3px solid transparent;
+    }
+    .m-tabs button.active { opacity: 1; border-top-color: var(--mustard-yellow); }
+
+    /* Bordskartan vrids 90° (8 kolumner blir 8 rader) så att den ryms på bredden */
+    .m-map { overflow-y: auto; overflow-x: hidden; }
+    .m-map-grid {
+        margin: 10px 6px !important;
+        grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+        grid-template-rows: repeat(8, auto) !important;
+        row-gap: 6px;
+    }
+    .m-map-grid > button {
+        grid-row: var(--m-row) !important;
+        grid-column: var(--m-col) !important;
+        margin: 0 2px !important;
+        min-width: 0;
+    }
+    .m-map-grid .table-shape { width: 100%; max-width: 63px; overflow: hidden; }
+    .m-map-grid .table-shape > span { font-size: 9px !important; line-height: 1.15; text-align: center; }
+    .m-map-grid .table-shape > span:last-child { font-size: 8px !important; }
+
+    /* Tabeller: hellre scroll i sidled än ihoptryckta kolumner */
+    .client .datagrid table { min-width: 520px; }
+    .client .datagrid { max-height: 60vh !important; }
+
+    /* Beställningsrad (OrderView): namn och pris överst, antal och summa under */
+    .m-order { grid-template-columns: minmax(0, 1fr) auto !important; row-gap: 8px; padding: 12px !important; }
+    .m-order > :nth-child(1) { grid-column: 1 !important; grid-row: 1; }
+    .m-order > :nth-child(2) { grid-column: 2 !important; grid-row: 1; margin-right: 0 !important; }
+    .m-order > :nth-child(3) { grid-column: 1 !important; grid-row: 2; }
+    .m-order > :nth-child(4) { grid-column: 2 !important; grid-row: 2; }
+
+    /* Meddelanderutor */
+    .messagebox { max-width: calc(100vw - 24px); }
+    .messagebox .mbbtn { height: 36px; }
+}

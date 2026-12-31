@@ -1,9 +1,9 @@
 @* EmployeePresentation/View/UserControls/WaiterWorkspaceTemplate.xaml *@
 @inherits WpfComponent
 
-<div class="grid" style="grid-template-columns:320px minmax(0,1fr) 300px">
+<div class="grid m-workspace" style="grid-template-columns:320px minmax(0,1fr) 300px">
     @* VÄNSTER: Bokningsgränssnitt med tidsslots *@
-    <div style="grid-column:1" class="grid">
+    <div style="grid-column:1" class="grid m-panel @Off(0)">
         @if (Vm.BookingPanelViewModel != null)
         {
             <BookingPanel Vm="Vm.BookingPanelViewModel" />
@@ -11,19 +11,57 @@
     </div>
 
     @* MITTEN: TableMap - Visuell bordskarta *@
-    <div style="grid-column:2" class="grid">
+    <div style="grid-column:2" class="grid m-panel @Off(1)">
         <TableMap Vm="Vm" />
     </div>
 
     @* HÖGER: TableBill - Aktiva bord *@
-    <div style="grid-column:3" class="grid">
+    <div style="grid-column:3" class="grid m-panel @Off(2)">
         @if (Vm.TableStatusViewModel != null)
         {
             <TableStatus Vm="Vm.TableStatusViewModel" />
         }
     </div>
+
+    @* Flikrad som bara syns på mobil (en panel i taget) *@
+    <nav class="m-tabs">
+        @for (int i = 0; i < TabNames.Length; i++)
+        {
+            var index = i;
+            <button class="@(_tab == index ? "active" : "")" @onclick="() => _tab = index">@TabNames[i]</button>
+        }
+    </nav>
 </div>
 
 @code {
     [Parameter] public WaiterWorkspaceViewModel Vm { get; set; } = default!;
+
+    private static readonly string[] TabNames = { "Bokningar", "Bordsvy", "Aktiva bord" };
+    private int _tab;
+
+    private string Off(int index) => _tab == index ? "" : "m-off";
+
+    // Bokningsflödet går mellan panelerna: tid väljs i Bokningar, bord i Bordsvy och
+    // därefter fylls bokningen i under Bokningar. På mobil byts fliken automatiskt.
+    private object? _lastTimeSlot;
+    private bool _lastShowBookingPanel;
+
+    protected override void OnParametersSet()
+    {
+        var booking = Vm.BookingPanelViewModel;
+        if (booking == null) return;
+
+        var timeSlot = booking.SelectedTimeSlot;
+        if (timeSlot != null && !ReferenceEquals(timeSlot, _lastTimeSlot) && !booking.IsLunchBooking)
+        {
+            _tab = 1;
+        }
+        if (booking.ShowBookingPanel && !_lastShowBookingPanel)
+        {
+            _tab = 0;
+        }
+
+        _lastTimeSlot = timeSlot;
+        _lastShowBookingPanel = booking.ShowBookingPanel;
+    }
 }

@@ -1,16 +1,16 @@
 @* EmployeePresentation/View/WaiterView.xaml *@
 @inherits WpfComponent
 
-<WindowFrame Window="Window" Title="@Vm.WindowTitle" Maximized="true" MinWidth="1290" MinHeight="735">
-    <div class="grid fill" style="grid-template-rows:80px minmax(0,1fr) auto">
+<WindowFrame Window="Window" Title="@Vm.WindowTitle" Maximized="true" MinWidth="1290" MinHeight="735" Class="m-fixed">
+    <div class="grid fill m-waiter" style="grid-template-rows:80px minmax(0,1fr) auto">
         <div style="grid-row:1;border-bottom:3px solid var(--sage-green)" class="grid">
-            <div class="grid" style="grid-template-columns:0.2fr 0.2fr 1fr 0.2fr 0.2fr">
+            <div class="grid m-header" style="grid-template-columns:0.2fr 0.2fr 1fr 0.2fr 0.2fr">
                 @* RestoNation Logga *@
-                <div style="grid-column:1;width:80px;height:80px;justify-self:start;margin-left:5px;border-radius:50%;background:url('Images/restonation.png') center/cover"></div>
+                <div class="m-hide" style="grid-column:1;width:80px;height:80px;justify-self:start;margin-left:5px;border-radius:50%;background:url('Images/restonation.png') center/cover"></div>
 
                 @* Välkommen meddelande och tid *@
                 <div class="vstack" style="grid-column:3;justify-self:center;align-self:center">
-                    <span class="tb header-title" style="font-size:16px">@Vm.WindowTitle</span>
+                    <span class="tb header-title m-hide" style="font-size:16px">@Vm.WindowTitle</span>
                     <div class="hstack" style="justify-content:center">
                         <span class="tb header-title" style="font-size:16px">🕐</span>
                         <span class="tb header-title" style="font-size:16px">@Vm.WorkspaceViewModel?.CurrentTime</span>
